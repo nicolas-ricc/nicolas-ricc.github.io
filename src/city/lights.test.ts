@@ -287,10 +287,10 @@ describe("lights (synthetic scenes)", () => {
     expect(lights({ solids: a.solids, placed: [placedAt("downtown", a, 0)] }, createRng(3)).neons).toEqual([]);
   });
 
-  it("neons: slots outside 2.4..3.6 above the lot, those on closed sides, those of another neighborhood and signs are discarded", () => {
+  it("neons: slots outside 2.4..3.6 above the lot, those on closed sides, and those of another neighborhood are discarded", () => {
     const bars = emptyPiece(), downtown = emptyPiece();
     bars.solids.push(prism(0, 0, 0.3, 40, 18, 6));
-    bars.slots.push(neonSlot(0, 0, 4.5), { ...neonSlot(4, 1), side: "n" }, { ...neonSlot(8, 2), kind: "sign" }, neonSlot(12, 3));
+    bars.slots.push(neonSlot(0, 0, 4.5), { ...neonSlot(4, 1), side: "n" }, neonSlot(12, 3));
     downtown.solids.push(prism(100, 0, 0.3, 20, 18, 6));
     downtown.slots.push(neonSlot(104, 0));
     const l = lights({ solids: [...bars.solids, ...downtown.solids], placed: [placedAt("bars", bars, 0), placedAt("downtown", downtown, 1)] }, createRng(3));

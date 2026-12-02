@@ -5,16 +5,10 @@ import { zoneRng } from "./world";
 import { ANIMABLE_BARRIOS, MAX_ANIMABLE, WINDOW_ALPHA } from "../city/lights";
 import { city, type CityScene } from "./city";
 import { HOTEL_ROOF, blockFootprint } from "./sign-hotel";
-import { type CityAnim, BLINK_GAP_MS, PAPER_DRIFT, ROOMS_BAND, FLICKER_ALPHA, FLICKER_GAP_MS, PROMENADE_STEP_MS, NEON_STEP_MS, PAPER_RANGE, PAPER_SIDE, PAPER_SPEED, SIGN_GAP_MS, WINDOW_GAP_MS, createCityAnim } from "./city-anim";
+import { type CityAnim, BLINK_GAP_MS, PAPER_DRIFT, ROOMS_BAND, FLICKER_ALPHA, FLICKER_GAP_MS, PROMENADE_STEP_MS, NEON_STEP_MS, PAPER_RANGE, PAPER_SIDE, PAPER_SPEED, WINDOW_GAP_MS, createCityAnim } from "./city-anim";
 
-/** Sign accents injected by hand: since #472 the city makes no district signs (the modern belt lies west of the city edge), but city-anim still animates `neon.signs`. */
-const SIGNS: Accent[] = [["cyan", 0], ["magenta", 10], ["cyan", 20], ["magenta", 30], ["cyan", 40], ["magenta", 50]].map(([color, x]) => ({
-  kind: "poly", color: color as string, alpha: 1,
-  pts: [{ x: x as number, y: 0, z: 2 }, { x: (x as number) + 4, y: 0, z: 2 }, { x: (x as number) + 4, y: 0, z: 3.6 }, { x: x as number, y: 0, z: 3.6 }],
-} as Accent));
-const withSigns = (scene: CityScene): CityScene => ({ ...scene, neon: { ...scene.neon, signs: SIGNS } });
 const setup = (reducedMotion = false) => {
-  const scene = withSigns(city(createRng(7), createRng(8), createRng(9)));
+  const scene = city(createRng(7), createRng(8), createRng(9));
   return { scene, hotel: scene.hotel, anim: createCityAnim(scene, createRng(3), { reducedMotion }) };
 };
 /** Removes the street neon accents and the TELECOM mast (ring magentaMid, tip amber: part of the city, #479) from a `neon()` layer (the street neon is copied with another alpha when flickering, but keeps `pts`). */
@@ -24,7 +18,7 @@ const withoutStreet = (scene: CityScene, a: Accent[]): Accent[] => {
 };
 let chunkedScene: CityScene | undefined; // city() is expensive: a single scene for all the chunkings
 const chunked = (dts: number[], seed = 3) => {
-  const scene = (chunkedScene ??= withSigns(city(createRng(7), createRng(8), createRng(9))));
+  const scene = (chunkedScene ??= city(createRng(7), createRng(8), createRng(9)));
   const anim = createCityAnim(scene, createRng(seed), { reducedMotion: false });
   for (const dt of dts) anim.tick(dt);
   return anim;
@@ -33,7 +27,7 @@ const repeat = (n: number, dt: number) => Array.from({ length: n }, () => dt);
 type Kind<K> = Extract<Accent, { kind: K }>;
 const lights = (a: Accent[]) => a.filter((x): x is Kind<"dot"> => x.kind === "dot");
 const promenadeOf = (a: Accent[]) => lights(a).filter((d) => d.color === "cyanMid"); // the TELECOM ring and tip are dots too
-const signsOf = (a: Accent[]) => a.filter((x): x is Kind<"poly"> => x.kind === "poly");
+const polysOf = (a: Accent[]) => a.filter((x): x is Kind<"poly"> => x.kind === "poly");
 const dot = (a: Accent): Extract<Accent, { kind: "dot" }> => { if (a.kind !== "dot") throw new Error("expected dot"); return a; };
 
 describe("city-anim", () => {
@@ -96,10 +90,10 @@ describe("city-anim", () => {
     expect(JSON.stringify(anim.papers())).toBe(before); // the trail stays frozen where it started
   });
 
-  it("neon frame 0: signs in their initial color and all the lights of the promenade; only cyan/magenta", () => {
+  it("neon frame 0: all the lights of the promenade and no wall strip (the district signs are gone); only cyan/magenta", () => {
     const { scene, anim } = setup();
     const own = withoutStreet(scene, anim.neon());
-    expect(signsOf(own)).toEqual(scene.neon.signs);
+    expect(polysOf(own)).toEqual([]);
     expect(lights(own).map((d) => d.at)).toEqual(scene.neon.promenade);
     for (const d of lights(own)) { expect(d.color).toBe("cyanMid"); expect(d.r).toBe(0.35); }
     for (const x of own) expect(x.color).toMatch(/^(cyan|magenta)/);
@@ -120,40 +114,6 @@ describe("city-anim", () => {
     anim.tick(PROMENADE_STEP_MS);
     expect(promenadeOf(anim.neon())).toHaveLength(2);
     expect(promenadeOf(anim.neon())).not.toEqual(a);
-  });
-
-  it("signs: there are events; a color change persists and a blackout turns off a single sign", () => {
-    const { scene, anim } = setup();
-    const n = scene.neon.signs.length, mag = (a: Accent[]) => signsOf(a).filter((s) => s.color === "magenta").length;
-    let colorChanged = false, blinked = false;
-    for (let t = 0; t < 20000; t += 50) {
-      anim.tick(50);
-      const s = signsOf(withoutStreet(scene, anim.neon()));
-      if (s.length < n) { blinked = true; expect(n - s.length).toBe(1); }
-      if (s.length === n && mag(s) !== mag(scene.neon.signs)) colorChanged = true;
-    }
-    expect(colorChanged || blinked).toBe(true);
-    expect(signsOf(withoutStreet(scene, anim.neon())).length).toBeGreaterThanOrEqual(n - 1);
-  });
-
-  it("a blackout lasts a whole step and the sign comes back with the same color", () => {
-    const { scene, anim } = setup();
-    const n = scene.neon.signs.length, dt = 10;
-    let before = signsOf(withoutStreet(scene, anim.neon())), offMs = 0, blinks = 0;
-    for (let t = 0; t < 120000; t += dt) {
-      anim.tick(dt);
-      const s = signsOf(withoutStreet(scene, anim.neon()));
-      if (s.length === n - 1) offMs += dt;
-      else if (offMs > 0) {
-        blinks++;
-        expect(offMs).toBeGreaterThanOrEqual(NEON_STEP_MS); // a whole step, not a frame
-        expect(offMs).toBeLessThanOrEqual(NEON_STEP_MS + dt);
-        expect(s).toEqual(before);
-        offMs = 0;
-      }
-      if (s.length === n) before = s;
-    }
-    expect(blinks).toBeGreaterThan(0);
   });
 
   it("windows frame 0: the animatable lit ones from lights, with their color and alpha 0.85", () => {
@@ -253,10 +213,10 @@ describe("city-anim", () => {
     expect(flickers).toBeGreaterThanOrEqual(10);
   });
 
-  it("with no neon to flicker the neon layer is the usual one: signs and promenade", () => {
+  it("with no neon to flicker the neon layer is the usual one: the promenade, no polygons", () => {
     const scene = city(createRng(7), createRng(8), createRng(9));
     const anim = createCityAnim({ ...scene, lights: { ...scene.lights, flicker: null } }, createRng(3), { reducedMotion: false });
-    expect(signsOf(anim.neon())).toEqual(scene.neon.signs);
+    expect(polysOf(anim.neon())).toEqual([]);
     expect(promenadeOf(anim.neon()).map((d) => d.at)).toEqual(scene.neon.promenade);
   });
 
@@ -277,27 +237,25 @@ describe("city-anim", () => {
     }
   });
 
-  it("fired counts the room toggles and the sign events", () => {
+  it("fired counts the room toggles", () => {
     const { anim } = setup();
-    expect(anim.fired()).toEqual({ lit: 0, neon: 0, papers: 0, windows: 0, flicker: 0 });
+    expect(anim.fired()).toEqual({ lit: 0, papers: 0, windows: 0, flicker: 0 });
     let toggles = 0, prev = anim.lit().length;
     for (let t = 0; t < 60000; t += 33) { anim.tick(33); const n = anim.lit().length; toggles += Math.abs(n - prev); prev = n; }
     expect(anim.fired().lit).toBe(toggles); // at 33 ms each firing is one toggle, and a toggle moves the lit count by one
-    expect(anim.fired().neon).toBeGreaterThanOrEqual(60000 / 7000 - 1);
-    expect(anim.fired().neon).toBeLessThanOrEqual(60000 / 3000);
   });
 
   it("fired counts nothing with reduced-motion, with dt <= 0 or with a non-finite dt", () => {
     const still = setup(true).anim;
     still.tick(60000);
-    expect(still.fired()).toEqual({ lit: 0, neon: 0, papers: 0, windows: 0, flicker: 0 });
+    expect(still.fired()).toEqual({ lit: 0, papers: 0, windows: 0, flicker: 0 });
     const { anim } = setup();
     anim.tick(0); anim.tick(-5000);
-    expect(anim.fired()).toEqual({ lit: 0, neon: 0, papers: 0, windows: 0, flicker: 0 });
+    expect(anim.fired()).toEqual({ lit: 0, papers: 0, windows: 0, flicker: 0 });
     // without the guard, an infinite dt would never end the while (the lab already discards it in speedFromSearch)
     expect(anim.tick(Infinity)).toEqual({ lit: false, papers: false, neon: false, windows: false });
     expect(anim.tick(NaN)).toEqual({ lit: false, papers: false, neon: false, windows: false });
-    expect(anim.fired()).toEqual({ lit: 0, neon: 0, papers: 0, windows: 0, flicker: 0 });
+    expect(anim.fired()).toEqual({ lit: 0, papers: 0, windows: 0, flicker: 0 });
   });
 
   it("blink: tick(7000) and seven tick(1000) toggle the same, and so do 60 s in one or in 60", () => {
@@ -325,33 +283,18 @@ describe("city-anim", () => {
     for (const seed of [1, 2, 3]) expect(Math.abs(chunked([600000], seed).lit().length - chunked([], seed).lit().length)).toBeLessThanOrEqual(ROOMS_BAND);
   });
 
-  it("tick(7000) and seven tick(1000) with the same seed leave the same room and neon counters", () => {
-    // in 7 s each timer fires at most once (pauses ≥ 4000 and ≥ 3000 ms), so this case
+  it("tick(7000) and seven tick(1000) with the same seed leave the same counters", () => {
+    // in 7 s each timer fires at most once (pauses ≥ 4000 ms), so this case
     // also gave the same result with the old reset; the 60 s and 10 min ones are what tell them apart
     for (let seed = 0; seed < 50; seed++) expect(chunked([7000], seed).fired()).toEqual(chunked(repeat(7, 1000), seed).fired());
   });
 
-  it("signs: 60 s or 10 min at once fire the same as chunked", () => {
-    expect(chunked([60000]).fired().neon).toBe(chunked(repeat(60, 1000)).fired().neon);
-    const long = chunked([600000]).fired().neon;
-    expect(long).toBeGreaterThanOrEqual(600000 / SIGN_GAP_MS[1] - 1);
-    expect(long).toBeLessThanOrEqual(600000 / SIGN_GAP_MS[0]);
-    expect(long).toBe(chunked(repeat(600, 1000)).fired().neon);
-  });
-
-  it("an irregular chunking leaves the same counters and colors as its sum in one tick", () => {
+  it("an irregular chunking leaves the same counters as its sum in one tick", () => {
     const dts = [16, 33, 100, 250, 1000, 5000, 7000, 33];
     const a = chunked(dts), b = chunked([dts.reduce((s, x) => s + x, 0)]);
     expect(a.fired()).toEqual(b.fired());
-    expect(signsOf(a.neon()).map((s) => s.color)).toEqual(signsOf(b.neon()).map((s) => s.color));
   });
 
-  it("with no signs a long tick does not hang and counts no events", () => {
-    const scene = city(createRng(7), createRng(8), createRng(9));
-    const anim = createCityAnim({ ...scene, neon: { ...scene.neon, signs: [] } }, createRng(3), { reducedMotion: false });
-    anim.tick(600000);
-    expect(anim.fired().neon).toBe(0);
-  });
 });
 
 describe("city-anim: papers with wall time (#124, #125)", () => {
@@ -457,7 +400,7 @@ describe("city-anim: windows and street neon with wall time (#192)", () => {
 });
 
 describe("city-anim: the hotel rooms and the papers along the facade (#474)", () => {
-  const build = (reducedMotion = false) => { const scene = withSigns(city(createRng(7), createRng(8), createRng(9))); return { scene, anim: createCityAnim(scene, createRng(3), { reducedMotion }) }; };
+  const build = (reducedMotion = false) => { const scene = city(createRng(7), createRng(8), createRng(9)); return { scene, anim: createCityAnim(scene, createRng(3), { reducedMotion }) }; };
   const key = (a: Accent) => (a.kind === "poly" ? JSON.stringify(a.pts) : "");
   const BF = blockFootprint(), BX0 = Math.min(...BF.map((p) => p.x)) - 0.5, BX1 = Math.max(...BF.map((p) => p.x)) + 0.5, BY0 = Math.min(...BF.map((p) => p.y)) - 0.5, BY1 = Math.max(...BF.map((p) => p.y)) + 0.5;
   /** Inside the block's footprint grown 0.5 and under its roof. */
@@ -514,7 +457,7 @@ describe("city-anim: the TELECOM mast (#479)", () => {
   const tip = { x: -95, y: 244.5, z: 22.5 };
   const ring = [3, 6, 9].map((dz) => ({ x: tip.x, y: tip.y + 0.6, z: tip.z - dz }));
   const base = city(createRng(7), createRng(8), createRng(9));
-  const mast = (s: CityScene, on: boolean) => ({ ...s, telecom: on ? tip : null, neon: { ...s.neon, signs: [], mastRing: on ? ring : [] } }) as CityScene;
+  const mast = (s: CityScene, on: boolean) => ({ ...s, telecom: on ? tip : null, neon: { ...s.neon, mastRing: on ? ring : [] } }) as CityScene;
   const ringDots = (a: Accent[]) => lights(a).filter((d) => d.color === "magentaMid" && ring.some((p) => p.x === d.at.x && p.y === d.at.y && p.z === d.at.z));
   const tipDot = (a: Accent[]) => lights(a).find((d) => d.color === "amber" && d.at.x === tip.x && d.at.y === tip.y && d.at.z === tip.z);
 

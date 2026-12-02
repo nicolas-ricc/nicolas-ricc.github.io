@@ -153,7 +153,7 @@ export function lights(scene: Pick<CityScene, "solids" | "placed">, rng: Rng, so
   scene.placed.forEach((p, owner) => {
     if (NEON_CAPS[p.placed.neighborhood] === undefined) return;
     for (const slot of p.piece.slots) {
-      if (slot.kind !== "neon" || !p.placed.lot.open.includes(slot.side)) continue;
+      if (!p.placed.lot.open.includes(slot.side)) continue;
       if (slot.wall.x <= 0 && slot.wall.y <= 0) continue; // the wall faces away from the camera
       if (slot.pts.every((q) => q.z - p.placed.lot.z >= NEON_Z[0] - EPS && q.z - p.placed.lot.z <= NEON_Z[1] + EPS)) slots.push({ slot, owner });
     }

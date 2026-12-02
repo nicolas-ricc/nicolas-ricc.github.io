@@ -6,14 +6,15 @@ import { project } from "../iso/project";
 import { lightBox, type FixedLight } from "../city/lights";
 import { describe, expect, it } from "vitest";
 import { buildRenderList } from "../iso/render-list";
-import { bounds, type Solid } from "../iso/solids";
+import { bounds, type Bounds, type Solid } from "../iso/solids";
 import { BLEED, ESTUARY_Y0, QUAY_X, STATION_LAND, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y } from "../map/geo";
 import { allIsoColors, type Material } from "../map/palette-iso";
 import { createRng, SEED } from "../map/seed";
 import { AVENUE, BOULEVARD, BRIDGE, CITY_EDGE, COLLAPSED, FREIGHT_ROW, ROWS, CRATERS, DISTRICT_BANK_Y, EAST_RING, FALLEN_BLOCK, PROMENADE, WEST_QUAY, blocks, estuaryEast, inBlock, inCrater } from "./city-grid";
 import { PLINTH_H, city, type CityScene } from "./city";
+import { createCityAnim } from "./city-anim";
 import { CAR } from "../kit/props";
-import { FIXED, FIXED_PARCELS, FOOTBRIDGE_LOT, MAX_BUILDING_H, WATER_TOWER_CELL, WEST_DISTRICT_X, assign, builtParcels, isStrip, tooSmall, neighborhoodOfParcel } from "../city/zoning";
+import { FIXED, FIXED_PARCELS, FOOTBRIDGE_LOT, MAX_BUILDING_H, WATER_TOWER_CELL, WEST_DISTRICT_X, assign, builtParcels, tooSmall, neighborhoodOfParcel } from "../city/zoning";
 import { zoneRng } from "./world";
 import { MARKET_SCALE } from "../city/harbor";
 import { fingerprint } from "../iso/fingerprint";
@@ -272,18 +273,8 @@ describe("city", () => {
     expect(s.solids.some((x) => x.kind === "prism" && x.mat === "paving" && x.at.x === PROMENADE.x0 && x.at.y + x.d >= PROMENADE.y1)).toBe(true);
   });
 
-  // the district signs left with the district blocks (#472: no "district" neighborhood in the plan; they come back with #476), so no sign count is pinned
-  it("neon: the signs that exist are coplanar in y, and a light over each street lamp of the promenade", () => {
-    const worldCity = city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3)); // the real seed of the world
+  it("neon: a light over each street lamp of the promenade", () => {
     const c = scene();
-    // the district signs are back with the west (#479): the moderno parcels west of −54 carry them (measured on agent/479: 18 with seeds 7/8/9, 17 with the world seed)
-    expect(c.neon.signs.length).toBeGreaterThan(0);
-    expect(worldCity.neon.signs.length).toBeGreaterThan(0);
-    for (const s of [...c.neon.signs, ...worldCity.neon.signs]) {
-      if (s.kind !== "poly") throw new Error("sign not poly");
-      expect(s.pts).toHaveLength(4);
-      expect(new Set(s.pts.map((p) => p.y)).size).toBe(1);
-    }
     const bulbs = c.accents.filter((a) => a.kind === "dot" && a.color === "amber" && a.at.x === PROMENADE.x1 - 3 + 0.3);
     expect(c.neon.promenade).toHaveLength(8);
     for (const p of c.neon.promenade) expect(bulbs.some((b) => b.kind === "dot" && b.at.x === p.x && b.at.y === p.y && b.at.z + 0.4 === p.z)).toBe(true);
@@ -353,7 +344,10 @@ describe("city", () => {
     // #495 Task 3: all ten re-recorded again: the barrio parcels hand the band to their recipes (heights) and moderno draws towers only; the blocks and the fixed parcels keep their pieces.
     // Was EAST ["d1add971", "c169b9a0", "d80f107a", "b6f3b0ae", "88e836d9"], MAIN ["3efcf955", "1700073b", "b38f30d9", "5e664eb5", "6a942db8"].
     // #496 (rebased on #495): MAIN re-recorded with the strip; with the strip filtered out the pieces keep main's (1188e7d) MAIN ["3f99ad82", "1d79b853", "9d9d5384", "7f980ff4", "05e46e24"], checked.
-    const EAST = ["e660df32", "7631ba67", "75bc4d59", "b2344efe", "8e033abd"], MAIN = ["24aaeff0", "dd283ed7", "86b16b76", "d90201a6", "d070ac96"];
+    // district signs removed (they read as a whole lit floor over the lit windows): all ten re-recorded; the towers lose their `sign` slot and
+    // districtRng no longer draws a colour per sign, so the moderno towers after the first signed one are redealt.
+    // Was EAST ["e660df32", "7631ba67", "75bc4d59", "b2344efe", "8e033abd"], MAIN ["24aaeff0", "dd283ed7", "86b16b76", "d90201a6", "d070ac96"].
+    const EAST = ["e1a67d31", "2dd7d312", "59ed968d", "d29c1f94", "d8b5155a"], MAIN = ["45230339", "bf1f4059", "e8556101", "82ce2275", "95f290b3"];
     for (let s = 1; s <= 5; s++) {
       for (const [west, pinned] of [[-54, EAST], [-Infinity, MAIN]] as const) {
         const c = city(createRng(s), createRng(s + 1), createRng(s + 2), { west });
@@ -375,16 +369,25 @@ describe("city", () => {
     expect(b.max.x).toBeGreaterThan(estuaryEast(178));
   });
 
-  it("district signs: opaque cyan or magenta, 1.6 tall, 0.4 in front of the south face of a district building", () => {
-    const s = scene(), stripRects = s.placed.filter((q) => q.placed.parcel && isStrip(q.placed.parcel) && q.placed.neighborhood === "moderno").map((q) => q.placed.block);
-    for (const sign of s.neon.signs) {
-      if (sign.kind !== "poly") throw new Error("sign not poly");
-      expect(["cyan", "magenta"]).toContain(sign.color);
-      expect(sign.alpha).toBe(1);
-      const zs = sign.pts.map((p) => p.z), y = sign.pts[0]!.y;
-      expect(Math.max(...zs) - Math.min(...zs)).toBeCloseTo(1.6, 6);
-      const wall = s.solids.find((w) => w.kind === "prism" && !!w.facade && (inDistrict(w) || stripRects.some((r) => inRect(bounds(w), r))) && Math.abs(w.at.y + w.d + 0.4 - y) < 1e-6);
-      expect(wall).toBeDefined(); // #496: core signs stay in DISTRICT; a `moderno` strip parcel carries signs too, outside it
+  it("no light covers more than one window: the lit windows are the only lights on a tower's floors", () => {
+    // regression: the district signs were 1.6-tall strips across the south face at mid height, over a whole floor of windows,
+    // and read as a whole lit floor on top of the floor's individually lit windows
+    for (const c of [scene(), city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3))]) {
+      const len = (b: Bounds): number => Math.hypot(b.max.x - b.min.x, b.max.y - b.min.y); // horizontal length of a wall-plane box
+      const wins = c.placed.flatMap((q) => q.piece.windows.filter((w) => w.floor >= 1).map((w) => {
+        const b = lightBox(w.pts), R = 0.45, rx = R * Math.abs(w.wall.x), ry = R * Math.abs(w.wall.y); // reach out of the wall, along its normal: the old signs stood 0.4 in front of it
+        return { min: v3(b.min.x - rx, b.min.y - ry, b.min.z), max: v3(b.max.x + rx, b.max.y + ry, b.max.z) };
+      })); // the upper floors: the ground floor has its own shop neons and bathed bands
+      // the shop neons (and their halos) hang over the ground-floor frontage: they are signs, not lit floors
+      const shop = new Set(c.lights.neons.flatMap((n) => n.accents.flatMap((x) => (x.kind === "poly" ? [x.pts] : []))));
+      const polys = [...c.accents, ...createCityAnim(c, createRng(3), { reducedMotion: true }).neon()].filter((a): a is Extract<Accent, { kind: "poly" }> => a.kind === "poly" && a.pts.length === 4 && !shop.has(a.pts)); // quads: windows, strips and bands (a clock's round halo is not a floor light)
+      for (const a of polys) {
+        const b = lightBox(a.pts);
+        const over = wins.filter((w) => w.min.x < b.max.x && w.max.x > b.min.x && w.min.y < b.max.y && w.max.y > b.min.y && w.min.z < b.max.z && w.max.z > b.min.z);
+        if (over.length === 0) continue;
+        // a light over the windows is no wider than one of them (a lit window is exactly its window)
+        expect(len(b) - 0.1, `${a.color} ${JSON.stringify(a.pts)}`).toBeLessThanOrEqual(Math.max(...over.map(len)) + 1e-6); // len(b) − 0.1: the light's own box is padded too
+      }
     }
   });
 });
