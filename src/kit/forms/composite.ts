@@ -2,10 +2,10 @@ import { v3, type Vec2 } from "../../iso/geometry";
 import type { Facade } from "../../iso/facade";
 import type { Rng } from "../../map/seed";
 import { prism } from "../../scenes/city-pieces";
-import { SIGN_MIN_H, addBuilding, banded, emptyPiece, floorsFor, recipeCap, shiftTone, southSign } from "../piece";
+import { addBuilding, banded, emptyPiece, floorsFor, recipeCap, shiftTone } from "../piece";
 import { ANTENNA_H, MACHINE_ROOM_H, WATER_TANK_H, antenna, beacon, machineRoom, waterTank } from "../props";
 import { CORNICE_H, cornice, offsetFootprint } from "../roofs";
-import { clipBody, insidePoly, polyCornice, polyArea, polyCentroid, polyFootprint } from "../polygon";
+import { clipBody, polyCornice, polyArea, polyCentroid, polyFootprint } from "../polygon";
 import type { Lot, Piece, RecipeDef, Side, Style } from "../types";
 
 /**
@@ -50,8 +50,6 @@ export function podiumTower(lot: Lot, rng: Rng, style: Style): Piece {
   addBuilding(p, towerFp ? { kind: "poly", footprint: towerFp, z: z + base, h: th, mat: style.mat, facade: tf, tone: shiftTone(style.tone, 1) } : prism(tx, ty, z + base, size, size, th, style.mat, { facade: tf, tone: shiftTone(style.tone, 1) }), tf);
   const top = z + total, c = towerFp ? polyCentroid(towerFp) : { x: tx + size / 2, y: ty + size / 2 }, cx = c.x, cy = c.y;
   p.solids.push(...(tank ? waterTank(v3(cx, cy, top)) : machineRoom(v3(cx - 2, cy - 1.5, top))));
-  const rectIn = !podium || [[0, 0], [size, 0], [size, size], [0, size]].every(([dx, dy]) => insidePoly(podium, { x: tx + dx!, y: ty + dy! }));
-  if (total >= SIGN_MIN_H && rectIn) p.slots.push(southSign(tx, ty + size, size, z + base + th / 2 - 0.8));
   return p;
 }
 

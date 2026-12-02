@@ -36,7 +36,7 @@ export interface CityScene {
   accents: Accent[]; // kit accents, visible lights of the fixed pieces (street lamps, plaza, garlands, puddles), the sign's letters and bulbs, fixed lit windows, bar neons and bathed facades of lights(); the animatable windows, the flickering neon (lights().flicker) and the hotel's rooms are animated by city-anim
   fixedLights: FixedLight[]; // every light of the fixed pieces, hidden ones included; `accents` has only those `visibleLights` lets through
   hotel: HotelLights;
-  neon: { signs: Accent[]; promenade: Vec3[]; mastRing: Vec3[] }; // signs of the district, lights of the promenade and the three rings of the telecom mast; city-anim animates them
+  neon: { promenade: Vec3[]; mastRing: Vec3[] }; // lights of the promenade and the three rings of the telecom mast; city-anim animates them
   placed: PlacedPiece[];
   lights: CityLights;
   telecom: Vec3 | null; // tip of the telecom mast; null when its parcel is cut off (`opts.west`, the lab)
@@ -48,7 +48,7 @@ const parcelPlinth = (pc: Parcel): Solid => ({ kind: "poly", footprint: pc.poly,
 const emptyPiece = (): Piece => ({ solids: [], ground: [], accents: [], windows: [], slots: [], walls: [] });
 
 export function city(rng: Rng, districtRng: Rng, lightsRng: Rng, opts: { west: number } = { west: -Infinity }): CityScene {
-  const fixed: FixedLight[] = [], ground: Solid[] = [], solids: Solid[] = [], accents: Accent[] = [], signs: Accent[] = [], placed: PlacedPiece[] = [];
+  const fixed: FixedLight[] = [], ground: Solid[] = [], solids: Solid[] = [], accents: Accent[] = [], placed: PlacedPiece[] = [];
   const add = (piece: Piece): void => { solids.push(...piece.solids); ground.push(...piece.ground); accents.push(...piece.accents); };
   let telecomTip: Vec3 | null = null;
   for (const p of assign(rng, districtRng, opts.west)) {
@@ -67,8 +67,6 @@ export function city(rng: Rng, districtRng: Rng, lightsRng: Rng, opts: { west: n
     if (plinth) solids.push(p.parcel ? parcelPlinth(p.parcel) : prism(b.x, b.y, 0, b.w, b.d, PLINTH_H, "paving"));
     placed.push({ placed: { ...p, lot }, piece, solidOffset: solids.length });
     add(piece);
-    // the sign consumes the rng after the recipe, so the recipe draws do not depend on how many slots there are
-    if (p.neighborhood === "district" || p.neighborhood === "moderno") for (const s of piece.slots) if (s.kind === "sign") signs.push({ kind: "poly", pts: s.pts, color: districtRng.chance(0.5) ? "cyan" : "magenta", alpha: 1 });
   }
   for (const b of blocks()) if (isBare(b)) solids.push(prism(b.x, b.y, 0, b.w, b.d, PLINTH_H, "paving"));
   for (const pc of parcels(PLAN_BOUNDS)) if (isHotelLot(pc)) solids.push(parcelPlinth(pc)); // the hotel lot: plinth only
@@ -96,5 +94,5 @@ export function city(rng: Rng, districtRng: Rng, lightsRng: Rng, opts: { west: n
   lit.neons.forEach((n, i) => { if (i !== lit.flicker) accents.push(...n.accents); });
   accents.push(...lit.bathed);
   const tip = telecomTip;
-  return { ground, solids, accents, fixedLights: fixed, hotel: hotelLights, neon: { signs, promenade: promenadeLights, mastRing: tip ? [3, 6, 9].map((dz) => v3(tip.x, tip.y + 0.6, tip.z - dz)) : [] }, placed, lights: lit, telecom: telecomTip };
+  return { ground, solids, accents, fixedLights: fixed, hotel: hotelLights, neon: { promenade: promenadeLights, mastRing: tip ? [3, 6, 9].map((dz) => v3(tip.x, tip.y + 0.6, tip.z - dz)) : [] }, placed, lights: lit, telecom: telecomTip };
 }

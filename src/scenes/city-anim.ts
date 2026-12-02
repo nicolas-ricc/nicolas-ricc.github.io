@@ -9,9 +9,7 @@ import { chase } from "./neon";
  * The city animations, without Pixi and with their own state: the hotel rooms
  * (40 % lit at frame 0) toggle one at a time every 4..9 s, always within ±5 of
  * the initial lit count; papers fly out of a window of the hotel along its
- * facade (PAPER_DRIFT) and the district neons change: a
- * sign every 3..7 s changes color or goes off for a step, and two lights run
- * along the promenade. Also, windows of the buildings turn on and off, and a
+ * facade (PAPER_DRIFT) and two lights run along the promenade. Also, windows of the buildings turn on and off, and a
  * street neon on the quay flickers. Pauses are measured in wall time, not in
  * ticks; the paper that reaches the end is reborn at the window and continues
  * with the leftover time. Frame 0 = the initial rooms and everything
@@ -27,8 +25,7 @@ export const PAPER_FADE_FROM = 2 / 3; // fraction of PAPER_RANGE where it starts
 export const PAPER_LIFT = 0.15; // z it gains per unit traveled (the wind lifts it)
 export const PAPER_SIDE = 1.5; // maximum lateral deviation, perpendicular to the drift
 export const PAPER_SIDE_RAMP = 5; // in how many units the deviation fully comes in
-export const NEON_STEP_MS = 150; // how long a sign blackout lasts
-export const SIGN_GAP_MS: [number, number] = [3000, 7000];
+export const NEON_STEP_MS = 150; // how long a flicker of the street neon lasts
 export const PROMENADE_STEP_MS = 250;
 export const WINDOW_GAP_MS: [number, number] = [300, 900]; // between one window change and the next
 export const FLICKER_GAP_MS: [number, number] = [1000, 3000]; // between one flicker of the street neon and the next
@@ -44,7 +41,7 @@ const PERP = { x: -PAPER_DRIFT.y, y: PAPER_DRIFT.x }; // perpendicular to the dr
 
 /** `lit`: a hotel room toggled during the tick. */
 export interface CityAnimChanges { lit: boolean; papers: boolean; neon: boolean; windows: boolean }
-export interface CityAnim { lit(): Accent[]; papers(): Accent[]; neon(): Accent[]; windows(): Accent[]; tick(dtMs: number): CityAnimChanges; fired(): { lit: number; neon: number; papers: number; windows: number; flicker: number } }
+export interface CityAnim { lit(): Accent[]; papers(): Accent[]; neon(): Accent[]; windows(): Accent[]; tick(dtMs: number): CityAnimChanges; fired(): { lit: number; papers: number; windows: number; flicker: number } }
 
 const NONE: CityAnimChanges = { lit: false, papers: false, neon: false, windows: false };
 
@@ -76,14 +73,10 @@ export function createCityAnim(scene: Pick<CityScene, "hotel" | "neon" | "lights
     p.dist = (i / n) * PAPER_RANGE;
     return p;
   });
-  // neons: they come after the state of the papers so as not to reorder their draws
-  const signs = neon.signs.map((a) => ({ a, color: a.color, offUntil: -1 }));
-  const signRng = createRng(rng.int(0, SEED_MAX)); // own stream, for the same reason as blinkRng
-  let signTimer = signRng.int(SIGN_GAP_MS[0], SIGN_GAP_MS[1]);
   const paperRngs = papers.map(() => createRng(rng.int(0, SEED_MAX))); // one per paper, last: the recycling does not depend on the chunking
   let promenadeStep = 0, ringStep = 0, telecomStep = 0; // derived from clock, no rng
-  let blinks = 0, signEvents = 0, recycled = 0; // firings since construction, for fired()
-  // windows: after papers and signs so as not to reorder their draws
+  let blinks = 0, recycled = 0; // firings since construction, for fired()
+  // windows: after the papers so as not to reorder their draws
   const wins = scene.lights.windows.filter((x) => x.animable).map((x) => ({ w: x, on: x.on }));
   const target = wins.filter((x) => x.on).length, tol = Math.max(1, Math.round(0.05 * wins.length));
   const windowRng = createRng(rng.int(0, SEED_MAX)); // own stream, for the same reason as blinkRng
@@ -112,7 +105,6 @@ export function createCityAnim(scene: Pick<CityScene, "hotel" | "neon" | "lights
     lit: () => rooms.filter((r) => r.on).map((r) => ({ ...r.a })), // copies: the consumer cannot touch the scene
     papers: () => papers.map(paperAt),
     neon: () => {
-      const on = signs.filter((s) => s.offUntil <= clock).map((s) => ({ ...s.a, color: s.color }));
       const lit = promenadeStep === 0 ? null : chase(neon.promenade.length, promenadeStep, 2);
       const lights = neon.promenade.filter((_, k) => !lit || lit[k]).map((at): Accent => ({ kind: "dot", at, r: PROMENADE_R, color: "cyanMid" }));
       const dim = flickerUntil > clock; // halo and front (the first two); the puddle does not change
@@ -120,10 +112,10 @@ export function createCityAnim(scene: Pick<CityScene, "hotel" | "neon" | "lights
       const ringOn = ringStep === 0 ? neon.mastRing.map(() => true) : chase(neon.mastRing.length, ringStep, 1); // step 0 = frame 0: all on
       const ring = neon.mastRing.filter((_, k) => ringOn[k]).map((at): Accent => ({ kind: "dot", at, r: RING_R, color: "magentaMid" }));
       const tip: Accent[] = scene.telecom ? [{ kind: "dot", at: v3(scene.telecom.x, scene.telecom.y, scene.telecom.z), r: TELECOM_R + TELECOM_PULSE * (1 + Math.sin(clock / TELECOM_PERIOD)), color: "amber" }] : [];
-      return [...on, ...lights, ...st, ...ring, ...tip];
+      return [...lights, ...st, ...ring, ...tip];
     },
     windows: () => wins.filter((x) => x.on).map(({ w: lw }): Accent => ({ kind: "poly", pts: lw.window.pts, color: lw.color, alpha: WINDOW_ALPHA })),
-    fired: () => ({ lit: blinks, neon: signEvents, papers: recycled, windows: windowEvents, flicker: flickers }),
+    fired: () => ({ lit: blinks, papers: recycled, windows: windowEvents, flicker: flickers }),
     tick(dtMs) {
       if (opts.reducedMotion || !Number.isFinite(dtMs) || dtMs <= 0) return NONE; // NaN or Infinity would hang the while loops
       clock += dtMs;
@@ -151,16 +143,6 @@ export function createCityAnim(scene: Pick<CityScene, "hotel" | "neon" | "lights
         }
       });
 
-      for (const s of signs) if (s.offUntil >= 0 && clock >= s.offUntil) { s.offUntil = -1; c.neon = true; } // the tube comes back
-      signTimer -= dtMs;
-      while (signTimer <= 0 && signs.length > 0) { // a long tick can bring several events
-        const s = signs[signRng.int(0, signs.length - 1)]!;
-        if (signRng.chance(0.5)) s.color = s.color === "cyan" ? "magenta" : "cyan";
-        else if (s.offUntil < 0) s.offUntil = clock + NEON_STEP_MS;
-        signTimer += signRng.int(SIGN_GAP_MS[0], SIGN_GAP_MS[1]);
-        signEvents++;
-        c.neon = true; // a color change or a blackout is always visible (SIGN_GAP_MS ≥ 3000 > NEON_STEP_MS)
-      }
       const mStep = Math.floor(clock / PROMENADE_STEP_MS);
       if (mStep !== promenadeStep) { promenadeStep = mStep; c.neon = true; }
 

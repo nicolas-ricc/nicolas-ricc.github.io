@@ -4,13 +4,11 @@ import { shiftPlateZ } from "../iso/plate";
 import { bounds, visibleWalls, type Solid } from "../iso/solids";
 import type { Rng } from "../map/seed";
 import { PLINTH_H } from "../scenes/city-pieces";
-import type { Lot, Piece, Recipe, Slot, Style } from "./types";
+import type { Lot, Piece, Recipe, Style } from "./types";
 
 /** Height cap above `lot.z` for a common recipe and for a `landmark`. */
 export const RECIPE_MAX_H = 18;
 export const LANDMARK_MAX_H = 24;
-/** Height from which a tower carries a sign on its south face. */
-export const SIGN_MIN_H = 12;
 
 /** Height cap of a common recipe on this lot; a banded lot is capped by `maxH` alone. */
 export const recipeCap = (lot: Lot): number => (lot.band ? lot.maxH : Math.min(lot.maxH, RECIPE_MAX_H));
@@ -29,12 +27,6 @@ export function addBuilding(p: Piece, s: Solid, f: Facade): void {
     p.walls.push({ pts: w.pts, normal: w.normal, floorH: (w.pts[2]!.z - w.pts[0]!.z) / f.floors, building });
     for (const win of facadeWindows(w, f)) p.windows.push({ ...win, wall: w.normal, building });
   }
-}
-
-/** Slot of the neon sign on the south face, at mid height: 1.6 tall, 1 margin on each side, 0.4 in front of the wall. */
-export function southSign(x: number, southY: number, w: number, z0: number): Slot {
-  const y = southY + 0.4, z1 = z0 + 1.6;
-  return { pts: [v3(x + 1, y, z0), v3(x + w - 1, y, z0), v3(x + w - 1, y, z1), v3(x + 1, y, z1)], wall: v3(0, 1, 0), side: "s", kind: "sign", shop: 0 };
 }
 
 /** Copy of `s` marked as interpenetrating on purpose (see `Solid.interlocks`). */

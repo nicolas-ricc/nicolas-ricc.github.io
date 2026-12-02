@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARCH_SEGMENTS, bandTone, facadeAccents, facadeFaces, facadeWindows, isWall, SLAB_H, windowPatches, type Facade } from "./facade";
+import { ARCH_SEGMENTS, bandTone, facadeFaces, facadeWindows, isWall, SLAB_H, windowPatches, type Facade } from "./facade";
 import { v3 } from "./geometry";
 import { tessellate, tessellateAll, visibleWalls, type Face, type Solid } from "./solids";
 
@@ -78,19 +78,6 @@ describe("facade", () => {
     expect(faces.filter((x) => x.mat === "glass")).toHaveLength(3);
   });
 
-  it("the lit floor comes out as polygonal accents, one per visible window", () => {
-    const f: Facade = { floors: 3, cols: 2, litFloor: 1 };
-    const walls = visibleWalls(tower);
-    const acc = facadeAccents(walls, f, "amber");
-    expect(acc).toHaveLength(4);
-    for (const a of acc) {
-      expect(a.kind).toBe("poly");
-      if (a.kind === "poly") expect(a.pts.every((p) => p.z >= 2.5 && p.z <= 3.5)).toBe(true);
-      expect(a.color).toBe("amber");
-    }
-    expect(facadeAccents(walls, { floors: 3, cols: 2 }, "amber")).toEqual([]);
-  });
-
   it("gable ignores the facade; stepped roof applies it only to the box", () => {
     const gable = tessellateAll({ ...tower, roof: "gable" });
     expect(gable.every((x) => x.mat === "office" && x.toneOffset === 0)).toBe(true);
@@ -158,7 +145,6 @@ describe("arcade", () => {
     expect(faces.findIndex((x) => x.toneOffset === -2)).toBe(3);
     expect(faces.filter((x) => x.mat === "glass")).toHaveLength(3); // only floor 1
     expect(windowPatches(wall, f, 0)).toEqual([]);
-    expect(facadeAccents([wall], { ...f, litFloor: 0 }, "amber")).toEqual([]); // like the portico: floor 0 has no windows to light
   });
 
   it("no polygon leaves the wall or its floor", () => {
@@ -1239,11 +1225,6 @@ describe("rich facade (#209)", () => {
       const plain = tessellateAll(box(12, 4, 9, { floors: 3, cols: 4 }));
       const fancy = tessellateAll(box(12, 4, 9, rich));
       expect(fancy.filter((x) => x.mat === "office" && x.toneOffset === 0)).toEqual(plain.filter((x) => x.mat === "office" && x.toneOffset === 0));
-    });
-
-    it("the lit floor's accents do not change with the new options", () => {
-      const walls = tessellate(tower).filter(isWall).filter((x) => x.toneOffset === 0 && x.mat === "office");
-      expect(facadeAccents(walls, { ...rich, cols: 2, base: undefined, litFloor: 1 }, "amber")).toEqual(facadeAccents(walls, { floors: 3, cols: 2, litFloor: 1 }, "amber"));
     });
   });
 });

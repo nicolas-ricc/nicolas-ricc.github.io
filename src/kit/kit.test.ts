@@ -255,6 +255,7 @@ describe("kit: contract of every registered recipe", () => {
 
 describe("kit: recipes without poly build what they built before #476", () => {
   // the hashes were written from the code before #476; never regenerate them (`-u`): a mismatch is a regression of the no-poly path
+  // (one deliberate re-record: classic and podiumTower lost their south `sign` slot; with that slot filtered out the old code hashes the same)
   const POLY_AWARE = ["classic", "chamfer", "decoStepped", "podiumTower", "courtyardO", "courtyardU", "patioResidential", "rowHouses"];
   it("the eight poly-aware recipes match their snapshot", () => {
     const hashes = Object.fromEntries(POLY_AWARE.map((name) => {
@@ -285,22 +286,15 @@ describe("kit: modern family", () => {
     expect(o.landmarkTop).toBeDefined();
   });
 
-  it("glass and classic publish windows, walls, landmarkTop and a south sign only with h ≥ 12", () => {
+  it("glass and classic publish windows, walls and landmarkTop, and no slot (no lit strip across a floor)", () => {
     const lot = LOTS[0]!;
     for (const name of ["glassTower", "classic"]) for (const seed of SEEDS) {
       const p = recipe(name)(lot, createRng(seed), STYLES.district);
       expect(p.windows.length).toBeGreaterThan(0);
       expect(p.walls.length).toBeGreaterThan(0);
       expect(p.landmarkTop).toBeDefined();
-      expect(p.slots.length).toBeLessThanOrEqual(1);
-      for (const s of p.slots) {
-        expect(s).toMatchObject({ kind: "sign", side: "s", shop: 0, wall: { x: 0, y: 1, z: 0 } });
-        expect(s.pts).toHaveLength(4);
-        expect(new Set(s.pts.map((q) => q.y)).size).toBe(1);
-      }
+      expect(p.slots).toEqual([]);
     }
-    // with a low cap there is no sign: the body doesn't reach 12
-    expect(recipe("classic")({ ...lot, maxH: 15 }, createRng(1), STYLES.district).slots).toEqual([]);
   });
 
   it("classic: the clock is an amberBleed octagon with alpha 0.9 and radius 1.2, 0.02 in front of the body's south face", () => {

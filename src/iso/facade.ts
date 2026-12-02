@@ -1,5 +1,4 @@
-import type { AccentColor, Material } from "../map/palette-iso";
-import type { Accent } from "./accent";
+import type { Material } from "../map/palette-iso";
 import { v3, type Vec3 } from "./geometry";
 import type { Face } from "./solids";
 
@@ -26,7 +25,7 @@ import type { Face } from "./solids";
  * (if `r` fits: less than half the wall's length and height).
  */
 export interface Facade {
-  floors: number; cols: number; litFloor?: number; base?: "glass" | "portico" | "arcade"; window?: { w: number; h: number }; bands?: false;
+  floors: number; cols: number; base?: "glass" | "portico" | "arcade"; window?: { w: number; h: number }; bands?: false;
   grid?: { cols: number; rows: number; mat?: Material };
   head?: "flat" | "segmental"; headMat?: Material;
   sill?: Material;
@@ -195,10 +194,4 @@ export function facadeFaces(wall: Face, f: Facade): Face[] {
     }
   }
   return out;
-}
-
-/** The lit floor's windows, as light polygons on the given walls (use the visible ones). */
-export function facadeAccents(walls: Face[], f: Facade, color: AccentColor): Accent[] {
-  if (f.litFloor === undefined) return [];
-  return walls.flatMap((wall) => windowPatches(wall, f, f.litFloor!).map((pts): Accent => ({ kind: "poly", pts, color })));
 }

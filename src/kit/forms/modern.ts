@@ -5,7 +5,7 @@ import { GABLE_RATIO } from "../../iso/solids";
 import type { Rng } from "../../map/seed";
 import { PLINTH_H, prism, tiles } from "../../scenes/city-pieces";
 import { towerCrane } from "../../scenes/pieces";
-import { LANDMARK_MAX_H, SIGN_MIN_H, addBuilding, banded, emptyPiece, interlock, southSign } from "../piece";
+import { LANDMARK_MAX_H, addBuilding, banded, emptyPiece, interlock } from "../piece";
 import { beacon, clock, container, fence, helipad, sign, table } from "../props";
 import { gableRoof, greenRoof, offsetFootprint } from "../roofs";
 import { clipBody, insetPoly, insidePoly, polyCentroid, polyFootprint } from "../polygon";
@@ -55,7 +55,6 @@ export function glassTower(lot: Lot, rng: Rng, style: Style): Piece {
   if (rng.chance(0.5)) { const hp = helipad(v3(cx, cy, z)); p.solids.push(...hp.solids); p.accents.push(...hp.accents); }
   else p.solids.push(...greenRoof({ x: bx + ins, y: by + ins, w: bw - 2 * ins, d: bd - 2 * ins, z }, rng));
   if (h >= 18) p.accents.push(...beacon(v3(bx + bw - ins, by + ins, z + 0.5)).accents);
-  if (h >= SIGN_MIN_H) p.slots.push(southSign(bx, by + bd, bw, lot.z + h / 2 - 0.8));
   p.landmarkTop = v3(cx, cy, z);
   return p;
 }
@@ -82,12 +81,11 @@ export function classic(lot: Lot, rng: Rng, style: Style): Piece {
   else p.solids.push(prism(bx + 2, by + 2, top + 1, bw - 4, bd - 4, 2, "stone"), prism(bx + 5, by + 4, top + 3, bw - 10, bd - 8, 1.5, "stone")); // stepped crown
   const cz = top - fh / 2, cx = bx + bw / 2; // clock on the south face, top floor
   p.accents.push(clock(cx, by + bd, cz));
-  if (h >= SIGN_MIN_H) p.slots.push(southSign(bx, by + bd, bw, lot.z + h / 2 - 0.8));
   p.landmarkTop = v3(cx, by + bd / 2, top + 1);
   return p;
 }
 
-/** `classic` on a parcel polygon: the body is clipped to the chamfered lot footprint; pilasters, crown, clock and sign stay only where they still fit. */
+/** `classic` on a parcel polygon: the body is clipped to the chamfered lot footprint; pilasters, crown and clock stay only where they still fit. */
 function classicOnPoly(lot: Lot, rng: Rng, style: Style, g: { bx: number; by: number; bw: number; bd: number; h: number; fh: number; facade: Facade; cols: number }): Piece {
   const p = emptyPiece(), { bx, by, bw, bd, h, fh, facade, cols } = g, fpLot = polyFootprint(lot, 0, 2, "oblique");
   const fp = clipBody({ x: bx, y: by, w: bw, d: bd }, fpLot);
@@ -109,10 +107,7 @@ function classicOnPoly(lot: Lot, rng: Rng, style: Style, g: { bx: number; by: nu
   if (t1) p.solids.push({ kind: "poly", footprint: t1, z: top + 1, h: 2, mat: "stone" });
   if (t1 && t2) p.solids.push({ kind: "poly", footprint: t2, z: top + 3, h: 1.5, mat: "stone" });
   const south = fp.some((a, i) => { const b = fp[(i + 1) % fp.length]!; return Math.abs(a.y - (by + bd)) < 1e-6 && Math.abs(b.y - (by + bd)) < 1e-6 && Math.abs(a.x - b.x) >= bw - 1e-6; });
-  if (south) {
-    p.accents.push(clock(bx + bw / 2, by + bd, top - fh / 2));
-    if (h >= SIGN_MIN_H) p.slots.push(southSign(bx, by + bd, bw, lot.z + h / 2 - 0.8));
-  }
+  if (south) p.accents.push(clock(bx + bw / 2, by + bd, top - fh / 2));
   const c = polyCentroid(fp);
   p.landmarkTop = v3(c.x, c.y, top + 1);
   return p;
