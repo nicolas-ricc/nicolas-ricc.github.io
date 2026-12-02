@@ -14,8 +14,7 @@ una sola escena de mundo coherente. Se sigue trabajando en el laboratorio; la
 reintegración al sitio (hover, cámara, panel) queda para una spec aparte.
 
 Historia que cuenta el mundo, de izquierda a derecha: en el astillero se
-fabrican barcos (Portfolio), al sur está la ciudad de oficinas tragada por la
-selva (Resume), y al este el mar abierto con el faro en la punta y los barcos
+fabrican barcos (Portfolio), al sur está la ciudad de oficinas (Resume), y al este el mar abierto con el faro en la punta y los barcos
 recién botados alejándose (Blog).
 
 ### Piso de calidad (medido sobre el astillero, seed 7)
@@ -45,7 +44,7 @@ Criterios de éxito:
 | Tema | Decisión |
 |---|---|
 | Fachadas | Procedurales, como caras extra emitidas por el motor (enfoque A). Descartadas texturas en `Mesh` (rompe motor puro y guard de colores) y ventanas solo como acentos (cajas lisas, bajo el piso) |
-| Resume | Ciudad de oficinas en grilla, tragada por la selva, con la torre del piso encendido como landmark. Su borde este es costa: malecón y una manzana derrumbada |
+| Resume | Ciudad de oficinas en grilla, con la torre del piso encendido como landmark. Su borde este es costa: malecón y una manzana derrumbada |
 | Blog | Casi todo agua. La única tierra es la punta que sale del muelle de alistamiento del astillero y termina en el faro. Barcos hechos con las mismas piezas del astillero se alejan hacia el este. Sin descampado, sin autopista, sin carteles caídos |
 | Materiales | Set exclusivo por zona. Compartidos a propósito: `leaf`, `leafDark`, `rock`, `water` (naturaleza) y `hull`, `steel`, `rust` en vehículos y barcos |
 | Sombras | Tope `SHADOW_MAX_H = 18`: nada proyecta como si midiera más de 18. Evita que una torre de 30 tape tres manzanas |

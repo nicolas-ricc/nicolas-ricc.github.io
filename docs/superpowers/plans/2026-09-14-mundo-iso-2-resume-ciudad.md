@@ -676,7 +676,7 @@ import { BLOCK_D, BLOCK_W, PLAZA, SIDEWALK, TOWER, blocks, type Block, type Rect
 import { jungle } from "./flora";
 
 /**
- * Resume: ciudad de oficinas en grilla, tragada por la selva, partida por el
+ * Resume: ciudad de oficinas en grilla, partida por el
  * estuario. El terreno (terrain.ts) es el asfalto; acá van los zócalos de cada
  * manzana, los edificios con fachada, la plaza con la torre del piso encendido,
  * y después (segunda tanda) avenida, puente, malecón, derrumbe, autos y selva.

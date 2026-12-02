@@ -133,8 +133,7 @@ Cada zona: polígono en coordenadas del lienzo, posición del landmark, cartel
 con el nombre en fuente bitmap. **Los tres polígonos cubren el lienzo entero**
 (sin huecos: Portfolio y Resume iguales a la izquierda, Blog una franja más angosta a la derecha del río) y cada uno tiene terreno
 propio con carácter propio: Portfolio es un astillero leído como foto satelital
-(ver abajo), Resume es la ciudad de oficinas en cuadrícula tragada por la
-selva, Blog es la costa (descampado, autopista rota que muere en el mar, faro).
+(ver abajo), Resume es la ciudad de oficinas en cuadrícula, Blog es la costa (descampado, autopista rota que muere en el mar, faro).
 Cada zona es un `Container` propio que agrupa su terreno recortado al polígono,
 su landmark, su glow y su cartel, para poder aplicarle `tint` por separado.
 Al pasar el mouse por un tercio, ese tercio entero se enciende al 100% y los

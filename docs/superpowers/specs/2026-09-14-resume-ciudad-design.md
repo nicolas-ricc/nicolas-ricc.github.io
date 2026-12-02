@@ -9,7 +9,7 @@
 ## 1. Objetivo
 
 Bajar a detalle el §5 de la spec del mundo: una ciudad de oficinas en grilla,
-tragada por la selva, con una torre de 30 con un solo piso encendido como
+con una torre de 30 con un solo piso encendido como
 landmark, cortada por el estuario que la parte 1 dejó en el medio de la zona.
 Comparte terreno, seed por zona, `Animator` y runtime con el astillero, y
 cumple el piso de calidad de la spec del mundo (≥ 250 sólidos elevados, ≥ 8
