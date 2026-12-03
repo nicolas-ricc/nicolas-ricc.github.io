@@ -3,8 +3,11 @@
 Also read `README.md` (architecture, scripts) and `.factory/config.toml`
 (test, typecheck and dev server commands). The site is served at the root `/`
 (`base: "/"` in `vite.config.ts`); the lab pages, at `/lab/<page>.html`.
-The domain vocabulary is in `CONTEXT.md` and the architecture decisions are
-in `docs/adr/`.
+The common vocabulary, shared by the three zones, is in `CONTEXT.md`; each
+zone has its own glossary in `docs/context/` (`portfolio.md`, `resume.md`,
+`blog.md`). Read `CONTEXT.md` plus only the file of the zone the task touches,
+and open another zone's file only when the task crosses into it. The
+architecture decisions are in `docs/adr/`.
 
 ## PixiJS DevTools in agent-browser
 
