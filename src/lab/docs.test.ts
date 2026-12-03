@@ -18,6 +18,17 @@ import { EXHIBITS } from "./exhibits";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const readme = readFileSync(`${ROOT}README.md`, "utf8");
+/** A zone glossary of #504 (`docs/context/<zone>.md`); an absent file reads as "". */
+const zoneGlossary = (zone: "portfolio" | "resume" | "blog"): string => (existsSync(`${ROOT}docs/context/${zone}.md`) ? readFileSync(`${ROOT}docs/context/${zone}.md`, "utf8") : "");
+/** The text of the `### name` entry in a glossary file; "" when absent. */
+const entryIn = (text: string, name: string) => { const at = text.indexOf(`### ${name}\n`), rest = text.slice(at + name.length + 5); return at < 0 ? "" : rest.slice(0, Math.max(0, rest.search(/^### /m)) || rest.length); };
+/** The five entries the old Sign was split into (#504), concatenated: for the checks that held over the whole old Sign. */
+const signEntries = (): string => {
+  return [entryIn(readFileSync(`${ROOT}CONTEXT.md`, "utf8"), "Sign"), entryIn(zoneGlossary("resume"), "Hotel sign"), entryIn(zoneGlossary("portfolio"), "Tinker sign"),
+    entryIn(zoneGlossary("blog"), "Writing platform"), entryIn(zoneGlossary("blog"), "Writing site")].join("\n");
+};
+/** The common glossary and the three zone glossaries, concatenated: for the checks that hold over the whole vocabulary. */
+const allGlossaries = (): string => [readFileSync(`${ROOT}CONTEXT.md`, "utf8"), zoneGlossary("portfolio"), zoneGlossary("resume"), zoneGlossary("blog")].join("\n");
 const blogLab = readFileSync(`${ROOT}src/lab/blog.ts`, "utf8");
 
 describe("fleet documentation (#65, #83)", () => {
@@ -406,9 +417,10 @@ describe("seam at 90 documentation (#56)", () => {
       expect(ids.has(id), id).toBe(true);
     }
   });
-  it("CONTEXT.md defines the rail lands and anchors the zone entry on STATION_LAND", () => {
-    expect(glossary).toMatch(/^### Rail lands$/m);
-    const rail = glossary.slice(glossary.search(/^### Rail lands$/m)).split(/\n(?=### )/)[0];
+  it("docs/context/resume.md defines the rail lands and CONTEXT.md anchors the zone entry on STATION_LAND", () => {
+    const resume = zoneGlossary("resume");
+    expect(resume).toMatch(/^### Rail lands$/m);
+    const rail = resume.slice(resume.search(/^### Rail lands$/m)).split(/\n(?=### )/)[0];
     expect(rail).toContain("src/city/rail-lands.ts");
     expect(rail).toContain("src/scenes/station.ts");
     const zone = glossary.slice(glossary.search(/^### Zone$/m)).split(/\n(?=### )/)[0];
@@ -899,10 +911,10 @@ describe("#app decides Writing's site (#428)", () => {
     expect(e).toContain("`COVER_FOCUS_U`");
     expect(e).toContain("0.39");
   });
-  it("CONTEXT.md Sign tells writingSite, WRITING_SITE_MARGIN and #app, and the site is no longer pinned", () => {
-    const e = entry("Sign");
+  it("docs/context/blog.md Writing site tells writingSite, WRITING_SITE_MARGIN and #app, and the site is no longer pinned", () => {
+    const e = entryIn(zoneGlossary("blog"), "Writing site");
     for (const s of ["`writingSite`", "`WRITING_SITE_MARGIN`", "`#app`"]) expect(e, s).toContain(s);
-    expect(e).not.toContain("pinned to `wide`");
+    expect(signEntries()).not.toContain("pinned to `wide`");
   });
   it("README's runtime paragraph tells writingSite and #app", () => {
     const runtime = (readme.split(/\n\s*\n/).find((p) => p.includes("coverView(host)")) ?? "").replace(/\s+/g, " ");
@@ -927,7 +939,6 @@ describe("#423 closing (#429)", () => {
     ...["390x750", "430x932", "820x1180", "1024x768", "1366x1024", "1600x900", "1920x955"].map((s) => `mapa-${s}.png`),
     "blog-1920x955.png", "blog-390x750.png", "boca-lab-1600x900.png", "rotacion-900x1440.png", "rotacion-1440x900.png",
   ];
-  const glossary = read(`${ROOT}CONTEXT.md`);
   const adr4 = read(`${ROOT}docs/adr/0004-writing-site-follows-the-host.md`);
   const adr3 = read(`${ROOT}docs/adr/0003-signs-are-the-navigation.md`);
   const spec = read(`${SPECS}2026-11-18-composicion-responsive-design.md`);
@@ -995,7 +1006,7 @@ describe("#423 closing (#429)", () => {
     for (const n of [46_146, 1_753]) expect(dev, String(n)).toContain(count(n));
   });
   it("README and CONTEXT.md name no old identifier, no 0.35 focus and no headland capping the shipyard", () => {
-    for (const [name, txt] of [["README.md", readme], ["CONTEXT.md", glossary]] as const) {
+    for (const [name, txt] of [["README.md", readme], ["CONTEXT.md and docs/context/", allGlossaries()]] as const) {
       for (const re of [/\bPLATFORM_SITE\b/, /\bBLOG_SIGN\b/, /(?<![A-Za-z_])SIGNS\b/, /caps the shipyard/]) expect(txt, `${name} ${re}`).not.toMatch(re);
       // the veil's ACCENT_DIM is 0.35 too: it is the only 0.35 allowed
       expect(txt.replace("`ACCENT_DIM` (0.35)", ""), name).not.toMatch(/0[.,]35/);
@@ -1026,8 +1037,8 @@ describe("WRITING in Chainsaw Carnage (#442)", () => {
   it("CONTEXT.md names WRITING in Chainsaw Carnage and its word file, neither LostWages nor Black Chancery", () => {
     const glossary = existsSync(`${ROOT}CONTEXT.md`) ? readFileSync(`${ROOT}CONTEXT.md`, "utf8") : "";
     for (const s of ["`WRITING`", "Chainsaw Carnage", "`src/kit/chainsaw-writing.ts`"]) expect(glossary, s).toContain(s);
-    expect(glossary).not.toMatch(/LostWages/);
-    expect(glossary).not.toMatch(/Chancery/);
+    expect(allGlossaries()).not.toMatch(/LostWages/);
+    expect(allGlossaries()).not.toMatch(/Chancery/);
   });
 });
 
@@ -1209,18 +1220,19 @@ describe("WRITING on a plank raft (#451)", () => {
     for (const s of ["#451", "balsa de tablones", "`WRITING`"]) expect(sec, s).toContain(s);
     expect(sec).not.toMatch(/excepci|WRELENG|WREFHNG/);
   });
-  it("CONTEXT.md Sign tells the raft, its motion, the paint and level 3 with --tick, and no LostWages", () => {
-    const entryOf = (name: string) => { const at = glossary.indexOf(`### ${name}\n`), rest = glossary.slice(at + name.length + 5); return at < 0 ? "" : rest.slice(0, Math.max(0, rest.search(/^### /m)) || rest.length); };
-    const sign = entryOf("Sign");
-    for (const s of ["`platformAnimator`", "`HEAVE`", "`reducedMotion`", "no row", "`timber`", "`navy`", "decal", "`groundDiagonal`", "`platform.solid`", "`WRITING_CAP` (17.25)",
-      "`PITCH`", "`ROLL`", "`ANGLE_STEP`", "`poseAt`", "`CYCLE_POSES`", "one pose", "`raftAt`", "`--tick`", "`?tick=`"]) expect(sign, s).toContain(s);
-    for (const re of [/PAINT_LIFT/, /officeDark/, /roofDiagonal/, /platform\.lights/]) expect(sign, String(re)).not.toMatch(re);
+  // #504: the old Sign is split; the raft and its motion are in Writing platform (docs/context/blog.md), the gate in the common Sign
+  it("Writing platform tells the raft, its motion and the paint, Sign level 3 with --tick, and no LostWages", () => {
+    const platform = entryIn(zoneGlossary("blog"), "Writing platform"), sign = entryIn(glossary, "Sign");
+    for (const s of ["`platformAnimator`", "`HEAVE`", "`reducedMotion`", "`timber`", "`navy`", "decal", "`groundDiagonal`", "`platform.solid`", "`WRITING_CAP` (17.25)",
+      "`PITCH`", "`ROLL`", "`ANGLE_STEP`", "`poseAt`", "`CYCLE_POSES`", "one pose", "`raftAt`", "`?tick=`"]) expect(platform, s).toContain(s);
+    for (const s of ["no row", "`--tick`"]) expect(sign, s).toContain(s);
+    for (const re of [/PAINT_LIFT/, /officeDark/, /roofDiagonal/, /platform\.lights/]) expect(signEntries(), String(re)).not.toMatch(re);
     expect(glossary).toContain("Chainsaw Carnage");
-    expect(glossary).not.toMatch(/LostWages/);
+    expect(allGlossaries()).not.toMatch(/LostWages/);
   });
-  it("CONTEXT.md has ### Raft and ### Decal; Lettering and Legibility tell the ground plane, the symmetric halo and --tick", () => {
-    const entryOf = (name: string) => { const at = glossary.indexOf(`### ${name}\n`), rest = glossary.slice(at + name.length + 5); return at < 0 ? "" : rest.slice(0, Math.max(0, rest.search(/^### /m)) || rest.length); };
-    const raft = entryOf("Raft"), decal = entryOf("Decal"), lettering = entryOf("Lettering"), legibility = entryOf("Legibility");
+  it("docs/context/blog.md has ### Raft and ### Decal; Lettering and Legibility tell the ground plane, the symmetric halo and --tick", () => {
+    const blog = zoneGlossary("blog");
+    const raft = entryIn(blog, "Raft"), decal = entryIn(blog, "Decal"), lettering = entryIn(glossary, "Lettering"), legibility = entryIn(glossary, "Legibility");
     for (const s of ["(Balsa.)", "`raftAt`", "`RAFT`", "`PLATFORM_DECK`", "`buildRaft`", "`raftEnvelope`", "Code:"]) expect(raft, s).toContain(s);
     for (const s of ["(Calcomanía.)", "bloom", "`staticContrast`", "Code:"]) expect(decal, s).toContain(s);
     expect(lettering).toContain("`groundDiagonal`");
