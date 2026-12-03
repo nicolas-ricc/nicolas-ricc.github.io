@@ -21,6 +21,12 @@ const readme = readFileSync(`${ROOT}README.md`, "utf8");
 /** A zone glossary of #504 (`docs/context/<zone>.md`); an absent file reads as "". */
 const zoneGlossary = (zone: "portfolio" | "resume" | "blog"): string => (existsSync(`${ROOT}docs/context/${zone}.md`) ? readFileSync(`${ROOT}docs/context/${zone}.md`, "utf8") : "");
 /** The common glossary and the three zone glossaries, concatenated: for the checks that hold over the whole vocabulary. */
+/** The five entries the old Sign was split into (#504), concatenated: for the checks that held over the whole old Sign. */
+const signEntries = (): string => {
+  const entry = (text: string, name: string) => { const at = text.indexOf(`### ${name}\n`), rest = text.slice(at + name.length + 5); return at < 0 ? "" : rest.slice(0, Math.max(0, rest.search(/^### /m)) || rest.length); };
+  return [entry(readFileSync(`${ROOT}CONTEXT.md`, "utf8"), "Sign"), entry(zoneGlossary("resume"), "Hotel sign"), entry(zoneGlossary("portfolio"), "Tinker sign"),
+    entry(zoneGlossary("blog"), "Writing platform"), entry(zoneGlossary("blog"), "Writing site")].join("\n");
+};
 const allGlossaries = (): string => [readFileSync(`${ROOT}CONTEXT.md`, "utf8"), zoneGlossary("portfolio"), zoneGlossary("resume"), zoneGlossary("blog")].join("\n");
 const blogLab = readFileSync(`${ROOT}src/lab/blog.ts`, "utf8");
 
@@ -908,7 +914,7 @@ describe("#app decides Writing's site (#428)", () => {
     const blog = zoneGlossary("blog"), at = blog.indexOf("### Writing site\n"), rest = blog.slice(at + "### Writing site\n".length);
     const e = at < 0 ? "" : rest.slice(0, rest.search(/^### /m) < 0 ? rest.length : rest.search(/^### /m));
     for (const s of ["`writingSite`", "`WRITING_SITE_MARGIN`", "`#app`"]) expect(e, s).toContain(s);
-    expect(e).not.toContain("pinned to `wide`");
+    expect(signEntries()).not.toContain("pinned to `wide`");
   });
   it("README's runtime paragraph tells writingSite and #app", () => {
     const runtime = (readme.split(/\n\s*\n/).find((p) => p.includes("coverView(host)")) ?? "").replace(/\s+/g, " ");
@@ -1221,7 +1227,7 @@ describe("WRITING on a plank raft (#451)", () => {
     for (const s of ["`platformAnimator`", "`HEAVE`", "`reducedMotion`", "`timber`", "`navy`", "decal", "`groundDiagonal`", "`platform.solid`", "`WRITING_CAP` (17.25)",
       "`PITCH`", "`ROLL`", "`ANGLE_STEP`", "`poseAt`", "`CYCLE_POSES`", "one pose", "`raftAt`", "`?tick=`"]) expect(platform, s).toContain(s);
     for (const s of ["no row", "`--tick`"]) expect(sign, s).toContain(s);
-    for (const re of [/PAINT_LIFT/, /officeDark/, /roofDiagonal/, /platform\.lights/]) expect(platform + sign, String(re)).not.toMatch(re);
+    for (const re of [/PAINT_LIFT/, /officeDark/, /roofDiagonal/, /platform\.lights/]) expect(signEntries(), String(re)).not.toMatch(re);
     expect(glossary).toContain("Chainsaw Carnage");
     expect(allGlossaries()).not.toMatch(/LostWages/);
   });
