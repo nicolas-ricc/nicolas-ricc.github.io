@@ -1,0 +1,291 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anillos de la Plaza Mayor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a planning sheet. Iso plan on top, ring table beside it, decisions below. Single dark look: it is the night map. */
+:root {
+  color-scheme: dark;
+  --bg: #10151f; --panel: #161d2a; --line: #26324a; --fg: #dfe5f0; --muted: #8592aa; --accent: #f2b544;
+  --torre: #5fc4e8; --transicion: #e3a14a; --clasico: #c9b79a; --casas: #c4674e; --fijo: #8f86b8; --costero: #6c9a7a; --hotel: #f3efe6; --plaza: #2b3550;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif; --body: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+header h1 { font-family: var(--display); font-stretch: 112%; font-weight: 800; font-size: clamp(28px, 4vw, 44px); line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+header p { margin: 10px 0 0; color: var(--muted); max-width: 70ch; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+@media (max-width: 980px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.plan { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; min-width: 0; }
+.plan-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.seg button { font: 500 13px var(--body); color: var(--muted); background: transparent; border: 0; padding: 6px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #1a1405; }
+.seg button:focus-visible, input:focus-visible, label:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.checks { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.checks label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+svg#map { display: block; width: 100%; height: auto; background: var(--bg); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+aside { display: grid; gap: 16px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; }
+.card h2 { font-family: var(--display); font-stretch: 105%; font-size: 17px; margin: 0 0 4px; }
+.card p.note { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+th, td { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 500; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+td input { width: 3.4em; font: 13px var(--mono); background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 3px; padding: 3px 4px; text-align: right; }
+td.bar { padding-top: 0; }
+.stack { display: flex; height: 6px; border-radius: 2px; overflow: hidden; background: var(--line); }
+.stack i { display: block; height: 100%; }
+.sum-bad { color: var(--casas); }
+.export { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+.export button { font: 600 13px var(--body); background: var(--accent); color: #1a1405; border: 0; border-radius: 4px; padding: 7px 12px; cursor: pointer; }
+.export span { font-size: 12.5px; color: var(--muted); }
+#cfg { width: 100%; box-sizing: border-box; margin-top: 8px; font: 11.5px var(--mono); background: var(--bg); color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 6px; resize: vertical; }
+.counts { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+section.decisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+section.decisions h3 { font-family: var(--display); font-stretch: 105%; margin: 0 0 6px; font-size: 16px; }
+section.decisions p, section.decisions li { color: var(--fg); font-size: 14px; }
+section.decisions ul { margin: 6px 0 0; padding-left: 18px; }
+.tag { font: 500 11px var(--mono); padding: 2px 6px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); }
+.tag.open { color: var(--accent); border-color: var(--accent); }
+code { font-family: var(--mono); font-size: 0.9em; color: #b9c6dd; }
+@media (prefers-reduced-motion: no-preference) { svg#map polygon { transition: fill .25s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Resume · orilla oeste · blueprint para refinar</div>
+    <h1>Anillos alrededor de la Plaza Mayor</h1>
+    <p>Hoy la altura cambia por franjas: el barrio sale de bandas en <code>y</code> (fila 320–348 transición, 348–378 clásico) y al sur del corte costero (<code>y 378</code>) el barrio costero de <code>tech</code> pone casas de ~5 u. Las torres de vidrio están lejos de la plaza (d ≥ 150). La propuesta invierte eso: torres cerca de la plaza y la altura baja hacia afuera en anillos, cada anillo como mezcla por proporción. El plano usa las parcelas y alturas reales del seed 7.</p>
+  </header>
+
+  <div class="grid">
+    <div class="plan">
+      <div class="plan-bar">
+        <div class="seg" role="group" aria-label="Vista">
+          <button id="v-now" aria-pressed="false">Actual</button>
+          <button id="v-new" aria-pressed="true">Propuesto</button>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="c-rings" checked> anillos</label>
+          <label><input type="checkbox" id="c-smooth" checked> bordes suaves</label>
+          <label><input type="checkbox" id="c-west" checked> incluir oeste del bulevar</label>
+        </div>
+      </div>
+      <svg id="map" role="img" aria-label="Plano isométrico de la orilla oeste con las alturas por parcela"></svg>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h2>Anillos y proporciones</h2>
+        <p class="note">Distancia del centro de la parcela al borde de la Plaza Mayor (rectángulo 132..186 × 206..320), no al centro: así los anillos siguen la forma alargada de la plaza. Los pesos son porcentajes; cada parcela sortea su tipo con un hash propio.</p>
+        <table id="rings"></table>
+        <div class="export"><button id="copy" type="button">Copiar configuración</button><span id="copied" role="status"></span></div>
+        <textarea id="cfg" readonly rows="3" aria-label="Configuración para pegar en el chat"></textarea>
+      </div>
+      <div class="card">
+        <h2>Resultado en el núcleo</h2>
+        <p class="note">Parcelas por anillo en la vista propuesta (sin las fijas). Lo que no cambia queda fuera de la cuenta.</p>
+        <table id="stats"></table>
+      </div>
+    </aside>
+  </div>
+
+  <section class="decisions">
+    <div class="card">
+      <h3>Lo que queda igual <span class="tag">fijo</span></h3>
+      <ul>
+        <li>Los frentes de la plaza: hotel (cartel RESUME; en la vista propuesta ya con los tres pisos menos del punto 2), los dos bares del norte, el <code>chamfer</code> de (115, 184), el <code>mansard</code> de (115, 216), el <code>balconyBlock</code> de (115, 338), el teatro y el palacio cívico.</li>
+        <li>Las piezas singulares: biblioteca, obra en construcción, tanque de agua, torre de telecomunicaciones.</li>
+        <li>Los hitos del barrio costero (arena, auditorio y los bloques de tech de más de 9 u).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Tipos y alturas <span class="tag">BARRIO_HEIGHTS</span></h3>
+      <ul>
+        <li><b>Torre de vidrio</b> = <code>moderno</code> 40–50 (<code>glassTower</code>, <code>podiumTower</code>, <code>twinTowers</code>).</li>
+        <li><b>Transición</b> 24–34, <b>Clásico</b> 14–22, <b>Casas bajas</b> = <code>bajo</code> 6–8 o las casas de tech.</li>
+        <li>Los topes que ya existen siguen mandando: el del tren al norte (<code>trainCap</code>) y el que impide tapar el cartel del hotel (<code>maxHeightFor</code>).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Decidido 2026-12-03 <span class="tag">cerrado</span></h3>
+      <ul>
+        <li><b>Anillos:</b> los de la tabla (valores del usuario). El anillo 1 es una corona clásica; las torres viven en el anillo 2.</li>
+        <li><b>Regla de vecinos:</b> se quita. Mandan solo los anillos y sus proporciones.</li>
+        <li><b>Al sur del corte:</b> los anillos lo cruzan, sin límite. Se borra la frontera de zonificación de <code>y 378</code>.</li>
+        <li><b>El oeste y la franja de paneo:</b> siguen los mismos anillos.</li>
+        <li><b>Torres fuera de <code>towerZone</code>:</b> esa regla se reemplaza por los anillos.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+const DATA={"parcels":[{"p":[[-23,174],[-23,195],[-47,195],[-47,174]],"c":[-35,184.5],"e":168.4,"k":"moderno","h":27.2,"r":"podiumTower","s":"c","st":0,"f":0},{"p":[[0,195],[-17,195],[-17,186],[0,186]],"c":[-8.5,190.5],"e":141.4,"k":"moderno","h":0,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[-17,186],[-17,180],[-15,174],[-15,174],[-3,177],[0,180],[0,186]],"c":[-9.6,179.6],"e":144.0,"k":"moderno","h":0,"r":"twinTowers","s":"c","st":0,"f":0},{"p":[[37,188],[37,195],[20,195],[20,184]],"c":[28.5,190.6],"e":104.6,"k":"transicion","h":33.7,"r":"courtyardO","s":"c","st":0,"f":0},{"p":[[67,174],[67,187],[43,180],[43,174]],"c":[55,178.6],"e":81.7,"k":"transicion","h":25.8,"r":"balconyBlock","s":"c","st":0,"f":0},{"p":[[97,174],[97,195],[73,188],[73,174]],"c":[85,182.8],"e":52.4,"k":"transicion","h":27.2,"r":"decoStepped","s":"c","st":0,"f":0},{"p":[[127,174],[127,195],[103,195],[103,174]],"c":[115,184.5],"e":27.4,"k":"transicion","h":27.2,"r":"chamfer","s":"c","st":0,"f":1},{"p":[[157,174],[157,195],[133,195],[133,174]],"c":[145,184.5],"e":21.5,"k":"fijo","h":10.4,"r":"courtyardO","s":"c","st":0,"f":1},{"p":[[184,174],[184,195],[163,195],[163,174]],"c":[173.5,184.5],"e":21.5,"k":"fijo","h":9.3,"r":"patioResidential","s":"c","st":0,"f":1},{"p":[[-47,201],[-23,201],[-23,222],[-47,222]],"c":[-35,211.5],"e":167.0,"k":"moderno","h":46.2,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[-17,201],[0,201],[0,222],[-17,222]],"c":[-8.5,211.5],"e":140.5,"k":"moderno","h":46.2,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[20,201],[37,201],[37,222],[20,222]],"c":[28.5,211.5],"e":103.5,"k":"transicion","h":29.3,"r":"balconyBlock","s":"c","st":0,"f":0},{"p":[[43,201],[67,201],[67,222],[43,222]],"c":[55,211.5],"e":77.0,"k":"transicion","h":32.7,"r":"courtyardO","s":"c","st":0,"f":0},{"p":[[73,201],[82,201],[97,205],[97,222],[73,222]],"c":[84.3,210.3],"e":47.7,"k":"fijo","h":7.4,"r":"library","s":"c","st":0,"f":1},{"p":[[127,214],[127,222],[103,222],[103,207]],"c":[115,216.2],"e":17.0,"k":"clasico","h":12.1,"r":"mansard","s":"c","st":0,"f":1},{"p":[[-23,234],[-23,255],[-47,255],[-47,234]],"c":[-35,244.5],"e":167.0,"k":"moderno","h":41.2,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[0,255],[-17,255],[-17,234],[0,234]],"c":[-8.5,244.5],"e":140.5,"k":"moderno","h":44.2,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[37,234],[37,255],[20,255],[20,234]],"c":[28.5,244.5],"e":103.5,"k":"transicion","h":30.7,"r":"courtyardO","s":"c","st":0,"f":0},{"p":[[67,234],[67,255],[43,255],[43,234]],"c":[55,244.5],"e":77.0,"k":"transicion","h":32.6,"r":"decoStepped","s":"c","st":0,"f":0},{"p":[[-47,261],[-23,261],[-23,285],[-47,285]],"c":[-35,273],"e":167.0,"k":"moderno","h":42.3,"r":"podiumTower","s":"c","st":0,"f":0},{"p":[[-17,261],[0,261],[0,285],[-17,285]],"c":[-8.5,273],"e":140.5,"k":"moderno","h":46.2,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[20,261],[37,261],[37,285],[20,285]],"c":[28.5,273],"e":103.5,"k":"transicion","h":24.3,"r":"balconyBlock","s":"c","st":0,"f":0},{"p":[[43,261],[67,261],[67,285],[43,285]],"c":[55,273],"e":77.0,"k":"transicion","h":21.3,"r":"constructionSite","s":"c","st":0,"f":1},{"p":[[-47,291],[-23,291],[-23,315],[-47,315]],"c":[-35,303],"e":167.0,"k":"moderno","h":43.2,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[-17,291],[0,291],[0,315],[-17,315]],"c":[-8.5,303],"e":140.5,"k":"moderno","h":50.3,"r":"twinTowers","s":"c","st":0,"f":0},{"p":[[20,291],[37,291],[37,315],[20,315]],"c":[28.5,303],"e":103.5,"k":"transicion","h":9.3,"r":"patioResidential","s":"c","st":0,"f":1},{"p":[[43,291],[67,291],[67,315],[43,315]],"c":[55,303],"e":77.0,"k":"transicion","h":28.7,"r":"courtyardO","s":"c","st":0,"f":0},{"p":[[-47,321],[-23,321],[-23,343],[-47,343]],"c":[-35,332],"e":167.4,"k":"transicion","h":34.3,"r":"decoStepped","s":"c","st":0,"f":0},{"p":[[-17,321],[0,321],[0,343],[-17,343]],"c":[-8.5,332],"e":141.0,"k":"transicion","h":24.3,"r":"balconyBlock","s":"c","st":0,"f":0},{"p":[[20,321],[37,321],[37,343],[20,343]],"c":[28.5,332],"e":104.2,"k":"transicion","h":33.9,"r":"balconyBlock","s":"c","st":0,"f":0},{"p":[[43,321],[55,321],[55,343],[46,343],[43,340]],"c":[48.3,333.7],"e":84.8,"k":"transicion","h":28.1,"r":"decoStepped","s":"c","st":0,"f":0},{"p":[[55,321],[67,321],[67,332],[56,343],[55,343]],"c":[59.9,331.9],"e":73.1,"k":"transicion","h":31.7,"r":"chamfer","s":"c","st":0,"f":0},{"p":[[78,321],[97,321],[97,329],[76,338],[73,338],[73,326]],"c":[82.4,328.8],"e":50.4,"k":"transicion","h":26,"r":"decoStepped","s":"c","st":0,"f":0},{"p":[[127,328],[127,343],[103,343],[103,338]],"c":[115,337.8],"e":24.6,"k":"transicion","h":33.9,"r":"balconyBlock","s":"c","st":0,"f":1},{"p":[[143,321],[157,321],[157,343],[133,343],[133,325]],"c":[144.5,330.6],"e":10.6,"k":"fijo","h":13.3,"r":"theatre","s":"c","st":0,"f":1},{"p":[[163,321],[184,321],[184,343],[163,343]],"c":[173.5,332],"e":12.0,"k":"fijo","h":18.8,"r":"civicPalace","s":"c","st":0,"f":1},{"p":[[-23,353],[-23,373],[-47,373],[-47,353]],"c":[-35,363],"e":172.4,"k":"clasico","h":20.1,"r":"mansard","s":"c","st":0,"f":0},{"p":[[-4,372],[-8,373],[-17,373],[-17,358]],"c":[-11.4,369.0],"e":151.5,"k":"clasico","h":22,"r":"chamfer","s":"c","st":0,"f":0},{"p":[[0,370],[-4,372],[-17,358],[-17,353],[0,353]],"c":[-7.7,361.2],"e":145.6,"k":"clasico","h":20.1,"r":"mansard","s":"c","st":0,"f":0},{"p":[[67,360],[67,373],[54,373]],"c":[62.8,368.8],"e":84.7,"k":"clasico","h":10.2,"r":"cornerCupola","s":"c","st":0,"f":0},{"p":[[67,358],[67,360],[54,373],[43,373],[43,363],[54,358]],"c":[54.7,364.2],"e":89.1,"k":"clasico","h":16.1,"r":"cornerCupola","s":"c","st":0,"f":0},{"p":[[97,353],[97,373],[73,373],[73,354],[74,353]],"c":[82.9,361.3],"e":64.2,"k":"clasico","h":18.8,"r":"classic","s":"c","st":0,"f":0},{"p":[[127,353],[127,373],[103,373],[103,353]],"c":[115,363],"e":46.2,"k":"clasico","h":12.1,"r":"mansard","s":"c","st":0,"f":0},{"p":[[157,353],[157,373],[133,373],[133,353]],"c":[145,363],"e":43.0,"k":"clasico","h":14.3,"r":"portalBase","s":"c","st":0,"f":0},{"p":[[184,353],[184,373],[163,373],[163,353]],"c":[173.5,363],"e":43.0,"k":"clasico","h":12.1,"r":"mansard","s":"c","st":0,"f":0},{"p":[[-263,174],[-263,195],[-287,195],[-287,174]],"c":[-275,184.5],"e":407.6,"k":"moderno","h":26.5,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[-233,174],[-233,195],[-257,195],[-257,174]],"c":[-245,184.5],"e":377.6,"k":"moderno","h":27.2,"r":"twinTowers","s":"c","st":0,"f":0},{"p":[[-203,174],[-203,195],[-227,195],[-227,174]],"c":[-215,184.5],"e":347.7,"k":"moderno","h":25.2,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[-173,174],[-173,195],[-197,195],[-197,174]],"c":[-185,184.5],"e":317.7,"k":"moderno","h":27.2,"r":"twinTowers","s":"c","st":0,"f":0},{"p":[[-143,174],[-143,195],[-167,195],[-167,174]],"c":[-155,184.5],"e":287.8,"k":"moderno","h":27.2,"r":"podiumTower","s":"c","st":0,"f":0},{"p":[[-113,174],[-113,195],[-137,195],[-137,174]],"c":[-125,184.5],"e":257.9,"k":"moderno","h":26.5,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[-83,174],[-83,195],[-107,195],[-107,174]],"c":[-95,184.5],"e":228.0,"k":"moderno","h":27.2,"r":"podiumTower","s":"c","st":0,"f":0},{"p":[[-53,174],[-53,195],[-77,195],[-77,174]],"c":[-65,184.5],"e":198.2,"k":"moderno","h":27.2,"r":"podiumTower","s":"c","st":0,"f":0},{"p":[[-257,201],[-233,201],[-233,222],[-257,222]],"c":[-245,211.5],"e":377.0,"k":"moderno","h":45.7,"r":"twinTowers","s":"c","st":0,"f":0},{"p":[[-227,201],[-203,201],[-203,222],[-227,222]],"c":[-215,211.5],"e":347.0,"k":"moderno","h":44.7,"r":"twinTowers","s":"c","st":0,"f":0},{"p":[[-197,201],[-173,201],[-173,222],[-197,222]],"c":[-185,211.5],"e":317.0,"k":"moderno","h":42.2,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[-167,201],[-143,201],[-143,222],[-167,222]],"c":[-155,211.5],"e":287.0,"k":"moderno","h":44.4,"r":"podiumTower","s":"c","st":0,"f":0},{"p":[[-137,201],[-113,201],[-113,222],[-137,222]],"c":[-125,211.5],"e":257.0,"k":"moderno","h":45.2,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[-107,201],[-83,201],[-83,222],[-107,222]],"c":[-95,211.5],"e":227.0,"k":"moderno","h":45.5,"r":"podiumTower","s":"c","st":0,"f":0},{"p":[[-77,201],[-53,201],[-53,222],[-77,222]],"c":[-65,211.5],"e":197.0,"k":"moderno","h":46.5,"r":"twinTowers","s":"c","st":0,"f":0},{"p":[[-203,234],[-203,255],[-227,255],[-227,234]],"c":[-215,244.5],"e":347.0,"k":"moderno","h":46.5,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[-173,234],[-173,255],[-197,255],[-197,234]],"c":[-185,244.5],"e":317.0,"k":"moderno","h":50.3,"r":"podiumTower","s":"c","st":0,"f":0},{"p":[[-143,234],[-143,255],[-167,255],[-167,234]],"c":[-155,244.5],"e":287.0,"k":"moderno","h":50.3,"r":"podiumTower","s":"c","st":0,"f":0},{"p":[[-113,234],[-113,255],[-137,255],[-137,234]],"c":[-125,244.5],"e":257.0,"k":"moderno","h":50.3,"r":"podiumTower","s":"c","st":0,"f":0},{"p":[[-83,234],[-83,255],[-107,255],[-107,234]],"c":[-95,244.5],"e":227.0,"k":"moderno","h":22.3,"r":"telecom","s":"c","st":0,"f":1},{"p":[[-53,234],[-53,255],[-77,255],[-77,234]],"c":[-65,244.5],"e":197.0,"k":"moderno","h":50.3,"r":"twinTowers","s":"c","st":0,"f":0},{"p":[[-197,261],[-173,261],[-173,285],[-197,285]],"c":[-185,273],"e":317.0,"k":"moderno","h":43.4,"r":"podiumTower","s":"c","st":0,"f":0},{"p":[[-167,261],[-143,261],[-143,285],[-167,285]],"c":[-155,273],"e":287.0,"k":"moderno","h":49.7,"r":"twinTowers","s":"c","st":0,"f":0},{"p":[[-137,261],[-113,261],[-113,285],[-137,285]],"c":[-125,273],"e":257.0,"k":"moderno","h":43.2,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[-107,261],[-83,261],[-83,285],[-107,285]],"c":[-95,273],"e":227.0,"k":"moderno","h":44.5,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[-77,261],[-53,261],[-53,285],[-77,285]],"c":[-65,273],"e":197.0,"k":"moderno","h":43.5,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[-167,291],[-143,291],[-143,315],[-167,315]],"c":[-155,303],"e":287.0,"k":"moderno","h":50.3,"r":"twinTowers","s":"c","st":0,"f":0},{"p":[[-137,291],[-113,291],[-113,315],[-137,315]],"c":[-125,303],"e":257.0,"k":"moderno","h":43.4,"r":"podiumTower","s":"c","st":0,"f":0},{"p":[[-107,291],[-83,291],[-83,315],[-107,315]],"c":[-95,303],"e":227.0,"k":"moderno","h":46.5,"r":"glassTower","s":"c","st":0,"f":0},{"p":[[-77,291],[-53,291],[-53,315],[-77,315]],"c":[-65,303],"e":197.0,"k":"moderno","h":50.3,"r":"podiumTower","s":"c","st":0,"f":0},{"p":[[-137,321],[-113,321],[-113,343],[-137,343]],"c":[-125,332],"e":257.3,"k":"transicion","h":28.4,"r":"chamfer","s":"c","st":0,"f":0},{"p":[[-107,321],[-83,321],[-83,343],[-107,343]],"c":[-95,332],"e":227.3,"k":"transicion","h":33.9,"r":"balconyBlock","s":"c","st":0,"f":0},{"p":[[-77,321],[-53,321],[-53,343],[-77,343]],"c":[-65,332],"e":197.4,"k":"transicion","h":28.4,"r":"chamfer","s":"c","st":0,"f":0},{"p":[[-83,353],[-83,373],[-107,373],[-107,353]],"c":[-95,363],"e":231.0,"k":"clasico","h":22.3,"r":"chamfer","s":"c","st":0,"f":0},{"p":[[-53,353],[-53,373],[-77,373],[-77,353]],"c":[-65,363],"e":201.6,"k":"clasico","h":20.8,"r":"classic","s":"c","st":0,"f":0},{"p":[[-383,174],[-383,195],[-402,195],[-402,174]],"c":[-392.5,184.5],"e":524.9,"k":"transicion","h":26.4,"r":"courtyardO","s":"c","st":1,"f":0},{"p":[[-353,174],[-353,195],[-377,195],[-377,174]],"c":[-365,184.5],"e":497.5,"k":"transicion","h":25.8,"r":"balconyBlock","s":"c","st":1,"f":0},{"p":[[-323,174],[-323,195],[-347,195],[-347,174]],"c":[-335,184.5],"e":467.5,"k":"transicion","h":26.7,"r":"courtyardO","s":"c","st":1,"f":0},{"p":[[-293,174],[-293,195],[-317,195],[-317,174]],"c":[-305,184.5],"e":437.5,"k":"moderno","h":27.2,"r":"twinTowers","s":"c","st":1,"f":0},{"p":[[-402,201],[-383,201],[-383,222],[-402,222]],"c":[-392.5,211.5],"e":524.5,"k":"transicion","h":31,"r":"decoStepped","s":"c","st":1,"f":0},{"p":[[-377,201],[-353,201],[-353,222],[-377,222]],"c":[-365,211.5],"e":497.0,"k":"transicion","h":30,"r":"chamfer","s":"c","st":1,"f":0},{"p":[[-347,201],[-323,201],[-323,222],[-347,222]],"c":[-335,211.5],"e":467.0,"k":"transicion","h":32.6,"r":"decoStepped","s":"c","st":1,"f":0},{"p":[[-317,201],[-293,201],[-293,222],[-317,222]],"c":[-305,211.5],"e":437.0,"k":"moderno","h":46.5,"r":"podiumTower","s":"c","st":1,"f":0},{"p":[[-287,201],[-263,201],[-263,222],[-287,222]],"c":[-275,211.5],"e":407.0,"k":"transicion","h":32.6,"r":"decoStepped","s":"c","st":1,"f":0},{"p":[[-383,234],[-383,255],[-402,255],[-402,234]],"c":[-392.5,244.5],"e":524.5,"k":"transicion","h":24.7,"r":"courtyardO","s":"c","st":1,"f":0},{"p":[[-353,234],[-353,255],[-377,255],[-377,234]],"c":[-365,244.5],"e":497.0,"k":"transicion","h":34.3,"r":"chamfer","s":"c","st":1,"f":0},{"p":[[-323,234],[-323,255],[-347,255],[-347,234]],"c":[-335,244.5],"e":467.0,"k":"transicion","h":30.7,"r":"courtyardO","s":"c","st":1,"f":0},{"p":[[-293,234],[-293,255],[-317,255],[-317,234]],"c":[-305,244.5],"e":437.0,"k":"moderno","h":48.2,"r":"twinTowers","s":"c","st":1,"f":0},{"p":[[-263,234],[-263,255],[-287,255],[-287,234]],"c":[-275,244.5],"e":407.0,"k":"transicion","h":32.6,"r":"decoStepped","s":"c","st":1,"f":0},{"p":[[-233,234],[-233,255],[-257,255],[-257,234]],"c":[-245,244.5],"e":377.0,"k":"transicion","h":29.3,"r":"balconyBlock","s":"c","st":1,"f":0},{"p":[[-402,261],[-383,261],[-383,285],[-402,285]],"c":[-392.5,273],"e":524.5,"k":"transicion","h":24.3,"r":"balconyBlock","s":"c","st":1,"f":0},{"p":[[-377,261],[-353,261],[-353,285],[-377,285]],"c":[-365,273],"e":497.0,"k":"transicion","h":29.3,"r":"decoStepped","s":"c","st":1,"f":0},{"p":[[-347,261],[-323,261],[-323,285],[-347,285]],"c":[-335,273],"e":467.0,"k":"moderno","h":47.3,"r":"podiumTower","s":"c","st":1,"f":0},{"p":[[-317,261],[-293,261],[-293,285],[-317,285]],"c":[-305,273],"e":437.0,"k":"moderno","h":50.3,"r":"podiumTower","s":"c","st":1,"f":0},{"p":[[-287,261],[-263,261],[-263,285],[-287,285]],"c":[-275,273],"e":407.0,"k":"transicion","h":24.7,"r":"courtyardO","s":"c","st":1,"f":0},{"p":[[-257,261],[-233,261],[-233,285],[-257,285]],"c":[-245,273],"e":377.0,"k":"transicion","h":24.3,"r":"balconyBlock","s":"c","st":1,"f":0},{"p":[[-227,261],[-203,261],[-203,285],[-227,285]],"c":[-215,273],"e":347.0,"k":"transicion","h":24.7,"r":"courtyardO","s":"c","st":1,"f":0},{"p":[[-402,291],[-383,291],[-383,315],[-402,315]],"c":[-392.5,303],"e":524.5,"k":"clasico","h":18.8,"r":"classic","s":"c","st":1,"f":0},{"p":[[-377,291],[-353,291],[-353,315],[-377,315]],"c":[-365,303],"e":497.0,"k":"transicion","h":31,"r":"decoStepped","s":"c","st":1,"f":0},{"p":[[-347,291],[-323,291],[-323,315],[-347,315]],"c":[-335,303],"e":467.0,"k":"moderno","h":50.3,"r":"twinTowers","s":"c","st":1,"f":0},{"p":[[-317,291],[-293,291],[-293,315],[-317,315]],"c":[-305,303],"e":437.0,"k":"moderno","h":46.5,"r":"glassTower","s":"c","st":1,"f":0},{"p":[[-287,291],[-263,291],[-263,315],[-287,315]],"c":[-275,303],"e":407.0,"k":"moderno","h":50.3,"r":"twinTowers","s":"c","st":1,"f":0},{"p":[[-257,291],[-233,291],[-233,315],[-257,315]],"c":[-245,303],"e":377.0,"k":"transicion","h":24.3,"r":"decoStepped","s":"c","st":1,"f":0},{"p":[[-227,291],[-203,291],[-203,315],[-227,315]],"c":[-215,303],"e":347.0,"k":"transicion","h":28.4,"r":"chamfer","s":"c","st":1,"f":0},{"p":[[-197,291],[-173,291],[-173,315],[-197,315]],"c":[-185,303],"e":317.0,"k":"transicion","h":29.3,"r":"balconyBlock","s":"c","st":1,"f":0},{"p":[[-402,321],[-383,321],[-383,343],[-402,343]],"c":[-392.5,332],"e":524.6,"k":"clasico","h":18,"r":"chamfer","s":"c","st":1,"f":0},{"p":[[-377,321],[-353,321],[-353,343],[-377,343]],"c":[-365,332],"e":497.1,"k":"transicion","h":33.9,"r":"balconyBlock","s":"c","st":1,"f":0},{"p":[[-347,321],[-323,321],[-323,343],[-347,343]],"c":[-335,332],"e":467.2,"k":"moderno","h":18.4,"r":"classic","s":"c","st":1,"f":0},{"p":[[-317,321],[-293,321],[-293,343],[-317,343]],"c":[-305,332],"e":437.2,"k":"moderno","h":18.4,"r":"classic","s":"c","st":1,"f":0},{"p":[[-287,321],[-263,321],[-263,343],[-287,343]],"c":[-275,332],"e":407.2,"k":"transicion","h":26.7,"r":"chamfer","s":"c","st":1,"f":0},{"p":[[-257,321],[-233,321],[-233,343],[-257,343]],"c":[-245,332],"e":377.2,"k":"transicion","h":33.9,"r":"balconyBlock","s":"c","st":1,"f":0},{"p":[[-227,321],[-203,321],[-203,343],[-227,343]],"c":[-215,332],"e":347.2,"k":"transicion","h":30.7,"r":"courtyardO","s":"c","st":1,"f":0},{"p":[[-197,321],[-173,321],[-173,343],[-197,343]],"c":[-185,332],"e":317.2,"k":"transicion","h":34.3,"r":"chamfer","s":"c","st":1,"f":0},{"p":[[-167,321],[-143,321],[-143,343],[-167,343]],"c":[-155,332],"e":287.3,"k":"transicion","h":32.7,"r":"courtyardO","s":"c","st":1,"f":0},{"p":[[-353,353],[-353,373],[-377,373],[-377,353]],"c":[-365,363],"e":498.9,"k":"transicion","h":30.7,"r":"courtyardO","s":"c","st":1,"f":0},{"p":[[-323,353],[-323,373],[-347,373],[-347,353]],"c":[-335,363],"e":469.0,"k":"moderno","h":17.8,"r":"classic","s":"c","st":1,"f":0},{"p":[[-293,353],[-293,373],[-317,373],[-317,353]],"c":[-305,363],"e":439.1,"k":"moderno","h":9.9,"r":"campus","s":"c","st":1,"f":0},{"p":[[-263,353],[-263,373],[-287,373],[-287,353]],"c":[-275,363],"e":409.3,"k":"transicion","h":30.7,"r":"courtyardO","s":"c","st":1,"f":0},{"p":[[-233,353],[-233,373],[-257,373],[-257,353]],"c":[-245,363],"e":379.4,"k":"transicion","h":31,"r":"decoStepped","s":"c","st":1,"f":0},{"p":[[-203,353],[-203,373],[-227,373],[-227,353]],"c":[-215,363],"e":349.7,"k":"transicion","h":31.7,"r":"chamfer","s":"c","st":1,"f":0},{"p":[[-173,353],[-173,373],[-197,373],[-197,353]],"c":[-185,363],"e":319.9,"k":"clasico","h":19,"r":"cornerCupola","s":"c","st":1,"f":0},{"p":[[-143,353],[-143,373],[-167,373],[-167,353]],"c":[-155,363],"e":290.2,"k":"clasico","h":22.3,"r":"chamfer","s":"c","st":1,"f":0},{"p":[[-113,353],[-113,373],[-137,373],[-137,353]],"c":[-125,363],"e":260.6,"k":"clasico","h":18.3,"r":"portalBase","s":"c","st":1,"f":0},{"p":[[-53,383],[-53,392],[-77,402],[-77,383]],"c":[-65,390.0],"e":209.1,"k":"casas","h":5.3,"r":"","s":"t","st":0,"f":0},{"p":[[-23,390],[-23,405],[-47,405],[-47,400]],"c":[-35,400.2],"e":185.2,"k":"casas","h":0.3,"r":"","s":"t","st":0,"f":0},{"p":[[0,383],[0,405],[-17,405],[-17,388],[-6,383]],"c":[-7.9,392.8],"e":157.7,"k":"casas","h":5.3,"r":"","s":"t","st":0,"f":0},{"p":[[37,383],[37,405],[20,405],[20,383]],"c":[28.5,394],"e":127.2,"k":"casas","h":5.3,"r":"","s":"t","st":0,"f":0},{"p":[[67,383],[67,405],[43,405],[43,383]],"c":[55,394],"e":106.8,"k":"costero","h":10.8,"r":"","s":"t","st":0,"f":0},{"p":[[97,383],[97,405],[73,405],[73,383]],"c":[85,394],"e":87.7,"k":"costero","h":17.6,"r":"","s":"t","st":0,"f":0},{"p":[[127,383],[127,405],[103,405],[103,383]],"c":[115,394],"e":75.9,"k":"casas","h":4.7,"r":"","s":"t","st":0,"f":0},{"p":[[157,383],[157,405],[133,405],[133,383]],"c":[145,394],"e":74.0,"k":"casas","h":4.4,"r":"","s":"t","st":0,"f":0},{"p":[[184,383],[184,405],[163,405],[163,383]],"c":[173.5,394],"e":74.0,"k":"casas","h":5.5,"r":"","s":"t","st":0,"f":0},{"p":[[-47,411],[-23,411],[-23,435],[-47,435]],"c":[-35,423],"e":196.2,"k":"casas","h":4.5,"r":"","s":"t","st":0,"f":0},{"p":[[-17,411],[0,411],[0,435],[-17,435]],"c":[-8.5,423],"e":174.2,"k":"casas","h":5.3,"r":"","s":"t","st":0,"f":0},{"p":[[20,411],[37,411],[37,435],[20,435]],"c":[28.5,423],"e":146.0,"k":"casas","h":5.7,"r":"","s":"t","st":0,"f":0},{"p":[[43,411],[67,411],[67,435],[43,435]],"c":[55,423],"e":128.6,"k":"costero","h":14.6,"r":"","s":"t","st":0,"f":0},{"p":[[73,411],[97,411],[97,435],[73,435]],"c":[85,423],"e":113.2,"k":"casas","h":5.8,"r":"","s":"t","st":0,"f":0},{"p":[[103,411],[127,411],[127,435],[103,435]],"c":[115,423],"e":104.4,"k":"costero","h":12.3,"r":"","s":"t","st":0,"f":0},{"p":[[133,411],[157,411],[157,435],[133,435]],"c":[145,423],"e":103.0,"k":"casas","h":5.7,"r":"","s":"t","st":0,"f":0},{"p":[[163,411],[184,411],[184,435],[163,435]],"c":[173.5,423],"e":103.0,"k":"casas","h":4.9,"r":"","s":"t","st":0,"f":0},{"p":[[-17,441],[0,441],[0,465],[-17,465]],"c":[-8.5,453],"e":193.5,"k":"casas","h":5.7,"r":"","s":"t","st":0,"f":0},{"p":[[20,441],[37,441],[37,465],[20,465]],"c":[28.5,453],"e":168.5,"k":"casas","h":5.3,"r":"","s":"t","st":0,"f":0},{"p":[[43,441],[67,441],[67,465],[43,465]],"c":[55,453],"e":153.7,"k":"casas","h":5.7,"r":"","s":"t","st":0,"f":0},{"p":[[73,441],[97,441],[97,465],[73,465]],"c":[85,453],"e":141.1,"k":"casas","h":5.3,"r":"","s":"t","st":0,"f":0},{"p":[[103,441],[127,441],[127,465],[103,465]],"c":[115,453],"e":134.1,"k":"casas","h":5.2,"r":"","s":"t","st":0,"f":0},{"p":[[133,441],[157,441],[157,465],[133,465]],"c":[145,453],"e":133.0,"k":"costero","h":14.6,"r":"","s":"t","st":0,"f":0},{"p":[[163,441],[184,441],[184,465],[163,465]],"c":[173.5,453],"e":133.0,"k":"casas","h":4.7,"r":"","s":"t","st":0,"f":0},{"p":[[20,471],[37,471],[37,495],[20,495]],"c":[28.5,483],"e":193.1,"k":"casas","h":5.3,"r":"","s":"t","st":0,"f":0},{"p":[[43,471],[67,471],[67,495],[43,495]],"c":[55,483],"e":180.3,"k":"casas","h":5.8,"r":"","s":"t","st":0,"f":0},{"p":[[73,471],[97,471],[97,495],[73,495]],"c":[85,483],"e":169.6,"k":"casas","h":5.7,"r":"","s":"t","st":0,"f":0},{"p":[[103,471],[127,471],[127,495],[103,495]],"c":[115,483],"e":163.9,"k":"casas","h":5.7,"r":"","s":"t","st":0,"f":0},{"p":[[133,471],[157,471],[157,495],[133,495]],"c":[145,483],"e":163.0,"k":"casas","h":5.2,"r":"","s":"t","st":0,"f":0},{"p":[[163,471],[184,471],[184,495],[163,495]],"c":[173.5,483],"e":163.0,"k":"casas","h":5.8,"r":"","s":"t","st":0,"f":0},{"p":[[43,501],[67,501],[67,525],[43,525]],"c":[55,513],"e":207.8,"k":"casas","h":5.8,"r":"","s":"t","st":0,"f":0},{"p":[[73,501],[97,501],[97,525],[73,525]],"c":[85,513],"e":198.6,"k":"casas","h":5,"r":"","s":"t","st":0,"f":0},{"p":[[103,501],[127,501],[127,525],[103,525]],"c":[115,513],"e":193.7,"k":"costero","h":10.2,"r":"","s":"t","st":0,"f":0},{"p":[[133,501],[157,501],[157,525],[133,525]],"c":[145,513],"e":193.0,"k":"casas","h":4.6,"r":"","s":"t","st":0,"f":0},{"p":[[163,501],[184,501],[184,525],[163,525]],"c":[173.5,513],"e":193.0,"k":"casas","h":5.8,"r":"","s":"t","st":0,"f":0},{"p":[[73,531],[97,531],[97,555],[73,555]],"c":[85,543],"e":227.9,"k":"casas","h":5.8,"r":"","s":"t","st":0,"f":0},{"p":[[103,531],[127,531],[127,555],[103,555]],"c":[115,543],"e":223.6,"k":"casas","h":5.8,"r":"","s":"t","st":0,"f":0},{"p":[[133,531],[157,531],[157,555],[133,555]],"c":[145,543],"e":223.0,"k":"costero","h":9.3,"r":"","s":"t","st":0,"f":0},{"p":[[163,531],[184,531],[184,555],[163,555]],"c":[173.5,543],"e":223.0,"k":"casas","h":5.8,"r":"","s":"t","st":0,"f":0},{"p":[[103,561],[127,561],[127,585],[103,585]],"c":[115,573],"e":253.6,"k":"casas","h":5.8,"r":"","s":"t","st":0,"f":0},{"p":[[133,561],[157,561],[157,585],[133,585]],"c":[145,573],"e":253.0,"k":"casas","h":5.8,"r":"","s":"t","st":0,"f":0},{"p":[[163,561],[184,561],[184,585],[163,585]],"c":[173.5,573],"e":253.0,"k":"casas","h":5.7,"r":"","s":"t","st":0,"f":0},{"p":[[133,591],[157,591],[157,615],[133,615]],"c":[145,603],"e":283.0,"k":"casas","h":4.9,"r":"","s":"t","st":0,"f":0},{"p":[[163,591],[184,591],[184,615],[163,615]],"c":[173.5,603],"e":283.0,"k":"casas","h":5.8,"r":"","s":"t","st":0,"f":0},{"p":[[-323,383],[-323,405],[-347,405],[-347,383]],"c":[-335,394],"e":472.8,"k":"casas","h":8.7,"r":"","s":"t","st":1,"f":0},{"p":[[-293,383],[-293,405],[-317,405],[-317,383]],"c":[-305,394],"e":443.2,"k":"costero","h":16.7,"r":"","s":"t","st":1,"f":0},{"p":[[-263,383],[-263,405],[-287,405],[-287,383]],"c":[-275,394],"e":413.7,"k":"costero","h":14.3,"r":"","s":"t","st":1,"f":0},{"p":[[-233,383],[-233,405],[-257,405],[-257,383]],"c":[-245,394],"e":384.2,"k":"costero","h":17.8,"r":"","s":"t","st":1,"f":0},{"p":[[-203,383],[-203,405],[-227,405],[-227,383]],"c":[-215,394],"e":354.8,"k":"costero","h":13.3,"r":"","s":"t","st":1,"f":0},{"p":[[-173,383],[-173,405],[-197,405],[-197,383]],"c":[-185,394],"e":325.5,"k":"costero","h":15.7,"r":"","s":"t","st":1,"f":0},{"p":[[-143,383],[-143,405],[-167,405],[-167,383]],"c":[-155,394],"e":296.4,"k":"costero","h":14.5,"r":"","s":"t","st":1,"f":0},{"p":[[-113,383],[-113,405],[-137,405],[-137,383]],"c":[-125,394],"e":267.4,"k":"costero","h":16.3,"r":"","s":"t","st":1,"f":0},{"p":[[-83,383],[-83,405],[-84,405],[-107,405],[-107,383]],"c":[-92.8,396.1],"e":237.3,"k":"costero","h":20.8,"r":"","s":"t","st":1,"f":0},{"p":[[-317,411],[-293,411],[-293,435],[-317,435]],"c":[-305,423],"e":449.0,"k":"costero","h":17.8,"r":"","s":"t","st":1,"f":0},{"p":[[-287,411],[-263,411],[-263,435],[-287,435]],"c":[-275,423],"e":419.8,"k":"costero","h":15.7,"r":"","s":"t","st":1,"f":0},{"p":[[-257,411],[-233,411],[-233,435],[-257,435]],"c":[-245,423],"e":390.8,"k":"costero","h":12.7,"r":"","s":"t","st":1,"f":0},{"p":[[-227,411],[-203,411],[-203,435],[-227,435]],"c":[-215,423],"e":362.0,"k":"casas","h":7,"r":"","s":"t","st":1,"f":0},{"p":[[-197,411],[-173,411],[-173,435],[-197,435]],"c":[-185,423],"e":333.3,"k":"costero","h":15.7,"r":"","s":"t","st":1,"f":0},{"p":[[-167,411],[-143,411],[-143,430],[-156,435],[-167,435]],"c":[-155.2,424.3],"e":305.5,"k":"costero","h":20.8,"r":"","s":"t","st":1,"f":0},{"p":[[-137,411],[-113,411],[-113,417],[-137,427]],"c":[-125,416.6],"e":274.5,"k":"costero","h":15.7,"r":"","s":"t","st":1,"f":0},{"p":[[-83,415],[-83,435],[-107,435],[-107,425]],"c":[-95,427.7],"e":251.3,"k":"costero","h":15.7,"r":"","s":"t","st":1,"f":0},{"p":[[-72,411],[-53,411],[-53,435],[-77,435],[-77,413]],"c":[-66.5,421.0],"e":222.7,"k":"costero","h":12.2,"r":"","s":"t","st":1,"f":0},{"p":[[-287,441],[-263,441],[-263,465],[-287,465]],"c":[-275,453],"e":428.2,"k":"casas","h":5.8,"r":"","s":"t","st":1,"f":0},{"p":[[-257,441],[-233,441],[-233,465],[-257,465]],"c":[-245,453],"e":399.8,"k":"casas","h":4.9,"r":"","s":"t","st":1,"f":0},{"p":[[-227,441],[-203,441],[-203,455],[-227,465]],"c":[-215,450.4],"e":370.7,"k":"casas","h":4.2,"r":"","s":"t","st":1,"f":0},{"p":[[-197,441],[-173,441],[-173,442],[-197,452]],"c":[-185,444.1],"e":340.4,"k":"casas","h":0.3,"r":"","s":"t","st":1,"f":0},{"p":[[-173,453],[-173,465],[-197,465],[-197,463]],"c":[-185,461.5],"e":347.2,"k":"casas","h":0.3,"r":"","s":"t","st":1,"f":0},{"p":[[-144,441],[-143,441],[-143,465],[-167,465],[-167,450]],"c":[-152.8,452.5],"e":314.2,"k":"costero","h":12.7,"r":"","s":"t","st":1,"f":0},{"p":[[-137,441],[-113,441],[-113,465],[-137,465]],"c":[-125,453],"e":289.4,"k":"costero","h":11.7,"r":"","s":"t","st":1,"f":0},{"p":[[-107,441],[-83,441],[-83,465],[-107,465]],"c":[-95,453],"e":263.1,"k":"costero","h":16.3,"r":"","s":"t","st":1,"f":0},{"p":[[-77,441],[-53,441],[-53,465],[-77,465]],"c":[-65,453],"e":237.7,"k":"costero","h":19.8,"r":"","s":"t","st":1,"f":0},{"p":[[-47,441],[-23,441],[-23,465],[-47,465]],"c":[-35,453],"e":213.5,"k":"costero","h":16.8,"r":"","s":"t","st":1,"f":0},{"p":[[-233,478],[-233,495],[-257,495],[-257,488]],"c":[-245,489.1],"e":413.2,"k":"casas","h":0.3,"r":"","s":"t","st":1,"f":0},{"p":[[-216,471],[-203,471],[-203,495],[-227,495],[-227,476]],"c":[-215.2,481.5],"e":382.9,"k":"casas","h":6.5,"r":"","s":"t","st":1,"f":0},{"p":[[-197,471],[-173,471],[-173,495],[-197,495]],"c":[-185,483],"e":356.5,"k":"casas","h":6.4,"r":"","s":"t","st":1,"f":0},{"p":[[-167,471],[-143,471],[-143,495],[-167,495]],"c":[-155,483],"e":330.1,"k":"casas","h":7,"r":"","s":"t","st":1,"f":0},{"p":[[-137,471],[-113,471],[-113,495],[-137,495]],"c":[-125,483],"e":304.3,"k":"costero","h":14.7,"r":"","s":"t","st":1,"f":0},{"p":[[-107,471],[-83,471],[-83,495],[-107,495]],"c":[-95,483],"e":279.5,"k":"costero","h":12.7,"r":"","s":"t","st":1,"f":0},{"p":[[-77,471],[-53,471],[-53,495],[-77,495]],"c":[-65,483],"e":255.7,"k":"costero","h":18.3,"r":"","s":"t","st":1,"f":0},{"p":[[-47,471],[-23,471],[-23,495],[-47,495]],"c":[-35,483],"e":233.4,"k":"costero","h":19.8,"r":"","s":"t","st":1,"f":0},{"p":[[-17,471],[0,471],[0,495],[-17,495]],"c":[-8.5,483],"e":215.2,"k":"costero","h":12.4,"r":"","s":"t","st":1,"f":0},{"p":[[-227,501],[-203,501],[-203,525],[-227,525]],"c":[-215,513],"e":397.1,"k":"casas","h":6.4,"r":"","s":"t","st":1,"f":0},{"p":[[-197,501],[-173,501],[-173,525],[-197,525]],"c":[-185,513],"e":371.1,"k":"casas","h":6.3,"r":"","s":"t","st":1,"f":0},{"p":[[-167,501],[-143,501],[-143,525],[-167,525]],"c":[-155,513],"e":345.9,"k":"casas","h":6.8,"r":"","s":"t","st":1,"f":0},{"p":[[-137,501],[-113,501],[-113,525],[-137,525]],"c":[-125,513],"e":321.4,"k":"casas","h":5.5,"r":"","s":"t","st":1,"f":0},{"p":[[-107,501],[-83,501],[-83,525],[-107,525]],"c":[-95,513],"e":298.0,"k":"casas","h":7.2,"r":"","s":"t","st":1,"f":0},{"p":[[-77,501],[-53,501],[-53,525],[-77,525]],"c":[-65,513],"e":275.8,"k":"casas","h":6.9,"r":"","s":"t","st":1,"f":0},{"p":[[-47,501],[-23,501],[-23,525],[-47,525]],"c":[-35,513],"e":255.2,"k":"casas","h":6.2,"r":"","s":"t","st":1,"f":0},{"p":[[-17,501],[0,501],[0,525],[-17,525]],"c":[-8.5,513],"e":238.7,"k":"casas","h":5.4,"r":"","s":"t","st":1,"f":0},{"p":[[20,501],[37,501],[37,525],[20,525]],"c":[28.5,513],"e":219.0,"k":"costero","h":16.3,"r":"","s":"t","st":1,"f":0},{"p":[[-197,531],[-173,531],[-173,555],[-197,555]],"c":[-185,543],"e":387.6,"k":"casas","h":6,"r":"","s":"t","st":1,"f":0},{"p":[[-167,531],[-143,531],[-143,555],[-167,555]],"c":[-155,543],"e":363.5,"k":"casas","h":5,"r":"","s":"t","st":1,"f":0},{"p":[[-137,531],[-113,531],[-113,555],[-137,555]],"c":[-125,543],"e":340.3,"k":"casas","h":4.7,"r":"","s":"t","st":1,"f":0},{"p":[[-107,531],[-83,531],[-83,555],[-107,555]],"c":[-95,543],"e":318.2,"k":"casas","h":5.2,"r":"","s":"t","st":1,"f":0},{"p":[[-77,531],[-53,531],[-53,555],[-77,555]],"c":[-65,543],"e":297.6,"k":"casas","h":6.5,"r":"","s":"t","st":1,"f":0},{"p":[[-47,531],[-23,531],[-23,555],[-47,555]],"c":[-35,543],"e":278.6,"k":"casas","h":5.8,"r":"","s":"t","st":1,"f":0},{"p":[[-17,531],[0,531],[0,555],[-17,555]],"c":[-8.5,543],"e":263.6,"k":"casas","h":4.9,"r":"","s":"t","st":1,"f":0},{"p":[[20,531],[37,531],[37,555],[20,555]],"c":[28.5,543],"e":245.8,"k":"casas","h":5.2,"r":"","s":"t","st":1,"f":0},{"p":[[43,531],[67,531],[67,555],[43,555]],"c":[55,543],"e":235.9,"k":"casas","h":6,"r":"","s":"t","st":1,"f":0},{"p":[[-167,561],[-143,561],[-143,585],[-167,585]],"c":[-155,573],"e":382.6,"k":"casas","h":6.8,"r":"","s":"t","st":1,"f":0},{"p":[[-137,561],[-113,561],[-113,585],[-137,585]],"c":[-125,573],"e":360.6,"k":"casas","h":7.2,"r":"","s":"t","st":1,"f":0},{"p":[[-107,561],[-83,561],[-83,585],[-107,585]],"c":[-95,573],"e":339.9,"k":"casas","h":5.8,"r":"","s":"t","st":1,"f":0},{"p":[[-77,561],[-53,561],[-53,585],[-77,585]],"c":[-65,573],"e":320.7,"k":"casas","h":6.4,"r":"","s":"t","st":1,"f":0},{"p":[[-47,561],[-23,561],[-23,585],[-47,585]],"c":[-35,573],"e":303.1,"k":"casas","h":6.4,"r":"","s":"t","st":1,"f":0},{"p":[[-17,561],[0,561],[0,585],[-17,585]],"c":[-8.5,573],"e":289.4,"k":"casas","h":7.2,"r":"","s":"t","st":1,"f":0},{"p":[[20,561],[37,561],[37,585],[20,585]],"c":[28.5,573],"e":273.4,"k":"casas","h":5.7,"r":"","s":"t","st":1,"f":0},{"p":[[43,561],[67,561],[67,585],[43,585]],"c":[55,573],"e":264.5,"k":"casas","h":7.2,"r":"","s":"t","st":1,"f":0},{"p":[[73,561],[97,561],[97,585],[73,585]],"c":[85,573],"e":257.3,"k":"casas","h":6.7,"r":"","s":"t","st":1,"f":0},{"p":[[-137,591],[-113,591],[-113,615],[-137,615]],"c":[-125,603],"e":382.3,"k":"casas","h":6.5,"r":"","s":"t","st":1,"f":0},{"p":[[-107,591],[-83,591],[-83,615],[-107,615]],"c":[-95,603],"e":362.8,"k":"casas","h":7.3,"r":"","s":"t","st":1,"f":0},{"p":[[-77,591],[-53,591],[-53,615],[-77,615]],"c":[-65,603],"e":344.8,"k":"casas","h":6.8,"r":"","s":"t","st":1,"f":0},{"p":[[-47,591],[-23,591],[-23,615],[-47,615]],"c":[-35,603],"e":328.6,"k":"casas","h":5.5,"r":"","s":"t","st":1,"f":0},{"p":[[-17,591],[0,591],[0,615],[-17,615]],"c":[-8.5,603],"e":316.0,"k":"casas","h":6.9,"r":"","s":"t","st":1,"f":0},{"p":[[20,591],[37,591],[37,615],[20,615]],"c":[28.5,603],"e":301.3,"k":"casas","h":6.3,"r":"","s":"t","st":1,"f":0},{"p":[[43,591],[67,591],[67,615],[43,615]],"c":[55,603],"e":293.3,"k":"casas","h":6.5,"r":"","s":"t","st":1,"f":0},{"p":[[73,591],[97,591],[97,615],[73,615]],"c":[85,603],"e":286.9,"k":"casas","h":6.6,"r":"","s":"t","st":1,"f":0},{"p":[[103,591],[127,591],[127,615],[103,615]],"c":[115,603],"e":283.5,"k":"casas","h":6.5,"r":"","s":"t","st":1,"f":0},{"p":[[-107,621],[-83,621],[-83,645],[-107,645]],"c":[-95,633],"e":386.6,"k":"casas","h":6.6,"r":"","s":"t","st":1,"f":0},{"p":[[-77,621],[-53,621],[-53,645],[-77,645]],"c":[-65,633],"e":369.8,"k":"casas","h":6.7,"r":"","s":"t","st":1,"f":0},{"p":[[-47,621],[-23,621],[-23,645],[-47,645]],"c":[-35,633],"e":354.8,"k":"casas","h":6.8,"r":"","s":"t","st":1,"f":0},{"p":[[-17,621],[0,621],[0,645],[-17,645]],"c":[-8.5,633],"e":343.1,"k":"casas","h":6.6,"r":"","s":"t","st":1,"f":0},{"p":[[20,621],[37,621],[37,645],[20,645]],"c":[28.5,633],"e":329.7,"k":"casas","h":7.3,"r":"","s":"t","st":1,"f":0},{"p":[[43,621],[67,621],[67,645],[43,645]],"c":[55,633],"e":322.3,"k":"casas","h":6.7,"r":"","s":"t","st":1,"f":0},{"p":[[73,621],[97,621],[97,645],[73,645]],"c":[85,633],"e":316.5,"k":"casas","h":6.6,"r":"","s":"t","st":1,"f":0},{"p":[[103,621],[127,621],[127,645],[103,645]],"c":[115,633],"e":313.5,"k":"casas","h":6.7,"r":"","s":"t","st":1,"f":0},{"p":[[133,621],[157,621],[157,645],[133,645]],"c":[145,633],"e":313.0,"k":"casas","h":6.1,"r":"","s":"t","st":1,"f":0},{"p":[[163,621],[184,621],[184,645],[163,645]],"c":[173.5,633],"e":313.0,"k":"casas","h":5.7,"r":"","s":"t","st":1,"f":0},{"p":[[-77,651],[-53,651],[-53,675],[-77,675]],"c":[-65,663],"e":395.5,"k":"casas","h":7.1,"r":"","s":"t","st":1,"f":0},{"p":[[-47,651],[-23,651],[-23,675],[-47,675]],"c":[-35,663],"e":381.5,"k":"casas","h":6,"r":"","s":"t","st":1,"f":0},{"p":[[-17,651],[0,651],[0,675],[-17,675]],"c":[-8.5,663],"e":370.7,"k":"casas","h":5.8,"r":"","s":"t","st":1,"f":0},{"p":[[20,651],[37,651],[37,675],[20,675]],"c":[28.5,663],"e":358.3,"k":"casas","h":6.9,"r":"","s":"t","st":1,"f":0},{"p":[[43,651],[67,651],[67,675],[43,675]],"c":[55,663],"e":351.5,"k":"casas","h":7.2,"r":"","s":"t","st":1,"f":0},{"p":[[73,651],[97,651],[97,675],[73,675]],"c":[85,663],"e":346.2,"k":"casas","h":6.9,"r":"","s":"t","st":1,"f":0},{"p":[[103,651],[127,651],[127,675],[103,675]],"c":[115,663],"e":343.4,"k":"casas","h":6.6,"r":"","s":"t","st":1,"f":0},{"p":[[133,651],[157,651],[157,675],[133,675]],"c":[145,663],"e":343.0,"k":"casas","h":6.8,"r":"","s":"t","st":1,"f":0},{"p":[[163,651],[184,651],[184,675],[163,675]],"c":[173.5,663],"e":343.0,"k":"casas","h":6.7,"r":"","s":"t","st":1,"f":0},{"p":[[-47,681],[-23,681],[-23,705],[-47,705]],"c":[-35,693],"e":408.7,"k":"casas","h":7.1,"r":"","s":"t","st":1,"f":0},{"p":[[-17,681],[0,681],[0,705],[-17,705]],"c":[-8.5,693],"e":398.6,"k":"casas","h":6.4,"r":"","s":"t","st":1,"f":0},{"p":[[20,681],[37,681],[37,705],[20,705]],"c":[28.5,693],"e":387.1,"k":"casas","h":6,"r":"","s":"t","st":1,"f":0},{"p":[[43,681],[67,681],[67,705],[43,705]],"c":[55,693],"e":380.9,"k":"casas","h":6.7,"r":"","s":"t","st":1,"f":0},{"p":[[73,681],[97,681],[97,705],[73,705]],"c":[85,693],"e":375.9,"k":"casas","h":6.3,"r":"","s":"t","st":1,"f":0},{"p":[[103,681],[127,681],[127,705],[103,705]],"c":[115,693],"e":373.4,"k":"casas","h":6.5,"r":"","s":"t","st":1,"f":0},{"p":[[133,681],[157,681],[157,705],[133,705]],"c":[145,693],"e":373.0,"k":"casas","h":6.8,"r":"","s":"t","st":1,"f":0},{"p":[[163,681],[184,681],[184,705],[163,705]],"c":[173.5,693],"e":373.0,"k":"casas","h":6,"r":"","s":"t","st":1,"f":0}],"plaza":{"x":132,"y":206,"w":54,"d":114},"hotel":{"x":73,"y":234,"w":54,"d":81},"cut":378,"axes":[{"id":"costanera","from":{"x":188,"y":160},"to":{"x":188,"y":714},"w":8},{"id":"plaza","from":{"x":132,"y":228},"to":{"x":-440,"y":228},"w":12},{"id":"diagonalNorte","from":{"x":132,"y":210},"to":{"x":-14,"y":169},"w":10},{"id":"diagonalSur","from":{"x":132,"y":320},"to":{"x":-420,"y":551},"w":10},{"id":"bulevar","from":{"x":10,"y":160},"to":{"x":10,"y":714},"w":20},{"id":"vias","from":{"x":184,"y":169},"to":{"x":-440,"y":169},"w":10},{"id":"sur","from":{"x":184,"y":348},"to":{"x":-440,"y":348},"w":10},{"id":"barrio","from":{"x":184,"y":378},"to":{"x":-440,"y":378},"w":10}],"cover":[[-315.3333333333333,104.45098039215685],[221.45098039215685,-432.3333333333333],[825.3333333333333,171.54901960784315],[288.54901960784315,708.3333333333333]]};
+</script>
+<script>
+const K = ["torre", "transicion", "clasico", "casas"];
+const KLABEL = { torre: "Torre de vidrio", transicion: "Transición", clasico: "Clásico", casas: "Casas bajas", fijo: "Fijo / singular", costero: "Hito costero", hotel: "Hotel" };
+const KH = { torre: 45, transicion: 29, clasico: 18, casas: 6 };
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue("--" + v).trim();
+const COL = Object.fromEntries([...K, "fijo", "costero", "hotel", "plaza", "line", "muted", "accent", "bg"].map((k) => [k, css(k)]));
+const NOW_KIND = { moderno: "torre", transicion: "transicion", clasico: "clasico", casas: "casas", bajo: "casas", fijo: "fijo", costero: "costero" };
+
+const state = {
+  view: "new", rings: true, smooth: true, west: true,
+  R: [
+    { to: 80,  w: { torre: 0,  transicion: 20, clasico: 80, casas: 0 } },
+    { to: 200, w: { torre: 70, transicion: 25, clasico: 5,  casas: 0 } },
+    { to: 300, w: { torre: 5,  transicion: 50, clasico: 45, casas: 0 } },
+    { to: 350, w: { torre: 0,  transicion: 0,  clasico: 20, casas: 80 } },
+    { to: 999, w: { torre: 0,  transicion: 0,  clasico: 15, casas: 85 } },
+  ],
+};
+const SOUTH_LIMIT = () => Infinity; // decided: the rings cross the coastal cut, no limit
+
+const hash = (x, y) => { let h = Math.imul(Math.round(x * 8) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(Math.round(y * 8) + 0x27d4eb2f, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
+const ringOf = (e) => state.R.findIndex((r) => e < r.to);
+function weightsAt(e) {
+  const i = ringOf(e), r = state.R[i];
+  if (!state.smooth) return r.w;
+  const lo = i ? state.R[i - 1].to : 0, hi = Math.min(r.to, lo + 120), mid = (lo + hi) / 2;
+  const j = e < mid ? i - 1 : i + 1;
+  if (j < 0 || j >= state.R.length) return r.w;
+  const band = 18, dist = e < mid ? e - lo : hi - e; // blend only within 18 u of a ring edge
+  if (dist >= band) return r.w;
+  const t = 0.5 * (1 - dist / band), o = state.R[j].w;
+  return Object.fromEntries(K.map((k) => [k, (1 - t) * r.w[k] + t * o[k]]));
+}
+function pick(w, u) { const tot = K.reduce((s, k) => s + w[k], 0) || 1; let t = u * tot; for (const k of K) { t -= w[k]; if (t < 0) return k; } return "casas"; }
+
+function proposed(p) {
+  const now = NOW_KIND[p.k];
+  if (p.f || p.k === "fijo" || p.k === "costero") return { k: now, h: p.h, same: true };
+  if (p.s === "t" && p.e >= SOUTH_LIMIT()) return { k: now, h: p.h, same: true };
+  if (!state.west && p.c[0] < 10) return { k: now, h: p.h, same: true };
+  const k = pick(weightsAt(p.e), hash(p.c[0], p.c[1]));
+  return { k, h: KH[k] + (hash(p.c[1], p.c[0]) - 0.5) * 6, same: false };
+}
+
+// ---------------------------------------------------------------- drawing
+const Z = 1.4, pr = (x, y, z = 0) => [x - y, (x + y) / 2 - z * Z];
+const VIEW = { x0: -560, x1: 300, y0: -10, y1: 470 };
+const svg = document.getElementById("map");
+svg.setAttribute("viewBox", `${VIEW.x0} ${VIEW.y0 - 70} ${VIEW.x1 - VIEW.x0} ${VIEW.y1 - VIEW.y0 + 70}`);
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const pts = (arr) => arr.map((p) => p.join(",")).join(" ");
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(Math.min(255, v * f))); return `rgb(${c})`; }
+const area = (poly) => poly.reduce((s, p, i) => { const q = poly[(i + 1) % poly.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+
+function prism(g, poly, h, color, dim) {
+  const ccw = area(poly) > 0, n = poly.length;
+  for (let i = 0; i < n; i++) {
+    const a = poly[i], b = poly[(i + 1) % n];
+    let nx = b[1] - a[1], ny = a[0] - b[0]; if (!ccw) { nx = -nx; ny = -ny; }
+    if (nx + ny <= 0) continue; // faces away from the camera
+    const f = nx > ny ? 0.62 : 0.8;
+    g.appendChild(el("polygon", { points: pts([pr(a[0], a[1]), pr(b[0], b[1]), pr(b[0], b[1], h), pr(a[0], a[1], h)]), fill: shade(color, f * dim) }));
+  }
+  g.appendChild(el("polygon", { points: pts(poly.map((p) => pr(p[0], p[1], h))), fill: shade(color, dim), stroke: COL.bg, "stroke-width": 0.4 }));
+}
+
+function plazaRingPath(e) { // rounded rect at distance e from the plaza
+  const P = DATA.plaza, out = [];
+  const corners = [[P.x + P.w, P.y + P.d, 0], [P.x, P.y + P.d, 90], [P.x, P.y, 180], [P.x + P.w, P.y, 270]];
+  for (const [cx, cy, a0] of corners) for (let t = 0; t <= 90; t += 10) { const a = (a0 + t) * Math.PI / 180; out.push(pr(cx + e * Math.cos(a), cy + e * Math.sin(a))); }
+  return out;
+}
+
+function draw() {
+  svg.replaceChildren();
+  const P = DATA.plaza;
+  const ground = el("g", {});
+  ground.appendChild(el("polygon", { points: pts(DATA.cover.map(([x, y]) => pr(x, y))), fill: "none", stroke: COL.line, "stroke-dasharray": "4 4", "stroke-width": 1 }));
+  for (const a of DATA.axes) { const A = pr(a.from.x, a.from.y), B = pr(a.to.x, a.to.y); ground.appendChild(el("line", { x1: A[0], y1: A[1], x2: B[0], y2: B[1], stroke: COL.line, "stroke-width": a.w * 0.9, "stroke-linecap": "butt" })); }
+  ground.appendChild(el("polygon", { points: pts([[P.x, P.y], [P.x + P.w, P.y], [P.x + P.w, P.y + P.d], [P.x, P.y + P.d]].map(([x, y]) => pr(x, y))), fill: COL.plaza, stroke: COL.accent, "stroke-width": 1 }));
+  const cutA = pr(184, DATA.cut), cutB = pr(-440, DATA.cut);
+  ground.appendChild(el("line", { x1: cutA[0], y1: cutA[1], x2: cutB[0], y2: cutB[1], stroke: COL.casas, "stroke-width": 1.2, "stroke-dasharray": "6 4" }));
+  const lab = el("text", { x: cutA[0] - 230, y: cutA[1] - 112, fill: COL.casas, "font-size": 11, "font-family": "IBM Plex Mono, monospace" }); lab.textContent = "corte costero · y 378"; ground.appendChild(lab);
+  svg.appendChild(ground);
+
+  if (state.rings && state.view === "new") {
+    const rg = el("g", {});
+    state.R.slice(0, -1).forEach((r, i) => {
+      rg.appendChild(el("polygon", { points: pts(plazaRingPath(r.to)), fill: "none", stroke: COL.accent, "stroke-opacity": 0.55, "stroke-width": 1, "stroke-dasharray": "2 3" }));
+      const t = el("text", { x: pr(P.x + P.w + r.to * 0.7071, P.y + P.d + r.to * 0.7071)[0] - 4, y: pr(P.x + P.w + r.to * 0.7071, P.y + P.d + r.to * 0.7071)[1] + 12, fill: COL.accent, "font-size": 11, "font-family": "IBM Plex Mono, monospace" });
+      t.textContent = `A${i + 1}`; rg.appendChild(t);
+    });
+    svg.appendChild(rg);
+  }
+
+  const items = DATA.parcels.map((p) => {
+    const cur = { k: NOW_KIND[p.k], h: p.h };
+    const v = state.view === "new" ? proposed(p) : cur;
+    return { p, v, key: p.c[0] + p.c[1] };
+  });
+  const H = DATA.hotel;
+  items.push({ hotel: true, key: H.x + H.w / 2 + H.y + H.d / 2 });
+  items.sort((a, b) => a.key - b.key);
+  const g = el("g", {});
+  for (const it of items) {
+    if (it.hotel) { prism(g, [[H.x + 1.5, H.y + 1.5], [H.x + H.w - 1.5, H.y + 1.5], [H.x + H.w - 1.5, H.y + H.d - 1.5], [H.x + 1.5, H.y + H.d - 1.5]], state.view === "new" ? 47.2 : 60, COL.hotel, 1); continue; }
+    const { p, v } = it;
+    const dim = p.st ? 0.55 : (state.view === "new" && v.same ? 0.7 : 1);
+    prism(g, p.p, Math.max(0.6, v.h), COL[v.k] || COL.fijo, dim);
+  }
+  svg.appendChild(g);
+}
+
+// ---------------------------------------------------------------- tables
+function legend() {
+  const L = document.getElementById("legend");
+  L.innerHTML = [...K, "fijo", "costero", "hotel"].map((k) => `<span><i class="sw" style="background:var(--${k})"></i>${KLABEL[k]}</span>`).join("") + `<span style="margin-left:auto">más tenue: sin cambio / franja de paneo</span>`;
+}
+function ringTable() {
+  const T = document.getElementById("rings");
+  let html = `<tr><th>Anillo</th><th>hasta</th>${K.map((k) => `<th title="${KLABEL[k]}"><i class="sw" style="background:var(--${k})"></i></th>`).join("")}<th>Σ</th></tr>`;
+  state.R.forEach((r, i) => {
+    const sum = K.reduce((s, k) => s + r.w[k], 0);
+    html += `<tr><td>A${i + 1}</td><td>${i === state.R.length - 1 ? "∞" : `<input id="to${i}" type="number" step="5" value="${r.to}" aria-label="Fin del anillo ${i + 1}">`}</td>`;
+    html += K.map((k) => `<td><input id="w${i}${k}" type="number" min="0" max="100" step="5" value="${r.w[k]}" aria-label="${KLABEL[k]} en anillo ${i + 1}"></td>`).join("");
+    html += `<td class="${sum === 100 ? "" : "sum-bad"}">${sum}</td></tr>`;
+    html += `<tr><td colspan="7" class="bar"><div class="stack">${K.map((k) => `<i style="width:${sum ? r.w[k] / sum * 100 : 0}%;background:var(--${k})"></i>`).join("")}</div></td></tr>`;
+  });
+  T.innerHTML = html;
+  T.querySelectorAll("input").forEach((inp) => inp.addEventListener("change", () => {
+    const m = inp.id.match(/^(to|w)(\d)(\w*)$/), i = +m[2], v = Math.max(0, +inp.value || 0);
+    if (m[1] === "to") state.R[i].to = v; else state.R[i].w[m[3]] = v;
+    ringTable(); render();
+  }));
+}
+function stats() {
+  const T = document.getElementById("stats");
+  const rows = state.R.map(() => Object.fromEntries(K.map((k) => [k, 0])));
+  for (const p of DATA.parcels) { if (p.st) continue; const v = proposed(p); if (v.same) continue; rows[ringOf(p.e)][v.k]++; }
+  T.innerHTML = `<tr><th>Anillo</th>${K.map((k) => `<th><i class="sw" style="background:var(--${k})"></i></th>`).join("")}<th>total</th></tr>` +
+    rows.map((r, i) => { const t = K.reduce((s, k) => s + r[k], 0); return `<tr><td>A${i + 1}</td>${K.map((k) => `<td>${r[k] || "·"}</td>`).join("")}<td>${t}</td></tr>`; }).join("");
+}
+const cfgText = () => JSON.stringify({ rings: state.R.map((r) => ({ to: r.to, ...r.w })), smooth: state.smooth, west: state.west });
+function render() { draw(); stats(); document.getElementById("cfg").value = cfgText(); try { localStorage.setItem("anillos-cfg", cfgText()); } catch (e) {} }
+try { const s = JSON.parse(localStorage.getItem("anillos-cfg") || "null"); if (s && Array.isArray(s.rings) && s.rings.length === state.R.length) { state.R = s.rings.map(({ to, ...w }) => ({ to, w })); state.smooth = !!s.smooth; state.west = !!s.west; document.getElementById("c-smooth").checked = state.smooth; document.getElementById("c-west").checked = state.west; } } catch (e) {}
+document.getElementById("copy").onclick = async () => { const t = document.getElementById("cfg"), msg = document.getElementById("copied"); try { await navigator.clipboard.writeText(cfgText()); msg.textContent = "Copiado. Pegalo en el chat."; } catch (e) { t.focus(); t.select(); msg.textContent = "Seleccionado: copialo con Ctrl+C."; } };
+
+const bNow = document.getElementById("v-now"), bNew = document.getElementById("v-new");
+const setView = (v) => { state.view = v; bNow.setAttribute("aria-pressed", v === "now"); bNew.setAttribute("aria-pressed", v === "new"); render(); };
+bNow.onclick = () => setView("now"); bNew.onclick = () => setView("new");
+document.getElementById("c-rings").onchange = (e) => { state.rings = e.target.checked; render(); };
+document.getElementById("c-smooth").onchange = (e) => { state.smooth = e.target.checked; render(); };
+document.getElementById("c-west").onchange = (e) => { state.west = e.target.checked; render(); };
+legend(); ringTable(); render();
+</script>
