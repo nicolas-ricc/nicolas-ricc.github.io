@@ -77,9 +77,10 @@ describe("WRITING in Chainsaw Carnage (#442)", () => {
     expect(existsSync(`${ROOT}src/kit/chancery-writing.ts`)).toBe(false);
     expect(read("src/kit/marquee.ts")).not.toMatch(/LOSTWAGES|CHANCERY/);
   });
-  it("no code file under src/ or scripts/, nor CONTEXT.md, names a previous Writing font", () => {
+  it("no code file under src/ or scripts/, nor a glossary (CONTEXT.md, docs/context/), names a previous Writing font", () => {
     const walk = (dir: string): string[] => readdirSync(`${ROOT}${dir}`, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]));
-    const files = [...walk("src"), ...walk("scripts"), "CONTEXT.md"].filter((f) => !f.endsWith(".test.ts"));
+    const zones = existsSync(`${ROOT}docs/context`) ? walk("docs/context") : [];
+    const files = [...walk("src"), ...walk("scripts"), "CONTEXT.md", ...zones].filter((f) => !f.endsWith(".test.ts"));
     expect(files.length).toBeGreaterThan(0);
     for (const f of files) expect(read(f), f).not.toMatch(/LostWages|LOSTWAGES|Black Chancery|CHANCERY/);
   });

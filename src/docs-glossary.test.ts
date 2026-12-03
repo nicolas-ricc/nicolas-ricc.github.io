@@ -25,17 +25,41 @@ function codeRefs(sec: string): { file: string; idents: string[] }[] {
 }
 /** Every dot-separated segment of `ident` occurs in `text` as a whole word. */
 const hasIdent = (text: string, ident: string): boolean => ident.split(".").every((seg) => new RegExp(`\\b${escape(seg)}\\b`).test(text));
+/** The zone glossaries of #504, by file name; an absent file reads as "". */
+const ZONE_FILES = { portfolio: "docs/context/portfolio.md", resume: "docs/context/resume.md", blog: "docs/context/blog.md" } as const;
+const zoneDoc = (zone: keyof typeof ZONE_FILES): string => read(ZONE_FILES[zone]);
+/** The entries the old Sign was split into (#504), each read from the file it lives in. */
+const signEntries = () => ({
+  sign: section(read("CONTEXT.md"), "Sign"),
+  hotel: section(zoneDoc("resume"), "Hotel sign"),
+  tinker: section(zoneDoc("portfolio"), "Tinker sign"),
+  platform: section(zoneDoc("blog"), "Writing platform"),
+  site: section(zoneDoc("blog"), "Writing site"),
+});
+/** Every `Code:` file of the entry exists and holds the identifiers listed for it. */
+function refsHoldIn(sec: string): void {
+  const refs = codeRefs(sec);
+  expect(refs.length).toBeGreaterThan(0);
+  for (const { file, idents } of refs) {
+    expect(existsSync(`${ROOT}${file}`), file).toBe(true);
+    const text = read(file);
+    for (const id of idents) expect(hasIdent(text, id), `${id} in ${file}`).toBe(true);
+  }
+}
 
 describe("domain glossary (#194, #196, #126)", () => {
   const glossary = read("CONTEXT.md");
   it("CONTEXT.md exists at the repo root", () => {
     expect(existsSync(`${ROOT}CONTEXT.md`)).toBe(true);
   });
-  for (const term of ["Veil", "Zone", "Accent", "Animator", "Deck piece", "Side piece", "Hull rule", "Frame", "Lanes", "Exhibit", "Plinth", "Pan", ...KIT_TERMS]) {
+  for (const term of ["Veil", "Zone", "Accent", "Animator", "Deck piece", "Side piece", "Hull rule", "Frame", "Exhibit", "Plinth", "Pan", ...KIT_TERMS]) {
     it(`defines ${term}`, () => {
       expect(glossary).toMatch(new RegExp(`^### ${escape(term)}\\b`, "m"));
     });
   }
+  it("docs/context/blog.md defines Lanes (#504)", () => {
+    expect(zoneDoc("blog")).toMatch(/^### Lanes\b/m);
+  });
 });
 
 describe("kit vocabulary (#126)", () => {
@@ -94,21 +118,26 @@ describe("sign vocabulary (#360)", () => {
     });
   }
   it("Lettering names the lettering API and Sign the exhibits", () => {
-    const lettering = section(glossary, "Lettering"), sign = section(glossary, "Sign");
+    const lettering = section(glossary, "Lettering");
+    // #504: the old Sign is split into Sign (common), Hotel sign, Tinker sign, Writing platform and Writing site
+    const { sign, hotel, tinker, platform, site } = signEntries(), all = [sign, hotel, tinker, platform, site].join("\n");
     for (const id of ["TextPlane", "diagonalWall", "roofDiagonal", "facade", "strokeText", "fillText", "measureText", "GLYPHS"]) expect(lettering).toContain(id);
     for (const id of ["gap 2", "KERN", "layoutText", "letterGaps", "rhythm", "counterClearance", "probe"]) expect(lettering, id).toContain(id);
-    for (const id of ["cartel-torre", "cartel-torre-escena", "cartel-taller", "cartel-taller-escena", "plataforma", "plataforma-escena", "src/scenes/sign-", "src/scenes/sign-hotel.ts", "hotel", "hotelStandIn", "RESUME_SIGN", "SIGN_SITE", "HOTEL_BLOCK", "SIGN_BACKING", "HOTEL_CAP", "city()"]) expect(sign).toContain(id);
-    expect(sign).not.toContain("HOTEL_SLAB"); // #494: the slab is the block
+    for (const id of ["cartel-torre", "cartel-torre-escena", "cartel-taller", "cartel-taller-escena", "plataforma", "plataforma-escena", "src/scenes/sign-"]) expect(sign, id).toContain(id);
+    for (const id of ["src/scenes/sign-hotel.ts", "hotel", "hotelStandIn", "RESUME_SIGN", "SIGN_SITE", "HOTEL_BLOCK", "SIGN_BACKING", "HOTEL_CAP", "city()"]) expect(hotel, id).toContain(id);
+    expect(all).not.toContain("HOTEL_SLAB"); // #494: the slab is the block
     // #474: the tower and its crown are gone
-    expect(sign).not.toContain("towerCrown");
-    expect(sign).not.toMatch(/\bCROWN_SITE\b/);
-    expect(sign).not.toContain("sign-crown");
-    for (const id of ["TINKER_SITE", "PLATFORM_SITES", "BLOG_SIGNS", "plataforma-escena-angosta", "src/lab/signs.test.ts", "npm run legibility"]) expect(sign, id).toContain(id);
+    expect(all).not.toContain("towerCrown");
+    expect(all).not.toMatch(/\bCROWN_SITE\b/);
+    expect(all).not.toContain("sign-crown");
+    expect(tinker).toContain("TINKER_SITE");
+    for (const id of ["PLATFORM_SITES", "BLOG_SIGNS", "plataforma-escena-angosta"]) expect(platform, id).toContain(id);
+    for (const id of ["src/lab/signs.test.ts", "npm run legibility"]) expect(sign, id).toContain(id);
     // #427: one site became two
-    expect(sign).not.toMatch(/\bPLATFORM_SITE\b/);
-    expect(sign).not.toMatch(/\bBLOG_SIGN\b/);
-    expect(sign).not.toContain("cartel-helipuerto");
-    expect(sign).not.toContain("grafiti");
+    expect(all).not.toMatch(/\bPLATFORM_SITE\b/);
+    expect(all).not.toMatch(/\bBLOG_SIGN\b/);
+    expect(all).not.toContain("cartel-helipuerto");
+    expect(all).not.toContain("grafiti");
   });
   it("Legibility names the three levels, the oracle API and the level-3 script", () => {
     const legibility = section(glossary, "Legibility");
@@ -196,14 +225,14 @@ describe("signs as the navigation (#394)", () => {
     for (const p of paths) expect(existsSync(`${ROOT}${p}`), p).toBe(true);
   });
   it("Sign tells where each scene builds its sign and how the site navigates by them", () => {
-    const sign = section(glossary, "Sign");
+    const { sign, hotel, tinker, platform, site } = signEntries(), all = [sign, hotel, tinker, platform, site].join("\n");
     for (const s of ["assembleWorld", "tinkerAnimator", "src/world/signs.ts", "zoneSigns", "zoneAtScreen", "labelLayout"]) expect(sign, s).toContain(s);
-    expect(sign).not.toContain("None is in the world yet");
-    expect(sign).not.toMatch(/\bSIGNS\b/);
+    expect(all).not.toContain("None is in the world yet");
+    expect(all).not.toMatch(/\bSIGNS\b/);
     expect(codeRefs(sign).find((r) => r.file === "src/world/signs.ts")?.idents).toEqual(expect.arrayContaining(["zoneSigns", "zoneAtScreen", "labelLayout"]));
   });
-  it("Sign and Animator tell the relocatable Writing platform (#427)", () => {
-    const sign = section(glossary, "Sign"), animator = section(glossary, "Animator");
+  it("Writing platform and Animator tell the relocatable Writing platform (#427)", () => {
+    const sign = signEntries().platform, animator = section(glossary, "Animator");
     for (const s of ["platformAnimator", "platform.solid", "setSite", "sea()"]) expect(sign, s).toContain(s);
     expect(codeRefs(sign).find((r) => r.file === "src/scenes/platform-animator.ts")?.idents).toEqual(expect.arrayContaining(["platformAnimator"]));
     for (const s of ["platform", "PlatformAnimator"]) expect(animator, s).toContain(s);
@@ -278,5 +307,89 @@ describe("city plan vocabulary (#480)", () => {
     const parcel = section(glossary, "Parcel"), axis = section(glossary, "Axis");
     for (const s of ["src/scenes/city-plan.ts", "parcels", "barrioAt", "inscribedRect", "Lot.poly"]) expect(parcel, s).toContain(s);
     for (const s of ["src/scenes/city-plan.ts", "AXES", "AxisKind", "crossingPlazas"]) expect(axis, s).toContain(s);
+  });
+});
+
+describe("glossary split by zone (#504)", () => {
+  const common = read("CONTEXT.md");
+  const headings = (text: string): string[] => [...text.matchAll(/^### (.+)$/gm)].map((m) => m[1]!);
+  const ZONES = [
+    { zone: "portfolio", name: "Portfolio", file: ZONE_FILES.portfolio, terms: ["Tinker sign"], names: ["ZONE_SPLIT_X", "ZONE_SPLIT_Y", "STATION_LAND"] },
+    { zone: "resume", name: "Resume", file: ZONE_FILES.resume, terms: ["Rail lands", "Hotel sign"], names: ["ZONE_SPLIT_X", "ZONE_SPLIT_Y", "STATION_LAND"] },
+    { zone: "blog", name: "Blog", file: ZONE_FILES.blog, terms: ["Boom", "Stay", "Lanes", "Raft", "Decal", "Writing platform", "Writing site"], names: ["ZONE_SPLIT_X"] },
+  ] as const;
+  const COMMON = ["Veil", "Zone", "Accent", "Animator", "Hull", "Deck piece", "Side piece", "Hull rule", "Frame", "Exhibit", "Landmark", "Bleed", "Cover frame", "Pan",
+    "Parcel", "Strip", "Axis", "Plinth", "Lot", "Piece", "Recipe", "Interlock", "Landmark recipe", "Style", "Wall", "Window", "Slot", "Lettering", "Sign", "Legibility"];
+
+  for (const { name, file, terms, names } of ZONES) {
+    it(`${file} opens with its heading and an intro that sends to CONTEXT.md and says what the zone covers`, () => {
+      const text = read(file);
+      expect(existsSync(`${ROOT}${file}`), file).toBe(true);
+      expect(text.split("\n")[0]).toBe(`# mapa: ${name} glossary`);
+      const intro = text.slice(0, Math.max(0, text.search(/^### /m)));
+      for (const s of ["`CONTEXT.md`", "`worldZoneAt`", ...names.map((n) => `\`${n}\``)]) expect(intro, s).toContain(s);
+    });
+    it(`${file} holds exactly its entries, in order`, () => {
+      expect(headings(read(file))).toEqual(terms);
+    });
+    it(`${file}: every entry has its Spanish name and a Code: line`, () => {
+      const text = read(file);
+      for (const t of terms) {
+        const sec = section(text, t);
+        expect(sec.split("\n")[1], t).toMatch(/^\([^)]+\.\) /);
+        expect(sec, t).toMatch(/^Code: /m);
+      }
+    });
+  }
+  it("CONTEXT.md holds only the common entries, in order", () => {
+    expect(headings(common)).toEqual(COMMON);
+  });
+  it("CONTEXT.md reads the zones table, the reading rule and the placement rule before the entries", () => {
+    const at = common.search(/^## How to read this glossary$/m), first = common.search(/^### /m);
+    expect(at).toBeGreaterThan(0);
+    expect(at).toBeLessThan(first);
+    const how = common.slice(at, first);
+    for (const [zone, id, file] of [["Portfolio", "portfolio", "portfolio.md"], ["Resume", "cv", "resume.md"], ["Blog", "blog", "blog.md"]] as const) {
+      const row = how.split("\n").find((l) => l.startsWith("|") && l.includes(zone)) ?? "";
+      for (const s of [`\`${id}\``, `\`docs/context/${file}\``]) expect(row, `${zone} ${s}`).toContain(s);
+    }
+    expect(how).toContain("Writing");
+    expect(how).toMatch(/\bonly\b/);
+    expect(how).toMatch(/cross/);
+    expect(how).toMatch(/more than one zone/);
+  });
+  it("the common Sign keeps the general definition, the exhibits, the gate and the navigation, and points at each zone file", () => {
+    const { sign } = signEntries();
+    for (const s of ["src/scenes/sign-", "cartel-torre", "cartel-torre-escena", "cartel-taller", "cartel-taller-escena", "plataforma", "plataforma-escena", "plataforma-escena-angosta",
+      "src/lab/signs.test.ts", "npm run legibility", "ADR 0003", "zoneSigns", "zoneAtScreen", "labelLayout", "signBox", "Hotel sign", "Tinker sign", "Writing platform", "Writing site",
+      ...Object.values(ZONE_FILES)]) expect(sign, s).toContain(s);
+    expect(codeRefs(sign).map((r) => r.file)).toEqual(["src/world/sign-box.ts", "src/world/signs.ts", "src/lab/exhibits.ts", "src/lab/signs.test.ts"]);
+  });
+  it("Hotel sign, Tinker sign, Writing platform and Writing site carry their sign", () => {
+    const { hotel, tinker, platform, site } = signEntries();
+    for (const s of ["`hotel`", "`hotelStandIn`", "`HOTEL_CAP`", "`SIGN_SITE`", "`RESUME_SIGN`", "`cartel-torre`", "`cartel-torre-escena`", "src/scenes/hotel-plan.ts"]) expect(hotel, s).toContain(s);
+    expect(codeRefs(hotel).map((r) => r.file)).toEqual(["src/scenes/sign-hotel.ts"]);
+    for (const s of ["`TINKER_SITE`", "`TINKER_SIGN`", "`tinkerAnimator`", "`tinker.lights`", "`cartel-taller`", "`cartel-taller-escena`"]) expect(tinker, s).toContain(s);
+    expect(codeRefs(tinker).map((r) => r.file)).toEqual(["src/scenes/sign-tinker.ts"]);
+    for (const s of ["`wide`", "`tall`", "`seaPlatformAt`", "`poseAt`", "`CYCLE_POSES`", "`POSE_CYCLE_MS`", "`signAt`", "`BLOG_SIGNS`", "`platform.solid`", "`setSite`",
+      "`plataforma-escena`", "`plataforma-escena-angosta`", "`?tick=`"]) expect(platform, s).toContain(s);
+    expect(codeRefs(platform).map((r) => r.file)).toEqual(expect.arrayContaining(["src/scenes/sign-platform.ts", "src/iso/rigid.ts", "src/scenes/raft.ts", "src/scenes/platform-animator.ts"]));
+    for (const s of ["`writingSite`", "ADR 0004", "`WRITING_SITE_MARGIN`", "`main.ts`", "`#app`", "`zoneFrame`", "450", "`zoneView`", "#428"]) expect(site, s).toContain(s);
+  });
+  for (const key of ["sign", "hotel", "tinker", "platform", "site"] as const) {
+    it(`${key}: every Code: file exists and names identifiers it holds`, () => {
+      refsHoldIn(signEntries()[key]);
+    });
+  }
+  it("CLAUDE.md gives the reading rule: CONTEXT.md plus only the zone file in docs/context/", () => {
+    const claude = read("CLAUDE.md");
+    const p = claude.split(/\n\s*\n/).find((x) => x.includes("docs/context/")) ?? "";
+    for (const s of ["`CONTEXT.md`", "docs/context/", "only"]) expect(p, s).toContain(s);
+    expect(claude).not.toMatch(/The domain vocabulary is in `CONTEXT\.md`/);
+  });
+  it("README's glossary line points at docs/context/<zone>.md and no longer lists lanes", () => {
+    const line = read("README.md").split("\n").find((l) => l.includes("is defined in `CONTEXT.md`")) ?? "";
+    expect(line).toContain("docs/context/<zone>.md");
+    expect(line).not.toMatch(/\blanes\b/);
   });
 });
