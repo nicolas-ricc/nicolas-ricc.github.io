@@ -20,13 +20,14 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const readme = readFileSync(`${ROOT}README.md`, "utf8");
 /** A zone glossary of #504 (`docs/context/<zone>.md`); an absent file reads as "". */
 const zoneGlossary = (zone: "portfolio" | "resume" | "blog"): string => (existsSync(`${ROOT}docs/context/${zone}.md`) ? readFileSync(`${ROOT}docs/context/${zone}.md`, "utf8") : "");
-/** The common glossary and the three zone glossaries, concatenated: for the checks that hold over the whole vocabulary. */
+/** The text of the `### name` entry in a glossary file; "" when absent. */
+const entryIn = (text: string, name: string) => { const at = text.indexOf(`### ${name}\n`), rest = text.slice(at + name.length + 5); return at < 0 ? "" : rest.slice(0, Math.max(0, rest.search(/^### /m)) || rest.length); };
 /** The five entries the old Sign was split into (#504), concatenated: for the checks that held over the whole old Sign. */
 const signEntries = (): string => {
-  const entry = (text: string, name: string) => { const at = text.indexOf(`### ${name}\n`), rest = text.slice(at + name.length + 5); return at < 0 ? "" : rest.slice(0, Math.max(0, rest.search(/^### /m)) || rest.length); };
-  return [entry(readFileSync(`${ROOT}CONTEXT.md`, "utf8"), "Sign"), entry(zoneGlossary("resume"), "Hotel sign"), entry(zoneGlossary("portfolio"), "Tinker sign"),
-    entry(zoneGlossary("blog"), "Writing platform"), entry(zoneGlossary("blog"), "Writing site")].join("\n");
+  return [entryIn(readFileSync(`${ROOT}CONTEXT.md`, "utf8"), "Sign"), entryIn(zoneGlossary("resume"), "Hotel sign"), entryIn(zoneGlossary("portfolio"), "Tinker sign"),
+    entryIn(zoneGlossary("blog"), "Writing platform"), entryIn(zoneGlossary("blog"), "Writing site")].join("\n");
 };
+/** The common glossary and the three zone glossaries, concatenated: for the checks that hold over the whole vocabulary. */
 const allGlossaries = (): string => [readFileSync(`${ROOT}CONTEXT.md`, "utf8"), zoneGlossary("portfolio"), zoneGlossary("resume"), zoneGlossary("blog")].join("\n");
 const blogLab = readFileSync(`${ROOT}src/lab/blog.ts`, "utf8");
 
@@ -911,8 +912,7 @@ describe("#app decides Writing's site (#428)", () => {
     expect(e).toContain("0.39");
   });
   it("docs/context/blog.md Writing site tells writingSite, WRITING_SITE_MARGIN and #app, and the site is no longer pinned", () => {
-    const blog = zoneGlossary("blog"), at = blog.indexOf("### Writing site\n"), rest = blog.slice(at + "### Writing site\n".length);
-    const e = at < 0 ? "" : rest.slice(0, rest.search(/^### /m) < 0 ? rest.length : rest.search(/^### /m));
+    const e = entryIn(zoneGlossary("blog"), "Writing site");
     for (const s of ["`writingSite`", "`WRITING_SITE_MARGIN`", "`#app`"]) expect(e, s).toContain(s);
     expect(signEntries()).not.toContain("pinned to `wide`");
   });
@@ -1221,7 +1221,6 @@ describe("WRITING on a plank raft (#451)", () => {
     expect(sec).not.toMatch(/excepci|WRELENG|WREFHNG/);
   });
   // #504: the old Sign is split; the raft and its motion are in Writing platform (docs/context/blog.md), the gate in the common Sign
-  const entryIn = (text: string, name: string) => { const at = text.indexOf(`### ${name}\n`), rest = text.slice(at + name.length + 5); return at < 0 ? "" : rest.slice(0, Math.max(0, rest.search(/^### /m)) || rest.length); };
   it("Writing platform tells the raft, its motion and the paint, Sign level 3 with --tick, and no LostWages", () => {
     const platform = entryIn(zoneGlossary("blog"), "Writing platform"), sign = entryIn(glossary, "Sign");
     for (const s of ["`platformAnimator`", "`HEAVE`", "`reducedMotion`", "`timber`", "`navy`", "decal", "`groundDiagonal`", "`platform.solid`", "`WRITING_CAP` (17.25)",
