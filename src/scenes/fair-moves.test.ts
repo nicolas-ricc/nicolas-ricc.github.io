@@ -3,7 +3,7 @@ import { isBehind, overlaps, screenBounds } from "../iso/depth";
 import { bounds, isFlat, type Bounds, type Solid } from "../iso/solids";
 import { FAIR_FILL } from "../map/geo";
 import { createRng, SEED } from "../map/seed";
-import { ARCADE, BOOTH_ROW, BUMPER, CAROUSEL, COASTER, DROP, FLUME, FLUME_DROP_X0, FOOD_COURT, GHOST, MIRRORS, PIER, SLIDE, WHEEL, fair, wheelSolid } from "./fair";
+import { ARCADE, BOOTH_ROW, BUMPER, CAROUSEL, COASTER_PATH, DROP, FLUME, FLUME_DROP_X0, FOOD_COURT, GHOST, MIRRORS, PIER, SLIDE, WHEEL, fair, wheelSolid } from "./fair";
 import { WHEEL_FRONT } from "./fair-kit";
 import { PYLON_N, PYLON_H, ROAD_Y, TANKS, YARD_X, hinterland } from "./hinterland";
 import { YARD } from "./shipyard-fill";
@@ -26,7 +26,10 @@ describe("fair moves (#513): values", () => {
     expect(PIER).toEqual({ x0: 247, y: -120, d: 10, len: 46 });
     expect(WHEEL).toEqual({ x: 232, y: -78, r: 20, hub: 23, sides: 20 });
     expect(WHEEL_FRONT).toEqual({ x0: 246, y0: -108, x1: 280, y1: -64 });
-    expect(COASTER).toEqual({ x0: 110, x1: 172, y0: -100, y1: -70 });
+    COASTER_PATH.forEach((p, i) => { // the circuit and its rails inside the coaster lot (#515)
+      const inside = p.x - 0.85 >= 110 && p.x + 0.85 <= 172 && p.y - 0.85 >= -118 && p.y + 0.85 <= -70;
+      expect(inside, `coaster vertex ${i} (${p.x}, ${p.y}) outside the lot`).toBe(true);
+    });
     expect(DROP).toMatchObject({ x: 166, y: -138 });
     expect(CAROUSEL).toEqual({ x: 194, y: -86 });
     expect(ARCADE).toEqual({ x: 112, y: -66 });

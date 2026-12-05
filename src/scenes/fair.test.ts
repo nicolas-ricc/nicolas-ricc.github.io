@@ -6,7 +6,7 @@ import { bounds, isFlat, tessellateAll, type Bounds, type Solid } from "../iso/s
 import { worldZoneAt } from "../map/geo";
 import { createRng, SEED } from "../map/seed";
 import type { Accent } from "../iso/accent";
-import { BOOTH_ROW, BOOTH_TYPES, CHUTE, COASTER_PROFILE, DROP, FAIR_MATS, FLUME, FLUME_DROP_X0, FLUME_PATH, FLUME_X1, FOOD_COURT, GHOST, LIFT_SEGMENTS, MIRRORS, PIER, SLIDE, WHEEL, boothRow, boothSlots, boothTypes, coasterPath, dropSolids, fair, flume, foodCourt, ghostTrain, logSolids, mirrorHouse, slide, trainSolids, wheelSolid } from "./fair";
+import { BOOTH_ROW, BOOTH_TYPES, CHUTE, DROP, FAIR_MATS, FLUME, FLUME_DROP_X0, FLUME_PATH, FLUME_X1, FOOD_COURT, GHOST, LIFT_SEGMENTS, MIRRORS, PIER, SLIDE, WHEEL, boothRow, boothSlots, boothTypes, coasterPath, dropSolids, fair, flume, foodCourt, ghostTrain, logSolids, mirrorHouse, slide, wheelSolid } from "./fair";
 import { WHEEL_FRONT } from "./fair-kit";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
 import { bleedTerrainAt } from "./terrain";
@@ -20,7 +20,7 @@ describe("fair", () => {
     expect(JSON.stringify(scene())).toBe(JSON.stringify(scene()));
     const s = scene();
     const raised = s.solids.filter((x) => !isFlat(x));
-    expect(raised.length).toBeGreaterThan(250); expect(raised.length).toBeLessThanOrEqual(1500); // measured #514: 738 raised (seed 7); #513: 525 raised (seed 7), 535 in world(SEED); the cap is #509's provisional 1500
+    expect(raised.length).toBeGreaterThan(250); expect(raised.length).toBeLessThanOrEqual(1500); // measured #515: 995 raised (seed 7; the coaster adds 382); #514: 738 raised (seed 7); #513: 525 raised (seed 7), 535 in world(SEED); the cap is #509's provisional 1500
     expect(s.accents.length).toBeLessThanOrEqual(400); // measured #514: 140 (seed 7); #513: 123 (seed 7), 122 in world(SEED)
     for (const x of s.solids) {
       const b = bounds(x);
@@ -57,7 +57,7 @@ describe("fair", () => {
     expect(s.solids.filter((x) => x.kind === "cone" && x.r === 1.6).length).toBeGreaterThanOrEqual(10); // umbrellas
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "stone" && x.h === 6 && x.w === 1.5)).toHaveLength(2); // gate
     expect(s.solids.filter((x) => x.kind === "hull").length).toBeGreaterThanOrEqual(2); // stranded boats; measured #514: 2 for seed 7 (#513: 3)
-    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(123); // measured #514: 123 for seed 7 (104 from #513, +6 waterfront lamps, +1 from the booth row, +12 walk lamps)
+    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(130); // measured #515: 130 for seed 7 (123 of #514 + 7 amber tower lights; #514: 104 from #513, +6 waterfront lamps, +1 from the booth row, +12 walk lamps)
     expect(new Set(s.accents.map((a) => a.color)).size).toBeGreaterThanOrEqual(3); // amber, cyan and magenta
   });
 
@@ -73,15 +73,7 @@ describe("fair", () => {
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "steel" && x.h === WHEEL.hub)).toHaveLength(2); // columns behind the plane
   });
 
-  it("roller coaster: 24 segments with z between 4 and 14, climb at the start; the train and the gondola can be built at any distance/height", () => {
-    const path = coasterPath();
-    expect(path).toHaveLength(24);
-    expect(COASTER_PROFILE.slice(0, 6)).toEqual([4, 6, 8, 10, 12, 14]);
-    for (const p of path) { expect(p.z).toBeGreaterThanOrEqual(4); expect(p.z).toBeLessThanOrEqual(14); expect(fairAt(p.x, p.y)).toBe(true); }
-    const s = scene();
-    expect(s.solids.filter((x) => x.kind === "poly" && x.mat === "rail").length).toBe(48); // two rails per segment
-    expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "rust" && x.w === 0.5).length).toBe(24); // columns
-    for (const d of [0, 10, 50, 120, 183]) { const t = trainSolids(d); expect(t).toHaveLength(6); for (const x of t) expect(bounds(x).min.z).toBeGreaterThanOrEqual(3.9); }
+  it("drop tower: the gondola can be built at any height", () => {
     expect(dropSolids(1)).toHaveLength(9);
     expect(bounds(dropSolids(DROP.h - 3)[0]!).max.z).toBeLessThanOrEqual(DROP.h + 1);
   });

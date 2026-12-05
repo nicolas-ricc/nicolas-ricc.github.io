@@ -20,7 +20,8 @@ import { excavator, excavatorBox, excavatorWheel } from "../scenes/excavator";
 import { COOLING as FACTORY_COOLING, PLANT, RAIL_YARD_X, STACK_BASE_H, STACKS } from "../scenes/factory";
 import { waterTower } from "../scenes/maltings";
 import { PUFF_LIFT, PUFF_RANGE } from "../scenes/factory-anim";
-import { ARCADE, BUMPER, CAROUSEL, COASTER, DROP, FLUME_X1, PIER, WHEEL } from "../scenes/fair";
+import { ARCADE, BUMPER, CAROUSEL, DROP, FLUME_X1, PIER, WHEEL } from "../scenes/fair";
+import { LOTS } from "../scenes/fair-kit";
 import { jungle } from "../scenes/flora";
 import { CONTAINER_YARD, COOLING, POWER, PYLON_H, PYLON_N, PYLON_STEP, PYLON_X0, PYLON_Y, SILOS, STACKS_N, TANKS } from "../scenes/hinterland";
 import { towerCrane } from "../scenes/pieces";
@@ -37,6 +38,8 @@ import { ARENA, AUDITORIUM } from "../scenes/tech";
 import { CLUB, PLAZAS, SCHOOL } from "../scenes/tech-zoning";
 import { TELECOM_CELL } from "../city/zoning";
 import type { Box } from "../world/frame";
+
+const COASTER_LOT = LOTS.find((l) => l.name === "coaster")!;
 
 export type GroupId = "factory" | "shipyard" | "hinterland" | "fair" | "city" | "tech" | "sea";
 
@@ -167,7 +170,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "noria", title: "Ferris wheel", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: WHEEL.x - WHEEL.r - M, y0: WHEEL.y - WHEEL.r - M, x1: WHEEL.x + WHEEL.r + M, y1: WHEEL.y + WHEEL.r + M }, h: WHEEL.hub + WHEEL.r },
   { id: "montana-rusa", title: "Roller coaster", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: COASTER.x0 - M, y0: COASTER.y0 - M, x1: COASTER.x1 + M, y1: COASTER.y1 + M }, h: 14 }, // h 14: smallest integer that passes; profile up to 14 (inside 14.0)
+    box: { x0: COASTER_LOT.x0, y0: COASTER_LOT.y0, x1: COASTER_LOT.x1, y1: COASTER_LOT.y1 }, h: 17 }, // measured #515: the lot (LOTS, fair-kit.ts); h 17 is the smallest integer that passes (16 fails): the tower tops and amber lights reach 16.65, the station roof ridge (8.8) is lower
   { id: "torre-caida", title: "Drop tower", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: DROP.x - 5, y0: DROP.y - 5, x1: DROP.x + 5, y1: DROP.y + 5 }, h: DROP.h + 3 },
   { id: "carrusel", title: "Carousel", zone: "portfolio", group: "fair", kind: "region",
