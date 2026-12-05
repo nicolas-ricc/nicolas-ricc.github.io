@@ -111,6 +111,14 @@ describe("fair ground (#514): walks and furniture", () => {
     for (const s of g.solids) if (isFence(s) || isBench(s) || isTree(s) || isBin(s) || isLampPost(s)) expect(inLot(bounds(s)), `${s.kind}/${s.mat} at ${JSON.stringify(bounds(s).min)}`).toBe(false);
   });
 
+  it("no raised ground piece stands on any walk", () => {
+    for (const s of g.solids) {
+      if (isFlat(s)) continue;
+      const b = bounds(s);
+      for (const x of WALKS) expect(touch(b, box(x.x0, x.y0, x.x1, x.y1)), `${s.kind}/${s.mat} at ${JSON.stringify(b.min)} on ${x.name}`).toBe(false);
+    }
+  });
+
   it("the gate fence leaves the main walk open", () => {
     const gate = fair(createRng(7)).solids.filter((s) => s.kind === "prism" && s.mat === "steel" && s.at.y === -42.3);
     expect(gate.length).toBeGreaterThanOrEqual(2);
@@ -190,19 +198,16 @@ describe("fair ground (#531): bumper walk", () => {
     expect(w.y1).toBeLessThanOrEqual(food.y0);
   });
 
-  it("the bumper fence opens over the walk and stays closed west of it and on the west and east sides", () => {
+  it("the bumper fence opens over the walk and stays closed from the SW corner to it, on the west side and on the east side down to it", () => {
     expect(bumperFences.filter((f) => touch(bounds(f), box(w.x0, w.y0, w.x1, w.y1)))).toEqual([]);
-    expect(bumperFences.filter((f) => touch(bounds(f), box(bumper.x0 - 1, bumper.y1, w.x0, bumper.y1 + 1))).length, "south, west of the walk").toBeGreaterThan(0);
+    const south = bumperFences.map(bounds).filter((b) => b.min.y >= bumper.y1 && b.max.y <= bumper.y1 + 1);
+    expect(Math.min(...south.map((b) => b.min.x)), "south run starts at the SW corner").toBeCloseTo(bumper.x0 - 0.7, 9);
+    expect(Math.max(...south.map((b) => b.max.x)), "south run ends at the walk").toBeCloseTo(w.x0, 9);
+    expect(south.reduce((n, b) => n + b.max.x - b.min.x, 0), "south run has no hole").toBeCloseTo(w.x0 - bumper.x0 + 0.7, 9);
+    const east = bumperFences.map(bounds).filter((b) => b.min.x >= bumper.x1 && b.max.x <= bumper.x1 + 1);
+    expect(Math.max(...east.map((b) => b.max.y)), "east side ends at the walk").toBeCloseTo(w.y0, 9);
     expect(bumperFences.filter((f) => touch(bounds(f), box(bumper.x0 - 1, bumper.y0, bumper.x0, bumper.y1))).length, "west").toBeGreaterThan(0);
     expect(bumperFences.filter((f) => touch(bounds(f), box(bumper.x1, bumper.y0, bumper.x1 + 1, bumper.y1))).length, "east").toBeGreaterThan(0);
-  });
-
-  it("no raised ground piece stands on any walk", () => {
-    for (const s of g.solids) {
-      if (isFlat(s)) continue;
-      const b = bounds(s);
-      for (const x of WALKS) expect(touch(b, box(x.x0, x.y0, x.x1, x.y1)), `${s.kind}/${s.mat} at ${JSON.stringify(b.min)} on ${x.name}`).toBe(false);
-    }
   });
 });
 
