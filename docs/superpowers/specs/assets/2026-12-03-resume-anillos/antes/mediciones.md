@@ -1,6 +1,6 @@
 # Mediciones «antes» de los anillos de altura (Resume)
 
-Medido el 2026-12-05 sobre el commit de `origin/feature/507-anillos-plaza` e044931b160f905a69c1bf714eeeac7f9099737a (el árbol de `src/`, `lab/`, `scripts/`, `index.html`, `vite.config.ts`, `package.json` y `package-lock.json` de la rama de trabajo es idéntico al de ese commit; la rama solo agrega archivos de `docs/`).
+Medido el 2026-12-05 sobre el commit de `origin/feature/507-anillos-plaza` e044931b160f905a69c1bf714eeeac7f9099737a (igual a `main` en ese momento; el árbol de `src/`, `lab/`, `scripts/`, `index.html`, `vite.config.ts`, `package.json` y `package-lock.json` de la rama de trabajo es idéntico al de ese commit; la rama solo agrega archivos de `docs/`).
 
 Herramientas: agent-browser 0.45.0 sobre HeadlessChrome 158.0.0.0 (`navigator.userAgent`: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36`), servidor de desarrollo Vite en `localhost:5173`, `npx tsx`.
 
@@ -51,7 +51,7 @@ Rango de tick + render: 41.0 a 42.0 ms (media 41.6 ms). El tick + render de cada
 
 ## Carga del host
 
-Máquina compartida, sin control de la carga. `uptime` antes de la carga de calentamiento: ` 18:01:01 up 102 days, 15:59,  0 user,  load average: 27.05, 27.35, 28.31`. Justo antes de las tres cargas registradas: ` 18:02:18 up 102 days, 16:00,  0 user,  load average: 34.77, 29.51, 28.98`. Al terminar: ` 18:05:29 up 102 days, 16:03,  0 user,  load average: 41.28, 34.87, 31.15`. Se mide y se registra sin tope.
+Máquina compartida, sin control de la carga. `uptime` antes de la carga de calentamiento: `18:01:01 up 102 days, 15:59,  0 user,  load average: 27.05, 27.35, 28.31`. Justo antes de las tres cargas registradas: `18:02:18 up 102 days, 16:00,  0 user,  load average: 34.77, 29.51, 28.98`. Al terminar: `18:05:29 up 102 days, 16:03,  0 user,  load average: 41.28, 34.87, 31.15`. Se mide y se registra sin tope.
 
 ## Script de medición
 
