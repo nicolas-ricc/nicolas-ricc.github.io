@@ -34,7 +34,8 @@ import { ship as buildShip, shipAt, wake, type ShipKind } from "./ships";
 // vertices without revalidating with sea-anim.test.ts.
 export const LANE_OUT: readonly Readonly<Vec2>[] = [{ x: 362, y: -16 }, { x: 600, y: 30 }, { x: 804.3, y: 234.3 }];
 // Return lane, in the direction of travel (sea → harbor mouth): it enters at (834.6, 205.4), outside the cover, crosses the
-// cover's bottom edge about 22 u from the lower-right corner, goes northwest to (640, −8) and west to the harbor mouth (397, −39). Length 533.8 u.
+// cover's bottom edge about 22 u from the lower-right corner, goes northwest to (640, −8) and west to the harbor
+// mouth (397, −39). Length 533.8 u.
 // Like the outbound lane it passes north of Writing's wide site. Its separation from the outbound lane keeps the
 // on-screen silhouettes of two freighters (about 55 px tall), one per lane, from ever touching. Validated like
 // the outbound lane and with those silhouettes. Do not move vertices without revalidating with sea-anim.test.ts.
