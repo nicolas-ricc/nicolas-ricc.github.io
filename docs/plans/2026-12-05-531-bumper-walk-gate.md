@@ -26,7 +26,7 @@ The only ground between the bumper lot and the food court is the strip y −54..
 
 It touches the main walk along x = 177 (shared edge, y −54..−51 lies inside main's −120..−42), touches the bumper lot along y = −54 for x 151..163 (covering the entrance x 151..155), and touches the food lot only along y = −51 (edges do not count as overlap in `inLot`/`touch`, which are strict).
 
-Consequence for the fence: the bumper's south fence line (y −53.5..−53.3) lies inside the 3 u strip, so wherever the walk runs it cannot stand. The south side keeps its run x 142.3..151 (2 pieces) and opens from x 151 to the SE corner; the east side ends at y −54 instead of −53.3 (still 3 pieces). Measured: bumper fence pieces 10 → 8, total 71 → 69. The rest of the stretch along the lot's south edge (x 155..163) is closed by #518's own queue rails, which are inside the lot. Narrowing the gap to x 151..155 would need a fence standing on the walk, i.e. a narrower walk (< 3 u) or a fence inside the lot; both break existing rules (branch width, A9), so this plan does not.
+Consequence for the fence: the bumper's south fence line (y −53.5..−53.3) lies inside the 3 u strip, so wherever the walk runs it cannot stand. The south side keeps its run x 142.3..151 (2 pieces) and opens from x 151 to the SE corner; the east side ends at y −54 instead of −53.3 (still 3 pieces). Measured on b790ca9 with a throwaway prototype of Step 3 (`npx vitest run src/scenes/fair-ground.test.ts`: only the name-set and PER_LOT tests failed, received `bumper: 8`): bumper fence pieces 10 → 8, total 71 → 69. Today's 10 pieces are south 4 (x 142.3..163.7), west 3 and east 3 (y −69.5..−53.3); none on the north side (see Task 1). The rest of the stretch along the lot's south edge (x 155..163) is closed by #518's own queue rails, which are inside the lot. Narrowing the gap to x 151..155 would need a fence standing on the walk, i.e. a narrower walk (< 3 u) or a fence inside the lot; both break existing rules (branch width, A9), so this plan does not.
 
 ## Review Focus
 
@@ -56,7 +56,7 @@ Consequence for the fence: the bumper's south fence line (y −53.5..−53.3) li
     - `it("one bumper walk reaches the lot's south side over the entrance x 151..155")`: `const w = WALKS.filter(x => x.name === "bumper")`; length 1; `w.y0 === bumper.y1` (−54); `w.x0 <= 151 && w.x1 >= 155`; `w.x0 >= bumper.x0`.
     - `it("it is joined to the main walk")`: `w.x1 === main.x0` and `main.y0 <= w.y0 && w.y1 <= main.y1`.
     - `it("it stays clear of the food court and every lot")`: `inLot(box(w))` false and `w.y1 <= food.y0`.
-    - `it("the bumper fence opens over the walk and stays closed west of it")`: no `FENCE_LOT === "bumper"` piece touches `box(w.x0, w.y0, w.x1, w.y1)`; ≥ 1 bumper fence piece touches `box(bumper.x0 - 1, bumper.y1, w.x0, bumper.y1 + 1)`; bumper fence pieces also present on the west, north and east sides (touching a 1 u band outside each).
+    - `it("the bumper fence opens over the walk and stays closed west of it")`: no `FENCE_LOT === "bumper"` piece touches `box(w.x0, w.y0, w.x1, w.y1)`; ≥ 1 bumper fence piece touches `box(bumper.x0 - 1, bumper.y1, w.x0, bumper.y1 + 1)`; bumper fence pieces also present on the west and east sides (touching a 1 u band outside each). The north side has none today and keeps none: its line (y −70.7..−70.5) falls inside the coaster lot (y up to −70) and `fences()` drops it via `inLot`.
     - `it("no ground piece stands on any walk")`: every non-flat `g.solids` piece has `touch(bounds(s), box(walk))` false for every walk.
 
 - [ ] **Step 2: Run and see them fail**
@@ -73,3 +73,17 @@ Consequence for the fence: the bumper's south fence line (y −53.5..−53.3) li
 - [ ] **Step 5: Commit**
 
   `git commit -m "feat(#531): bumper walk and fence gap"`
+
+## Assumptions
+
+- **Gap wider than the entrance (technical).** The issue asks for "a gap exactly where the new walk meets it" and proposes relying on `fences()`'s existing cut. The only 3 u corridor (y −54..−51) runs along the lot's south edge, so the walk meets the fence line from x 151 to the SE corner. Rejected: a narrower walk (breaks the 3 u branch rule) or a fence at the lot edge (breaks A9's 0.5 u offset and would be dropped by `inLot`).
+- **Walk west end at x 151 (technical).** Covers the entrance x 151..155 and stops there; rejected x0 143 (opens the fence over the whole side for no entrance) and x0 155 (only touches the entrance at a point).
+- **Closing x 155..163 is #518's job (technical).** #518 item 5 places the zigzag queue rails "frente a la entrada del lado sur", inside the lot; this issue keeps #518's queue out of scope.
+- **Visual check (technical).** The issue asks for no screenshot; stage 3 still adds an agent-browser script that checks the fair renders with the new walk (Pixi stage present, no console errors).
+
+## Grilling
+
+- Rounds: 1. Questions: 18.
+- Sources: ISSUE 6, CODE 15, DOC 2 (several answers cite more than one); NO SOURCE 4, all technical assumptions (listed above).
+- Plan corrections: north side has no bumper fence (assertion narrowed to west and east); measurement provenance recorded.
+- Follow-up issues opened: none. Spec ambiguities: none.
