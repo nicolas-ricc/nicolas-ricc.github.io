@@ -7,9 +7,9 @@ Herramientas: agent-browser 0.45.0 sobre HeadlessChrome 158.0.0.0 (`navigator.us
 ## Método
 
 - **Sólidos elevados** de una escena: `scene.solids.filter((s) => !isFlat(s)).length` sobre `world(SEED)` (semilla 7). **Mundo** = suma de las siete escenas, igual al total de `assembleWorld(...).scene.solids` filtrado por `!isFlat`.
-- **Acentos estáticos** (D6): `scene.accents.length` por escena de `world(SEED)`. El de Mundo es `assembleWorld(...).scene.accents.length`, el que acota `city-budget.test.ts`, comprobado igual a la suma de las siete escenas. Las luces de los animadores son capas y no cuentan.
+- **Acentos estáticos**: `scene.accents.length` por escena de `world(SEED)`. El de Mundo es `assembleWorld(...).scene.accents.length`, el que acota `city-budget.test.ts`, comprobado igual a la suma de las siete escenas. Las luces de los animadores son capas y no cuentan.
 - **Polígonos estáticos (city-budget)**: `buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length` de `assembleWorld(undefined, { reducedMotion: true }).scene`, como en `src/scenes/city-budget.test.ts`. Los números salen de `npx tsx .scratch/measure-538.ts` (script no versionado, copiado completo al final).
-- **Cargas** (D3): tres cargas frescas de `http://localhost:5173/lab/world.html` (sin `bloom=` y sin `speed=`, para que la página mida con el reloj real), viewport `agent-browser set viewport 1600 900 2`, **sin la extensión PixiJS DevTools**, `agent-browser close` entre cargas y una carga previa de calentamiento sin registrar. Se espera la línea `[lab] first draw: X ms, N static polygons`, se presiona la tecla `4` (encuadre de portada) de inmediato y se espera la línea `[lab] bloom: average … over 60 frames (tick a + render b)`. Algunos de los 60 cuadros muestreados pueden ser anteriores a la tecla (la consulta de consola tarda a ~2 fps); está declarado y no se corrige. Tras cada línea de bloom se tomó una captura (`.scratch/bloom-load-<n>.png`) y se verificó que muestra el encuadre de portada, no el cuadro `all`.
+- **Cargas**: tres cargas frescas de `http://localhost:5173/lab/world.html` (sin `bloom=` y sin `speed=`, para que la página mida con el reloj real), viewport `agent-browser set viewport 1600 900 2`, **sin la extensión PixiJS DevTools**, `agent-browser close` entre cargas y una carga previa de calentamiento sin registrar. Se espera la línea `[lab] first draw: X ms, N static polygons`, se presiona la tecla `4` (encuadre de portada) de inmediato y se espera la línea `[lab] bloom: average … over 60 frames (tick a + render b)`. Algunos de los 60 cuadros muestreados pueden ser anteriores a la tecla (la consulta de consola tarda a ~2 fps); está declarado y no se corrige. Tras cada línea de bloom se tomó una captura (`.scratch/bloom-load-<n>.png`) y se verificó que muestra el encuadre de portada, no el cuadro `all`. Para que el «después» sea comparable, #541 tiene que presionar `4` en el mismo momento (apenas aparece `first draw`); el script de cargas está copiado en «Script de cargas».
 - **Validez**: una carga cuyo conteo de polígonos de `first draw` difiera de las otras, o cuya línea de bloom no llegue en 180 s, se descarta y se repite. Cargas descartadas: ninguna. Las tres cargas registradas dieron 75 928 polígonos y el modo `fallback` (presupuesto de 15 ms superado).
 - Las cifras de headless solo son comparables con otras de headless medidas con este mismo método; #541 debe repetirlo.
 
@@ -91,11 +91,30 @@ console.log(JSON.stringify({
 | `zona-resume-1920x1080.png` | `http://localhost:5173/lab/world.html?speed=0` | 2 | 1920 × 1080 @2x | on (3.3 ms, tick 0.1 + render 3.2) |
 | `portada.png` | `http://localhost:5173/lab/world.html?speed=0` | 4 | 1600 × 900 @2x | on (3.1 ms, tick 0.1 + render 3.0) |
 
-Las capturas del sitio corren con el reloj real (D5), por lo que no son reproducibles byte a byte; las del lab usan `?speed=0`.
+Las capturas del sitio corren con el reloj real, por lo que no son reproducibles byte a byte; las del lab usan `?speed=0`. El bloom del sitio no se fuerza (las URL son las del issue): #541 tiene que comprobar que su línea `[mapa] bloom:` dice `fallback`, o anotar la diferencia de modo junto a las capturas «después».
 
 Con `?speed=0` el tick de los animadores es casi nulo (0.1 ms), así que la sonda de bloom del lab queda bajo el presupuesto de 15 ms y elige `on`; el sitio, con el reloj real, elige `fallback`. Las capturas «después» (#541) se comparan con estas solo si repiten las mismas URLs.
 
 En `inicio-390x750.png` el cartel RESUME queda cortado en el borde izquierdo (se lee «UME»): es el encuadre de teléfono de `main` en e044931, registrado tal cual como línea de base.
+
+## Script de cargas
+
+Script no versionado (`.scratch/load538.sh`) de las cargas de la tabla «Cargas de `lab/world.html`». Uso: `load538.sh warm` para la carga de calentamiento y `load538.sh <n>` para la carga `n`, que además guarda `.scratch/bloom-load-<n>.png`.
+
+```bash
+#!/bin/bash
+# usage: load538.sh <n|warm>
+export AGENT_BROWSER_SESSION=m538
+n=$1
+agent-browser close >/dev/null 2>&1
+agent-browser set viewport 1600 900 2 >/dev/null 2>&1
+agent-browser open http://localhost:5173/lab/world.html >/dev/null 2>&1
+for i in $(seq 60); do c=$(agent-browser console 2>&1); echo "$c"|grep -q "\[lab\] first draw:" && break; sleep 3; done
+agent-browser press 4 >/dev/null 2>&1
+for i in $(seq 60); do c=$(agent-browser console 2>&1); echo "$c"|grep -q "\[lab\] bloom: average" && break; sleep 3; done
+echo "$c" | grep -E "first draw|bloom"
+[ "$n" != warm ] && agent-browser screenshot /work/.scratch/bloom-load-$n.png >/dev/null 2>&1
+```
 
 ## Script de capturas
 
