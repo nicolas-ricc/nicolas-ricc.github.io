@@ -514,7 +514,7 @@ Desde #442 las filas de WRITING miden la tabla flotante en Chainsaw Carnage, con
   tramo sur corre 15 u al este para dejar sitio a la balsa más larga: (486,
   347) pasa a (501, 347), (500, 405) a (515, 405) y el extremo de mar a
   (522.7, 506.4), sobre la misma dirección, de modo que el borde de la cubierta
-  siga cayendo `FADE_U` antes del final; `LANE_BACK` no cambia. **Marco.**
+  siga cayendo `FADE_U` antes del final; `LANE_BACK` no cambia. *Desvío (#509): los carriles bajan hoy a la esquina inferior derecha; los vértices de esta sección son los de su época.* **Marco.**
   `zoneFrame` de Blog en el sitio `tall` termina en y 450 (era 440). **Desvío.** La
   lámina de respaldo, bajo los tablones, abarca el bloque de tablones en b y no
   solo la tinta más `BOARD_PAD`: el respaldo del oráculo alcanza el margen
