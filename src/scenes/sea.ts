@@ -17,11 +17,11 @@ export interface SeaScene { ground: Solid[]; solids: Solid[]; accents: Accent[];
 
 export const LIGHTHOUSE = { x: 396 + HEADLAND_SHIFT.x, y: 118 + HEADLAND_SHIFT.y, z: 7 } as const;
 export const KEEPER = { x: 372 + HEADLAND_SHIFT.x, y: 108 + HEADLAND_SHIFT.y } as const;
-// Relocated in #87: the outbound leg went through the old buoy (420, 80) and a ship west or north of a solid
-// that overlaps it on screen ends up behind. The buoys stay at their site (the point moved south to y ≈ 290 in #426), west of
-// the outbound leg (40 and 46 u from the lane: the ships pass in front). The wreck stays in the trench (its stern sits
-// ~16 u east of the slope, `abyssX(262)` ≈ 474) and the return leg passes east of it,
-// 21.9 u from its bow (17.6 u before #427), in front of it on screen.
+// Relocated in #87: the outbound lane went through the old buoy (420, 80) and a ship west or north of a solid
+// that overlaps it on screen ends up behind. The buoys stay at their site (the point moved south to y ≈ 290 in #426) and
+// the wreck in the trench (its stern sits ~16 u east of the slope, `abyssX(262)` ≈ 474). Since #511 both lanes run
+// north of Writing's wide site to the lower-right corner (`LANE_OUT`, `LANE_BACK` in sea-anim.ts) and pass far from both;
+// sea-anim.test.ts still checks that no static solid covers a ship.
 export const BUOYS: readonly Vec2[] = [{ x: 398, y: 150 }, { x: 392, y: 200 }];
 export const WRECK_BUOY = { x: 498, y: 272 } as const;
 export const WRECK = { x: 490, y: 262, heading: Math.PI / 6 } as const;
@@ -131,8 +131,8 @@ function buoysAndWreck(out: Solid[], ground: Solid[], accents: Accent[]): Vec3[]
 
 /**
  * Wreck (#83): a 40 u coaster split in two and sunk in the trench. The stern (`WRECK`) sits
- * ~16 u east of the slope (`abyssX(262)` ≈ 474) and the whole hull falls in `abyss`. It is not moved up to the
- * slope: that would require revalidating the lanes with the #87 validator, because the return leg passes 21.9 u east of its bow.
+ * ~16 u east of the slope (`abyssX(262)` ≈ 474) and the whole hull falls in `abyss`. Moving it means
+ * revalidating the lanes with sea-anim.test.ts (the #87 rule: no static solid covers a ship), as any static solid in the sea.
  * The center of the hull is underwater; the bow sticks out (a rusty wedge with its deck and the bitt) and the
  * stern house (rusty hull band, whitewashed deckhouse with windows, funnel and mast). Local coordinates as
  * in the ships.ts kit: x from stern (0) to bow (`WRECK_LEN`), y to starboard, rotated by `WRECK.heading`.

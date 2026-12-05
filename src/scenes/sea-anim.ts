@@ -10,9 +10,9 @@ import { ship as buildShip, shipAt, wake, type ShipKind } from "./ships";
  * lighthouse beam (warm light, not neon) and the two buoys, plus the neons of the point:
  * the gallery runs opposite to the beam, the coast ripples and the keeper's sign alternates.
  *
- * Two semi-straight lanes of two legs each, between the harbor mouth and the lower-right corner of the cover: the outbound
- * leg (`LANE_OUT`) starts at the harbor mouth (362, −16), runs east-southeast to (600, 30) and then southeast to the sea
- * end (804.3, 234.3); the return leg (`LANE_BACK`) enters at (834.6, 205.4), goes northwest to (640, −8) and west to the
+ * Two lanes of two straight legs each, between the harbor mouth and the lower-right corner of the cover: the outbound
+ * lane (`LANE_OUT`) starts at the harbor mouth (362, −16), runs east-southeast to (600, 30) and then southeast to the sea
+ * end (804.3, 234.3); the return lane (`LANE_BACK`) enters at (834.6, 205.4), goes northwest to (640, −8) and west to the
  * harbor mouth (397, −39). Both pass north of Writing's wide site and leave the cover by its bottom edge near the
  * lower-right corner, the return 22 u from it and the outbound about 42 u further left on screen. The ships appear
  * and fade right there (`FADE_U` fade at both ends), with no trip around the bay or turn in place. Each ship

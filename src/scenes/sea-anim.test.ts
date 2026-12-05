@@ -153,12 +153,12 @@ describe("two lanes", () => {
     for (const [lane, v] of [["out", { x: 600, y: 30 }], ["back", { x: 640, y: -8 }]] as const) {
       expect(samples[lane].some((p) => Math.hypot(p.x - v.x, p.y - v.y) < 0.5), `${lane} through (${v.x}, ${v.y})`).toBe(true);
     }
-    // both lanes pass north of the wide raft, which spans ±42 u about its site
+    // both lanes pass north of the wide raft, over its whole x span (±42 u about its site)
     const wide = PLATFORM_SITES.wide;
     for (const lane of ["out", "back"] as const) {
-      const above = samples[lane].filter((p) => Math.abs(p.x - wide.x) < 0.5);
-      expect(above.length, `${lane} at x ${wide.x}`).toBeGreaterThan(0);
-      for (const p of above) expect(p.y, `${lane} y at x ${wide.x}`).toBeLessThan(wide.y - 42);
+      const above = samples[lane].filter((p) => Math.abs(p.x - wide.x) <= 42);
+      expect(above.length, `${lane} over x ${wide.x} ± 42`).toBeGreaterThan(0);
+      for (const p of above) expect(p.y, `${lane} y at x ${p.x}`).toBeLessThan(wide.y - 42);
     }
   });
 
