@@ -232,6 +232,8 @@ La columna «después» la llena el hijo de cierre (#520) con el mismo método.
 | Polígonos estáticos (`first draw` de `lab/world.html`) | 73 020 | — |
 | tick + render, `lab/world.html` tecla 4 (ms, media de 3) | 45.4 (tick 30.5 + render 14.9) | — |
 
+Las dos filas de polígonos estáticos coinciden en «antes» (73 020) aunque se miden por separado: el cálculo de `city-budget.test.ts` con `reducedMotion: true` y la línea `first draw` del navegador sin movimiento reducido. En «después» cada fila se compara sólo con la suya.
+
 El tick + render se midió en headless a 1600 × 900 a escala 2, con el host cargado y
 el modo de bloom en `fallback` (presupuesto de 15 ms superado). Solo es comparable con
 otra medición hecha con el mismo método (ver `mediciones.md`); las tres cargas fueron

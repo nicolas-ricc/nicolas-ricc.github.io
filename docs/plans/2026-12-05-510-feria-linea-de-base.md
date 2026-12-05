@@ -134,13 +134,13 @@ The agent-browser script (`.scratch/evals-510.md`) lists, per capture, the URL, 
 **Interfaces:**
 - Produces: the numbers Task 3 copies into §9, and the URLs/method Task 2 and #520 reuse.
 
-- [ ] **Step 1: Check the tree, then re-run the counts.** A0's `git diff --quiet …` (stop if not empty), then `npx tsx .scratch/measure-510.ts` (script above). Record the JSON.
-- [ ] **Step 2: Start the dev server** (A8): `curl -sf localhost:5173` must fail (if it answers, another process owns the port: stop and report); then `nohup npx vite --host --port 5173 --strictPort > /tmp/vite-510.log 2>&1 &` (Vite directly, no npm wrapper; `content/blog.generated.json` already exists from setup), poll until `curl -sf localhost:5173/lab/world.html` answers. Stop it at the end with `pkill -f "vite --host --port 5173"`; it may be left running for Task 2.
-- [ ] **Step 3: Warm-up + three loads of `lab/world.html`** (A3). Per load: `agent-browser close`, `agent-browser set viewport 1600 900 2`, `agent-browser --args "--headless=new" open http://localhost:5173/lab/world.html` (no extension); poll `agent-browser console` until `[lab] first draw: X ms, N static polygons`; `agent-browser press 4`; poll until the `[lab] bloom:` line (up to 180 s); `agent-browser screenshot .scratch/bloom-load-<n>.png` and open it (A3). The warm-up load is not recorded. Apply A3's validity rule.
-- [ ] **Step 4: Context.** `git rev-parse origin/main`, `agent-browser --version`, Chrome version (`agent-browser eval navigator.userAgent`), `agent-browser eval 'matchMedia("(prefers-reduced-motion: reduce)").matches'`, `uptime` before and after the loads.
-- [ ] **Step 5: Write `mediciones.md`** in Spanish, following A13: title, date, measured commit, method (each count's exact formula, the URLs, the viewport, the keys, without extension, reduced motion value, A2 and A3), the tables of A13, min–max of tick + render, host load, agent-browser and Chrome versions.
-- [ ] **Step 6: Run E3 and E5** (`node .scratch/evals-510.mjs`; E1, E2, E4 may still fail). Expected: E3 and E5 PASS.
-- [ ] **Step 7: Commit** `docs(#510): «before» measurements of the fair story`.
+- [x] **Step 1: Check the tree, then re-run the counts.** A0's `git diff --quiet …` (stop if not empty), then `npx tsx .scratch/measure-510.ts` (script above). Record the JSON.
+- [x] **Step 2: Start the dev server** (A8): `curl -sf localhost:5173` must fail (if it answers, another process owns the port: stop and report); then `nohup npx vite --host --port 5173 --strictPort > /tmp/vite-510.log 2>&1 &` (Vite directly, no npm wrapper; `content/blog.generated.json` already exists from setup), poll until `curl -sf localhost:5173/lab/world.html` answers. Stop it at the end with `pkill -f "vite --host --port 5173"`; it may be left running for Task 2.
+- [x] **Step 3: Warm-up + three loads of `lab/world.html`** (A3). Per load: `agent-browser close`, `agent-browser set viewport 1600 900 2`, `agent-browser --args "--headless=new" open http://localhost:5173/lab/world.html` (no extension); poll `agent-browser console` until `[lab] first draw: X ms, N static polygons`; `agent-browser press 4`; poll until the `[lab] bloom:` line (up to 180 s); `agent-browser screenshot .scratch/bloom-load-<n>.png` and open it (A3). The warm-up load is not recorded. Apply A3's validity rule.
+- [x] **Step 4: Context.** `git rev-parse origin/main`, `agent-browser --version`, Chrome version (`agent-browser eval navigator.userAgent`), `agent-browser eval 'matchMedia("(prefers-reduced-motion: reduce)").matches'`, `uptime` before and after the loads.
+- [x] **Step 5: Write `mediciones.md`** in Spanish, following A13: title, date, measured commit, method (each count's exact formula, the URLs, the viewport, the keys, without extension, reduced motion value, A2 and A3), the tables of A13, min–max of tick + render, host load, agent-browser and Chrome versions.
+- [x] **Step 6: Run E3 and E5** (`node .scratch/evals-510.mjs`; E1, E2, E4 may still fail). Expected: E3 and E5 PASS.
+- [x] **Step 7: Commit** `docs(#510): «before» measurements of the fair story`.
 
 ### Task 2: The 13 captures
 
@@ -157,10 +157,10 @@ The agent-browser script (`.scratch/evals-510.md`) lists, per capture, the URL, 
 | `portfolio.png` | same, fresh load | `press 1`, wait 3 s | Portfolio framed: shipyard, factory, fair peninsula in the north (spec §1: «arriba a la derecha de la portada») |
 | `storybook-<id>.png` | `/lab/storybook.html?speed=0&bloom=on#<id>` | fresh `open`, wait for `[storybook] <id>: first draw`, wait 3 s | that attraction, centred |
 
-- [ ] **Step 1:** Open each page with the DevTools extension exactly as CLAUDE.md shows (`--extension … --args "--headless=new" open <url>`). `agent-browser set viewport 1600 900 2`, then take each capture with `agent-browser screenshot <abs path>`, one fresh `open` per file (including `portfolio.png`: fresh load, then `press 1`). Wait for `bloom forced by URL: on` too. Log per capture into `.scratch/captures-510.log` (A9 scale readings for `portada`/`portfolio`; A10 hash and console line for each exhibit). A failed capture is simply retaken: each file is overwritten independently.
-- [ ] **Step 2:** Open every PNG with the image reader; describe in one line what each shows. If one is black, shows the boot overlay or the wrong exhibit, retake it.
-- [ ] **Step 3:** Run E1, E2, E6 (`node .scratch/evals-510.mjs`). Expected: PASS. Stop the dev server (A8) and `agent-browser close`.
-- [ ] **Step 4: Commit** `docs(#510): «before» captures of the cover, Portfolio and the fair exhibits`.
+- [x] **Step 1:** Open each page with the DevTools extension exactly as CLAUDE.md shows (`--extension … --args "--headless=new" open <url>`). `agent-browser set viewport 1600 900 2`, then take each capture with `agent-browser screenshot <abs path>`, one fresh `open` per file (including `portfolio.png`: fresh load, then `press 1`). Wait for `bloom forced by URL: on` too. Log per capture into `.scratch/captures-510.log` (A9 scale readings for `portada`/`portfolio`; A10 hash and console line for each exhibit). A failed capture is simply retaken: each file is overwritten independently.
+- [x] **Step 2:** Open every PNG with the image reader; describe in one line what each shows. If one is black, shows the boot overlay or the wrong exhibit, retake it.
+- [x] **Step 3:** Run E1, E2, E6 (`node .scratch/evals-510.mjs`). Expected: PASS. Stop the dev server (A8) and `agent-browser close`.
+- [x] **Step 4: Commit** `docs(#510): «before» captures of the cover, Portfolio and the fair exhibits`.
 
 ### Task 3: Spec §9 «Antes y después»
 
@@ -170,7 +170,7 @@ The agent-browser script (`.scratch/evals-510.md`) lists, per capture, the URL, 
 **Interfaces:**
 - Consumes: Task 1 numbers, Task 2 file names.
 
-- [ ] **Step 1:** Append:
+- [x] **Step 1:** Append:
 
 ```markdown
 ## 9. Antes y después
@@ -196,9 +196,9 @@ storybook: [noria](...), … (las 11).
 ```
 
   with Task 1's figures (not the planning ones if they differ).
-- [ ] **Step 2:** Run all evals: `node .scratch/evals-510.mjs`. Expected: all PASS.
-- [ ] **Step 3:** `npm test` and `npm run typecheck`. Expected: green.
-- [ ] **Step 4: Commit** `docs(#510): spec §9 before/after table with the «before» column`.
+- [x] **Step 2:** Run all evals: `node .scratch/evals-510.mjs`. Expected: all PASS.
+- [x] **Step 3:** `npm test` and `npm run typecheck`. Expected: green.
+- [x] **Step 4: Commit** `docs(#510): spec §9 before/after table with the «before» column`.
 
 ## Grilling
 
