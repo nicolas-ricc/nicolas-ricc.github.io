@@ -10,7 +10,6 @@ import { RAFT } from "../scenes/raft";
 import { ISO_TONES } from "../map/palette-iso";
 import { CHAINSAW_BAR } from "../kit/marquee";
 import { writingSite } from "../world/signs";
-import { LANE_BACK, LANE_OUT } from "../scenes/sea-anim";
 import { HEADLAND_SHIFT } from "../map/geo";
 import { COVER_FOCUS_U } from "../world/view";
 import { SHIPYARD_HALLS, TINKER_SITE } from "../scenes/sign-tinker";
@@ -30,12 +29,18 @@ const signEntries = (): string => {
 /** The common glossary and the three zone glossaries, concatenated: for the checks that hold over the whole vocabulary. */
 const allGlossaries = (): string => [readFileSync(`${ROOT}CONTEXT.md`, "utf8"), zoneGlossary("portfolio"), zoneGlossary("resume"), zoneGlossary("blog")].join("\n");
 const blogLab = readFileSync(`${ROOT}src/lab/blog.ts`, "utf8");
+/** The lanes before #511, as the specs of their time record them (`v` format: ASCII minus). */
+const OLD_LANE_OUT = ["(362, -16)", "(398, 40)", "(424, 86)", "(437, 114)", "(440, 142)", "(434, 176)", "(446, 232)", "(456, 290)", "(501, 347)", "(515, 405)", "(522.7, 506.4)"];
+const OLD_LANE_BACK = ["(564, 467)", "(548, 330)", "(546, 262)", "(512, 200)", "(480, 144)", "(477, 102)", "(461, 66)", "(434, 18)", "(397, -39)"];
+const LANES_NOTE = "Desvío (#509): los carriles bajan hoy a la esquina inferior derecha; los vértices de esta sección son los de su época";
+/** How the docs described the lanes before #511: down to the lower-left, between the two Writing sites. */
+const OLD_LANE_PROSE = /lower-left|between (Writing's|the) two (Writing )?sites|entre los dos sitios/;
 
 describe("fleet documentation (#65, #83)", () => {
-  it("README describes the river mouth, the two lanes and the exit toward the lower-left (#87)", () => {
+  it("README describes the river mouth, the two lanes and the exit toward the lower-right (#87, #511)", () => {
     expect(readme).toMatch(/river mouth/);
     expect(readme).toMatch(/two lanes/);
-    expect(readme).toMatch(/lower-left/);
+    expect(readme).toMatch(/lower-right/);
   });
   it("README lists the ships reference document among the specs", () => {
     expect(readme).toContain("2026-10-16-barcos-referencia.md");
@@ -49,7 +54,7 @@ describe("fleet documentation (#65, #83)", () => {
   });
   it("the Blog lab comment describes the river mouth and the lanes", () => {
     expect(blogLab).toMatch(/river mouth/);
-    expect(blogLab).toMatch(/lower-left/);
+    expect(blogLab).toMatch(/lower-right/);
   });
 });
 
@@ -996,7 +1001,8 @@ describe("#423 closing (#429)", () => {
       "HEADLAND_SHIFT", `(+${HEADLAND_SHIFT.x}, +${HEADLAND_SHIFT.y})`,
       "PLATFORM_SITES", v(PLATFORM_SITES.wide), v(PLATFORM_SITES.tall),
       "COVER_FOCUS_U", String(COVER_FOCUS_U).replace(".", ","),
-      "LANE_OUT", "LANE_BACK", ...LANE_OUT.map(v), ...LANE_BACK.map(v),
+      // literals since #511: the spec records the lanes of its time, and carries the note that says so
+      "LANE_OUT", "LANE_BACK", ...OLD_LANE_OUT, ...OLD_LANE_BACK, LANES_NOTE,
       threshold(), "900×1440", "1440×900", "46 481", "2 409",
     ];
     for (const s of needles) expect(dev, s).toContain(s);
@@ -1016,9 +1022,10 @@ describe("#423 closing (#429)", () => {
     const runtime = (readme.split(/\n\s*\n/).find((p) => p.includes("coverView(host)")) ?? "").replace(/\s+/g, " ");
     expect(runtime).toContain("`COVER_FOCUS_U` (0.39");
   });
-  it("README describes the headland on the island's east coast as Blog, and the lanes between the two Writing sites", () => {
+  it("README describes the headland on the island's east coast as Blog, and the lanes to the lower-right corner, north of the wide site (#511)", () => {
     const world = (readme.split(/\n\s*\n/).find((p) => p.includes("`LANE_OUT`")) ?? "").replace(/\s+/g, " ");
-    for (const s of ["east coast", "Blog", "tall site", "wide site"]) expect(world, s).toContain(s);
+    for (const s of ["east coast", "Blog", "lower-right", "wide site"]) expect(world, s).toContain(s);
+    expect(world).not.toMatch(OLD_LANE_PROSE);
   });
 });
 
@@ -1142,7 +1149,7 @@ describe("WRITING on a plank raft (#451)", () => {
     expect(staticContrast(BLOG_SIGNS.tall).toFixed(2)).toBe(contrast);
     for (const s of [
       `\`WRITING_CAP\` ${WRITING_CAP}`, `\`CHAINSAW_BAR\` ${CHAINSAW_BAR}`, "`timber`", "`navy`", hex(ISO_TONES.timber.top), hex(ISO_TONES.navy.top), "`staticContrast`", contrast,
-      `\`GROUND_ASPECT\` ${GROUND_ASPECT}`, threshold(), "`LANE_OUT`", ...LANE_OUT.slice(-3).map((p) => `(${p.x}, ${p.y})`), `\`zoneFrame\``, "450", "`platform.lights`", "caja alta 17.25",
+      `\`GROUND_ASPECT\` ${GROUND_ASPECT}`, threshold(), "`LANE_OUT`", ...OLD_LANE_OUT.slice(-3), LANES_NOTE, `\`zoneFrame\``, "450", "`platform.lights`", "caja alta 17.25",
       "`PITCH`", `${PITCH.periodMs} ms`, "`ROLL`", `${ROLL.periodMs} ms`, `\`plankW\` ${RAFT.plankW}`,
     ]) expect(entry451, s).toContain(s);
     // the entry says the layer is gone, it does not list it as live
@@ -1390,4 +1397,23 @@ describe("glossary for the coastal cut (#493)", () => {
       expect(entryOf(name), name).not.toMatch(/\b318\b/);
     });
   }
+});
+
+describe("no doc describes the old lanes (#511)", () => {
+  const live: [string, string][] = ["README.md", "CONTEXT.md", "docs/context/blog.md", "src/lab/blog.ts", "src/scenes/sea-anim.ts"].map((f) => [f, readFileSync(`${ROOT}${f}`, "utf8")]);
+  it("README, the glossaries, the Blog lab and sea-anim.ts say neither lower-left nor between the two Writing sites", () => {
+    for (const [f, txt] of live) expect(txt, f).not.toMatch(OLD_LANE_PROSE);
+  });
+  it("sea-anim.ts comments carry no vertex of the old lanes", () => {
+    const sea = readFileSync(`${ROOT}src/scenes/sea-anim.ts`, "utf8");
+    for (const s of ["522.7", "564, 467", "515, 405", "501, 347"]) expect(sea, s).not.toContain(s);
+  });
+  it("the Blog glossary's Lanes entry gives both sea ends and the lower-right corner", () => {
+    const entry = zoneGlossary("blog").split(/\n(?=### )/).find((b) => b.startsWith("### Lanes")) ?? "";
+    for (const s of ["(804.3, 234.3)", "(834.6, 205.4)", "(600, 30)", "(640, −8)", "lower-right", "#511"]) expect(entry, s).toContain(s);
+  });
+  it("the lanes capture exists: carriles.png in the fair story's assets", () => {
+    const png = readFileSync(`${ROOT}docs/superpowers/specs/assets/2026-12-04-portfolio-feria/carriles.png`);
+    expect([...png.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  });
 });

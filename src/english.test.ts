@@ -147,6 +147,8 @@ const ALLOW: Record<string, RegExp[]> = {
     /#457 las regenera|balsa de tablones|\(Calcomanía\.\)/g,
     // the hotel sign closing (#475): the crown's sha256 digests (any 64-hex literal of this file), its §8.3 line, the storybook cell phrases and the #474 note it closes
     /\b[0-9a-f]{64}\b|Desde #471 el cartel es el del hotel|el cartel de Resume en la fachada del hotel|recorte del mundo|hasta #475/g,
+    // #511: the deviation note the old lane specs carry, and the Spanish phrasing of the old lanes the guard bans
+    /Desvío \(#509\): los carriles[^"]*/g, /entre los dos sitios/g,
   ],
   "src/scenes/world-baseline.test.ts": [/"?[a-z-]+"?: "[0-9a-f]{8}\/[0-9a-f]{8}"/g],
 };

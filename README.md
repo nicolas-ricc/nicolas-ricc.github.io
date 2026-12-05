@@ -36,11 +36,11 @@ set on track 2 and a four-car EMU train (`train.ts`) that enters along the
 west track from the edge of the bleed, waits 30 s against the buffer stops and leaves
 again (`rail.train`, `rail-anim.ts`). The three ships (Damen Combi
 Freighter 3850, Damen ASD Tug 2810 and a river pusher with a Jumbo barge)
-appear at the river mouth and run along two lanes, nearly straight: `LANE_OUT` goes down
-toward the lower-left of the screen until it leaves
-the cover, east of the lighthouse headland and of Writing's tall site, and `LANE_BACK`
-comes back west of the wide site to the river mouth, where they fade out ("coming
-into port"). The lanes pass between Writing's two sites. The headland is on the
+appear at the river mouth and run along two lanes of two straight legs each: `LANE_OUT`
+leaves the river mouth along the island's east coast and goes down to the lower-right
+corner of the screen until it leaves the cover, north of Writing's wide site, and
+`LANE_BACK` comes back from near that corner to the river mouth, where they fade out
+("coming into port"). The headland is on the
 island's east coast, Blog's, with the lighthouse at its tip, (410, 290). The ships
 neither anchor nor turn in place. The fair's boat is a Tigre
 river bus and the wreck in the trench, a coaster split in two. The

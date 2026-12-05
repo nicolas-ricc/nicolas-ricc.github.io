@@ -330,6 +330,8 @@ legibilidad, en `assets/carteles-legibilidad/REPORT.md`.
     y (523, 510).
   - `LANE_BACK`: (564, 467), (548, 330), (546, 262), (512, 200), (480, 144),
     (477, 102), (461, 66), (434, 18), (397, -39).
+
+  *Desvío (#509): los carriles bajan hoy a la esquina inferior derecha; los vértices de esta sección son los de su época.*
 - Umbral del sitio: medido con `writingSite(w, 900)`. El sitio ancho aparece
   desde w = 1390, un aspecto de 1,54 (1390/900); por debajo, el angosto. Con
   el sitio en (550, 125) era w = 1330 (1,48). No es un umbral elegido: sale de

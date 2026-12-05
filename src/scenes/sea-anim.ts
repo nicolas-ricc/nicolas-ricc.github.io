@@ -10,42 +10,31 @@ import { ship as buildShip, shipAt, wake, type ShipKind } from "./ships";
  * lighthouse beam (warm light, not neon) and the two buoys, plus the neons of the point:
  * the gallery runs opposite to the beam, the coast ripples and the keeper's sign alternates.
  *
- * Two semi-straight lanes between the harbor mouth and the southern edge of the cover: the outbound leg (`LANE_OUT`)
- * starts at the harbor mouth (362, −16), runs off the island's east coast and heads south-southeast, east of the moved
- * headland and of the narrow Writing site, until it leaves the cover; the return leg (`LANE_BACK`) enters from below,
- * passes east of the wreck and west of the wide Writing site, and ends at the harbor mouth (397, −39); its northern leg
- * runs 42 u east of the outbound leg (the southern stretches keep clear of the Writing sites, #423). The ships appear
+ * Two lanes of two straight legs each, between the harbor mouth and the lower-right corner of the cover: the outbound
+ * lane (`LANE_OUT`) starts at the harbor mouth (362, −16), runs east-southeast to (600, 30) and then southeast to the sea
+ * end (804.3, 234.3); the return lane (`LANE_BACK`) enters at (834.6, 205.4), goes northwest to (640, −8) and west to the
+ * harbor mouth (397, −39). Both pass north of Writing's wide site and leave the cover by its bottom edge near the
+ * lower-right corner, the return 22 u from it and the outbound about 42 u further left on screen. The ships appear
  * and fade right there (`FADE_U` fade at both ends), with no trip around the bay or turn in place. Each ship
  * rotates `out → offscreen (OFF_MS) → back → offscreen (PORT_MS, "enters port")` at the same speed and ship k at
- * phase k·T/3 of the period T = `CYCLE_MS` (≈ 966 s). The water itself (split by depth in `terrain.ts`) is not
- * this file's business: `water-animator.ts` animates it. Spec §7; semi-straight routes in #87.
+ * phase k·T/3 of the period T = `CYCLE_MS`. The water itself (split by depth in `terrain.ts`) is not
+ * this file's business: `water-animator.ts` animates it. Spec §7; semi-straight lanes in #87, reshaped in #425,
+ * sent to the lower-right corner in #511 (spec 2026-12-04-portfolio-feria-design.md §4).
  */
 // Outbound lane: the path of the hull's CENTER (see `shipAt` in ships.ts), so the three ship sizes
-// share the same lane. It starts at the harbor mouth (362, −16), inside the cover, and leaves toward the
-// south-southeast (on screen, down and slightly left). Its northern stretch keeps x ≥ 424 at
-// y ≈ 86, where the lighthouse point stood until #426 moved it to the island's east coast (the site is open
-// water now; the vertices were left as they were). From (434, 176) it goes down east of the
-// moved headland (37 u from its tip) and of the narrow Writing site (25.7 u from its raft, `PLATFORM_DECK`, at d = 430; 88.7 u from the wide one): x ≥ 456 at y 290 and
-// x ≥ 515 at y 405. Turns on screen of 5.6°, 7.1°, 22.0°, 12.5°, −18.4°, 2.4°, −41.4°, 37.5° and 9.1°. In #427 (452, 290) moved to (456, 290) and (478, 350) to (486, 347):
-// with the platform drawn at both sites, a freighter at the old ones ended up behind the narrow site's deck on screen. In #454 (486, 347) → (501, 347) and (500, 405) → (515, 405):
-// the raft's world-axis bounds are 84 × 84 u (±42 u about the site), larger than the board it replaced, so the lane moved 15 u east to keep the ≥ 14 u to the deck that sea-anim.test.ts requires.
+// share the same lane. Length 531.3 u. It passes north of Writing's wide site (570, 105).
 //
-// The sea end (522.7, 506.4), on the line (515, 405) → (523, 510) (#454: it was (523, 510)), is set so the edge of the 16:9 cover (x + y ≈ 997) falls `FADE_U` from the
-// end: that fade happens in the bleed. The harbor-mouth one is visible, on purpose. Validated against water,
-// `depthAt` ≥ 6, `worldZoneAt === "blog"` for x ≥ 380, occlusion by static solids (projected
-// freighter hexagon against that of each solid, see sea-anim.test.ts), `coverQuad(16/9)` and the
-// launch (> 20 u). That is why the buoys and the wreck were moved in sea.ts: a ship west or north
-// of a solid that overlaps it on screen ends up behind. Do not move vertices more than 4 u without revalidating (#454 moved two of them 15 u and revalidated them with the tests).
-export const LANE_OUT: readonly Readonly<Vec2>[] = [{ x: 362, y: -16 }, { x: 398, y: 40 }, { x: 424, y: 86 }, { x: 437, y: 114 }, { x: 440, y: 142 }, { x: 434, y: 176 }, { x: 446, y: 232 }, { x: 456, y: 290 }, { x: 501, y: 347 }, { x: 515, y: 405 }, { x: 522.7, y: 506.4 }];
-// Return lane, in the direction of travel (sea → harbor mouth): the northern leg is the outbound lane shifted about 42 u
-// east (40 u at y 144 since #427) and reversed; the southern one is not a copy: it passes east of the wreck (21.9 u from its bow since #427, in front of it
-// on screen, the safe side for occlusion) and west of the wide Writing site (31.5 u from its deck, x ≤ 479 at y 125);
-// the start (564, 467) is set on the cover edge like the outbound end. Turns on screen of 4°, −32°, −2°, 31° (the
-// sharpest, at (512, 200)), −22°, −8° and −6°. The vertices (546, 262), (512, 200) and (480, 144) were moved in #427 for the same occlusion reason. Why ~42 u and not ~30: the on-screen silhouette of a freighter (60 u
-// long) is ~55 px tall, and with 30 or 36 u of lateral separation two freighters side by side overlap; ~40 u is
-// about the minimum without overlap (minimum separation between centers 39.8 u at (480, 139), 41.2 u before #427). The launch stays far. Validated like
-// the outbound lane and with the silhouettes of two freighters, one per lane, that never touch on screen.
-export const LANE_BACK: readonly Readonly<Vec2>[] = [{ x: 564, y: 467 }, { x: 548, y: 330 }, { x: 546, y: 262 }, { x: 512, y: 200 }, { x: 480, y: 144 }, { x: 477, y: 102 }, { x: 461, y: 66 }, { x: 434, y: 18 }, { x: 397, y: -39 }];
+// The sea end is outside the 16:9 cover, so the `FADE_U` fade falls in the bleed; the harbor-mouth one is visible,
+// on purpose. Validated against water, `depthAt` ≥ 6, `worldZoneAt === "blog"` for x ≥ 380, occlusion by static
+// solids (projected freighter hexagon against that of each solid, see sea-anim.test.ts), `coverQuad(16/9)`, the
+// launch (> 20 u), the ≥ 14 u to both Writing rafts and to the headland, and the signs not crossed. Do not move
+// vertices without revalidating with sea-anim.test.ts.
+export const LANE_OUT: readonly Readonly<Vec2>[] = [{ x: 362, y: -16 }, { x: 600, y: 30 }, { x: 804.3, y: 234.3 }];
+// Return lane, in the direction of travel (sea → harbor mouth). Length 533.8 u. Like the outbound lane it passes
+// north of Writing's wide site. Its separation from the outbound lane keeps the on-screen silhouettes of two
+// freighters (about 55 px tall), one per lane, from touching. Validated like the outbound lane and with those
+// silhouettes. Do not move vertices without revalidating with sea-anim.test.ts.
+export const LANE_BACK: readonly Readonly<Vec2>[] = [{ x: 834.6, y: 205.4 }, { x: 640, y: -8 }, { x: 397, y: -39 }];
 export const SHIPS: readonly { kind: ShipKind; phase: number }[] = [{ kind: "cargo", phase: 0 }, { kind: "tug", phase: 1 / 3 }, { kind: "barge", phase: 2 / 3 }];
 // Single speed: with different speeds a ship would catch up with the one ahead in the same lane and they would overlap.
 export const LANE_SPEED = 1.2;
