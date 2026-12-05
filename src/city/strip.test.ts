@@ -4,11 +4,11 @@ import { polygonDistance } from "../kit/lettering";
 import { PAN_REACH_SX, inCoverQuad, inPanReach } from "../map/geo";
 import { SEED, createRng } from "../map/seed";
 import { PLINTH_H } from "../scenes/city-pieces";
-import { CITY_BOUNDS, GRID_ORIGIN, BLOCK, LAND, PITCH, inCrossingPlaza, inPlazaMayor, onAxis, parcels } from "../scenes/city-plan";
+import { COASTAL_CUT_Y, CITY_BOUNDS, GRID_ORIGIN, BLOCK, LAND, PITCH, inCrossingPlaza, inPlazaMayor, onAxis, parcels } from "../scenes/city-plan";
 import { GREEN_BELT } from "../scenes/sprawl-grid";
 import { TRAIN_CLEAR } from "../scenes/station";
 import { zoneRng } from "../scenes/world";
-import { CATALOGUE, assign, builtParcels, fixedParcel, isStrip, neighborhoodOfParcel } from "./zoning";
+import { CATALOGUE, assign, builtParcels, fixedParcel, isStrip, neighborhoodOfParcel, northParcels } from "./zoning";
 
 // #496: the city builds the strip a pan shows west of the cover; #539: it is zoned by rings like the core.
 const world = () => assign(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1));
@@ -24,7 +24,7 @@ const cellCentres = (y0: number, y1: number): Vec2[] => {
 
 describe("the city builds the strip north of the coastal cut (#496)", () => {
   it("the strip comes after the core and lies outside the cover", () => {
-    const ps = builtParcels(), first = ps.findIndex(isStrip);
+    const ps = northParcels(), first = ps.findIndex(isStrip);
     expect(first).toBeGreaterThan(0);
     for (const [i, p] of ps.entries()) expect(isStrip(p), `${i}`).toBe(i >= first);
     for (const p of ps.filter(isStrip)) expect(inCoverQuad(p.c.x, p.c.y, 16 / 9, 30), `${p.cell.col},${p.cell.row}`).toBe(false);
@@ -49,7 +49,7 @@ describe("the city builds the strip north of the coastal cut (#496)", () => {
 
   it("the lab cut still works: it drops the strip", () => {
     const cut = assign(createRng(1), createRng(2), -60);
-    expect(cut.some((p) => p.parcel && isStrip(p.parcel))).toBe(false);
+    expect(cut.some((p) => p.parcel && p.parcel.c.y < COASTAL_CUT_Y && isStrip(p.parcel))).toBe(false); // #540: the north strip (the south's `isStrip` parcels are the cut's own)
   });
 });
 

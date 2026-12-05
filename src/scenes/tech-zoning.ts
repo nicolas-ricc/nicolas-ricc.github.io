@@ -2,7 +2,7 @@ import { WORLD } from "../map/geo";
 import type { Rng } from "../map/seed";
 import { ROWS, type Rect } from "./city-grid";
 import type { SprawlBlock } from "./sprawl-grid";
-import { COASTAL_CUT_Y } from "./city-plan";
+import { COASTAL_CUT_Y, type Parcel } from "./city-plan";
 
 /** Zoning of the tech district: decides the kind of each block in a pre-pass, before building anything. */
 export type Kind = "monoblock" | "houses" | "plaza" | "school" | "club" | "arena" | "auditorium" | "low";
@@ -14,6 +14,10 @@ export const ARENA = { col: 103, row: 411 } as const;
 export const AUDITORIUM = { col: 43, row: 381 } as const;
 export const SCHOOL = { col: 103, row: 501 } as const, CLUB = { col: 133, row: 531 } as const;
 export const PLAZAS = [{ col: 133, row: 471 }, { col: 73, row: 441 }] as const;
+/** The cells tech keeps (#540): the arena, the auditorium and the two plazas; every other south parcel is the city's. */
+export const TECH_CELLS: readonly { col: number; row: number }[] = [ARENA, AUDITORIUM, ...PLAZAS];
+/** Is the parcel one of the `TECH_CELLS` (by cell)? */
+export const isTechCell = (p: Parcel): boolean => TECH_CELLS.some((c) => c.col === p.cell.col && c.row === p.cell.row);
 
 /** Is the block a south parcel of the neighborhood (centroid south of the coastal cut, `COASTAL_CUT_Y`)? */
 export const inNeighborhood = (b: SprawlBlock): boolean => b.parcel !== undefined && b.parcel.c.y > COASTAL_CUT_Y;

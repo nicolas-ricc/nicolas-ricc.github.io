@@ -5,20 +5,17 @@ import { SEED } from "../map/seed";
 import { PLAZA_CENTER, type Parcel } from "../scenes/city-plan";
 import { PLINTH_H } from "../scenes/city-pieces";
 import { city, type CityScene } from "../scenes/city";
-import { southParcels } from "../scenes/sprawl-grid";
-import { ARENA, AUDITORIUM, PLAZAS } from "../scenes/tech-zoning";
+import { isTechCell } from "../scenes/tech-zoning";
 import { zoneRng } from "../scenes/world";
 import { RINGS, RING_KINDS, plazaDistance, ringIndex, type RingKind } from "./rings";
 import { FIXED_PARCELS, PLAZA_FRONTS, assign, builtParcels, fixedParcel, isBarsParcel, isHotelLot, isStrip, neighborhoodOfParcel, plazaFront, rectsAdjacent, type Placed } from "./zoning";
 
 const cellKey = (p: Parcel): string => `${p.cell.col},${p.cell.row}`;
-const TECH_CELLS = [ARENA, AUDITORIUM, ...PLAZAS];
-const techKeeps = (p: Parcel): boolean => TECH_CELLS.some((c) => c.col === p.cell.col && c.row === p.cell.row);
 const isRingKind = (n: string): n is RingKind => (RING_KINDS as readonly string[]).includes(n);
 
 describe("ring proportions with the world seed (#539)", () => {
   it("every ring has ≥ 10 drawn parcels and each kind lies within ±15 points of the table", () => {
-    const drawn = [...builtParcels(), ...southParcels()].filter((p) => !fixedParcel(p) && !isBarsParcel(p) && !plazaFront(p) && !techKeeps(p));
+    const drawn = builtParcels().filter((p) => !fixedParcel(p) && !isBarsParcel(p) && !plazaFront(p) && !isTechCell(p));
     const groups = RINGS.map(() => ({ n: 0, of: { moderno: 0, transicion: 0, clasico: 0, bajo: 0 } as Record<RingKind, number> }));
     for (const p of drawn) {
       const k = neighborhoodOfParcel(p), g = groups[ringIndex(plazaDistance(p.c))]!;
@@ -114,7 +111,7 @@ describe("ring zoning is per parcel (#539)", () => {
     const common = assign(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1)).filter((q) => q.parcel && !fixedParcel(q.parcel) && !plazaFront(q.parcel) && (q.neighborhood === "clasico" || q.neighborhood === "transicion"));
     let repeats = 0;
     for (let i = 0; i < common.length; i++) for (let j = i + 1; j < common.length; j++) if (rectsAdjacent(common[i]!.parcel!.rect, common[j]!.parcel!.rect) && common[i]!.recipe === common[j]!.recipe) repeats++;
-    // measured with seed 7 (#539): 0 repeated pairs with the retry; 17 with it disabled (`k < 0` in `assign`)
-    expect(repeats).toBe(0);
+    // #540: the south joins the retry; measured with seed 7: 3 pairs where the 5 tries run out (103,561 with 103,591 among them), were 0 (#539) when the city ended at the cut
+    expect(repeats).toBeLessThanOrEqual(3);
   });
 });

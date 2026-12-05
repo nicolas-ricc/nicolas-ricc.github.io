@@ -10,7 +10,7 @@ import { city } from "./city";
 import { hotel } from "./sign-hotel";
 import { builtAt, southParcels } from "./sprawl-grid";
 import { tech } from "./tech";
-import { ARENA, AUDITORIUM, CLUB, PLAZAS, SCHOOL } from "./tech-zoning";
+import { ARENA, AUDITORIUM, CLUB, PLAZAS, SCHOOL, isTechCell } from "./tech-zoning";
 import { bleedTerrainAt } from "./terrain";
 import { zoneRng } from "./world";
 
@@ -52,12 +52,14 @@ describe("one city / coastal cut at y 378 (#493)", () => {
     expect(row.length).toBeGreaterThanOrEqual(10);
     for (const p of row) expect(placedParcels.has(p), `${p.cell.col},${p.cell.row}`).toBe(true);
   });
-  it("the city builds nothing south of the cut, the coastal neighbourhood nothing north of it", () => {
-    for (const p of built) expect(p.c.y, `${p.cell.col},${p.cell.row}`).toBeLessThan(COASTAL_CUT_Y);
-    for (const p of south) expect(p.c.y, `${p.cell.col},${p.cell.row}`).toBeGreaterThan(COASTAL_CUT_Y);
+  // #540: the city builds the south of the cut too, all but the tech cells; nothing of the city lies on a tech cell
+  it("the city builds every south parcel but the tech cells, and nothing of it lies on a tech cell", () => {
+    for (const p of south) expect(placedParcels.has(p), `${p.cell.col},${p.cell.row}`).toBe(!isTechCell(p));
+    for (const p of built) expect(isTechCell(p), `${p.cell.col},${p.cell.row}`).toBe(false);
+    for (const p of built) if (p.c.y > COASTAL_CUT_Y) expect(south).toContain(p);
   });
-  it("no south parcel overlaps a city parcel", () => {
-    for (const s of south) for (const b of built) expect(intersectionArea(s.poly, b.poly), `${s.cell.col},${s.cell.row} × ${b.cell.col},${b.cell.row}`).toBeLessThan(1e-6);
+  it("no tech cell overlaps a city parcel", () => {
+    for (const s of south.filter(isTechCell)) for (const b of built) expect(intersectionArea(s.poly, b.poly), `${s.cell.col},${s.cell.row} × ${b.cell.col},${b.cell.row}`).toBeLessThan(1e-6);
   });
   it("no built parcel (city or coastal) lies on an axis band, the Plaza Mayor, a crossing plaza or the hotel lot", () => {
     const holes = [...AXES.map((a) => ({ name: a.id, poly: axisBand(a) })), { name: "plaza", poly: rect(PLAZA_MAYOR) }, { name: "hotel", poly: rect(HOTEL_LOT) }, ...crossingPlazas().map((poly, i) => ({ name: `crossing ${i}`, poly }))];
