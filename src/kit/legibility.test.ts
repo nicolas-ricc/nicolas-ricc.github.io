@@ -399,7 +399,8 @@ describe("decal signs (#452)", () => {
     const pinned = [
       // #494: the hotel sign, cap 12 on the roof, extruded (on the slab face of #474 it measured 19.656 / 3.1842720000000275 / 4.0743605869054 / 0.010050506338832865 / contrast 4.695562146225949; the crown measured 14.2506 / 2.3085972 / 2.9539114255064196)
       { s: RESUME_SIGN, m: { xHeightPx: 19.656000000000013, strokePx: 2.975246757676269, airPx: 3.3707793600000096, aspectError: 0.0702547584614408 }, c: 5.067200184378698 },
-      { s: TINKER_SIGN, m: { xHeightPx: 15.069607494509299, strokePx: 2.396067591626975, airPx: 2.285331928448671, baselineDeg: 0.23067405316426817, verticalDeg: 3.0304011483583646, aspectError: 0.07731579344706507 }, c: 8.062398849377823 },
+      // #521: cap 13.8 (cap 9.2 measured xHeightPx 15.07, strokePx 2.40, airPx 2.29, baselineDeg 0.23, verticalDeg 3.03, aspectError 0.077, contrast 8.06)
+      { s: TINKER_SIGN, m: { xHeightPx: 22.60441124176395, strokePx: 3.5941013874404706, airPx: 3.4343038307325076, baselineDeg: 0.18158563341549766, verticalDeg: 3.0304011483583726, aspectError: 0.07731579344706452 }, c: 9.75664254320144 },
       // #460: WRITING_CAP 17.25 as a navy decal on timber (cap 20 measured 12.74 / 2.48 / 3.59 / contrast 8.04; the plain board at 11.5, 14.50 / 2.26 / 2.47 / 8.08)
       { s: BLOG_SIGNS.wide, m: { xHeightPx: 10.988810610699073, strokePx: 2.1406773916946134, airPx: 3.099268134066288, aspectError: 0 }, c: 8.040217301353456 },
       { s: BLOG_SIGNS.tall, m: { xHeightPx: 10.988810610699073, strokePx: 2.1406773916946134, airPx: 3.0992681340662926, aspectError: 0 }, c: 8.040217301353456 },

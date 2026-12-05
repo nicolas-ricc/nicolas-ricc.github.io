@@ -266,8 +266,8 @@ regenerado (halo simétrico y OCR dentro del área respaldada; §8.2, entrada de
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `cartel-torre-escena` | 1.17 | 19.66 | 3.18 | 4.07 | 4.70 | 8.08:1 | 0.08 | `RESUME` |
 | `cartel-torre-escena` | 0.83 | 13.94 | 2.26 | 2.89 | 4.70 | 7.05:1 | 0.06 | `RESUME` |
-| `cartel-taller-escena` | 1.17 | 15.07 | 2.40 | 2.29 | 8.06 | 6.99:1 | 0.08 | `PORTFOLIO` |
-| `cartel-taller-escena` | 0.83 | 10.69 | 1.70 | 1.62 | 8.06 | 5.93:1 | 0.08 | `PORTFOLIO` |
+| `cartel-taller-escena` | 1.17 | 22.60 | 3.59 | 3.43 | 9.76 | 9.04:1 | 0.11 | `PORTFOLIO` |
+| `cartel-taller-escena` | 0.83 | 16.04 | 2.55 | 2.44 | 9.76 | 8.58:1 | 0.10 | `PORTFOLIO` |
 | `plataforma-escena` | 1.17 | 10.99 | 2.14 | 3.10 | 8.04 | 7.99:1 | 0.01 | `WRITING` |
 | `plataforma-escena` | 0.83 | 7.80 | 1.52 | 2.20 | 8.04 | 7.52:1 | 0.01 | `WRITING` |
 
@@ -275,7 +275,7 @@ Nivel 1: aire mínimo y máximo entre letras, ritmo y la contraforma más
 ajustada, todo en w. Las tres palabras van en fuentes de exhibición (§8.2),
 así que ya ninguna usa `SIGN_FONT` (tamaño 10.3, trazo 1.35 u): sus filas se
 miden con `checkLayouts` sobre sus propios glifos, con w = la cara de la
-letra (1.41 u en RESUME, caja alta 8.7; 1.46 u en PORTFOLIO, caja alta 9.2;
+letra (1.41 u en RESUME, caja alta 8.7; 1.46 u en PORTFOLIO, caja alta 13.8 (9.2 hasta #521);
 1.38 u en WRITING, la cara de Chainsaw Carnage, `CHAINSAW_FACE` 0.12 cajas altas, caja alta 11.5; desde #460, caja alta 17.25, la cara es de 2.07 u). Los valores de la tabla son relativos a w, así que no cambian con la caja alta.
 
 | Palabra | Aire mín. (w) | Aire máx. (w) | Ritmo | Contraforma más ajustada (w) |
@@ -346,7 +346,7 @@ Desde #442 las filas de WRITING miden la tabla flotante en Chainsaw Carnage, con
   La fuente es pesada (cara 0.175 cajas altas: proporción 5.7 y contraformas
   de 0.99 w), así que el generador la afina 0.0075 cajas altas por lado
   (cara 0.159) para entrar en las reglas de §4.1 sin aflojarlas. Caja alta
-  `TINKER_CAP` 9.2 y `TINKER_TRACKING` 0.08. Cada letra conserva su técnica:
+  `TINKER_CAP` 9.2 (13.8 desde #521) y `TINKER_TRACKING` 0.08. Cada letra conserva su técnica:
   la cara llena para el recorte y la pintura; la marquesina, el tubo de neón
   (0.45 de ancho) y el bastidor soldado siguen los contornos de la letra (el
   bastidor, achicado a 0.75 sobre el centro para no tocar los paneles
@@ -599,15 +599,17 @@ Ancho de la palabra y del anfitrión en pantalla a 1.17 (extensión en x de la
 proyección por 1.17). Dato para la integración: el cartel de Resume es más del
 doble de ancho que su torre (`CROWN_SITE`); el de Writing cabe en su
 cubierta, que desde la segunda vuelta se estira a lo largo del cartel
-(`PLATFORM_SITE`); el de Portfolio cabe en el galpón (`TINKER_SITE`).
+(`PLATFORM_SITE`); el de Portfolio cabe en el galpón (`TINKER_SITE`) en u; en pantalla lo supera desde #521.
 
 | Cartel | Palabra (u) | Palabra (px a 1.17) | Anfitrión | Anfitrión (px a 1.17) |
 | --- | --- | --- | --- | --- |
 | RESUME | 60.54 | 100.16 | losa del hotel 64 × 8 (`slabFootprint`) | 105.90 |
-| PORTFOLIO | 52.74 | 87.73 | galpón de montaje sur 90 × 16 (`SHIPYARD_HALLS[1]`) | 124.02 |
+| PORTFOLIO | 79.10 | 131.60 | galpón de montaje sur 90 × 16 (`SHIPYARD_HALLS[1]`) | 124.02 |
 | WRITING | 72.56 | 120.06 | balsa de tablones 76.6 × 30.3 (`PLATFORM_DECK`, el sobre de `raftEnvelope`) | 126.68 |
 
 Desde #474 la fila de RESUME mide la palabra en la fachada del hotel (caja alta 12, `HOTEL_CAP`) contra la losa de oficinas (`slabFootprint`, 64 × 8, a lo largo de (1, −1)); antes medía 43.89 u, 72.62 px y la `TOWER` de 16 × 14, 35.10 px. Las columnas de nivel 2 de `cartel-torre-escena` de §8.1 son las del hotel; el contraste estático sigue en 4.70 (el panel `glass` y `greenMid` no cambian) y las de nivel 3 (contraste en px, halo, OCR) son las del hotel desde #475.
+
+(#521: PORTFOLIO ×1.5, caja alta 13.8; antes medía 52.74 u y 87.73 px en §8.3, y en §8.1 15.07 / 2.40 / 2.29 px, contraste estático 8.06 y 6.99:1 a 1.17. En u la palabra cabe en el galpón de 90 u; en pantalla su extensión proyectada, 131.60 px, supera los 124.02 px del galpón.)
 
 Desde #451 la fila de WRITING mide la palabra sobre la balsa de tablones (`raftEnvelope`, el sobre de los tablones con vigas y bordes irregulares, que `PLATFORM_DECK` recorre); desde #460, caja alta 17.25 (con caja alta 20 medía 84.13 u, 139.20 px y una balsa de 87.9 × 32.9, 145.49 px). Antes medía la tabla flotante en Chainsaw Carnage (caja alta 10.8 en #442 y 11.5 en #445).
 

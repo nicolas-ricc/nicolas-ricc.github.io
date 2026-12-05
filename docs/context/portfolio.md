@@ -4,4 +4,5 @@ Read `CONTEXT.md` first: the common terms are used here without being redefined.
 
 ### Tinker sign
 (Cartel del taller.) The Portfolio sign is the tinker sign built at `TINKER_SITE` (60, -24, 13.5) on the ridge of the south assembly hall, audited through `TINKER_SIGN` and animated by `tinkerAnimator` (the `l` tube and one marquee bulb exist only in its layer `tinker.lights`, from `tinkerLights`, so a static build shows the `l` panel without its letter); the `piece` exhibit is `cartel-taller`, and `cartel-taller-escena` is a crop of the world, with no `build` or `animate`.
-Code: `src/scenes/sign-tinker.ts` (`tinkerSign`, `TINKER_SIGN`, `TINKER_SITE`, `tinkerAnimator`).
+Its cap is `TINKER_CAP` 13.8 (×1.5 since #521, `TINKER_SCALE`).
+Code: `src/scenes/sign-tinker.ts` (`tinkerSign`, `TINKER_SIGN`, `TINKER_SITE`, `TINKER_CAP`, `TINKER_SCALE`, `tinkerAnimator`).

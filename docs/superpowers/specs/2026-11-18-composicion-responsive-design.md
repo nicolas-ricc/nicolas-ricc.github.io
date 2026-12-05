@@ -322,6 +322,7 @@ legibilidad, en `assets/carteles-legibilidad/REPORT.md`.
   `src/scenes/sea-anim.test.ts`. La caja del exhibit `plataforma-escena` se
   corrió igual, a x 536..604, y 71..139. Las capturas están en `despues/README.md`.
 - `COVER_FOCUS_U` = 0,39, como en §3.1.
+  Desde #521, `COVER_FOCUS_U` = 0,3925: el PORTFOLIO ×1.5 se salía 3 px por la derecha a 430×932.
 - Carriles, tal como quedaron en `src/scenes/sea-anim.ts` (no los borradores del
   comentario de la historia):
   - `LANE_OUT`: (362, -16), (398, 40), (424, 86), (437, 114), (440, 142),
@@ -361,13 +362,14 @@ flotante y el OCR lee `WRITING` en `plataforma-escena*` (spec 2026-11-15 §8.2);
 las filas de la plataforma se remidieron en #445 y el nivel 3 no excusa ninguna.
 Desde #451 el cartel es la balsa de tablones (`WRITING` en `navy` sobre `timber`, spec 2026-11-20): las filas de `plataforma-escena*` son las de `REPORT.md` de #457, con caja alta 17.25 y el OCR dentro del área respaldada; el OCR lee `WRITING` y las poses de balanceo medidas con `--tick` (t 7919 y t 15838) dan lo mismo.
 Desde #471 el cartel es el del hotel (cap 12): las filas de `cartel-torre-escena` son las de `REPORT.md` de #475.
+Desde #521 (caja alta 13.8) las filas de `cartel-taller-escena` son las de `REPORT.md` de #521.
 
 | Contexto | Escala | Contraste | Halo | OCR |
 |---|---|---|---|---|
 | `cartel-torre-escena` | 1.17 | 8.08:1 | 0.08 | `RESUME` |
 | `cartel-torre-escena` | 0.83 | 7.05:1 | 0.06 | `RESUME` |
-| `cartel-taller-escena` | 1.17 | 6.60:1 | 0.08 | `PORTFOLIO` |
-| `cartel-taller-escena` | 0.83 | 5.75:1 | 0.08 | `PORTFOLIO` |
+| `cartel-taller-escena` | 1.17 | 9.04:1 | 0.11 | `PORTFOLIO` |
+| `cartel-taller-escena` | 0.83 | 8.58:1 | 0.10 | `PORTFOLIO` |
 | `plataforma-escena` | 1.17 | 7.99:1 | 0.01 | `WRITING` |
 | `plataforma-escena` | 0.83 | 7.52:1 | 0.01 | `WRITING` |
 | `plataforma-escena-angosta` | 1.17 | 7.99:1 | 0.01 | `WRITING` |

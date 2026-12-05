@@ -369,12 +369,12 @@ describe("truck yard box (#246)", () => {
 describe("chimneys box (#245)", () => {
   const e = regions.find((r) => r.id === "chimeneas")!;
 
-  it("is computed from STACKS and COOLING: x0 COOLING.x − r − 3, 13 more to the east for the smoke, the platform to the south (r + 1.2); h 36", () => {
+  it("is computed from STACKS and COOLING: x0 COOLING.x − r − 3, 13 more to the east for the smoke, the platform to the south (r + 1.2); h 38", () => {
     expect(e.box.x0).toBeCloseTo(40 - 9 - 3, 9);
     expect(e.box.y0).toBeCloseTo(26 - 2.8 - 28, 9);
     expect(e.box.x1).toBeCloseTo(86 + 2.8 + 3 + 13, 9);
     expect(e.box.y1).toBeCloseTo(32 + 2.8 + 1.2 + 3, 9);
-    expect(e.h).toBeCloseTo(29 + 28 * 0.25, 9);
+    expect(e.h).toBe(38); // #521: was 29 + 28 * 0.25 = 36; the sign's P end (top beam z ≈ 37.73) is cut by the box, so h covers it
   });
 
   it("no puff leaves the box in x/y over one turn (40 s at 33 ms)", () => {
@@ -441,7 +441,7 @@ describe("context exhibits (#376)", () => {
     const ids = EXHIBITS.map((e) => e.id);
     expect(ids.indexOf("cartel-taller-escena")).toBe(ids.indexOf("cartel-taller") + 1);
     const e = contexts.find((x) => x.id === "cartel-taller-escena")!;
-    expect(e).toMatchObject({ title: "Portfolio tinker sign in its scene", zone: "portfolio", group: "shipyard", kind: "context", box: { x0: 20, y0: -58, x1: 100, y1: 0 }, sign: TINKER_SIGN });
+    expect(e).toMatchObject({ title: "Portfolio tinker sign in its scene", zone: "portfolio", group: "shipyard", kind: "context", box: { x0: 20, y0: -60, x1: 100, y1: 8 }, sign: TINKER_SIGN });
     expect(PIECE_AT).toEqual({ x: 0, y: 0, z: 13.5 });
     const c: Solid[] = [], d: Accent[] = [], cs = contextScene(scene, e);
     tinkerSign(c, d, TINKER_SITE);

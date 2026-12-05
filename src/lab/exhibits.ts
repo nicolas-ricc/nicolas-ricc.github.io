@@ -75,6 +75,8 @@ const union = (a: Box, b: Box): Box => ({ x0: Math.min(a.x0, b.x0), y0: Math.min
 
 const stacksX = STACKS.map((s) => s.x), stacksY = STACKS.map((s) => s.y), stackR = Math.max(...STACKS.map((s) => s.r));
 const tanksX = TANKS.map((t) => t.x), tanksY = TANKS.map((t) => t.y);
+/** Framing height of the crops that cut the tinker sign: its top beam reaches z ≈ 37.73 since #521 (×1.5); smallest integer that passes framing and neighbors. */
+const TINKER_CROP_H = 38;
 const stackTop = Math.max(...STACKS.map((s) => s.h)) + STACK_BASE_H;
 const buoysX = BUOYS.map((b) => b.x), buoysY = BUOYS.map((b) => b.y);
 
@@ -102,7 +104,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   // the smoke drifts 0.45·PUFF_RANGE ≈ 12.6 east (hence the 13); the platform juts out r + 1.2 to the south; the substation and its lamp are inside, behind
   { id: "chimeneas", title: "Chimneys and cooling tower", zone: "portfolio", group: "factory", kind: "region",
     box: { x0: FACTORY_COOLING.x - FACTORY_COOLING.r - M, y0: Math.min(...stacksY) - stackR - PUFF_RANGE, x1: Math.max(...stacksX) + stackR + M + 13, y1: Math.max(...stacksY) + stackR + 1.2 + M },
-    h: stackTop + PUFF_RANGE * PUFF_LIFT },
+    h: Math.max(stackTop + PUFF_RANGE * PUFF_LIFT, TINKER_CROP_H) }, // #521: the box cuts the tinker sign's P end
   // SUBSTATION fence plus margin (3, and 1 to the south): {51, −5, 98, 12}; it does not touch the siding wagons (y ≤ −6.8) nor cross x 99 (`calle-faroles`). h 13: the masts reach z 12; the smoke passes above.
   { id: "subestacion", title: "Substation", zone: "portfolio", group: "factory", kind: "region", box: { x0: SUBSTATION.x0 - 3, y0: SUBSTATION.y0 - 3, x1: SUBSTATION.x1 + 3, y1: SUBSTATION.y1 + 1 }, h: 13 },
   // by hand {2, 76, 98, 92}: trucks and pallets of truckYard; the hopper (z 13.5) crosses the north edge; the tallest trestle inside reaches 8.3; the crane is gone
@@ -121,8 +123,8 @@ export const EXHIBITS: readonly Exhibit[] = [
   // transfer street x 100..108 with the lamps at 108.5; west of the slipways (x ≥ 110)
   { id: "calle-faroles", title: "Lamp street", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 99, y0: 8, x1: 111, y1: 128 }, h: 14 }, // #324: the counter-jib and counterweight of the y 31 tower crane (x 108..116, top z 13.8–14) reach into x ≤ 111
   // the two assembly halls: x 10..100, rows y −52 and −32 of 16; y1 −14 leaves out the crane counterweight (y −13..−11, z 18.5..20) and x1 102 the yard (x ≥ 104)
-  // h 32: the tinker sign (#392) tops out at z ≈ 31.76 (its top beam, cut by the box); smallest integer that passes framing and neighbors
-  { id: "naves", title: "Assembly halls", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 7, y0: -55, x1: 102, y1: -14 }, h: 32 },
+  // h 38: the tinker sign (#392, ×1.5 since #521) tops out at z ≈ 37.73 (its top beam, cut by the box); smallest integer that passes framing and neighbors
+  { id: "naves", title: "Assembly halls", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 7, y0: -55, x1: 102, y1: -14 }, h: TINKER_CROP_H },
   // the island's north coast facing the sheds: x 270..350, y 0..60; h is the smallest integer that passes framing and neighbors (measured with the `measure` of exhibits.test.ts): 18 since #323, set by the mast of the quay crane at y 34 (z 17.5; the one at y 62 is outside) and the stacks it now crops (inside 18, accents 0 since #402)
   { id: "punta-norte", title: "North point of the island", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 270, y0: 0, x1: 350, y1: 60 }, h: 18 },
   // the terminal station: x 108..198, y 98..143; h measured as in punta-norte: set by the top of the clock tower, z 29 (the station emits no smoke)
@@ -145,10 +147,10 @@ export const EXHIBITS: readonly Exhibit[] = [
     build: (out) => { out.push(...pieceTrain("e").solids); },
     animate: trainPieceAnimator },
   { id: "cartel-taller", title: "Portfolio tinker sign", zone: "portfolio", group: "shipyard", kind: "piece", pad: "concrete",
-    build: (out, accents) => { hallStandIn(out); tinkerSign(out, accents, PIECE_AT, [STAND_IN_HALL]); },
+    build: (out, accents) => { hallStandIn(out); tinkerSign(out, accents, PIECE_AT, [STAND_IN_HALL], []); },
     animate: (o) => tinkerAnimator({ ...o, at: PIECE_AT }) },
-  // h 32: the sign's top beam reaches z ≈ 31.76, smallest integer that passes framing and neighbors; the sign and its animator come from the world (shipyard() and assembleWorld, #392): no build, no animate
-  { id: "cartel-taller-escena", title: "Portfolio tinker sign in its scene", zone: "portfolio", group: "shipyard", kind: "context", box: { x0: 20, y0: -58, x1: 100, y1: 0 }, h: 32,
+  // h 38: the sign's top beam reaches z ≈ 37.73 (×1.5, #521), smallest integer that passes framing and neighbors; the sign and its animator come from the world (shipyard() and assembleWorld, #392): no build, no animate
+  { id: "cartel-taller-escena", title: "Portfolio tinker sign in its scene", zone: "portfolio", group: "shipyard", kind: "context", box: { x0: 20, y0: -60, x1: 100, y1: 8 }, h: TINKER_CROP_H,
     sign: TINKER_SIGN },
   { id: "central-termica", title: "Power plant and cooling tower", zone: "portfolio", group: "hinterland", kind: "region",
     box: { x0: COOLING.x - COOLING.r - M, y0: POWER.y - M, x1: STACKS_N[0].x + 2 + M, y1: COOLING.y + COOLING.r + M }, h: 30 }, // 28-high chimneys

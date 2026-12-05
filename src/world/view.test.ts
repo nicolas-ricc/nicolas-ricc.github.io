@@ -60,10 +60,10 @@ describe("coverView", () => {
   it.each([[2100, 900], [1920, 955]])("%i×%i: wider than 16:9 is unchanged", (w, h) => {
     expect(coverView(w, h)).toEqual(fitTransform(coverFrame(w / h), w, h, 0));
   });
-  it("COVER_FOCUS_U is 0.39: the phone window is centered on the column of signs (#428)", () => {
-    expect(COVER_FOCUS_U).toBe(0.39);
+  it("COVER_FOCUS_U is 0.3925: the phone window is centered on the column of signs (#428), nudged right for the larger PORTFOLIO (#521)", () => {
+    expect(COVER_FOCUS_U).toBe(0.3925);
   });
-  // since #428 the focus (0.39) centers the phone window on the column of signs: PORTFOLIO, RESUME and Writing fit
+  // since #428 the focus (0.3925 since #521) centers the phone window on the column of signs: PORTFOLIO, RESUME and Writing fit
   it("390×750 centers on COVER_FOCUS_U of the 16:9 cover", () => {
     const v = coverView(390, 750);
     expect((QX0 + COVER_FOCUS_U * (QX1 - QX0)) * v.scale + v.x).toBeCloseTo(195, 6);
