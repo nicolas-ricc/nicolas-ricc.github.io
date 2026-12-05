@@ -391,12 +391,11 @@ describe("log flume (#327)", () => {
 });
 
 describe("booth row (#327)", () => {
-  it("9..16 slots on the sand, every 6 from y −168, none under the channel", () => {
+  it("9 slots on the sand, every 6 from y −168, none under the channel", () => {
     expect(BOOTH_ROW).toEqual({ y0: -168, y1: -84, step: 6 });
     const slots = boothSlots();
     // measured #513: 9 (12..16 before: the slots in the wheel's front, y −108..−84, are not emitted)
-    expect(slots.length).toBeGreaterThanOrEqual(9);
-    expect(slots.length).toBeLessThanOrEqual(16);
+    expect(slots).toHaveLength(9);
     for (const p of slots) { expect((p.y - BOOTH_ROW.y0) % 6).toBe(0); expect(p.y + 5 <= FLUME.y || p.y - 1 >= FLUME.y + FLUME.w).toBe(true); }
   });
   it("no booth slot box and no emitted booth solid touches WHEEL_FRONT", () => {

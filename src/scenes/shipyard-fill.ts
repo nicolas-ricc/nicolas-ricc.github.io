@@ -34,7 +34,7 @@ function place(taken: Plan[], area: Plan, fw: number, fd: number, rng: Rng, ok: 
   return null;
 }
 
-/** Gantry over the yard, at x 45, between the coils and the hull sections of the material yard. */
+/** Gantry over the yard, at x 45 because the hull sections of the material yard start at x 46. */
 function yardGantry(out: Solid[]): Solid[] {
   const rail = (y: number): Solid => ({ kind: "strip", path: [{ x: YARD.x0, y }, { x: YARD.x1, y }], width: 0.5, z: 0.05, mat: "rail" });
   const piece = [

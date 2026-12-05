@@ -47,7 +47,7 @@ export const CHUTE = { z0: 11.5, z1: 0.4, w: 1.1, k: 1.25, perTurn: 16, exit: 5 
 /** Log flume: deck channel over the north beach, from `x0` (station, z 2.5) over the boardwalk (flat at z 6) and a drop into the bay. */
 export const FLUME = { x0: 176, y: -170, w: 3 } as const;
 const FLUME_AXIS = FLUME.y + FLUME.w / 2;
-/** East end of the drop: 1 u from the lowest shore point of the channel's band (the shore recedes toward y −293). */
+/** East end of the drop: 1 u from the lowest shore point of the channel's band (the shore is not straight across the band). */
 export const FLUME_X1: number = Math.min(...Array.from({ length: 7 }, (_, k) => fairShoreX(FLUME.y + k * 0.5))) - 1;
 export const FLUME_DROP_X0: number = FLUME_X1 - 6;
 const FLUME_LIFT_X1 = 188;
@@ -127,8 +127,8 @@ function plankStretch(out: Solid[], accents: Accent[], x: number, y: number): vo
   out.push(prism(x + 2, y + 4, 0.6, 2, 0.6, 0.5, "deck"));
 }
 
-/** Plank stretches of the boardwalk from y −174 in steps of 18 while they end by the fair's south edge: on the fair's sand, off `WHEEL_FRONT`, and none of its raised pieces in front of the wheel on screen (#513, A1: a plank without its lamp would read as a hole, so the whole stretch goes). The booth row and the flume read the same list. */
 const wheelBox = bounds(wheelSolid(0)), wheelScreen = screenBounds(wheelBox);
+/** Plank stretches of the boardwalk from y −174 in steps of 18 while they end by the fair's south edge: on the fair's sand, off `WHEEL_FRONT`, and none of its raised pieces in front of the wheel on screen (#513; a plank without its lamp would read as a hole, so the whole stretch goes). The booth row and the flume read the same list. */
 function stretches(): { x: number; y: number; out: Solid[]; accents: Accent[] }[] {
   const list: { x: number; y: number; out: Solid[]; accents: Accent[] }[] = [];
   for (let y = -174; y + 18 <= FAIR.y1; y += 18) {

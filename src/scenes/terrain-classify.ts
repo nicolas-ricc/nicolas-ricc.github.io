@@ -1,6 +1,6 @@
 import { BOTTOM, CELL, DOCK, QUAY_X, SHORE_W, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y, ESTUARY_Y0, abyssX, distToHeadland, eastBank, inFairFill, inHeadland, inMouth, inStationLand, islandEastX, islandWestX, shoreWidth } from "../map/geo";
 import { CITY_EDGE, DARSENA, DISTRICT_BANK_Y, EAST_RING, PROMENADE_STREET_X, inCrater } from "./city-grid";
-import { FAIR, bayWater, builtAt, estuaryWater } from "./sprawl-grid";
+import { bayWater, builtAt, estuaryWater, inFairStrip } from "./sprawl-grid";
 
 /**
  * Terrain classification, with no mesh or materials: what is at each point
@@ -24,7 +24,7 @@ export function shipyardTerrainAt(x: number, y: number): Terrain {
   if (inStationLand(x, y) && x < 100) return "asphalt"; // the strip west of the station track, level with the city street
   if (x < 0) return y < 110 ? "slab" : "jungle"; // west column: rail yard and piles, jungle to the south
   if (x >= DOCK.x && x < DOCK.x + DOCK.w && y >= DOCK.y && y < DOCK.y + DOCK.d) return "dock";
-  if (x >= FAIR.x0 && x < QUAY_X && y >= WORLD.y0 && y < FAIR.y1) return "east"; // the fair's content strip, sand (#513, A5)
+  if (inFairStrip(x, y)) return "east"; // the fair's content strip, sand (#513)
   if (x < QUAY_X) return x < 42 && y > 100 ? "jungle" : y >= BOTTOM ? "jungle" : "slab"; // the north band (y < 0) is factory slab
   if (inFairFill(x, y)) return "east"; // the waterfront fill is sand over the channel (#512, spec §3); its strip west of QUAY_X stays slab, under the quay
   if (x <= eastBank(y) || inMouth(x, y)) return "water";

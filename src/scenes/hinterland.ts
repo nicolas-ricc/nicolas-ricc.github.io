@@ -189,7 +189,7 @@ function fairRoad(out: Solid[], accents: Accent[], rng: Rng): void {
   }
   for (const x of [8, 18, 28]) if (ok(x, ROAD_Y + 3.5, 8, 2.4)) { out.push(prism(x, ROAD_Y + 3.5, 0, 6, 2.4, 2.8, "rust")); out.push(prism(x + 6, ROAD_Y + 3.5, 0, 2, 2.4, 2.2, "steel")); }
   const { x, y, w, d } = PARKING;
-  if (ok(x, y, w - 0.1, d)) { // the slab and its cars, as a single footprint (w-0.1: the edge x=84 is the parking's own)
+  if (ok(x, y, w - 0.1, d)) { // the slab and its cars, as a single footprint (w-0.1: a margin kept from when the fair began at x 84)
     out.push(prism(x, y, 0, w, d, 0.3, "paving"));
     for (let i = 0; i < 12; i++) { const px = x + 2 + (i % 6) * 5, py = y + 3 + Math.floor(i / 6) * 10; out.push(prism(px, py, 0.3, 2.2, 1.4, 1.2, rng.chance(0.5) ? "steel" : "rust")); }
   }

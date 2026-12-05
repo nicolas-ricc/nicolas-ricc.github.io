@@ -292,7 +292,7 @@ describe("shipyard in the north band (#247)", () => {
     for (const b of bs) {
       const where = JSON.stringify(b);
       expect(b.min.x, where).toBeGreaterThanOrEqual(0); expect(b.max.x, where).toBeLessThanOrEqual(192);
-      expect(b.min.y, where).toBeGreaterThanOrEqual(-120); expect(b.max.y, where).toBeLessThanOrEqual(-3); // #513: x 0 and y −120: the material yard (x 0..92, y −120..−94); −3: the workshops moved to y −17..−3
+      expect(b.min.y, where).toBeGreaterThanOrEqual(-120); expect(b.max.y, where).toBeLessThanOrEqual(-3); // #513: x 0 and y −120: the material yard (x 0..88.25, y −119.75..−95.25); −3: the workshops moved to y −17..−3
       expect(b.max.z, where).toBeLessThanOrEqual(22);
     }
   });

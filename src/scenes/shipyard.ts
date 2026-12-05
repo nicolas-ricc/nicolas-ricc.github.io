@@ -1,7 +1,7 @@
 import type { Accent } from "../iso/accent";
 import { v3, type Vec2 } from "../iso/geometry";
 import { bounds, type Solid } from "../iso/solids";
-import { BOTTOM, DOCK, QUAY_W, QUAY_X, ZONE_SPLIT_Y, eastBank, northCoastY } from "../map/geo";
+import { BOTTOM, DOCK, QUAY_W, QUAY_X, WORLD, ZONE_SPLIT_Y, eastBank, northCoastY } from "../map/geo";
 import { createRng, type Rng } from "../map/seed";
 import { industrialLamp, place } from "../kit/props";
 import { jungle as flora } from "./flora";
@@ -152,7 +152,7 @@ function dryDock(out: Solid[], ground: Solid[]): void {
 
 // ---------------------------------------------------------------- workshops (north band)
 
-/** Measures keyed by `portfolio-lights.ts` too (windows): see `halls()`. */
+/** Measures keyed by `portfolio-lights.ts` too (windows): see `halls()`. Since #513 the west one stands 2 u over the street strip (x 100..108, sunk at z −0.4, from y −18): the issue moves the workshops only in y and starts the street at the plaza; the building covers that edge of the road. */
 function workshops(out: Solid[]): void {
   for (const x of [106, 134]) {
     out.push(prism(x, -17, 0, 24, 14, 7, "concrete", "step"));
@@ -202,8 +202,12 @@ function seamFence(out: Solid[], accents: Accent[]): void {
   for (const x of [-48, -24, 0]) place(out, accents, industrialLamp(v3(x, 88.2, 0)));
 }
 
-/** `occluders`: solids of other scenes (the factory) that can hide the lit windows; they are not added to the scene. */
-export function shipyard(rng: Rng, occluders: Solid[] = []): Scene {
+/**
+ * `occluders`: solids of other scenes (the factory) that can hide the lit windows; they are not added to the scene.
+ * `margins: false` (a zone-filtered world, which has no bleed terrain): the material yard, on the bleed north of WORLD.y0 since #513, is built
+ * and then dropped, so the rng stream of everything else does not move.
+ */
+export function shipyard(rng: Rng, occluders: Solid[] = [], opts: { margins?: boolean } = {}): Scene {
   const ground: Solid[] = [];
   const solids: Solid[] = [];
   const accents: Accent[] = [];
@@ -225,6 +229,8 @@ export function shipyard(rng: Rng, occluders: Solid[] = []): Scene {
   lamps(solids, accents);
   seamFence(solids, accents);
   shipyardEast(solids, accents, rng);
+  const onBleed = (s: Solid): boolean => bounds(s).max.y <= WORLD.y0;
+  if (opts.margins === false) { const keep = solids.filter((s) => !onBleed(s)); solids.length = 0; solids.push(...keep); fill.yard = []; }
   ground.push(...solids.filter((s) => s.kind === "strip"));
   const raised = solids.filter((s) => s.kind !== "strip");
   accents.push(...portfolioWindows(raised, createRng(rng.int(0, SEED_MAX)), occluders));

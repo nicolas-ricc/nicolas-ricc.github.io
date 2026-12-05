@@ -142,6 +142,20 @@ describe("fair moves (#513): the neighbours make room", () => {
     expect(wall.path).toEqual([{ x: 106, y: -276 }, { x: 184, y: -276 }, { x: 184, y: -224 }, { x: 106, y: -224 }, { x: 106, y: -276 }]);
   });
 
+  it("a zone-filtered world (no bleed terrain) drops the material yard; the whole world keeps it", () => {
+    const zoned = world(SEED, { zones: ["portfolio"] }).shipyard!;
+    expect([...zoned.solids, ...zoned.ground].filter((s) => bounds(s).max.y <= -60)).toHaveLength(0);
+    expect(zoned.fill.yard).toHaveLength(0);
+    expect(w.shipyard!.solids.filter((s) => bounds(s).max.y <= -60).length).toBeGreaterThan(0);
+  });
+
+  it("of the two workshops only the west one stands over the street, 2 u over its east edge (issue literals, #513)", () => {
+    const roads = strips(w.shipyard!.ground).filter((s) => s.mat === "road").map(bounds);
+    const over = w.shipyard!.solids.filter((s) => !isFlat(s) && roads.some((r) => touch(bounds(s), r)));
+    const shops = over.filter((s) => s.kind === "prism" && s.roof === "step" && s.w === 24 && s.d === 14);
+    expect(shops.map((s) => [bounds(s).min.x, bounds(s).min.y])).toEqual([[106, -17]]);
+  });
+
   it("shipyard: material yard and gantry west, workshops 16 u south, street from y −18; factory siding to x 100", () => {
     expect(YARD).toEqual({ x0: 0, y0: -119, x1: 88, y1: -96 });
     const sy = w.shipyard!, ps = prisms(sy.solids);

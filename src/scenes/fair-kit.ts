@@ -28,7 +28,7 @@ export const onFair = (x: number, y: number, w: number, d: number): boolean => [
 
 /** Footprints (boxes in x and y) that overlap with a non-empty interior. */
 export const touch = (a: Bounds, b: Bounds): boolean => a.min.x < b.max.x && b.min.x < a.max.x && a.min.y < b.max.y && b.min.y < a.max.y;
-/** Whole box on the fair's sand: its east and west edges, every 0.5 u in y. `fairAt` already excludes the bay, and the shore is not monotonic (at y −276..−268 it drops to 211 and rises again), so the corners are not enough. */
+/** Whole box on the fair's sand: its east and west edges, every 0.5 u in y. `fairAt` already excludes the bay, and the shore is not monotonic (it bends in and out along the bay), so the corners are not enough. */
 export const onSand = (b: Bounds): boolean => {
   for (let y = b.min.y; ; y = Math.min(y + 0.5, b.max.y)) { if (!fairAt(b.min.x, y) || !fairAt(b.max.x, y)) return false; if (y === b.max.y) return true; }
 };
