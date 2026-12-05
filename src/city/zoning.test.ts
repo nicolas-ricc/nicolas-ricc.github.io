@@ -306,7 +306,7 @@ describe("barrios (#477)", () => {
   };
   const isFixed = (p: Parcel) => fixedParcel(p) !== undefined;
 
-  it("every city parcel has a barrio neighbourhood from the table, with the issue's catalogues", () => {
+  it("every city parcel has a neighbourhood from the table (ring kinds, bars or civic), with the issue's catalogues", () => {
     for (const q of onParcels) expect(["clasico", "transicion", "moderno", "bajo", "bars", "civic"], cellKey(q.placed.parcel!)).toContain(q.placed.neighborhood);
     const weights = (z: Neighborhood) => Object.fromEntries(CATALOGUE[z].recipes.map((r) => [r.name, r.weight]));
     expect(weights("clasico")).toEqual({ cornerCupola: 30, mansard: 25, classic: 20, portalBase: 15, chamfer: 10 });

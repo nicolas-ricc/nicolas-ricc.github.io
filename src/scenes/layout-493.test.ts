@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import type { Accent } from "../iso/accent";
 import { bounds, type Solid } from "../iso/solids";
 import { BLEED, WORLD } from "../map/geo";
@@ -6,6 +6,7 @@ import { SEED } from "../map/seed";
 import type { FixedLight } from "../city/lights";
 import { FIXED_PARCELS, builtParcels } from "../city/zoning";
 import { AXES, CITY_BOUNDS, COASTAL_CUT_Y, HOTEL_LOT, PLAN_BOUNDS, PLAZA_CENTER, PLAZA_MAYOR, axis, axisBand, crossingPlazas, intersectionArea, parcels, pointInPoly } from "./city-plan";
+import { city } from "./city";
 import { hotel } from "./sign-hotel";
 import { builtAt, southParcels } from "./sprawl-grid";
 import { tech } from "./tech";
@@ -41,12 +42,15 @@ describe("layout constants (#493)", () => {
 
 describe("one city / coastal cut at y 378 (#493)", () => {
   const built = builtParcels(), south = southParcels();
+  let placedParcels: Set<unknown>;
+  beforeAll(() => {
+    const scene = city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3));
+    placedParcels = new Set(scene.placed.map((q) => q.placed.parcel).filter(Boolean));
+  }, 60000);
   it("the city builds every parcel of the 348..378 row", () => {
-    const row = parcels(PLAN_BOUNDS).filter((p) => p.c.y > 348 && p.c.y < 378 && !(p.c.x > HOTEL_LOT.x && p.c.x < HOTEL_LOT.x + HOTEL_LOT.w && p.c.y > HOTEL_LOT.y && p.c.y < HOTEL_LOT.y + HOTEL_LOT.d));
+    const row = parcels(PLAN_BOUNDS).filter((p) => p.c.y > 348 && p.c.y < 378);
     expect(row.length).toBeGreaterThanOrEqual(10);
-    const key = (p: { cell: { col: number; row: number } }) => `${p.cell.col},${p.cell.row}`;
-    const placed = new Set(built.map(key));
-    for (const p of row) expect(placed.has(key(p)), key(p)).toBe(true);
+    for (const p of row) expect(placedParcels.has(p), `${p.cell.col},${p.cell.row}`).toBe(true);
   });
   it("the city builds nothing south of the cut, the coastal neighbourhood nothing north of it", () => {
     for (const p of built) expect(p.c.y, `${p.cell.col},${p.cell.row}`).toBeLessThan(COASTAL_CUT_Y);

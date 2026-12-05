@@ -154,7 +154,7 @@ describe("tech on the south parcels (#478)", () => {
       return `${k}|${raised.length}|${prints.join(";")}`;
     };
     let pairs = 0;
-    const res = south.filter((x) => x.p.c.y > 380);
+    const res = south;
     res.forEach((a, i) => res.forEach((c, j) => { if (j > i && neighbors(a.p, c.p)) { pairs++; expect(signature(a), `${a.p.cell.col},${a.p.cell.row} ↔ ${c.p.cell.col},${c.p.cell.row}`).not.toBe(signature(c)); } }));
     expect(pairs).toBeGreaterThan(10);
   });
