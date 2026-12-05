@@ -186,7 +186,7 @@ export function northParcels(west = -Infinity): Parcel[] {
   return out;
 }
 
-/** The parcels that get a building: `northParcels(west)` followed by the south of the cut (#540: `southParcels()` with `c.x > west`) but the tech cells (`TECH_CELLS`: arena, auditorium and two plazas, which `tech()` builds). Memoized per `west`. */
+/** The parcels that get a building: `northParcels(west)` followed by the south of the cut (#540: `southParcels()` with `c.x > west`) except the tech cells (`TECH_CELLS`: arena, auditorium and two plazas, which `tech()` builds). Memoized per `west`. */
 const builtCache = new Map<number, Parcel[]>();
 export function builtParcels(west = -Infinity): Parcel[] {
   let out = builtCache.get(west);
