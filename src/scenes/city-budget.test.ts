@@ -14,7 +14,7 @@ const GROWTH_495 = { polygons: 7694, accents: 643 } as const;
 const GROWTH_496 = { polygons: 20304, accents: 1247 } as const;
 // What #515 (the steel roller coaster) added on top, by measurement against d0f7954 (the fair before it): polygons 73 925 → 75 208, accents 4 128 → 4 135.
 const GROWTH_515 = { polygons: 1283, accents: 7 } as const;
-// What #518 (the bumper cars) added on top, by measurement against the fair before it: polygons 75 583 → 75 846, accents 4 148 → 4 150.
+// What #518 (the bumper cars) added on top, by measurement against 6ba8d1c (the fair before it): polygons 75 583 → 75 846, accents 4 148 → 4 150.
 const GROWTH_518 = { polygons: 263, accents: 2 } as const;
 const resume = () => city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3));
 

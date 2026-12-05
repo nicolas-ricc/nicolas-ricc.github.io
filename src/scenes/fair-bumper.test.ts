@@ -23,10 +23,12 @@ describe("fair-bumper (#518)", () => {
     expect(LOT).toMatchObject({ x0: 143, y0: -70, x1: 163, y1: -54 });
   });
 
-  it("every solid and accent lies inside the bumper lot", () => {
-    const { out, accents } = build();
-    for (const s of out) expect(inLot(bounds(s)), `${s.kind}/${s.mat}`).toBe(true);
-    for (const a of accents) for (const p of a.kind === "dot" ? [a.at] : a.pts) expect(inLot({ min: p, max: p })).toBe(true);
+  it("every solid and accent lies inside the bumper lot, for seeds 1..50", () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const { out, accents } = build(seed);
+      for (const s of out) expect(inLot(bounds(s)), `seed ${seed} ${s.kind}/${s.mat}`).toBe(true);
+      for (const a of accents) for (const p of a.kind === "dot" ? [a.at] : a.pts) expect(inLot({ min: p, max: p })).toBe(true);
+    }
   });
 
   it("at most 70 raised solids, no dot, two amber spots on the board", () => {
@@ -97,7 +99,12 @@ describe("fair-bumper (#518)", () => {
     const ps = poles(out);
     expect(ps).toHaveLength(8);
     for (const p of ps) { expect(p.at.z + p.h).toBeGreaterThanOrEqual(5 - EPS); expect(p.at.z + p.h).toBeLessThanOrEqual(5.3); }
-    for (const c of cs) { const m = centre(c); expect(ps.some((p) => Math.hypot(p.at.x - m.x, p.at.y - m.y) <= 1)).toBe(true); }
+    const seats = polys(out).filter((s) => s.mat === "navy").map(centre);
+    for (const c of cs) {
+      const m = centre(c);
+      expect(seats.filter((q) => Math.hypot(q.x - m.x, q.y - m.y) <= 0.3)).toHaveLength(1); // its own seat, 0.2 behind the centre
+      expect(ps.filter((p) => Math.hypot(p.at.x - m.x, p.at.y - m.y) <= 0.7)).toHaveLength(1); // its own pole, 0.6 behind the centre
+    }
   });
 
   it("cars stay inside the rubber ring and apart for seeds 1..50", () => {

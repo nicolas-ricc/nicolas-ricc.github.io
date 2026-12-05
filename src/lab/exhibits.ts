@@ -181,7 +181,7 @@ export const EXHIBITS: readonly Exhibit[] = [
     box: { x0: ARCADE.x - 1, y0: ARCADE.y - 0.5, x1: ARCADE.x + 24 + M, y1: ARCADE.y + 14 + M }, h: 9 }, // h 9: smallest integer that passes; inside 8.4
   // the lot (LOTS, fair-kit.ts, #518)
   { id: "autitos-chocadores", title: "Bumper cars", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: BUMPER_LOT.x0, y0: BUMPER_LOT.y0, x1: BUMPER_LOT.x1, y1: BUMPER_LOT.y1 }, h: 7 }, // h 7: smallest integer that passes (6 fails): inside 6.8 (the sign board top); the floodlights reach 0.3 (#518)
+    box: { x0: BUMPER_LOT.x0, y0: BUMPER_LOT.y0, x1: BUMPER_LOT.x1, y1: BUMPER_LOT.y1 }, h: 7 }, // h 7: smallest integer that passes (6 fails): inside 6.8 (the sign board top); accents 0.28 (the floodlight spots) (#518)
   { id: "muelle", title: "Fair pier", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: PIER.x0 - M, y0: PIER.y - M, x1: PIER.x0 + PIER.len + M, y1: PIER.y + PIER.d + 6 }, h: 8 }, // h 8: smallest integer that passes; inside 7.3
   // the gothic tower and its cone reach z 18 (accents 0.7); nothing cut by the edge (0.05)

@@ -4,51 +4,57 @@ import { v3 } from "../iso/geometry";
 import type { Solid } from "../iso/solids";
 import type { Rng } from "../map/seed";
 import type { Material } from "../map/palette-iso";
-import { cyl, prism, rotBox } from "./fair-kit";
+import { LOTS, cyl, prism, rotBox } from "./fair-kit";
 
-export const BUMPER_TRACK = { x0: 143, y0: -70, x1: 163, y1: -56 } as const;
+const LOT = LOTS.find((l) => l.name === "bumper")!;
+/** The track: the lot's north 20 × 14; the 2 u strip south of it (to the lot edge) holds the queue. */
+export const BUMPER_TRACK = { x0: LOT.x0, y0: LOT.y0, x1: LOT.x1, y1: LOT.y1 - 2 } as const;
 export const CAR_MATS: readonly Material[] = ["signal", "livery", "safety"];
 
-const TOP = 0.3, MESH_Z = 5, ROOF_Z = 5.3, SLOT_X = [146.5, 151, 155.5, 160], SLOT_Y = [-66, -60];
-const POSTS: readonly (readonly [number, number])[] = [[143.1, -69.9], [162.5, -69.9], [143.1, -63.2], [162.5, -63.2], [143.1, -56.5], [162.5, -56.5]]; // corners and west/east middles
+const TOP = 0.3, RUB = 0.6, MESH_Z = 5, ROOF_Z = 5.3, MESH_STEP = 4;
 
+/** Every piece is placed from the track's corners (`x0`, `y0` north-west; `y1` the south edge, where the entrance and the sign are). */
 export function bumperCars(out: Solid[], accents: Accent[], rng: Rng): void {
-  const { x0, y0, x1, y1 } = BUMPER_TRACK, w = x1 - x0, d = y1 - y0;
+  const { x0, y0, x1, y1 } = BUMPER_TRACK, w = x1 - x0, d = y1 - y0, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
   out.push(prism(x0, y0, 0, w, d, TOP, "asphalt"));
 
-  // rubber border along the inner edge, two pieces per side; the south gap x 151..155 is the entrance
-  const rub = (x: number, y: number, rw: number, rd: number): Solid => prism(x, y, TOP, rw, rd, 0.6, "rust");
-  out.push(rub(143, -70, 10, 0.6), rub(153, -70, 10, 0.6), rub(143, -56.6, 8, 0.6), rub(155, -56.6, 8, 0.6));
-  for (const x of [143, 162.4]) out.push(rub(x, -69.4, 0.6, 6.4), rub(x, -63, 0.6, 6.4));
+  // rubber border along the inner edge, two pieces per side; the 4 u gap in the middle of the south side is the entrance
+  const rub = (x: number, y: number, rw: number, rd: number): Solid => prism(x, y, TOP, rw, rd, RUB, "rust");
+  out.push(rub(x0, y0, w / 2, RUB), rub(mx, y0, w / 2, RUB), rub(x0, y1 - RUB, w / 2 - 2, RUB), rub(mx + 2, y1 - RUB, w / 2 - 2, RUB));
+  for (const x of [x0, x1 - RUB]) out.push(rub(x, y0 + RUB, RUB, d / 2 - RUB), rub(x, my, RUB, d / 2 - RUB));
 
-  // flat paint line inset 0.9 from the track edge (raised-but-thin: a strip would be drawn under the track)
-  const line = (x: number, y: number, lw: number, ld: number): Solid => prism(x, y, TOP, lw, ld, 0.02, "safety");
-  out.push(line(143.9, -69.1, 18.2, 0.15), line(143.9, -57.05, 18.2, 0.15), line(143.9, -68.95, 0.15, 11.9), line(161.95, -68.95, 0.15, 11.9));
+  // flat paint line inset 0.9 from the track edge (raised but thin: a strip would be drawn under the track)
+  const IN = 0.9, LW = 0.15, line = (x: number, y: number, lw: number, ld: number): Solid => prism(x, y, TOP, lw, ld, 0.02, "safety");
+  out.push(line(x0 + IN, y0 + IN, w - 2 * IN, LW), line(x0 + IN, y1 - IN - LW, w - 2 * IN, LW));
+  for (const x of [x0 + IN, x1 - IN - LW]) out.push(line(x, y0 + IN + LW, LW, d - 2 * (IN + LW)));
 
-  // posts on the rubber: four corners and the middle of the west and east sides
-  for (const [px, py] of POSTS) out.push(prism(px, py, TOP + 0.6, 0.4, 0.4, MESH_Z - TOP - 0.6, "steel"));
+  // posts on the rubber (centred 0.3 in from the edge): four corners and the middle of the west and east sides
+  for (const px of [x0 + 0.1, x1 - 0.5]) for (const py of [y0 + 0.1, my - 0.2, y1 - 0.5]) out.push(prism(px, py, TOP + RUB, 0.4, 0.4, MESH_Z - TOP - RUB, "steel"));
 
-  // beam mesh every 4 u, clamped inside the track
-  for (const x of [143, 147, 151, 155, 159, 163]) out.push(prism(Math.min(Math.max(x - 0.15, x0), x1 - 0.3), y0, MESH_Z, 0.3, d, 0.3, "steel"));
-  for (const y of [-70, -66, -62, -58, -56]) out.push(prism(x0, Math.min(Math.max(y - 0.15, y0), y1 - 0.3), MESH_Z, w, 0.3, 0.3, "steel"));
+  // beam mesh every 4 u, clamped inside the track; the south edge closes the grid (14 is not a multiple of 4)
+  const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+  for (let x = x0; x <= x1; x += MESH_STEP) out.push(prism(clamp(x - 0.15, x0, x1 - 0.3), y0, MESH_Z, 0.3, d, 0.3, "steel"));
+  for (const y of [y0, y0 + 4, y0 + 8, y0 + 12, y1]) out.push(prism(x0, clamp(y - 0.15, y0, y1 - 0.3), MESH_Z, w, 0.3, 0.3, "steel"));
   out.push(prism(x0, y0, ROOF_Z, w, d, 0.3, "copper"));
 
   // sign flush against the south face of the mesh and roof: board, relief letters, two floodlights on the board's top corners
-  out.push(prism(148, -56, MESH_Z, 10, 0.1, 1.8, "safety"));
-  for (let k = 0; k < 6; k++) out.push(prism(148.5 + 1.5 * k, -55.9, 5.6, 1, 0.2, 0.9, "whitewash"));
-  accents.push(spot(v3(148.3, -55.85, 6.8), 0.6, "amber"), spot(v3(157.7, -55.85, 6.8), 0.6, "amber"));
+  const sx = mx - 5;
+  out.push(prism(sx, y1, MESH_Z, 10, 0.1, 1.8, "safety"));
+  for (let k = 0; k < 6; k++) out.push(prism(sx + 0.5 + 1.5 * k, y1 + 0.1, 5.6, 1, 0.2, 0.9, "whitewash"));
+  accents.push(spot(v3(sx + 0.3, y1 + 0.15, 6.8), 0.6, "amber"), spot(v3(sx + 9.7, y1 + 0.15, 6.8), 0.6, "amber"));
 
-  // cars: jittered 4 × 2 grid, random headings; seat 0.2 and pole 0.6 behind the centre
+  // cars: 4 × 2 grid of slots, each jittered ±0.8, random headings; seat 0.2 and pole 0.6 behind the centre
   for (let k = 0; k < 8; k++) {
-    const cx = SLOT_X[k % 4]! + (rng.next() - 0.5) * 1.6, cy = SLOT_Y[Math.floor(k / 4)]! + (rng.next() - 0.5) * 1.6, a = rng.next() * 2 * Math.PI;
+    const sx0 = x0 + 3.5 + 4.5 * (k % 4), sy0 = y0 + 4 + 6 * Math.floor(k / 4);
+    const cx = sx0 + (rng.next() - 0.5) * 1.6, cy = sy0 + (rng.next() - 0.5) * 1.6, a = rng.next() * 2 * Math.PI;
     const c = Math.cos(a), s = Math.sin(a);
     out.push(rotBox(cx, cy, 1.4, 0.9, a, TOP, 0.6, CAR_MATS[k % 3]!));
     out.push(rotBox(cx - 0.2 * c, cy - 0.2 * s, 0.5, 0.7, a, TOP + 0.6, 0.35, "navy"));
     out.push(cyl(cx - 0.6 * c, cy - 0.6 * s, TOP + 0.6, 0.1, MESH_Z - TOP - 0.6, "steel", 6));
   }
 
-  // queue south of the track: zigzag rails, two steps in front of the gap, operator booth
-  out.push(prism(144.5, -55.7, 0, 6.5, 0.2, 1, "steel"), prism(143.5, -55, 0, 6.5, 0.2, 1, "steel"), prism(144.5, -54.3, 0, 6.5, 0.2, 1, "steel"));
-  out.push(prism(151, -56, 0, 4, 0.5, 0.2, "concrete"), prism(151, -55.5, 0, 4, 0.5, 0.1, "concrete"));
-  out.push(prism(159, -55.6, 0, 1.5, 1.5, 2.2, "whitewash"));
+  // queue south of the track, west of the entrance: zigzag rails, two steps in front of the gap, operator booth to the east
+  for (const [dx, dy] of [[1.5, 0.3], [0.5, 1], [1.5, 1.7]] as const) out.push(prism(x0 + dx, y1 + dy, 0, 6.5, 0.2, 1, "steel"));
+  out.push(prism(mx - 2, y1, 0, 4, 0.5, 0.2, "concrete"), prism(mx - 2, y1 + 0.5, 0, 4, 0.5, 0.1, "concrete"));
+  out.push(prism(x1 - 4, y1 + 0.4, 0, 1.5, 1.5, 2.2, "whitewash"));
 }
