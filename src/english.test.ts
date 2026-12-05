@@ -107,7 +107,7 @@ const ALLOW: Record<string, RegExp[]> = {
     /\b(cargo|tug|barge|faro)-(antes|despues)\b|cover-ida-vuelta/g,
   ],
   // proper nouns: the Fábrica de Luz is the real power station the factory models (decision 2c)
-  "README.md": [/Fábrica de Luz/g],
+  "README.md": [/Fábrica de Luz/g, /Avenida del Barrio/g],
   // the anchor of a link into an old Spanish spec, whose heading stays in Spanish (decision 3)
   "CLAUDE.md": [/#método-del-time-lapse/g],
   // #540: the tech.ts docstring names the Avenida del Barrio (a proper noun of the plan)

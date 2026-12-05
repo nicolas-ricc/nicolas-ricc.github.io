@@ -49,11 +49,11 @@ world has its origin at `(-60, -60)` and a terrain bleed around all
 the content, so that the *cover* camera never shows sky; on the
 bleed live the built margins, `hinterland.ts` (Portfolio's industry
 to the north and west of the factory, with its power plant) and
-`tech.ts` (Resume's coastal residential neighborhood south of the southern avenue, on
-the estuary: monoblocks, houses with tile roofs, a school, a club, plazas and an
-illuminated waterfront on the pier; the city itself reaches the edge of the
-view, its west district built by `city.ts`, which a green belt separates from
-the hinterland); `fair.ts` is the fair, in front of the factory
+`tech.ts` (Resume's coastal neighborhood on the estuary; the city itself reaches
+the edge of the view: `city.ts` builds every parcel of the plan, north and south
+of the Avenida del Barrio, in rings around the Plaza Mayor, and a green belt
+separates it from the hinterland; `tech.ts` keeps the arena, the auditorium, two
+plazas and the illuminated waterfront on the pier); `fair.ts` is the fair, in front of the factory
 by the river, between the tank farm and the shipyard's workshops, with
 its entrance plaza and gate facing the shipyard street, its waterfront won from
 the river (wall, railing and lamps) and its pier on the bay; the estuary and the sea continue south until they

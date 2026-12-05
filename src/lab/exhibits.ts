@@ -271,7 +271,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "costanera", title: "Waterfront", zone: "cv", group: "tech", kind: "region",
     box: { x0: 184, y0: 480, x1: 199, y1: 568 }, h: 8 },
   { id: "barrio", title: "Coastal neighborhood", zone: "cv", group: "tech", kind: "region",
-    box: { x0: 40, y0: 438, x1: 199, y1: 623 }, h: 20 }, // h 20 (#539, before: 18): tallest solid inside measures 19.5 (smallest integer that frames it); NEIGHBORHOOD_REGION (43..186 × 441..620) plus the margin and the costanera
+    box: { x0: 40, y0: 438, x1: 199, y1: 623 }, h: 51 }, // #540: h 51 (was 20): measured inside 50.3 (city towers in the south), cut neighbor 4.56. h 20 (#539, before: 18): tallest solid inside measures 19.5 (smallest integer that frames it); NEIGHBORHOOD_REGION (43..186 × 441..620) plus the margin and the costanera
   // the beam starts at the lantern and rotates: pointing north its tip rises BEAM_LEN/√2 on screen, and the box's north vertex is already DRUM_R0 + M above the lighthouse
   { id: "faro", title: "Lighthouse", zone: "blog", group: "sea", kind: "region",
     box: { x0: LIGHTHOUSE.x - DRUM_R0 - M, y0: LIGHTHOUSE.y - DRUM_R0 - M, x1: LIGHTHOUSE.x + DRUM_R0 + M, y1: LIGHTHOUSE.y + DRUM_R0 + M },
