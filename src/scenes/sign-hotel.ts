@@ -12,7 +12,7 @@ import { MARQUEE_RESUME } from "../kit/marquee-resume";
 import { interlock } from "../kit/piece";
 import { lamp } from "../kit/props";
 import { prism } from "./city-pieces";
-import { BLOCK_CHAMFER, HOTEL_BLOCK, HOTEL_CORNICE_H as CORNICE_H, HOTEL_CAP, HOTEL_CENTER, HOTEL_FLOORS, HOTEL_ROOF, HOTEL_TRACKING, LETTER_DEPTH, SIGN_BACKING, SIGN_FRONT_X, SIGN_INK_S, SIGN_STRETCH, SIGN_TOP, SIGN_Z0, blockFootprint } from "./hotel-plan";
+import { BLOCK_CHAMFER, HOTEL_BLOCK, HOTEL_CORNICE_H, HOTEL_CAP, HOTEL_CENTER, HOTEL_FLOORS, HOTEL_ROOF, HOTEL_TRACKING, LETTER_DEPTH, SIGN_BACKING, SIGN_FRONT_X, SIGN_INK_S, SIGN_STRETCH, SIGN_TOP, SIGN_Z0, blockFootprint } from "./hotel-plan";
 
 export { HOTEL_BLOCK, HOTEL_CAP, HOTEL_CENTER, HOTEL_FLOORS, HOTEL_ROOF, HOTEL_TRACKING, LETTER_DEPTH, SIGN_BACKING, SIGN_FRONT_X, SIGN_INK_S, SIGN_STRETCH, SIGN_TOP, SIGN_Z0, blockFootprint } from "./hotel-plan";
 
@@ -76,13 +76,13 @@ export function hotelSign(out: Solid[], accents: Accent[], at: Vec3 = v3(0, 0, 0
 export const HOTEL_FACADE = { floors: HOTEL_FLOORS, cols: 12, base: "portico" as const };
 const LAMP_W = 0.6; // LAMP_W: the post of `lamp`
 const PORCH_D = 0.6, PORCH_W = 8, PORCH_H = 6, LINTEL_H = 0.4, LAMP_GAP = 1.2;
-const CROWN_Z = HOTEL_ROOF - CORNICE_H, MACHINE = { x: 100, y: 273, w: 4, d: 3, h: 1.5 }; // machine room: west of the lattice legs (x 114)
+const CROWN_Z = HOTEL_ROOF - HOTEL_CORNICE_H, MACHINE = { x: 100, y: 273, w: 4, d: 3, h: 1.5 }; // machine room: west of the lattice legs (x 114)
 
 /** The lot's building at the displacement `d`: the block with its crown cornice, portal and lamps, machine room; the facade and the lamps' lights only with `real`. */
 function body(out: Solid[], lights: FixedLight[], d: Vec2, real: boolean): Solid & { kind: "poly" } {
   const { x0, y0, x1, y1 } = HOTEL_BLOCK, block: Solid & { kind: "poly" } = { kind: "poly", footprint: blockFootprint(d), z: 0, h: CROWN_Z, mat: "plaster", ...(real ? { facade: HOTEL_FACADE } : {}) };
   out.push(block);
-  out.push(interlock({ kind: "poly", footprint: chamferedRect(x0 + d.x - CORNICE_GROW, y0 + d.y - CORNICE_GROW, x1 - x0 + 2 * CORNICE_GROW, y1 - y0 + 2 * CORNICE_GROW, BLOCK_CHAMFER), z: CROWN_Z, h: CORNICE_H, mat: "office" }));
+  out.push(interlock({ kind: "poly", footprint: chamferedRect(x0 + d.x - CORNICE_GROW, y0 + d.y - CORNICE_GROW, x1 - x0 + 2 * CORNICE_GROW, y1 - y0 + 2 * CORNICE_GROW, BLOCK_CHAMFER), z: CROWN_Z, h: HOTEL_CORNICE_H, mat: "office" }));
   const px = x1 + d.x, py = (y0 + y1) / 2 + d.y - PORCH_W / 2; // the portal, centered on the east face
   out.push(prism(px, py, 0, PORCH_D, PORCH_W, PORCH_H, "officeDark"), prism(px, py, PORCH_H, PORCH_D, PORCH_W, LINTEL_H, "stone"));
   for (const y of [py - LAMP_GAP, py + PORCH_W + LAMP_GAP - LAMP_W]) { // two lamps flank it

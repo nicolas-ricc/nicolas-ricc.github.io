@@ -11,7 +11,7 @@ import { sideKeys, visibleKeys } from "./sides-fixtures";
 import { HOTEL_BLOCK, HOTEL_ROOF, RESUME_SIGN, SIGN_BACKING, SIGN_SITE, hotel, hotelSign } from "./sign-hotel";
 
 // Acceptance criteria of #494: the hotel as one block and RESUME standing on its roof, on the grid, under the train rule.
-// #506: three floors off (14 → 11, same floor height 59.6 / 14): the roof and the sign drop DELTA from z 60 / 62 / 74 / 75.
+// #506: three floors off (14 to 11, same floor height 59.6 / 14). The roof and the sign drop DELTA from z 60, 62, 74 and 75.
 const ROOF = 0.4 + (11 * 59.6) / 14, DELTA = (3 * 59.6) / 14;
 
 const build = () => { const out: Solid[] = [], accents: Accent[] = [], lights: FixedLight[] = []; const lit = hotel(out, accents, lights); return { out, accents, lit }; };

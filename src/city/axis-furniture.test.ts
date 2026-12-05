@@ -251,7 +251,7 @@ describe("crossing plazas (#473)", () => {
     }
   });
 
-  it("the plaza lamp at (10, 175.7) stays dark: the 11-floor hotel block (#506) no longer hides its bulb, a block in front still does", () => {
+  it("the plaza lamp at (10, 175.7) stays dark. The 11-floor hotel block (#506) no longer hides its bulb, a block in front does", () => {
     const c = polyCentroid(inside[0]!), lamp = lampPrisms.find((s) => Math.hypot(center(s).x - c.x, center(s).y - c.y) < 1e-6)!; // inside[0] is the one at (10, 175.7)
     expect(lamp).toBeDefined();
     const c0 = city(createRng(7), createRng(8), createRng(9)), bulb = { x: lamp.at.x + 0.3, y: lamp.at.y + 0.3 }, at = { ...bulb, z: lamp.at.z + lamp.h };
