@@ -53,7 +53,8 @@ describe("Portfolio accents", () => {
     expect(ruleViolations([{ kind: "dot", at: v3(60, -24, 20), r: 1, color: "amberMid" }])).toEqual([]); // inside the sign's box
   });
 
-  it("rule 2: 31 cyan dots across the three scenes (#401, #402: no quay crane tips)", () => expect(portfolio.filter((a) => a.kind === "dot" && a.color === "cyan").length).toBe(31));
+  // #512: 29, the bulk pier (its tower crane light and its lamp) stands on the fair fill until #513 moves it (#509 D8)
+  it("rule 2: 29 cyan dots across the three scenes (#401, #402: no quay crane tips; #512: no bulk pier)", () => expect(portfolio.filter((a) => a.kind === "dot" && a.color === "cyan").length).toBe(29));
 
   // #321: spark was only for the animated welding layer (gone in #403), never a static light
   it("rule 3: no static accent of the world is spark", () => expect(w.accents.filter((a) => a.color === "spark")).toEqual([]));

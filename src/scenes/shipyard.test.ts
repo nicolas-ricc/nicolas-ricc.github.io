@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { buildRenderList } from "../iso/render-list";
 import type { Accent } from "../iso/accent";
 import { bounds, isFlat, type Solid } from "../iso/solids";
-import { WORLD, inStationLand, northCoastY } from "../map/geo";
+import { BOTTOM, QUAY_W, QUAY_X, WORLD, inStationLand, northCoastY } from "../map/geo";
 import { allIsoColors } from "../map/palette-iso";
 import { createRng } from "../map/seed";
 import { unpairedLampParts } from "./lamp-fixtures";
 import { windowCandidates } from "./portfolio-lights";
-import { AREA_H, AREA_W, STREET_EDGE, shipyard, type Scene } from "./shipyard";
+import { AREA_H, AREA_W, QUAY_Y0, STREET_EDGE, shipyard, type Scene } from "./shipyard";
 import { YARD } from "./shipyard-east";
 import { TINKER_SITE, tinkerSign } from "./sign-tinker";
 import { BUFFER_X, ESPLANADE, STATION } from "./station";
@@ -23,6 +23,15 @@ const signKeys = new Set([...SIGN_SOLIDS, ...SIGN_ACCENTS].map((x) => JSON.strin
 const ofSign = (x: Solid | Accent): boolean => signKeys.has(JSON.stringify(x));
 
 describe("shipyard", () => {
+  it("the quay wall starts at QUAY_Y0, south of the fair fill (#512)", () => {
+    const band = scene().solids.map(bounds).filter((b) => b.min.x >= QUAY_X - 0.5 && b.max.x <= QUAY_X + QUAY_W + 0.5 && b.min.y < 0);
+    expect(QUAY_Y0).toBe(-40);
+    for (const b of band) expect(b.min.y).toBeGreaterThanOrEqual(-40.5);
+    expect(band.some((b) => b.min.y === QUAY_Y0 && b.max.y === BOTTOM)).toBe(true); // the wall
+    const bollards = scene().solids.filter((s) => s.kind === "cylinder" && s.mat === "steel" && s.at.x === QUAY_X + 2).map((s) => (s.kind === "cylinder" ? s.at.y : NaN));
+    expect(Math.min(...bollards)).toBe(-34);
+  });
+
   it("is deterministic by seed", () => {
     expect(JSON.stringify(shipyard(createRng(7)))).toBe(JSON.stringify(shipyard(createRng(7))));
     expect(JSON.stringify(shipyard(createRng(7)))).not.toBe(JSON.stringify(shipyard(createRng(8))));
