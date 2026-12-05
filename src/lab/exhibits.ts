@@ -174,7 +174,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "torre-caida", title: "Drop tower", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: DROP.x - 5, y0: DROP.y - 5, x1: DROP.x + 5, y1: DROP.y + 5 }, h: DROP.h + 3 },
   { id: "carrusel", title: "Carousel", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: CAROUSEL.x - 9, y0: CAROUSEL.y - 9, x1: CAROUSEL.x + 9, y1: CAROUSEL.y + 9 }, h: 9 }, // h 9: smallest integer that passes; inside 8.1, lights at r 6.5
+    box: { x0: CAROUSEL.x - 9, y0: CAROUSEL.y - 9, x1: CAROUSEL.x + 9, y1: CAROUSEL.y + 9 }, h: 11 }, // h 11: smallest integer that passes (10 fails): the mast and pennant reach 10, the accents 10.1
   // to the west flush with the eave (x − 1), to the north half a unit above the eave; the boxes sit on the translated fair (#513: +16, +126)
   { id: "arcade", title: "Arcade", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: ARCADE.x - 1, y0: ARCADE.y - 0.5, x1: ARCADE.x + 24 + M, y1: ARCADE.y + 14 + M }, h: 9 }, // h 9: smallest integer that passes; inside 8.4
