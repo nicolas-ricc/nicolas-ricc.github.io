@@ -44,7 +44,6 @@ export function zoneKinds(rng: Rng, blocks: readonly SprawlBlock[]): Kind[] {
     if (fixed) return fixed;
     const draw = rng.chance(0.12), p = b.parcel;
     if (!p) return "houses"; // every tech block is a south parcel; the draw is taken all the same
-    if (p.barrio === "bajo") return "low";
     if (Math.min(b.w, b.d) < 20) return "low"; // too narrow for the pieces (≥ 20 × 20), plaza included; the draw is already taken
     if (draw) return "plaza";
     return p.area >= 450 && blockParity(b) === 0 && p.c.y < WORLD.y1 + MONOBLOCK_D ? "monoblock" : "houses";

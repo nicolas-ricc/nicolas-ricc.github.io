@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bounds } from "../iso/solids";
 import { PAN_REACH_SX, inPanReach } from "../map/geo";
 import { createRng } from "../map/seed";
-import { isStrip, maxHFor, stripZoning } from "../city/zoning";
+import { isStrip, maxHFor, neighborhoodOfParcel } from "../city/zoning";
 import { CITY_EDGE } from "./city-grid";
 import { PLINTH_H } from "./city-pieces";
 import { BLOCK, COASTAL_CUT_Y, GRID_ORIGIN, PITCH, inCrossingPlaza, onAxis } from "./city-plan";
@@ -40,8 +40,8 @@ describe("the coastal neighborhood builds the strip (#496)", () => {
     expect(southStreets().ground.some((s) => s.kind === "strip" && s.path.some((p) => p.y > 690))).toBe(true);
   });
 
-  it("a south strip block the zoning calls non-bajo builds a city catalogue recipe", () => {
-    const p = southParcels().filter(isStrip).find((q) => q.rect.w >= 20 && q.rect.d >= 20)!;
+  it("a south strip block builds a city catalogue recipe for a non-bajo kind", () => {
+    const p = southParcels().filter(isStrip).find((q) => q.rect.w >= 20 && q.rect.d >= 20 && neighborhoodOfParcel(q) !== "bajo")!;
     expect(p).toBeDefined();
     for (const n of ["transicion", "moderno"] as const) {
       const ctx = newCtx(createRng(3));
@@ -52,8 +52,8 @@ describe("the coastal neighborhood builds the strip (#496)", () => {
     }
   });
 
-  it("a south strip block the zoning calls bajo builds houses no taller than the bajo cap", () => {
-    const p = southParcels().filter(isStrip).find((q) => stripZoning().get(q) === "bajo")!;
+  it("a south strip block zoned bajo builds houses no taller than the bajo cap", () => {
+    const p = southParcels().filter(isStrip).find((q) => neighborhoodOfParcel(q) === "bajo")!;
     expect(p).toBeDefined();
     const ctx = newCtx(createRng(4));
     stripBlock(ctx, parcelBlock(p), "bajo");
