@@ -89,7 +89,8 @@ describe("fair moves (#513): the fair on dry land and out of the wheel's way", (
     expect(has(104, -42, 0, 94, 24, 0.3, "paving")).toBe(true);
     expect(has(160, -18, 0, 38, 16, 0.3, "paving")).toBe(true);
     expect(has(104, -42.3, 0, 42, 0.3, 1.2, "steel")).toBe(true);
-    expect(has(155, -42.3, 0, 45, 0.3, 1.2, "steel")).toBe(true);
+    expect(has(155, -42.3, 0, 22, 0.3, 1.2, "steel")).toBe(true); // #514: the gate fence opens x 177..181 for the main walk
+    expect(has(181, -42.3, 0, 19, 0.3, 1.2, "steel")).toBe(true);
     expect(s.neon.marquee.map((p) => p.x)).toEqual([147.5, 148.5, 149.5, 150.5, 151.5, 152.5, 153.5, 154.5]);
     for (const p of s.neon.marquee) { expect(p.y).toBeCloseTo(-41.96, 9); expect(p.z).toBe(7.6); }
   });
