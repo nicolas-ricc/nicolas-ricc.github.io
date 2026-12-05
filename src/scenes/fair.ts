@@ -1,13 +1,12 @@
 import type { Accent } from "../iso/accent";
 import { chair, foodTruck, garland, place, table } from "../kit/props";
 import { polyline, v3, type PolyPoint, type Vec2, type Vec3 } from "../iso/geometry";
-import { bounds, isFlat, type Bounds, type Plate, type Solid } from "../iso/solids";
+import { bounds, type Bounds, type Plate, type Solid } from "../iso/solids";
 import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
-import { isBehind, overlaps, screenBounds } from "../iso/depth";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
 import { fairGround } from "./fair-ground";
-import { WATER_Z, WHEEL, cone, cyl, dot, onFair, inFront, onSand, prism, rotBox, sign, touch, wheelSolid } from "./fair-kit";
+import { WATER_Z, WHEEL, cone, cyl, dot, onFair, inFront, onSand, prism, rotBox, sign, standsInFront, touch } from "./fair-kit";
 export { FAIR_MATS, WHEEL, wheelSolid } from "./fair-kit";
 
 /**
@@ -122,7 +121,6 @@ function plankStretch(out: Solid[], accents: Accent[], x: number, y: number): vo
   out.push(prism(x + 2, y + 4, 0.6, 2, 0.6, 0.5, "deck"));
 }
 
-const wheelBox = bounds(wheelSolid(0)), wheelScreen = screenBounds(wheelBox);
 /** Plank stretches of the boardwalk from y −174 in steps of 18 while they end by the fair's south edge: on the fair's sand, off `WHEEL_FRONT`, and none of its raised pieces in front of the wheel on screen (#513; a plank without its lamp would read as a hole, so the whole stretch goes). The booth row and the flume read the same list. */
 function stretches(): { x: number; y: number; out: Solid[]; accents: Accent[] }[] {
   const list: { x: number; y: number; out: Solid[]; accents: Accent[] }[] = [];
@@ -131,7 +129,7 @@ function stretches(): { x: number; y: number; out: Solid[]; accents: Accent[] }[
     if (!onFair(x, y, BOARDWALK_W, 18) || inFront(x, y, x + BOARDWALK_W, y + 18)) continue;
     const pieces: Solid[] = [], dots: Accent[] = [];
     plankStretch(pieces, dots, x, y);
-    if (pieces.some((p) => { const b = bounds(p); return !isFlat(p) && overlaps(wheelScreen, screenBounds(b)) && isBehind(wheelBox, b); })) continue;
+    if (pieces.some(standsInFront)) continue;
     list.push({ x, y, out: pieces, accents: dots });
   }
   return list;

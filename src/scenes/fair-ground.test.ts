@@ -166,7 +166,7 @@ describe("fair ground (#514): fences", () => {
   });
 });
 
-describe("fair ground (#514): umbrellas and boats keep off it", () => {
+describe("fair ground (#514): the rng-placed pieces keep off it", () => {
   const scenes = [fair(createRng(7)), fair(zoneRng(SEED, "portfolio", 3)), ...Array.from({ length: 40 }, (_, i) => fair(createRng(i + 8)))];
   const ground = g.solids.filter((s) => !isFlat(s) || s.kind === "strip").map(bounds);
   it("no umbrella or hull touches a ground piece over the boats' 42 seeds", () => {
@@ -179,4 +179,18 @@ describe("fair ground (#514): umbrellas and boats keep off it", () => {
       }
     });
   });
+  it("no rng-placed solid (booths included) overlaps a ground piece over the same 42 seeds", () => {
+    expect(JSON.stringify(scenes[0]!.solids.slice(0, g.solids.length))).toBe(JSON.stringify(g.solids)); // the slice below is the ground
+    const gb = g.solids.map((x) => [x, bounds(x)] as const);
+    scenes.forEach((s, k) => {
+      for (const o of s.solids.slice(g.solids.length)) { // fair() emits the ground first
+        if (isFlat(o) || (o.kind === "prism" && o.mat === "paving" && o.h === 0.3)) continue; // the plaza paving carries the planters
+        const ob = bounds(o);
+        for (const [x, b] of gb) {
+          const hit = isFlat(x) ? touch(b, ob) : touch(b, ob) && b.min.z < ob.max.z && ob.min.z < b.max.z;
+          if (hit) expect.fail(`scene ${k} ${o.kind}/${o.mat} at ${JSON.stringify(ob.min)} vs ${x.kind}/${x.mat}`);
+        }
+      }
+    });
+  }, 60_000);
 });
