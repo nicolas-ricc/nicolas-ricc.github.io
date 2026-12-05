@@ -34,7 +34,7 @@ export function dropTower(out: Solid[], accents: Accent[]): void {
   along(x0, x, y1 - t); along(x, x1, y1 - t); // south
   down(x0, y0, y); down(x0, y, y1); // west
   down(x1 - t, y0, y - GATE); down(x1 - t, y + GATE, y1); // east, around the gap
-  for (const gy of [y - GATE - 0.2, y + GATE]) out.push(prism(x1 - 0.2, gy, 0, 0.2, 0.2, 1.4, "steel"));
+  for (const gy of [y - GATE, y + GATE - 0.2]) out.push(prism(x1 - 0.2, gy, 0, 0.2, 0.2, 1.4, "steel")); // gate posts inside the gap
 
   out.push(prism(169.2, -135.4, 0, 2, 2, 2.4, "whitewash")); // cabin beside the gate
   accents.push(sign(169.4, 171, -133.38, 1.5, 2.2, "amber"));

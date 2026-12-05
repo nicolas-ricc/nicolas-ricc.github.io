@@ -80,7 +80,7 @@ const dots = (a: Accent[]) => a.flatMap((x) => (x.kind === "dot" ? [x] : []));
 const on = (pts: Vec3[], a: Accent[]) => dots(a).filter((d) => pts.some((p) => p.x === d.at.x && p.y === d.at.y && p.z === d.at.z));
 
 describe("fair-anim neon", () => {
-  it("frame 0 and reduced motion: 4 marquee, 2 climb, the column at rest in magentaBleed (except the light inside the gondola); only cyan/magenta", () => {
+  it("frame 0 and reduced motion: 4 marquee, 2 climb, the whole column at rest in magentaBleed; only cyan/magenta", () => {
     const s = fair(createRng(7)), a = createFairAnim(s, { reducedMotion: false }), r = createFairAnim(s, { reducedMotion: true });
     const f0 = a.neon();
     expect(on(s.neon.marquee, f0)).toHaveLength(4);
@@ -234,8 +234,8 @@ describe("fair-anim #396: the gondola hides the column lights", () => {
       for (const d of col) expect(hidden(d.at, g)).toBe(false);
       expect(col).toEqual(s.neon.column.filter((p) => !hidden(p, g)).map((p) => (p.z <= z ? { kind: "dot", at: p, r: NEON_R, color: "magenta" } : { kind: "dot", at: p, r: NEON_OFF_R, color: "magentaBleed" })));
       if (s.neon.column.some((p) => hidden(p, g))) any++;
-      if (s.neon.column.some((p) => (p.z < z || p.z > z + 2.2) && byProjection(p, g))) projOnly++;
-      for (const p of s.neon.column) if (p.z < z || p.z > z + 2.2) expect(byProjection(p, g)).toBe(rayHits(p, z));
+      if (s.neon.column.some((p) => (p.z < z || p.z > z + 1.9) && byProjection(p, g))) projOnly++;
+      for (const p of s.neon.column) if (p.z < z || p.z > z + 1.9) expect(byProjection(p, g)).toBe(rayHits(p, z));
       a.tick(DROP_STEP_MS);
     }
     expect(any).toBeGreaterThan(0);
