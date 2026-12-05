@@ -40,7 +40,7 @@ describe("fair-bumper (#518)", () => {
       expect(s).not.toBeNull();
       expect(s!.color).toBe("amber");
       expect(s!.r).toBeCloseTo(0.6, 6);
-      expect(s!.at.y).toBeCloseTo(-56.15, 6);
+      expect(s!.at.y).toBeCloseTo(-55.85, 6);
       expect(s!.at.z).toBeCloseTo(6.8, 6);
     }
   });

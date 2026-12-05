@@ -1,6 +1,5 @@
 /** The fair's bumper cars (#518): asphalt track with a rubber border, steel mesh under a copper roof, front sign with two floodlights, 8 cars on poles, queue and operator booth. */
-import type { Accent } from "../iso/accent";
-import { spot } from "../iso/accent";
+import { spot, type Accent } from "../iso/accent";
 import { v3 } from "../iso/geometry";
 import type { Solid } from "../iso/solids";
 import type { Rng } from "../map/seed";
@@ -11,6 +10,7 @@ export const BUMPER_TRACK = { x0: 143, y0: -70, x1: 163, y1: -56 } as const;
 export const CAR_MATS: readonly Material[] = ["signal", "livery", "safety"];
 
 const TOP = 0.3, MESH_Z = 5, ROOF_Z = 5.3, SLOT_X = [146.5, 151, 155.5, 160], SLOT_Y = [-66, -60];
+const POSTS: readonly (readonly [number, number])[] = [[143.1, -69.9], [162.5, -69.9], [143.1, -63.2], [162.5, -63.2], [143.1, -56.5], [162.5, -56.5]]; // corners and west/east middles
 
 export function bumperCars(out: Solid[], accents: Accent[], rng: Rng): void {
   const { x0, y0, x1, y1 } = BUMPER_TRACK, w = x1 - x0, d = y1 - y0;
@@ -26,17 +26,17 @@ export function bumperCars(out: Solid[], accents: Accent[], rng: Rng): void {
   out.push(line(143.9, -69.1, 18.2, 0.15), line(143.9, -57.05, 18.2, 0.15), line(143.9, -68.95, 0.15, 11.9), line(161.95, -68.95, 0.15, 11.9));
 
   // posts on the rubber: four corners and the middle of the west and east sides
-  for (const [px, py] of [[143.1, -69.9], [162.5, -69.9], [143.1, -63.2], [162.5, -63.2], [143.1, -56.5], [162.5, -56.5]] as const) out.push(prism(px, py, TOP + 0.6, 0.4, 0.4, MESH_Z - TOP - 0.6, "steel"));
+  for (const [px, py] of POSTS) out.push(prism(px, py, TOP + 0.6, 0.4, 0.4, MESH_Z - TOP - 0.6, "steel"));
 
   // beam mesh every 4 u, clamped inside the track
   for (const x of [143, 147, 151, 155, 159, 163]) out.push(prism(Math.min(Math.max(x - 0.15, x0), x1 - 0.3), y0, MESH_Z, 0.3, d, 0.3, "steel"));
   for (const y of [-70, -66, -62, -58, -56]) out.push(prism(x0, Math.min(Math.max(y - 0.15, y0), y1 - 0.3), MESH_Z, w, 0.3, 0.3, "steel"));
   out.push(prism(x0, y0, ROOF_Z, w, d, 0.3, "copper"));
 
-  // sign on the south edge beam: board, relief letters, two floodlights on the board's top corners
-  out.push(prism(148, -56.3, ROOF_Z, 10, 0.1, 1.5, "safety"));
-  for (let k = 0; k < 6; k++) out.push(prism(148.5 + 1.5 * k, -56.2, 5.6, 1, 0.2, 0.9, "whitewash"));
-  accents.push(spot(v3(148.3, -56.15, 6.8), 0.6, "amber"), spot(v3(157.7, -56.15, 6.8), 0.6, "amber"));
+  // sign flush against the south face of the mesh and roof: board, relief letters, two floodlights on the board's top corners
+  out.push(prism(148, -56, MESH_Z, 10, 0.1, 1.8, "safety"));
+  for (let k = 0; k < 6; k++) out.push(prism(148.5 + 1.5 * k, -55.9, 5.6, 1, 0.2, 0.9, "whitewash"));
+  accents.push(spot(v3(148.3, -55.85, 6.8), 0.6, "amber"), spot(v3(157.7, -55.85, 6.8), 0.6, "amber"));
 
   // cars: jittered 4 × 2 grid, random headings; seat 0.2 and pole 0.6 behind the centre
   for (let k = 0; k < 8; k++) {
