@@ -44,8 +44,8 @@ describe("fair-anim", () => {
       expect(moved).toBeGreaterThan(0); expect(moved).toBeLessThanOrEqual(9.01);
       if (prevSeg < 6 && p.seg < 6) expect(moved).toBeLessThanOrEqual(3.01); // the speed is decided at the start of the tick
       prevSeg = p.seg;
-      // each car's body rides its own track point (#515): plan centre within the chord's sagitta (≈ 0.1 on r 6) of coasterAt(d − 2.6i)
-      a.train().filter((_, k) => k % 3 === 0).forEach((s, i) => { const b = bounds(s), q = coasterAt(d - 2.6 * i); expect(Math.hypot((b.min.x + b.max.x) / 2 - q.x, (b.min.y + b.max.y) / 2 - q.y)).toBeLessThan(0.15); });
+      // each car's body rides its own track point (#515): plan centre within the bogie chord's offset (≤ 1.1 × sine of 11.25° ≈ 0.215 at a 22.5° helix vertex) of coasterAt(d − 2.6i); the exact midpoint is pinned in fair-coaster.test.ts
+      a.train().filter((_, k) => k % 3 === 0).forEach((s, i) => { const b = bounds(s), q = coasterAt(d - 2.6 * i); expect(Math.hypot((b.min.x + b.max.x) / 2 - q.x, (b.min.y + b.max.y) / 2 - q.y)).toBeLessThan(0.25); });
     }
   });
   it("the gondola rises for 6 s, waits 1 s, falls in 0.6 s and returns to the base at the end of the cycle", () => {

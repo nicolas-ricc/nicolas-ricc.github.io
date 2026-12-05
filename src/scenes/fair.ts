@@ -5,9 +5,11 @@ import { bounds, type Bounds, type Plate, type Solid } from "../iso/solids";
 import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
+import { COASTER_PATH, LIFT_SEGMENTS } from "./fair-coaster";
 import { fairGround } from "./fair-ground";
 import { WATER_Z, WHEEL, cone, cyl, dot, onFair, inFront, onSand, prism, rotBox, sign, standsInFront, touch } from "./fair-kit";
 export { FAIR_MATS, WHEEL, wheelSolid } from "./fair-kit";
+export { COASTER_PATH, LIFT_SEGMENTS, coasterAt, coasterLength, coasterPath, trainSolids } from "./fair-coaster";
 
 /**
  * The beach fair, between the factory and the river (#513: it moved by (16, 126) onto the strip x 100..296, y −186..−42, its east shore the waterfront fill; Coney Island
@@ -22,10 +24,6 @@ export { FAIR_MATS, WHEEL, wheelSolid } from "./fair-kit";
  */
 export interface FairScene { ground: Solid[]; solids: Solid[]; accents: Accent[]; wheelAxis: Vec3; drop: { at: Vec3; h: number }; neon: { marquee: Vec3[]; lift: Vec3[]; column: Vec3[]; ghost: Vec3[]; mirror: Vec3[] }; arcadeSigns: [Accent, Accent] }
 
-export const COASTER = { x0: 110, x1: 172, y0: -100, y1: -70 } as const;
-export const COASTER_PROFILE: readonly number[] = [4, 6, 8, 10, 12, 14, 13, 9, 5, 4, 6, 9, 12, 10, 6, 4, 5, 8, 11, 8, 5, 4, 4, 4];
-/** Circuit segments that are the train's (slow) climb: used by the lift lights and the animator. */
-export const LIFT_SEGMENTS = 6;
 export const DROP = { x: 166, y: -138, h: 24 } as const;
 export const PIER = { x0: 247, y: -120, d: 10, len: 46 } as const;
 export const BOARDWALK_W = 8;
@@ -54,38 +52,6 @@ export const FLUME_PATH: readonly Vec3[] = [v3(FLUME.x0, FLUME_AXIS, 2.5), v3(FL
 export const FOOD_COURT = { x0: 116, x1: 176, y0: -50, y1: -44 } as const;
 
 // ---------------------------------------------------------------- builders for the animator
-
-/** Rectangular circuit of 24 points (clockwise from the SW corner, along the south side toward the east) with the z of `COASTER_PROFILE`. */
-export function coasterPath(): Vec3[] {
-  const { x0, x1, y0, y1 } = COASTER, w = x1 - x0, d = y1 - y0, per = 2 * (w + d);
-  return COASTER_PROFILE.map((z, k) => {
-    let t = (per * k) / COASTER_PROFILE.length;
-    if (t < w) return v3(x0 + t, y1, z); t -= w;
-    if (t < d) return v3(x1, y1 - t, z); t -= d;
-    if (t < w) return v3(x1 - t, y0, z); t -= w;
-    return v3(x0, y0 + t, z);
-  });
-}
-
-// The circuit is constant (it does not depend on the rng): computed once when the module loads, not on
-// every call. The animator calls `coasterAt`/`trainSolids` every frame (Task 18). The first
-// point goes again at the end: `polyline` is open and the circuit closes.
-const COASTER_PATH = coasterPath();
-const COASTER_LINE = polyline([...COASTER_PATH, COASTER_PATH[0]!]);
-const COASTER_LENGTH = COASTER_LINE.length;
-export const coasterLength = (): number => COASTER_LENGTH;
-
-/** Point and heading of the circuit at `dist` from the start (interpolated z); the train loops, so the distance wraps. */
-export function coasterAt(dist: number): PolyPoint {
-  return COASTER_LINE.at(((dist % COASTER_LENGTH) + COASTER_LENGTH) % COASTER_LENGTH);
-}
-
-/** Three train cars at `dist`, `dist − 2.6`, `dist − 5.2` on the track: `rust` body and `steel` seat. */
-export function trainSolids(dist: number): Solid[] {
-  const out: Solid[] = [];
-  for (let i = 0; i < 3; i++) { const p = coasterAt(dist - i * 2.6); out.push(rotBox(p.x, p.y, 2.2, 1.4, p.heading, p.z + 0.25, 1, "rust"), rotBox(p.x, p.y, 1.6, 1, p.heading, p.z + 1.25, 0.4, "steel")); }
-  return out;
-}
 
 /** Gondola of the drop tower at height `z`: `rust` ring with eight seats. */
 export function dropSolids(z: number): Solid[] {
@@ -157,21 +123,6 @@ function wheelSupport(out: Solid[], accents: Accent[]): void {
   out.push(prism(x - 6, y - 4, 0, 12, 8, 0.6, "concrete"));
   out.push(prism(x - 12, y - 8, 0, 3, 3, 2.5, "whitewash", { roof: "gable" })); accents.push(sign(x - 11.7, x - 9.3, y - 4.98, 0.8, 1.8, "amber")); // ticket booth, behind the wheel's plane
   accents.push(dot(x, y, WHEEL.hub, 0.9, "amber"));
-}
-
-function coaster(out: Solid[]): void {
-  const path = coasterPath(), n = path.length;
-  for (let k = 0; k < n; k++) {
-    const a = path[k]!, b = path[(k + 1) % n]!, len = Math.hypot(b.x - a.x, b.y - a.y), heading = Math.atan2(b.y - a.y, b.x - a.x), zm = (a.z + b.z) / 2;
-    const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, px = -Math.sin(heading), py = Math.cos(heading);
-    for (const side of [-1, 1]) out.push(rotBox(cx + px * side, cy + py * side, len, 0.3, heading, zm, 0.25, "rail"));
-    out.push(prism(a.x - 0.25, a.y - 0.25, 0, 0.5, 0.5, a.z, "rust")); // column
-    out.push(rotBox(a.x, a.y, 2.4, 0.4, heading + Math.PI / 2, a.z - 0.3, 0.3, "deck")); // crossbar
-    out.push(rotBox(cx, cy, len, 0.3, heading, Math.min(a.z, b.z) / 2, 0.3, "rust")); // lattice
-  }
-  const s = path[0]!; // station over the first segment
-  for (const [dx, dy] of [[0, -3], [8, -3], [0, 1], [8, 1]] as const) out.push(prism(s.x + dx, s.y + dy, 0, 0.4, 0.4, 7, "steel"));
-  out.push(prism(s.x, s.y - 3, 7, 8, 4, 0.3, "whitewash"));
 }
 
 function carousel(out: Solid[], accents: Accent[]): void {
@@ -449,7 +400,6 @@ export function fair(rng: Rng, opts: { legacyOnly?: boolean } = {}): FairScene {
   boardwalk(solids, accents);
   pier(solids, accents);
   wheelSupport(solids, accents);
-  coaster(solids);
   carousel(solids, accents);
   dropTower(solids, accents);
   const arcadeSigns = arcade(solids);

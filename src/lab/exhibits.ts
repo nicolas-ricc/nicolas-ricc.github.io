@@ -20,7 +20,7 @@ import { excavator, excavatorBox, excavatorWheel } from "../scenes/excavator";
 import { COOLING as FACTORY_COOLING, PLANT, RAIL_YARD_X, STACK_BASE_H, STACKS } from "../scenes/factory";
 import { waterTower } from "../scenes/maltings";
 import { PUFF_LIFT, PUFF_RANGE } from "../scenes/factory-anim";
-import { ARCADE, BUMPER, CAROUSEL, COASTER, DROP, FLUME_X1, PIER, WHEEL } from "../scenes/fair";
+import { ARCADE, BUMPER, CAROUSEL, DROP, FLUME_X1, PIER, WHEEL } from "../scenes/fair";
 import { jungle } from "../scenes/flora";
 import { CONTAINER_YARD, COOLING, POWER, PYLON_H, PYLON_N, PYLON_STEP, PYLON_X0, PYLON_Y, SILOS, STACKS_N, TANKS } from "../scenes/hinterland";
 import { towerCrane } from "../scenes/pieces";
@@ -167,7 +167,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "noria", title: "Ferris wheel", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: WHEEL.x - WHEEL.r - M, y0: WHEEL.y - WHEEL.r - M, x1: WHEEL.x + WHEEL.r + M, y1: WHEEL.y + WHEEL.r + M }, h: WHEEL.hub + WHEEL.r },
   { id: "montana-rusa", title: "Roller coaster", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: COASTER.x0 - M, y0: COASTER.y0 - M, x1: COASTER.x1 + M, y1: COASTER.y1 + M }, h: 14 }, // h 14: smallest integer that passes; profile up to 14 (inside 14.0)
+    box: { x0: 110, y0: -118, x1: 172, y1: -70 }, h: 1 }, // measured #515: the lot (LOTS, fair-kit.ts); h 1 is the smallest integer that passes with only the ground in the box (Task 1: no static structure yet, the train is animated); re-measured in Tasks 2 and 3
   { id: "torre-caida", title: "Drop tower", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: DROP.x - 5, y0: DROP.y - 5, x1: DROP.x + 5, y1: DROP.y + 5 }, h: DROP.h + 3 },
   { id: "carrusel", title: "Carousel", zone: "portfolio", group: "fair", kind: "region",

@@ -6,7 +6,7 @@ import { bounds, isFlat, tessellateAll, type Bounds, type Solid } from "../iso/s
 import { worldZoneAt } from "../map/geo";
 import { createRng, SEED } from "../map/seed";
 import type { Accent } from "../iso/accent";
-import { BOOTH_ROW, BOOTH_TYPES, CHUTE, COASTER_PROFILE, DROP, FAIR_MATS, FLUME, FLUME_DROP_X0, FLUME_PATH, FLUME_X1, FOOD_COURT, GHOST, LIFT_SEGMENTS, MIRRORS, PIER, SLIDE, WHEEL, boothRow, boothSlots, boothTypes, coasterPath, dropSolids, fair, flume, foodCourt, ghostTrain, logSolids, mirrorHouse, slide, trainSolids, wheelSolid } from "./fair";
+import { BOOTH_ROW, BOOTH_TYPES, CHUTE, DROP, FAIR_MATS, FLUME, FLUME_DROP_X0, FLUME_PATH, FLUME_X1, FOOD_COURT, GHOST, LIFT_SEGMENTS, MIRRORS, PIER, SLIDE, WHEEL, boothRow, boothSlots, boothTypes, coasterPath, dropSolids, fair, flume, foodCourt, ghostTrain, logSolids, mirrorHouse, slide, wheelSolid } from "./fair";
 import { WHEEL_FRONT } from "./fair-kit";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
 import { bleedTerrainAt } from "./terrain";
@@ -73,15 +73,7 @@ describe("fair", () => {
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "steel" && x.h === WHEEL.hub)).toHaveLength(2); // columns behind the plane
   });
 
-  it("roller coaster: 24 segments with z between 4 and 14, climb at the start; the train and the gondola can be built at any distance/height", () => {
-    const path = coasterPath();
-    expect(path).toHaveLength(24);
-    expect(COASTER_PROFILE.slice(0, 6)).toEqual([4, 6, 8, 10, 12, 14]);
-    for (const p of path) { expect(p.z).toBeGreaterThanOrEqual(4); expect(p.z).toBeLessThanOrEqual(14); expect(fairAt(p.x, p.y)).toBe(true); }
-    const s = scene();
-    expect(s.solids.filter((x) => x.kind === "poly" && x.mat === "rail").length).toBe(48); // two rails per segment
-    expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "rust" && x.w === 0.5).length).toBe(24); // columns
-    for (const d of [0, 10, 50, 120, 183]) { const t = trainSolids(d); expect(t).toHaveLength(6); for (const x of t) expect(bounds(x).min.z).toBeGreaterThanOrEqual(3.9); }
+  it("drop tower: the gondola can be built at any height", () => {
     expect(dropSolids(1)).toHaveLength(9);
     expect(bounds(dropSolids(DROP.h - 3)[0]!).max.z).toBeLessThanOrEqual(DROP.h + 1);
   });

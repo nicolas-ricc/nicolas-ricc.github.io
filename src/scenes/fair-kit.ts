@@ -7,7 +7,7 @@ import { bounds, isFlat, type Bounds, type Plate, type Solid } from "../iso/soli
 import type { AccentColor, Material } from "../map/palette-iso";
 import { fairAt, fairShoreX } from "./sprawl-grid";
 
-export const FAIR_MATS: readonly Material[] = ["shallow", "deck", "whitewash", "rust", "steel", "copper", "stone", "concrete", "plaza", "paving", "sand", "rail", "glass", "hull", "leaf", "leafDark", "signal", "livery", "safety", "awning"];
+export const FAIR_MATS: readonly Material[] = ["shallow", "deck", "whitewash", "rust", "steel", "copper", "stone", "concrete", "plaza", "paving", "sand", "rail", "glass", "hull", "leaf", "leafDark", "signal", "livery", "safety", "awning", "navy"];
 export const WATER_Z = -1;
 /** East-shore ground in front of the wheel (on screen): no plank stretch, booth, umbrella or boat goes there (#513). */
 export const WHEEL_FRONT = { x0: 246, y0: -108, x1: 280, y1: -64 } as const;
