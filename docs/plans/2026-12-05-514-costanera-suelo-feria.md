@@ -24,7 +24,7 @@
 ## Assumptions (declared)
 
 - **A1. Main walk route.** The issue says «width 4 by x 150.5 from y −42 to y −120, skirting the coaster on its east» and «no walk enters a lot», and names the lots «source of truth for fences, walks and redesigns». x 150.5 is the gate's axis, but the food lot (x 115..177, y −51..−43), the bumper lot (x 143..163, y −70..−54) and the coaster lot (x 110..172) cover it at every y from −43 to −118 (measured with an ASCII map of the lots). The lots win (issue's own precedence), and «skirting the coaster on its east» fixes the corridor: the free strip x 172..186 between the coaster/food lots and the carousel lot. Main walk = x 177..181, y −120..−42 (centre x 179). The gate fence (`gate()` in `fair.ts`, today x 155..200 at y −42.3) opens a 4 u gap there: runs `[155, 177]` and `[181, 200]`; `fair-moves.test.ts`'s entrance literal is updated. Rejected: routing through the food court (it would pierce tables and chairs at x 148..158, y −46.5).
-- **A2. Branches** (width 3, rectangles, measured clear of lots and of every attraction solid): carousel x 181..186, y −87.5..−84.5 (ends on the carousel lot's west side); wheel x 181..217, y −74..−71 (ends on the wheel lot's west side); pier x 181..224, y −120..−117; booths x 177..180, y −146..−120 and x 177..222, y −146..−143 (an L off the main walk's north end). The pier sits behind the booth row and the boardwalk (both lots, continuous from y −168 to −84 in the issue), so no branch can reach it without entering a lot: the pier branch ends 3.8 u west of the booth at y −120 (booths shift west of the boardwalk up to 10 u from `fairShoreX − 22`, so the band is not where they stand), on the pier's latitude; the booths branch ends 4 u west of the booth at y −144. Flagged in the PR as the issue's literal «to the pier» read through the lots.
+- **A2. Branches** (width 3, rectangles, measured clear of lots and of every attraction solid): carousel x 181..186, y −87.5..−84.5 (ends on the carousel lot's west side); wheel x 181..217, y −74..−71 (ends on the wheel lot's west side); pier x 181..224, y −120..−117; booths x 177..180, y −146..−120 and x 177..222, y −146..−143 (an L off the main walk's north end). The pier sits behind the booth row and the boardwalk (both lots, continuous from y −168 to −84 in the issue), so no branch can reach it without entering a lot: the pier branch ends 3.8 u west of the booth at y −120 (booths shift west of the boardwalk up to 10 u from `fairShoreX − 22`, so the band is not where they stand), on the pier's latitude; the booths branch ends 4 u west of the booth at y −144. Flagged in the PR as the issue's literal «to the pier» read through the lots. A1 is flagged in the PR too.
 - **A3. The plaza is not an attraction lot for the rules.** The issue puts trees and planters «in the plaza» and walks start «from the plaza»; the «nothing inside a lot» rules apply to every lot except `plaza`. `LOTS` still carries the plaza (named `plaza`).
 - **A4. Shore lots as slices.** `booths` and `boardwalk` are bands that follow `fairShoreX`; `LOTS` holds them as 2 u slices in y (`x0 = min`, `x1 = max` of `fairShoreX(y) − a` over the slice, sampled every 0.5 u). The issue gives the booths y −168..−84 and no y range for the boardwalk: the boardwalk lot gets y −186..−84 (north of `WHEEL_FRONT`, where #513 places stretches; south of −84 `fairShoreX − 16` runs along the near-horizontal south edge and would cover the waterfront lamps).
 - **A5. Wall geometry.** `SHORE_CHAIN` = `FAIR_FILL.slice(1)` (from (250, −120) to (196, −40)) with the last point moved along its segment to x 201, so the wall ends clear of the gate fence (x ≤ 200, y −42.3..−42). Per chain segment, `n = ceil(L / 6)` equal stretches; each is a `rotBox` 1 u wide, centred 2 u landward (left of the direction of travel: `(x − sin h · 2, y + cos h · 2)`), z −1, h 1.6. A stretch that `standsInFront` is replaced by `ceil(len / 3)` equal pieces, those still in front dropped (measured: no stretch needs it). A stretch whose box touches a lot is skipped: the pier's west half rests on the fill (y −120..−110). Measured: 25 stretches.
@@ -38,11 +38,18 @@
 - **A13. Walks are strips** (`kind: "strip"`, `mat: "paving"`, z 0.05, centreline along the long side, width = short side): flat (`isFlat`), drawn in the ground layer, 0 raised and never in front (the issue's «flat, h ≤ 0.3»).
 - **A14. Umbrellas and boats.** `fairGround` runs first in `fair()`, so `beach()` sees its pieces: an umbrella spot whose box (x ± 1.6, y ± 1.6) touches a ground piece is rejected by the same path as today's rejected spots (`continue`, no extra draw); boats already avoid `taken`, which now includes the ground. The rng sequence after `beach()` may shift (more tries): boats' pins, booth types and dot counts are re-measured.
 - **A15. Measured literals.** Counts and pins (dots in `fair.test.ts`, seed-7 boats, `h` of the exhibits, the snapshot) are set after Green with a `// measured #514: …` comment; the prototype numbers above are a sanity check, not the source.
+- **A17. Emission order and the gate's scope** (grilling). `fairGround` emits, in this order: waterfront (wall, rail, posts, lamps), walks, fences, planters, trees, benches, bins, walk lamps. The gate of A8 applies to planters (as a whole: border, fill and tree), trees, benches, bins and walk lamps, each checked against everything emitted before it. Wall, rail and posts are not gated against each other (they are one assembly); they only skip lots (A5, A6). Fences are checked against lots, `WHEEL_FRONT` and the front rule (A9), not against furniture, because they come first; furniture then avoids the fences.
+- **A18. Shortening** (grilling). The issue: «si un tramo queda delante de la noria, se acorta a 3 u». A 3 u piece still in front is dropped, because «nothing static in front of the wheel» must pass (issue criterion). Measured: no stretch triggers it at the wheel's position, so this branch is not exercised by the current geometry; the tests assert the outcome (no ground piece `standsInFront`, all wall pieces ≤ 6 u). `standsInFront` uses `wheelSolid(0)` like `fair-moves.test.ts:67-73` (the wheel's bounds come from its radius, not its angle).
+- **A19. Partial fences** (grilling). Where two lots share an edge (coaster/ghost, coaster/mirrors, coaster/bumper) the fence line of one lies inside the other and is dropped (the issue: no fence inside a lot). Openings: only where a walk arrives (issue literal «con un hueco de 3 u donde llega la vereda»); coaster, bumper and drop get no walk and no opening. Test per lot: ≥ 1 piece, and the measured count pinned per lot.
+- **A20. Test seam for «ground pieces»** (grilling). `fairGround` is deterministic and takes no rng: tests build it alone (`build(fairGround)`) and identify its pieces inside `fair(...)` by `JSON.stringify` identity (a `Set` of the serialized ground solids). Attractions = the other solids.
+- **A21. Budget headroom** (grilling). Today (`fair.test.ts:24-25`, measured #513): 525 raised, 123 accents for seed 7. Adding ≈ 218 raised and 18 dots gives ≈ 743 / 141, under 1 500 / 400. Checked in Task 2 and re-checked in every task.
+- **A22. Snapshot per task** (grilling). Every task that changes `fair()`'s output (Tasks 2, 3, 4) re-records `seed-isolation.test.ts.snap` (`npx vitest run src/scenes/seed-isolation.test.ts -u`, only the `fair` digest may change), so each commit is green under `npm test`.
+- **A23. Out of this ticket** (grilling). «After» frame time and counts (#510 `mediciones.md`) and the glossary belong to #520 (#509 plan: «Cierre: … presupuesto y tiempo de cuadro medidos, … README y glosarios»).
 - **A16. Captures.** `lab/storybook.html?speed=0&bloom=on#entrada-feria` and `#costanera-feria`, viewport `1600 900 2`, saved as `storybook-entrada-feria.png` and `storybook-costanera-feria.png` in `docs/superpowers/specs/assets/2026-12-04-portfolio-feria/despues/` (same URLs as #510's `mediciones.md`).
 
 ## Review Focus
 
-1. Other seeds: an umbrella or a boat landing on a wall, lamp, bench or walk for a seed other than 7 → Task 2 test over seeds 7, the site's and 8: no umbrella or hull touches a ground piece.
+1. Other seeds: an umbrella or a boat landing on a wall, lamp, bench or walk for a seed other than 7 → Task 2 test over the 42 seeds of the existing boats `describe` (7, the site's `zoneRng(SEED, "portfolio", 3)`, 8..47): no umbrella or hull touches a ground piece.
 2. A ground piece piercing an attraction solid (fence through a coaster column, walk under a table) → Task 4 test: no raised ground solid overlaps a raised attraction solid in 3D, and no walk strip overlaps a raised attraction solid in plan.
 3. Lamps without their bulb (or bulbs without post) → Task 2 and Task 3 run `unpairedLampParts` on `fairGround`'s output.
 4. A ground piece on water or outside Portfolio → the existing `fair.test.ts` and `fair-moves.test.ts` rules cover every fair solid; Task 2 adds: every wall stretch centre is fair land (`fairAt`).
@@ -90,10 +97,10 @@
   - "waterfront lamps: ≥ 6, 3 u landward of the edge, none on WHEEL_FRONT; every post has its bulb" (`unpairedLampParts(g.solids, g.accents)` empty).
   - "only wall and railing touch WHEEL_FRONT": every raised solid that touches `WHEEL_FRONT` is a wall, rail or post.
   - "nothing raised in front of the wheel": `standsInFront` false for every ground solid.
-  - In `fair.test.ts` › stranded boats: "no umbrella or hull touches a ground piece (seeds 7, site, 8)".
+  - In `fair.test.ts` › stranded boats: "no umbrella or hull touches a ground piece" over the boats describe's 42 seeds.
   Run → FAIL (module missing).
 - [ ] **Step 2:** implement A5–A7 in `fair-ground.ts`; call it first in `fair()`; A14 in `beach()`.
-- [ ] **Step 3:** `npx vitest run src/scenes/fair` — re-measure and pin the dot count and the seed-7 boats (A15). `fair-moves.test.ts` (water, front, neighbours) green.
+- [ ] **Step 3:** `npx vitest run src/scenes/fair` — re-measure and pin the dot count and the seed-7 boats (A15). `fair-moves.test.ts` (water, front, neighbours) green. Re-record the snapshot (A22); `npm test` green.
 - [ ] **Step 4:** commit `feat(#514): waterfront wall, railing and lamps`.
 
 ### Task 3: walks, planters, benches, bins, trees, walk lamps
@@ -112,7 +119,7 @@
   - "no fence, bench, tree or lamp inside a lot" (via `inLot`; this task covers benches, trees, lamps).
   - "the gate fence leaves the main walk open": no `steel` prism at y −42.3 touches x 177..181.
 - [ ] **Step 2:** implement (A8, A10–A13).
-- [ ] **Step 3:** `npx vitest run src/scenes` green (re-pin measured literals).
+- [ ] **Step 3:** re-record the snapshot (A22); `npm test` green (re-pin measured literals).
 - [ ] **Step 4:** commit `feat(#514): walks, planters, benches, bins, trees and walk lamps`.
 
 ### Task 4: low fences around five lots
@@ -126,7 +133,7 @@
   - "no raised ground solid overlaps a raised attraction solid in 3D, and no walk overlaps one in plan" (attractions = `fair(createRng(7)).solids` minus `fairGround`'s and minus the plaza paving).
   - "module budget: raised ≤ 260" (measured: prototype 218).
 - [ ] **Step 2:** implement A9.
-- [ ] **Step 3:** `npx vitest run src/scenes` green; `fair.test.ts` raised ≤ 1 500 / accents ≤ 400 and the front-of-wheel tests unchanged; note the measured fair totals.
+- [ ] **Step 3:** re-record the snapshot (A22); `npm test` green; `fair.test.ts` raised ≤ 1 500 / accents ≤ 400 and the front-of-wheel tests unchanged; note the measured fair totals.
 - [ ] **Step 4:** commit `feat(#514): low fences around the attractions`.
 
 ### Task 5: exhibits, snapshot, spec, captures
@@ -137,7 +144,15 @@
 
 - [ ] **Step 1:** add the two ids to `CATALOG.fair` and `EXHIBIT_IDS`; run `npx vitest run src/lab/exhibits.test.ts` → FAIL (regions missing).
 - [ ] **Step 2:** add the two region exhibits after `tronco-acuatico` with the issue's boxes; find `h` = smallest integer that passes framing and neighbours, write it with a `// h N: smallest integer that passes; …` comment.
-- [ ] **Step 3:** `npx vitest run src/scenes/seed-isolation.test.ts -u` (only the `fair` digest may change: check the diff), then `npm test` and `npm run typecheck` green.
+- [ ] **Step 3:** if the snapshot changed, re-record it; then `npm test` and `npm run typecheck` green.
 - [ ] **Step 4:** tick the four «Suelo y equipamiento» items in the spec, one line each of what was done.
 - [ ] **Step 5:** captures (A16) with the dev server; open each PNG and check it shows the exhibit.
 - [ ] **Step 6:** commit `feat(#514): fair entrance and waterfront exhibits, spec and captures`.
+
+## Grilling
+
+One round (griller model: fable), 22 questions. The plan's seams and tasks did not change (assumptions added, the snapshot moved into each task), so no second round.
+
+Sources per question: ISSUE 9 (1 lots as «fuente de verdad para … veredas» and «bordeando la montaña rusa por el este»; 4–5 «con un hueco de 3 u donde llega la vereda y sin valla del lado del agua»; 8 «se acorta a 3 u» plus the criterion «nothing static in front of the wheel pasa sin mover la noria»; 15 the issue's floors «≥ 10» stretches, «≥ 6» lamps, «6 a 10» trees, «≤ 260»; 2 caps ≤ 1 500 / ≤ 400; 21 the capture names and folder; 16 the criteria list; 22 ids in Spanish), CODE 10 (2 `fair.test.ts:24-25` 525 raised / 123 accents; 3 `seed-isolation.test.ts:14` digests the fair; 9 `fair.ts` `beach()` builds `taken = out.map(bounds)` from every solid so far, strips included, and `fair.test.ts:57,389` floor umbrellas at ≥ 10; 10 `fair.test.ts:407-410` checks booth types only structurally, the only rng pin is seed 7's boats; 11 `src/kit/props.ts:20-23,39,45,47` `lamp` steel post + amber dot, `bench` paving 2 × 0.6 × 0.5 without heading, `streetTree` leaf cone r 1.5 h 4, `patioTree` leaf cone r 1 h 2.5, all in `FAIR_MATS` (`fair-kit.ts:9`); 12 `src/iso/solids.ts:31,54-56` strip kind and `isFlat`, `fair.ts` ghost-train track and flume comment «flat strips are drawn in the ground layer»; 13 `fair-moves.test.ts:42-47` pins the chain against `FAIR_FILL`; 14/20 `fair.test.ts` boats describe's 42 seeds; 17 `src/iso/depth.ts` (pure, already imported by `fair.ts`), `pixi-free.test.ts`; 18 `fair.ts` `gate()` plaza paving h 0.3, planters sit on it), DOC 2 (#509 plan comment D11/«Cierre» for 16, 22, 23; AGENTS.md skill paths for 22), NO SOURCE 7 → technical assumptions A17–A23 (emission order and gate scope, drop after shortening, partial fences, JSON-identity seam, headroom, snapshot per task, out-of-ticket items), plus A4's boardwalk range kept (the issue gives no y range; #513 stretches end at −102, `fair.test.ts:52`).
+
+No spec ambiguity left open (A1's reroute follows the issue's own precedence of lots over walks), no follow-up issues opened.
