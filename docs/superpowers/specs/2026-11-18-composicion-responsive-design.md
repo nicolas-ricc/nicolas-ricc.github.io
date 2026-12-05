@@ -322,6 +322,7 @@ legibilidad, en `assets/carteles-legibilidad/REPORT.md`.
   `src/scenes/sea-anim.test.ts`. La caja del exhibit `plataforma-escena` se
   corrió igual, a x 536..604, y 71..139. Las capturas están en `despues/README.md`.
 - `COVER_FOCUS_U` = 0,39, como en §3.1.
+  Desde #521, `COVER_FOCUS_U` = 0,3925: el PORTFOLIO ×1.5 se salía 3 px por la derecha a 430×932.
 - Carriles, tal como quedaron en `src/scenes/sea-anim.ts` (no los borradores del
   comentario de la historia):
   - `LANE_OUT`: (362, -16), (398, 40), (424, 86), (437, 114), (440, 142),

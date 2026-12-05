@@ -906,10 +906,10 @@ describe("#app decides Writing's site (#428)", () => {
   const glossary = readFileSync(`${ROOT}CONTEXT.md`, "utf8");
   /** The CONTEXT.md entry `### <title>` up to the next `### `. */
   const entry = (title: string) => { const at = glossary.indexOf(`### ${title}\n`); const rest = glossary.slice(at + title.length + 5); const next = rest.search(/^### /m); return at < 0 ? "" : next < 0 ? rest : rest.slice(0, next); };
-  it("CONTEXT.md Cover frame names COVER_FOCUS_U at 0.39", () => {
+  it("CONTEXT.md Cover frame names COVER_FOCUS_U at 0.3925", () => {
     const e = entry("Cover frame");
     expect(e).toContain("`COVER_FOCUS_U`");
-    expect(e).toContain("0.39");
+    expect(e).toContain("0.3925");
   });
   it("docs/context/blog.md Writing site tells writingSite, WRITING_SITE_MARGIN and #app, and the site is no longer pinned", () => {
     const e = entryIn(zoneGlossary("blog"), "Writing site");
@@ -1012,9 +1012,9 @@ describe("#423 closing (#429)", () => {
       expect(txt.replace("`ACCENT_DIM` (0.35)", ""), name).not.toMatch(/0[.,]35/);
     }
   });
-  it("README's runtime paragraph gives the focus, 0.39", () => {
+  it("README's runtime paragraph gives the focus, 0.3925", () => {
     const runtime = (readme.split(/\n\s*\n/).find((p) => p.includes("coverView(host)")) ?? "").replace(/\s+/g, " ");
-    expect(runtime).toContain("`COVER_FOCUS_U` (0.39");
+    expect(runtime).toContain("`COVER_FOCUS_U` (0.3925");
   });
   it("README describes the headland on the island's east coast as Blog, and the lanes between the two Writing sites", () => {
     const world = (readme.split(/\n\s*\n/).find((p) => p.includes("`LANE_OUT`")) ?? "").replace(/\s+/g, " ");
