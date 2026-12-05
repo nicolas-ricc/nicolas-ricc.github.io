@@ -45,11 +45,11 @@ Líneas crudas de bloom:
 - Carga 2: `average 52.0 ms over 60 frames (tick 35.5 + render 16.5), budget 15 ms → fallback`
 - Carga 3: `average 51.4 ms over 60 frames (tick 33.5 + render 18.0), budget 15 ms → fallback`
 
-Rango de tick + render: 49.9 a 52.0 ms (media 51.1 ms); en «antes» fue de 40.7 a 54.2 ms (media 45.4 ms). El tick + render de cada fila es el promedio informado por la página, que puede diferir en 0.1 ms de la suma de sus dos componentes redondeados. La carga de calentamiento (no registrada) dio 962.8 ms, 76 089 polígonos y 51.9 ms (34.2 + 17.6).
+Rango de tick + render: 49.9 a 52.0 ms (media 51.1 ms); en «antes» fue de 40.7 a 54.2 ms (media 45.4 ms). El tick + render de cada fila es el promedio informado por la página, que puede diferir en 0.1 ms de la suma de sus dos componentes redondeados. La carga de calentamiento (no registrada) dio 962.8 ms, 76 089 polígonos y 51.9 ms (34.2 + 17.6). Las capturas de control de la carga 3 y de la de calentamiento salieron idénticas byte a byte (mismo cuadro de portada); sus líneas de bloom difieren (51.4 y 51.9 ms), así que son cargas distintas, como pasó con las cargas 1 y 2 del «antes».
 
 ## Carga del host
 
-Es la misma máquina compartida y de alta carga, sin tope. `uptime` antes de la carga de calentamiento (14:30:19): `load average: 35.13, 33.05, 33.00`; justo antes de las tres cargas registradas (14:31:50): `load average: 47.51, 37.99, 34.77`; al terminar (14:36:03): `load average: 48.30, 44.73, 38.40`. Con tres muestras no se puede atribuir ninguna diferencia con «antes» a la carga del host. Según D11 de #509, se mide y se registra sin tope.
+Es la misma máquina compartida de 16 núcleos y alta carga, sin tope. `uptime` antes de la carga de calentamiento (14:30:19): `load average: 35.13, 33.05, 33.00`; justo antes de las tres cargas registradas (14:31:50): `load average: 47.51, 37.99, 34.77`; al terminar (14:36:03): `load average: 48.30, 44.73, 38.40`. Con tres muestras no se puede atribuir ninguna diferencia con «antes» a la carga del host. Según D11 de #509, se mide y se registra sin tope.
 
 ## Registro de capturas
 
