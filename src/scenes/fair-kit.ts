@@ -8,6 +8,9 @@ import { fairAt } from "./sprawl-grid";
 /** Pure helpers shared by the fair builders (solids, accents, footprint tests). */
 export const FAIR_MATS: readonly Material[] = ["shallow", "deck", "whitewash", "rust", "steel", "copper", "stone", "concrete", "plaza", "paving", "sand", "rail", "glass", "hull", "leaf", "leafDark", "signal", "livery", "safety", "awning"];
 export const WATER_Z = -1;
+/** East-shore ground in front of the wheel (on screen): no plank stretch, booth, umbrella or boat goes there (#513). */
+export const WHEEL_FRONT = { x0: 246, y0: -108, x1: 280, y1: -64 } as const;
+export const inFront = (x0: number, y0: number, x1: number, y1: number): boolean => x0 < WHEEL_FRONT.x1 && WHEEL_FRONT.x0 < x1 && y0 < WHEEL_FRONT.y1 && WHEEL_FRONT.y0 < y1;
 
 export const prism = (x: number, y: number, z: number, w: number, d: number, h: number, mat: Material, extra: { roof?: "gable"; facade?: Facade; plates?: Plate[] } = {}): Solid => ({ kind: "prism", at: v3(x, y, z), w, d, h, mat, ...extra });
 export const cyl = (x: number, y: number, z: number, r: number, h: number, mat: Material, sides = 8): Solid => ({ kind: "cylinder", at: v3(x, y, z), r, h, mat, sides });

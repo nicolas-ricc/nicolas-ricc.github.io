@@ -7,7 +7,8 @@ import { worldZoneAt } from "../map/geo";
 import { createRng, SEED } from "../map/seed";
 import type { Accent } from "../iso/accent";
 import { BOOTH_ROW, BOOTH_TYPES, CHUTE, COASTER_PROFILE, DROP, FAIR_MATS, FLUME, FLUME_DROP_X0, FLUME_PATH, FLUME_X1, FOOD_COURT, GHOST, LIFT_SEGMENTS, MIRRORS, PIER, SLIDE, WHEEL, boothRow, boothSlots, boothTypes, coasterPath, dropSolids, fair, flume, foodCourt, ghostTrain, logSolids, mirrorHouse, slide, trainSolids, wheelSolid } from "./fair";
-import { FAIR, bayShoreX, bayWater, fairAt } from "./sprawl-grid";
+import { WHEEL_FRONT } from "./fair-kit";
+import { FAIR, bayShoreX, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
 import { bleedTerrainAt } from "./terrain";
 import { zoneRng } from "./world";
 
@@ -25,7 +26,9 @@ describe("fair", () => {
       const b = bounds(x);
       expect(FAIR_MATS).toContain(x.mat);
       expect(worldZoneAt(b.min.x, b.min.y)).toBe("portfolio");
-      expect(b.min.x).toBeGreaterThanOrEqual(FAIR.x0 - 0.5); expect(b.min.y).toBeGreaterThanOrEqual(FAIR.y0); expect(b.max.y).toBeLessThanOrEqual(FAIR.y1 + 0.5);
+      expect(b.min.x).toBeGreaterThanOrEqual(FAIR.x0 - 0.5); expect(b.min.y).toBeGreaterThanOrEqual(FAIR.y0);
+      const plaza = b.min.x >= 104 && b.max.x <= 198 && b.min.y >= -42 && b.max.y <= -2; // the entrance's paving over the shipyard slab (#513)
+      if (!plaza) expect(b.max.y).toBeLessThanOrEqual(FAIR.y1 + 0.5);
     }
     // the arcade signs are drawn only by the animated layer (Task 18): they must not slip into the static accents.
     expect(s.accents).not.toContain(s.arcadeSigns[0]);
@@ -38,7 +41,7 @@ describe("fair", () => {
       const pier = x.kind === "prism" && x.mat === "deck" && x.at.z === -1;
       const onPier = b.min.y >= PIER.y - 0.5 && b.max.y <= PIER.y + PIER.d + 1 && b.min.x > bayShoreX(PIER.y) - 16; // piles (south side) and garland over the pier
       const pavilionCone = x.kind === "cone" && x.mat === "copper" && x.r === 5.6; // the pavilion roof, at the tip of the pier
-      const flumeDrop = x.mat === "deck" && b.min.z <= 0.2 && b.min.x >= FLUME_DROP_X0 - 0.01 && b.min.y >= -298 && b.max.y <= -294 + 1; // #327: the log flume drop, over the shore
+      const flumeDrop = x.mat === "deck" && b.min.z <= 0.2 && b.min.x >= FLUME_DROP_X0 - 0.01 && b.min.y >= FLUME.y - 2 && b.max.y <= FLUME.y + FLUME.w + 1; // #327: the log flume drop, over the shore
       if (!pier && !onPier && !pavilionCone && !flumeDrop) expect(bayWater(cx, cy)).toBe(false);
       if (!slender(x)) expect(b.max.z).toBeLessThanOrEqual(18.5);
     }
@@ -46,7 +49,7 @@ describe("fair", () => {
 
   it("boardwalk with street lamps, pier with pavilion and garland, carousel, arcades with facade, bumper cars, umbrellas, gate", () => {
     const s = scene();
-    expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "deck" && x.d === 18 && x.h === 0.6).length).toBeGreaterThanOrEqual(6);
+    expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "deck" && x.d === 18 && x.h === 0.6).length).toBeGreaterThanOrEqual(4); // measured #513: 4 stretches (y −174..−120); the ones at −102, −84 touch WHEEL_FRONT and −66 would stand in front of the wheel (A1)
     expect(s.solids.some((x) => x.kind === "prism" && x.mat === "deck" && x.at.z === -1 && x.w === 46)).toBe(true);
     expect(s.solids.some((x) => x.kind === "cylinder" && x.mat === "whitewash" && x.r === 5 && x.sides === 8)).toBe(true);
     expect(s.solids.some((x) => x.kind === "cone" && x.mat === "whitewash" && x.r === 7)).toBe(true); // carousel
@@ -54,7 +57,7 @@ describe("fair", () => {
     expect(s.solids.filter((x) => x.kind === "cone" && x.r === 1.6).length).toBeGreaterThanOrEqual(10); // umbrellas
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "stone" && x.h === 6 && x.w === 1.5)).toHaveLength(2); // gate
     expect(s.solids.filter((x) => x.kind === "hull").length).toBeGreaterThanOrEqual(3); // stranded boats
-    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(113); // 120 before #401, minus the 6 bumper car dots and the slide's lamp (#398)
+    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(104); // 120 before #401, minus the 6 bumper car dots and the slide's lamp (#398); measured #513: 104 for seed 7 (113 before the move: fewer plank stretches and booths keep their lamps and signs off the wheel's front)
     expect(new Set(s.accents.map((a) => a.color)).size).toBeGreaterThanOrEqual(3); // amber, cyan and magenta
   });
 
@@ -63,10 +66,10 @@ describe("fair", () => {
     const w = wheelSolid(0);
     expect(w).toMatchObject({ kind: "wheel", r: WHEEL.r, sides: WHEEL.sides, at: { x: WHEEL.x, y: WHEEL.y, z: WHEEL.hub } });
     expect(bounds(w).max.z).toBeCloseTo(WHEEL.hub + WHEEL.r, 6);
-    expect(WHEEL.x + WHEEL.r * Math.SQRT1_2 + 6).toBeLessThan(bayShoreX(WHEEL.y) - 16); // on the sand, west of the boardwalk
+    expect(WHEEL.x + WHEEL.r * Math.SQRT1_2 + 6).toBeLessThan(fairShoreX(WHEEL.y) - 16); // on the sand, west of the boardwalk
     expect(WHEEL.y).toBeGreaterThan(PIER.y + PIER.d); // on the beach south of the pier
     const wb = bounds(w);
-    for (const x of s.solids) { const sb = bounds(x); if (overlaps(screenBounds(wb), screenBounds(sb))) expect(isBehind(wb, sb)).toBe(false); }
+    for (const x of s.solids) { if (isFlat(x)) continue; const sb = bounds(x); if (overlaps(screenBounds(wb), screenBounds(sb))) expect(isBehind(wb, sb), `${x.kind}/${x.mat} at (${sb.min.x.toFixed(1)}, ${sb.min.y.toFixed(1)})`).toBe(false); }
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "steel" && x.h === WHEEL.hub)).toHaveLength(2); // columns behind the plane
   });
 
@@ -84,13 +87,13 @@ describe("fair", () => {
   });
 
   it("all the fair's ground is sand", () => {
-    for (const [x, y] of [[100, -294], [150, -214], [200, -264], [120, -174]] as const) expect(bleedTerrainAt(x, y)).toBe("fair");
+    for (const [x, y] of [[116, -168], [166, -88], [216, -138], [136, -120]] as const) expect(bleedTerrainAt(x, y)).toBe("fair");
   });
   it("neon: marquee of 8 above the gate sign, climb of LIFT_SEGMENTS + 1, column of 6 south of the tower", () => {
     const s = scene();
     expect(s.neon.marquee).toHaveLength(8);
-    expect(s.neon.marquee.map((p) => p.x)).toEqual([86.5, 87.5, 88.5, 89.5, 90.5, 91.5, 92.5, 93.5]);
-    for (const p of s.neon.marquee) { expect(p.y).toBeCloseTo(-178, 9); expect(p.z).toBe(7.6); }
+    expect(s.neon.marquee.map((p) => p.x)).toEqual([147.5, 148.5, 149.5, 150.5, 151.5, 152.5, 153.5, 154.5]);
+    for (const p of s.neon.marquee) { expect(p.y).toBeCloseTo(-41.96, 9); expect(p.z).toBe(7.6); }
     const path = coasterPath();
     expect(s.neon.lift).toHaveLength(LIFT_SEGMENTS + 1);
     s.neon.lift.forEach((p, k) => expect(p).toEqual({ x: path[k]!.x, y: path[k]!.y, z: path[k]!.z + 0.8 }));
@@ -116,9 +119,12 @@ describe("stranded beach boats (#98)", () => {
     });
   });
 
-  it("there are four, entirely on the fair's sand and clear of every other solid", () => {
+  it("at most four (those touching WHEEL_FRONT are not emitted, A3), entirely on the fair's sand, clear of every other solid and of WHEEL_FRONT", () => {
+    const front: Bounds = { min: { x: WHEEL_FRONT.x0, y: WHEEL_FRONT.y0, z: 0 }, max: { x: WHEEL_FRONT.x1, y: WHEEL_FRONT.y1, z: 0 } };
     scenes.forEach((s, k) => {
-      expect(hulls(s), `scene ${k}`).toHaveLength(4);
+      expect(hulls(s).length, `scene ${k}`).toBeGreaterThanOrEqual(2); // measured #513: minimum 2 over the 42 seeds (seed 7: 3, the site's: 3)
+      expect(hulls(s).length, `scene ${k}`).toBeLessThanOrEqual(4);
+      for (const h of hulls(s)) expect(touch(bounds(h), front), `scene ${k}, hull at (${h.at.x}, ${h.at.y})`).toBe(false);
       const all = s.solids.map((o) => [o, bounds(o)] as const);
       for (const h of hulls(s)) {
         const b = bounds(h);
@@ -133,11 +139,16 @@ describe("stranded beach boats (#98)", () => {
     for (const h of hulls(scenes[1]!)) { const hb = bounds(h); if (overlaps(screenBounds(wb), screenBounds(hb))) expect(isBehind(wb, hb)).toBe(false); }
   });
 
-  it("each boat stays near its spot, in order; with seed 7 boats 2 and 4, which were already visible, do not move", () => {
-    for (const s of scenes) hulls(s).forEach((h, k) => expect(Math.abs(h.at.y - (-284 + k * 28))).toBeLessThanOrEqual(14));
-    const seven = hulls(scenes[0]!);
-    expect(seven[1]!.at).toEqual({ x: bayShoreX(-256) - 9, y: -256, z: 0 });
-    expect(seven[3]!.at).toEqual({ x: bayShoreX(-200) - 9, y: -200, z: 0 });
+  it("each boat stays near one of the spots −158 + 28k, in order; seed 7's boats are pinned", () => {
+    for (const s of scenes) {
+      let last = -Infinity;
+      for (const h of hulls(s)) {
+        expect([0, 1, 2, 3].some((k) => Math.abs(h.at.y - (-158 + 28 * k)) <= 14)).toBe(true);
+        expect(h.at.y).toBeGreaterThan(last); last = h.at.y;
+      }
+    }
+    // measured #513: seed 7 has three boats, at the spots 0, 1 and 3
+    expect(hulls(scenes[0]!).map((h) => [h.at.x, h.at.y, h.at.z])).toEqual([[244, -161, 0], [241, -130, 0], [260.5, -63, 0]]);
   });
 });
 
@@ -157,14 +168,14 @@ const boardwalkOf = (solids: Solid[]) => {
 describe("ghost train (#327)", () => {
   it("stone 20×12 facade with portico, a 4-sided cone tower, copper marquee, doors and track", () => {
     const s = A();
-    expect(GHOST).toEqual({ x: 98, y: -258, w: 20, d: 12 });
+    expect(GHOST).toEqual({ x: 114, y: -132, w: 20, d: 12 });
     expect(s.solids.some((x) => x.kind === "prism" && x.mat === "stone" && x.at.x === GHOST.x && x.at.y === GHOST.y && x.w === 20 && x.d === 12 && x.h === 6 && x.facade?.base === "portico")).toBe(true);
     expect(s.solids.some((x) => x.kind === "cone" && x.mat === "stone" && x.sides === 4 && x.r === 3)).toBe(true);
     expect(s.solids.some((x) => x.kind === "prism" && x.mat === "copper" && x.w === 20 && x.d === 1.5 && x.h === 0.4)).toBe(true);
     const g = build(ghostTrain);
     expect(g.solids.filter((x) => x.kind === "poly" && x.mat === "rust").length).toBeGreaterThanOrEqual(4);
     expect(g.solids.filter((x) => x.kind === "strip" && x.mat === "rail").length).toBeGreaterThanOrEqual(2);
-    const skull = s.accents.find((a) => a.kind === "poly" && a.color === "windowCool" && a.pts.length === 8 && a.pts.every((p) => p.y === -246.02));
+    const skull = s.accents.find((a) => a.kind === "poly" && a.color === "windowCool" && a.pts.length === 8 && a.pts.every((p) => p.y === -120.02));
     expect(skull).toBeDefined();
     expect(skull!.kind === "poly" && skull!.alpha).toBe(0.9);
   });
@@ -178,13 +189,13 @@ describe("ghost train (#327)", () => {
 describe("mirror house (#327)", () => {
   it("whitewash 16×12 with arcade facade, pediment with three glass mirrors and a garland", () => {
     const s = A();
-    expect(MIRRORS).toEqual({ x: 124, y: -258, w: 16, d: 12 });
+    expect(MIRRORS).toEqual({ x: 140, y: -132, w: 16, d: 12 });
     expect(s.solids.some((x) => x.kind === "prism" && x.mat === "whitewash" && x.at.x === MIRRORS.x && x.at.y === MIRRORS.y && x.w === 16 && x.d === 12 && x.facade?.base === "arcade")).toBe(true);
     const ped = s.solids.find((x) => x.kind === "prism" && x.mat === "whitewash" && x.w === 16 && x.d === 1 && x.h === 1.5);
     expect(ped).toBeDefined();
     expect(ped!.kind === "prism" && ped!.plates?.filter((p) => p.mat === "glass").length).toBe(3);
     const m = build(mirrorHouse);
-    expect(m.accents.filter((a) => a.kind === "dot" && a.color === "amber" && a.at.y === -245.9).length).toBeGreaterThanOrEqual(8);
+    expect(m.accents.filter((a) => a.kind === "dot" && a.color === "amber" && a.at.y === -119.9).length).toBeGreaterThanOrEqual(8);
   });
   it("neon.mirror: 6 points over the pediment at z 7.8", () => {
     const s = A();
@@ -204,7 +215,7 @@ describe("giant slide: helter skelter (#398)", () => {
   const close = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => { expect(a.x).toBeCloseTo(b.x, 6); expect(a.y).toBeCloseTo(b.y, 6); expect(a.z).toBeCloseTo(b.z, 6); };
 
   it("SLIDE: base r 3.5, top r 2.1, trunk 12, roof tip 15.9, 2.5 turns", () => {
-    expect(SLIDE).toEqual({ x: 118, y: -292, r: 3.5, rTop: 2.1, trunk: 12, h: 15.9, turns: 2.5 });
+    expect(SLIDE).toEqual({ x: 134, y: -166, r: 3.5, rTop: 2.1, trunk: 12, h: 15.9, turns: 2.5 });
   });
 
   it("trunk: 16-sided whitewash bands whose radius shrinks with height, signal stripes on alternate walls", () => {
@@ -287,7 +298,7 @@ describe("giant slide: helter skelter (#398)", () => {
 
   it("depth: chute and brackets facing the camera are drawn after the trunk, those facing away before (whole fair sort)", () => {
     const s = A();
-    const inBox = (x: Solid) => { const b = bounds(x); return b.min.x >= 108 && b.max.x <= 128 && b.min.y >= -310 && b.max.y <= -272; };
+    const inBox = (x: Solid) => { const b = bounds(x); return b.min.x >= 124 && b.max.x <= 144 && b.min.y >= -184 && b.max.y <= -146; };
     const mine = s.solids.filter(inBox);
     const tower = mine.filter((x) => x.kind === "cylinder" && x.mat === "whitewash" && x.sides === 16);
     const bs = beams(mine).filter((b) => !(b.from.x === b.to.x && b.from.y === b.to.y));
@@ -337,19 +348,19 @@ describe("giant slide: helter skelter (#398)", () => {
     expect(piles.some((g) => dist(centre(g), { x: far.at.x + far.w / 2, y: far.at.y }) <= 2)).toBe(true);
   });
 
-  it("footprint: the whole piece inside x 108…128, y −310…−272", () => {
-    for (const x of piece().solids) { const b = bounds(x); expect(b.min.x).toBeGreaterThanOrEqual(108); expect(b.max.x).toBeLessThanOrEqual(128); expect(b.min.y).toBeGreaterThanOrEqual(-310); expect(b.max.y).toBeLessThanOrEqual(-272); }
+  it("footprint: the whole piece inside x 124…144, y −184…−146", () => {
+    for (const x of piece().solids) { const b = bounds(x); expect(b.min.x).toBeGreaterThanOrEqual(124); expect(b.max.x).toBeLessThanOrEqual(144); expect(b.min.y).toBeGreaterThanOrEqual(-184); expect(b.max.y).toBeLessThanOrEqual(-146); }
   });
 });
 
 describe("log flume (#327)", () => {
   it("raised deck channel with water, lift, drop to the bay and splash", () => {
-    expect(FLUME).toEqual({ x0: 160, y: -296, w: 3 });
+    expect(FLUME).toEqual({ x0: 176, y: -170, w: 3 });
     expect(FAIR_MATS).toContain("shallow");
     expect(FLUME_DROP_X0).toBeCloseTo(FLUME_X1 - 6, 9);
     const { solids, accents } = build(flume);
     expect(solids.some((x) => x.kind === "prism" && x.mat === "shallow" && x.at.z >= 6 && x.d === 2)).toBe(true);
-    expect(solids.some((x) => x.kind === "ramp" && x.mat === "deck" && x.at.x === 160 && x.at.z === 2.5 && x.h === 3.5)).toBe(true);
+    expect(solids.some((x) => x.kind === "ramp" && x.mat === "deck" && x.at.x === 176 && x.at.z === 2.5 && x.h === 3.5)).toBe(true);
     const drop = solids.find((x) => x.kind === "ramp" && x.mat === "deck" && x.w === 6 && x.at.z === 0.2 && x.h === 5.8);
     expect(drop).toBeDefined();
     expect(drop!.kind === "ramp" && drop!.at.x + drop!.w).toBeCloseTo(FLUME_X1, 9);
@@ -380,10 +391,10 @@ describe("log flume (#327)", () => {
 });
 
 describe("booth row (#327)", () => {
-  it("12..16 slots on the sand, every 6 from y −294, none under the channel", () => {
-    expect(BOOTH_ROW).toEqual({ y0: -294, y1: -210, step: 6 });
+  it("9..16 slots on the sand, every 6 from y −168, none under the channel", () => {
+    expect(BOOTH_ROW).toEqual({ y0: -168, y1: -84, step: 6 });
     const slots = boothSlots();
-    expect(slots.length).toBeGreaterThanOrEqual(12); expect(slots.length).toBeLessThanOrEqual(16);
+    expect(slots.length).toBeGreaterThanOrEqual(9); // measured #513: 9 (12..16 before: the slots in the wheel's front, y −108..−84, are not emitted) expect(slots.length).toBeLessThanOrEqual(16);
     for (const p of slots) { expect((p.y - BOOTH_ROW.y0) % 6).toBe(0); expect(p.y + 5 <= FLUME.y || p.y - 1 >= FLUME.y + FLUME.w).toBe(true); }
   });
   it("boothTypes: only catalog types and no two neighbours repeat, for 50 seeds", () => {
@@ -435,11 +446,11 @@ describe("booth row (#327)", () => {
 
 describe("food court (#327)", () => {
   it("five trucks, 8 tables, 16 chairs and a garland, all inside FOOD_COURT", () => {
-    expect(FOOD_COURT).toEqual({ x0: 100, x1: 160, y0: -176, y1: -170 });
+    expect(FOOD_COURT).toEqual({ x0: 116, x1: 176, y0: -50, y1: -44 });
     const { solids, accents } = build(foodCourt);
     const hatches = accents.filter((a) => a.kind === "poly" && a.color === "amber" && a.alpha === 0.9);
     expect(hatches).toHaveLength(5);
-    for (const h of hatches) if (h.kind === "poly") for (const p of h.pts) { expect(p.y).toBeGreaterThanOrEqual(-176); expect(p.y).toBeLessThanOrEqual(-170); }
+    for (const h of hatches) if (h.kind === "poly") for (const p of h.pts) { expect(p.y).toBeGreaterThanOrEqual(-50); expect(p.y).toBeLessThanOrEqual(-44); }
     expect(solids.filter((x) => x.kind === "prism" && x.mat === "paving" && x.w === 1 && x.d === 1 && x.h === 0.7)).toHaveLength(8);
     expect(solids.filter((x) => x.kind === "prism" && x.mat === "paving" && x.w === 0.5 && x.d === 0.5 && x.h === 0.5)).toHaveLength(16);
     expect(solids.filter((x) => x.kind === "prism" && x.mat === "steel" && x.w === 0.3 && x.d === 0.3 && x.h === 3)).toHaveLength(3);

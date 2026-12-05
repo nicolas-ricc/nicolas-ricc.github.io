@@ -21,7 +21,7 @@ describe("sprawl-grid", () => {
     expect(builtAt(-100, 100)).toBe("urban");
     expect(builtAt(-100, 80)).toBe("industrial");
     expect(builtAt(-100, 134)).toBeNull();          // green belt
-    expect(builtAt(100, -100)).toBe("industrial");
+    expect(builtAt(50, -100)).toBe("industrial");
     expect(builtAt(-100, 250)).toBe("urban");
     expect(builtAt(100, 500)).toBe("urban");
     expect(builtAt(-100, (GREEN_BELT.y0 + GREEN_BELT.y1) / 2)).toBeNull();
@@ -30,13 +30,13 @@ describe("sprawl-grid", () => {
     expect(builtAt(400, 400)).toBeNull();          // sea
     expect(builtAt(100, 100)).toBeNull();          // content
     expect(builtAt(-400, 100)).toBeNull();         // beyond the reach: hill
-    expect(builtAt(150, -264)).toBe("fair");
-    expect(builtAt(100, -220)).toBe("fair");
-    expect(builtAt(40, -264)).toBe("industrial");   // west of the fair
-    expect(builtAt(150, -330)).toBe("industrial");  // north of the fair
+    expect(builtAt(150, -138)).toBe("fair");
+    expect(builtAt(100, -94)).toBe("fair");
+    expect(builtAt(40, -138)).toBe("industrial");   // west of the fair
+    expect(builtAt(150, -204)).toBe("industrial");  // north of the fair
     expect(builtAt(150, -400)).toBeNull();          // beyond the new reach
     expect(builtAt(240, -300)).toBeNull();          // bay
-    expect(fairAt(150, -264)).toBe(true); expect(fairAt(150, -100)).toBe(false);
+    expect(fairAt(150, -138)).toBe(true); expect(fairAt(150, -30)).toBe(false);
     expect(bayShoreX(-300)).toBe(riverCenter(-300) - RIVER_HALF);
   });
 

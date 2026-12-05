@@ -15,12 +15,23 @@ export type Built = "industrial" | "urban" | "fair";
 export const REACH = { n: 16 * CELL_BLEED, w: 8 * CELL_BLEED, s: 16 * CELL_BLEED } as const;
 const WOBBLE = 2 * CELL_BLEED;
 
-/** The fair: strip of sand north of the factory up to the shore of the bay. Edges aligned to the bleed grid (anchored at (−402, −438)). */
-export const FAIR = { x0: 84, y0: -312, y1: -168 } as const;
+/** The fair (#513): strip of sand between the factory and the river, x 100..296, y −186..−42: the bleed box y < −60 plus the content strip y −60..−42 (`fairAt`). Edges aligned to the bleed grid (anchored at (−402, −438)). */
+export const FAIR = { x0: 100, y0: -186, y1: -42 } as const;
 /** West shore of the bay for each y (≈ 213..270 in the fair strip). */
 export const bayShoreX = (y: number): number => riverCenter(y) - RIVER_HALF;
 
-/** The geometric rectangle of the fair, water included (unlike `fairAt`, which excludes the bay). `builtAt` and the vertex flattening of the bleed in terrain.ts share it. */
+/** East shore of the fair's sand in y −120..−40: the east chain of the waterfront fill (`FAIR_FILL`, #512), which the pieces on the shore follow; outside it, the bay's shore. */
+const FAIR_SHORE: readonly (readonly [number, number])[] = [[250, -120], [262, -110], [272, -98], [274, -84], [272, -66], [262, -54], [240, -44], [196, -40]];
+export const fairShoreX = (y: number): number => {
+  if (y < -120 || y > -40) return bayShoreX(y);
+  for (let k = 1; k < FAIR_SHORE.length; k++) {
+    const [x0, y0] = FAIR_SHORE[k - 1]!, [x1, y1] = FAIR_SHORE[k]!;
+    if (y <= y1) return x0 + ((y - y0) * (x1 - x0)) / (y1 - y0);
+  }
+  return 196;
+};
+
+/** The geometric rectangle of the fair's bleed part (y < −60), water included (unlike `fairAt`, which excludes the bay). `builtAt` and the vertex flattening of the bleed in terrain.ts share it. */
 export const inFairBox = (x: number, y: number): boolean => y < WORLD.y0 && x >= FAIR.x0 && y >= FAIR.y0 && y < FAIR.y1;
 
 /** The edge of the built land undulates along the side: it is never a straight line. */
@@ -81,8 +92,10 @@ export const withinReach = (x: number, y: number): boolean => {
   return !(s > 0 && s > reachAt("s", x) && !southAxisCorridor(x)) && !(w > 0 && w > reachAt("w", y)); // the Bulevar and the Costanera run on asphalt to the bleed edge (#493)
 };
 
-/** The fair: strip of sand in the north bleed, between the factory and the bay. */
-export const fairAt = (x: number, y: number): boolean => builtAt(x, y) === "fair";
+/** The fair's content strip: y −60..−42 west of the quay (#513; the plaza south of it is paving over the shipyard slab, not fair land). */
+export const inFairStrip = (x: number, y: number): boolean => x >= FAIR.x0 && x < QUAY_X && y >= WORLD.y0 && y <= FAIR.y1;
+/** The fair's sand: the bleed box and the fill (`builtAt`) plus the content strip. */
+export const fairAt = (x: number, y: number): boolean => builtAt(x, y) === "fair" || inFairStrip(x, y);
 
 /** Green belt west of the content, y 116..158: jungle between the hinterland (rail yard, Portfolio) and the city's west district; no built land and no urban ground. */
 export const GREEN_BELT = { y0: 116, y1: 158 } as const;

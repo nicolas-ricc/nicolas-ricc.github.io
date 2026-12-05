@@ -4,7 +4,7 @@ import { BLEED, CELL, CELL_BLEED, DOCK, HEADLAND_SHIFT, TIP_BOX, WORLD, abyssX, 
 import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
 import { depthAt } from "./depth-map";
-import { bayShoreX, beyondBuilt, inFairBox } from "./sprawl-grid";
+import { bayShoreX, beyondBuilt, inFairBox, inFairStrip } from "./sprawl-grid";
 import { BLEED_WATER, WATER_TERRAIN, bleedTerrainAt, terrainAt, type BleedTerrain, type Terrain } from "./terrain-classify";
 
 /**
@@ -222,7 +222,7 @@ export function buildTerrain(rng: Rng, zones?: readonly WorldZone[]): TerrainMes
       const t = terrainAt(Math.min(x, WORLD.x1 - 1), Math.min(y, WORLD.y1 - 1));
       const jitter = onSeam(x, y) ? 0 : JITTER[t]; // the seam with the bleed carries no jitter: the two grids coincide there
       const r = rng.next() * 2 - 1; // one draw per vertex, so the rng stream does not change
-      if (!onSeam(x, y) && fillVertex(x, y, CELL)) { z[j]!.push(r * JITTER.asphalt); continue; } // flat fill sand (#512)
+      if (!onSeam(x, y) && (fillVertex(x, y, CELL) || inFairStrip(x, y))) { z[j]!.push(r * JITTER.asphalt); continue; } // flat fill sand (#512) and fair strip (#513)
       z[j]!.push(contentBaseZ(x, y) + r * jitter);
     }
   }
