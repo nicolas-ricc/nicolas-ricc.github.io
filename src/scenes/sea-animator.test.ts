@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { BEAM_PERIOD_MS, CYCLE_MS, LANE_SPEED, OFF_MS, PORT_MS, SHIPS, createSeaAnim, laneLength } from "./sea-anim";
+import { polyline } from "../iso/geometry";
+import { worldZoneAt } from "../map/geo";
+import { BEAM_PERIOD_MS, CYCLE_MS, FADE_U, FERRY_OFF_MS, FERRY_PAUSE_MS, FERRY_ROUTE, FERRY_SPEED, LANE_SPEED, OFF_MS, PORT_MS, SHIPS, createSeaAnim, laneLength } from "./sea-anim";
 import { seaAnimator } from "./sea-animator";
 import { accentZone } from "../world/veil";
 import { world } from "./world";
@@ -52,13 +54,14 @@ describe("seaAnimator", () => {
     const a = mk(), b = mk();
     for (const dt of [16, 33, 100, 250, 1000, 5000, 7000, 33]) { expect([...a.tick(dt)]).toEqual([...b.tick(dt)]); for (const id of a.ids) expect(a.layer(id)).toEqual(b.layer(id)); }
   });
-  it("each ship's lights declare a single zone for the whole cycle: Portfolio the launch, Blog the rest", () => {
+  it("each ship's lights declare a single zone for the whole cycle: Portfolio the launch, although its route reaches Blog waters (ADR 0001, #512), Blog the rest", () => {
+    expect(worldZoneAt(FERRY_ROUTE[0]!.x, FERRY_ROUTE[0]!.y)).toBe("portfolio"); // moored by the fair
     const a = seaAnimator(world(7).sea!, { reducedMotion: false });
     const ids = ["sea.ferryLights", ...SHIPS.map((_, k) => `sea.lights${k}`)];
     const zones = new Map<string, Set<unknown>>(ids.map((id) => [id, new Set()]));
     const launch = new Set<string>(); // zones by position of the launch's lights
     let freighter = 0; // freighter samples on Portfolio land: proves the sweep crosses the coast
-    for (let t = 0; t < 600; t++) {
+    for (let t = 0; t < 600; t++) { // 300 s: longer than the launch's cycle
       a.tick(500);
       for (const id of ids) {
         const l = a.layer(id);
@@ -71,8 +74,29 @@ describe("seaAnimator", () => {
     expect([...zones.get("sea.ferryLights")!]).toEqual(["portfolio"]);
     SHIPS.forEach((_, k) => expect([...zones.get(`sea.lights${k}`)!]).toEqual(["blog"]));
     expect(freighter).toBeGreaterThan(0);
-    // the launch's zone is a decision, not a measurement: this check warns if its route ever touches Blog
-    expect([...launch]).toEqual(["portfolio"]);
+    // the launch's zone is a decision, not a measurement: by position its lights stand in both zones
+    expect([...launch].sort()).toEqual(["blog", "portfolio"]);
+  });
+  it("the launch layers forward its alpha: fading on the way out and in on the way back, 0 off screen, 1 moored and with reduced motion (#512)", () => {
+    const ids = ["sea.ferry", "sea.ferryWake", "sea.ferryLights"];
+    const fade = FERRY_PAUSE_MS + ((polyline(FERRY_ROUTE).length - FADE_U / 2) / FERRY_SPEED) * 1000;
+    const a = seaAnimator(world(7).sea!, { reducedMotion: false }), ref = createSeaAnim(world(7).sea!, { reducedMotion: false });
+    for (const id of ids) expect(a.layer(id)).toMatchObject({ alpha: 1 });
+    a.tick(fade); ref.tick(fade);
+    const alpha = ref.ferry().alpha;
+    expect(alpha).toBeGreaterThan(0);
+    expect(alpha).toBeLessThan(1);
+    for (const id of ids) expect(a.layer(id)).toMatchObject({ alpha });
+    const off = FADE_U / 2 / FERRY_SPEED * 1000 + FERRY_OFF_MS / 2; // past the end, half the wait
+    a.tick(off); ref.tick(off);
+    expect(ref.ferry().alpha).toBe(0);
+    for (const id of ids) expect(a.layer(id)).toMatchObject({ alpha: 0 });
+    const back = FERRY_OFF_MS / 2 + (FADE_U / 2 / FERRY_SPEED) * 1000; // halfway into the fade-in
+    a.tick(back); ref.tick(back);
+    expect(ref.ferry().alpha).toBeCloseTo(0.5, 6);
+    for (const id of ids) expect(a.layer(id)).toMatchObject({ alpha: ref.ferry().alpha });
+    const r = seaAnimator(world(7).sea!, { reducedMotion: true });
+    for (const id of ids) expect(r.layer(id)).toMatchObject({ alpha: 1 });
   });
   it("with reduced-motion the ships' lights declare the same zone", () => {
     const a = seaAnimator(world(7).sea!, { reducedMotion: true });

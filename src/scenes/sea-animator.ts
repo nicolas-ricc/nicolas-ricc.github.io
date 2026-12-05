@@ -9,10 +9,10 @@ export function seaAnimator(scene: SeaScene, opts: { reducedMotion: boolean }): 
     "sea.beam": () => ({ kind: "accent", accents: anim.beam() }),
     "sea.buoys": () => ({ kind: "accent", accents: anim.buoys() }),
     "sea.neon": () => ({ kind: "accent", accents: anim.neon() }),
-    "sea.ferry": () => { const f = anim.ferry(); return { kind: "solid", solids: f.solids }; },
-    "sea.ferryWake": () => { const f = anim.ferry(); return { kind: "water", water: f.wake }; },
-    // the launch always runs through Portfolio waters
-    "sea.ferryLights": () => { const f = anim.ferry(); return { kind: "accent", accents: f.lights, zone: "portfolio" }; },
+    "sea.ferry": () => { const f = anim.ferry(); return { kind: "solid", solids: f.solids, alpha: f.alpha }; },
+    "sea.ferryWake": () => { const f = anim.ferry(); return { kind: "water", water: f.wake, alpha: f.alpha }; },
+    // most of its route is Blog water, but it keeps one zone for its whole cycle, like a ship (see ADR 0001). The fair's boat is Portfolio's.
+    "sea.ferryLights": () => { const f = anim.ferry(); return { kind: "accent", accents: f.lights, alpha: f.alpha, zone: "portfolio" }; },
   };
   SHIPS.forEach((_, k) => {
     layers[`sea.ship${k}`] = () => { const f = anim.ship(k); return { kind: "solid", solids: f.solids, alpha: f.alpha, heading: f.heading }; };

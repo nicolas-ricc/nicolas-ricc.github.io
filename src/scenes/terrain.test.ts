@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLEED, MOUTH_Y, SHORE_W, distToHeadland, inHeadland, STATION_LAND, inStationLand, TIP_BOX, QUAY_X, RIVER_HALF, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y, riverCenter, worldZoneAt } from "../map/geo";
+import { BLEED, MOUTH_Y, SHORE_W, distToHeadland, inHeadland, STATION_LAND, inStationLand, TIP_BOX, QUAY_X, RIVER_HALF, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y, inFairFill, riverCenter, worldZoneAt } from "../map/geo";
 import { createRng } from "../map/seed";
 import type { Solid, Tri } from "../iso/solids";
 import { BLEED_WATER, clearOfWater, isWaterAt } from "./terrain-classify";
@@ -316,6 +316,17 @@ describe("buildTerrain", () => {
     const sand = m.bleed.find((s) => s.kind === "ground" && s.mat === "sand");
     expect(sand && sand.kind === "ground" && sand.tris.length).toBeGreaterThan(50);
     for (const t of tris(sand!)) for (const p of t.pts) expect(Math.abs(p.z)).toBeLessThanOrEqual(0.1);
+  });
+
+  it("the fill is flat sand in the content and the bleed (#512)", () => {
+    const m = buildTerrain(createRng(7));
+    const onFill = (t: Tri) => inFairFill(t.pts.reduce((a, p) => a + p.x, 0) / 3, t.pts.reduce((a, p) => a + p.y, 0) / 3);
+    for (const [solids, min] of [[m.ground, 20], [m.bleed, 5]] as const) {
+      const fill = solids.filter((s) => s.kind === "ground" && s.mat === "sand").flatMap(tris).filter(onFill);
+      expect(fill.length).toBeGreaterThanOrEqual(min);
+      // the seam row keeps the content's base z, which both grids share
+      for (const t of fill) for (const p of t.pts) if (p.y !== WORLD.y0) expect(Math.abs(p.z), `${p.x},${p.y}`).toBeLessThanOrEqual(0.1);
+    }
   });
 });
 
