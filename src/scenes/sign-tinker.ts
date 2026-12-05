@@ -36,7 +36,7 @@ export const TINKER_LETTERS: readonly { char: string; technique: Technique; pane
   { char: "O", technique: "marquee", panel: "officeDark", turnDeg: 2, dz: 0.1, dn: 0 },
 ];
 
-/** Height of the deck top above the ridge point (3.5: lifts the word clear of the factory gantry at y -12.5, which hid its bottom margin at 2.6; guarded by the checkSign gate in src/lab/signs.test.ts for cartel-taller-escena). */
+/** Height of the deck top above the ridge point (3.5: lifts the word clear of the factory gantry at y -12.5, which hid its bottom margin at 2.6 with the 9.2 cap; kept at the 13.8 cap of #521; guarded by the checkSign gate in src/lab/signs.test.ts for cartel-taller-escena). */
 export const DECK_RISE = 3.5;
 /** Deck (plank) top above the ridge point `at`. */
 export const deckTop = (at: Vec3): number => at.z + DECK_RISE;
@@ -211,7 +211,7 @@ function footAt(cx: number, cy: number, halls: readonly Hall[]): { x: number; y:
   return best;
 }
 
-/** Steel post 0.3² standing on the roof or ground (the highest roof point under its foot) up to `top`, nudged off any hall edge. */
+/** Steel post (0.3·TINKER_SCALE)² standing on the roof or ground (the highest roof point under its foot) up to `top`, nudged off any hall edge and the siding gauge. */
 function post(out: Solid[], cx: number, cy: number, top: number, halls: readonly Hall[]): void {
   const f = footAt(cx, cy, halls), base = roofUnder(f.x, f.y, POST, halls);
   out.push(interlock(prism(f.x, f.y, base, POST, POST, top - base, "steel")));
