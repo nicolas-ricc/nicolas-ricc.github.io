@@ -7,8 +7,8 @@ import { bench, lamp, patioTree, streetTree } from "../kit/props";
 import { LOTS, WHEEL_FRONT, inLot, prism, rotBox, touch } from "./fair-kit";
 import { standsInFront } from "./fair-wheel";
 
-export interface Walk { name: "main" | "carousel" | "wheel" | "pier" | "booths"; x0: number; y0: number; x1: number; y1: number }
-/** Walk rectangles (A1, A2): main 4 wide, branches 3 wide, all clear of the lots. */
+export interface Walk { name: "main" | "carousel" | "wheel" | "pier" | "booths" | "bumper"; x0: number; y0: number; x1: number; y1: number }
+/** Walk rectangles (A1, A2): main 4 wide, branches 3 wide (incl. the bumper branch along the bumper lot south side), all clear of the lots. */
 export const WALKS: readonly Walk[] = [
   { name: "main", x0: 177, y0: -120, x1: 181, y1: -42 },
   { name: "carousel", x0: 181, y0: -87.5, x1: 186, y1: -84.5 },
@@ -16,6 +16,7 @@ export const WALKS: readonly Walk[] = [
   { name: "pier", x0: 181, y0: -120, x1: 224, y1: -117 },
   { name: "booths", x0: 177, y0: -146, x1: 180, y1: -120 },
   { name: "booths", x0: 177, y0: -146, x1: 222, y1: -143 },
+  { name: "bumper", x0: 151, y0: -54, x1: 177, y1: -51 },
 ];
 
 /** Planters (A10): NW corner of a 3 × 3 border at base height `z`. */
