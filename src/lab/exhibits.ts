@@ -67,7 +67,7 @@ export type ContextExhibit = Extract<Exhibit, { kind: "context" }>;
 const M = 3; // margin: sidewalks, street lamps and short shadows
 /** Box of the south parcel of a city-plan cell, with the margin. */
 const cellBox = (c: { col: number; row: number }) => { const { x, y, w, d } = southParcels().find((p) => p.cell.col === c.col && p.cell.row === c.row)!.rect; return { x0: x - M, y0: y - M, x1: x + w + M, y1: y + d + M }; };
-/** Plan parcel (−77, 201): a rectangular parcel (24 × 24, 227 from the plaza by `plazaDistance`) whose lot the piece below borrows to build a `glassTower` alone. */
+/** Plan parcel (−77, 201): a rectangular parcel (24 × 24, 197 from the plaza by `plazaDistance`, ring A2) whose lot the piece below borrows to build a `glassTower` alone. */
 const TOWER_PARCEL = parcels(PLAN_BOUNDS).find((q) => q.cell.col === -77 && q.cell.row === 201)!.rect;
 
 /** Rect ± M of the largest city parcel of a grid cell, for the region exhibits that frame one parcel. */

@@ -351,7 +351,9 @@ describe("city", () => {
     // Was EAST ["e660df32", "7631ba67", "75bc4d59", "b2344efe", "8e033abd"], MAIN ["24aaeff0", "dd283ed7", "86b16b76", "d90201a6", "d070ac96"].
     // #539: all ten re-recorded once: every parcel is zoned by ring and draws its recipe from its own stream (kinds, recipes, retries and tones redealt).
     // Was EAST ["e1a67d31", "2dd7d312", "59ed968d", "d29c1f94", "d8b5155a"], MAIN ["45230339", "bf1f4059", "e8556101", "82ce2275", "95f290b3"].
-    const EAST = ["c5cd909e", "40cf7482", "c966f4c4", "f14b6d96", "dc1046fd"], MAIN = ["17ca514e", "9df11b9a", "f2190ce4", "9f2de936", "d1e81025"];
+    // #539 review: re-recorded once more: a thin oblique wedge falls back to the poly-aware WEDGE_RECIPE instead of an empty sliver lot.
+    // Was EAST ["c5cd909e", "40cf7482", "c966f4c4", "f14b6d96", "dc1046fd"], MAIN ["17ca514e", "9df11b9a", "f2190ce4", "9f2de936", "d1e81025"].
+    const EAST = ["64d14155", "c3005dc1", "a68eb413", "b370043d", "735d38a8"], MAIN = ["1d666c8d", "1573fe01", "a0c42393", "9c531365", "fc225890"];
     for (let s = 1; s <= 5; s++) {
       for (const [west, pinned] of [[-54, EAST], [-Infinity, MAIN]] as const) {
         const c = city(createRng(s), createRng(s + 1), createRng(s + 2), { west });
@@ -460,11 +462,11 @@ describe("city on the new layout (#472)", () => {
     }
   });
 
-  it("sliver parcels (lot side < 7, R5) keep their plinth and build nothing; there are 4 in the world seed", () => {
+  it("sliver parcels (lot side < 7, R5) keep their plinth and build nothing; there are 2 in the world seed", () => {
     // measured at #472: 8 (the inscribed-rect lots); at #477 the polygon lots (bounding box of the inset) leave cells (−17,171) ×2 and (43,291)
     const world = city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3));
     const bare = world.placed.filter((pp) => pp.placed.parcel && tooSmall(pp.placed.lot));
-    expect(bare).toHaveLength(4); // #493: 2 (was 3): the cell (43, 291) is no sliver on the new plaza length; (−17, 171) ×2 remain. #539: 4: the rings draw moderno (no poly-aware tower, rect lot) on (43, 171) and (−17, 351), oblique wedges that a poly-aware recipe fitted before
+    expect(bare).toHaveLength(2); // #493: 2 (was 3): the cell (43, 291) is no sliver on the new plaza length; (−17, 171) ×2 remain. #539: a thin oblique wedge whose drawn recipe leaves a sliver lot falls back to `WEDGE_RECIPE` ((43, 171) and (−17, 351) build), so still 2
     for (const pp of bare) {
       expect(pp.piece.solids).toEqual([]);
       expect(world.solids.filter((x) => x.kind === "poly" && x.mat === "paving" && x.h === PLINTH_H && samePoly(x.footprint, pp.placed.parcel!.poly))).toHaveLength(1);

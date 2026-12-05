@@ -9,7 +9,7 @@ import { SIGN_BACKING } from "../scenes/hotel-plan";
 import { screenBounds } from "../iso/depth";
 import { v3 } from "../iso/geometry";
 import { SEED } from "../map/seed";
-import { BARRIO_HEIGHTS, CATALOGUE, FIXED, WEST_DISTRICT_X, isStrip, TELECOM_CELL, FOOTBRIDGE_LOT, MAX_BUILDING_H, assign, builtParcels, isBare, neighborhoodOf, maxHeightFor, neighborhoodOfParcel, parcelOpenSides, tooSmall, openSides, waterTowerLot, type Neighborhood, type Placed } from "./zoning";
+import { BARRIO_HEIGHTS, CATALOGUE, WEDGE_RECIPE, isOblique, FIXED, WEST_DISTRICT_X, isStrip, TELECOM_CELL, FOOTBRIDGE_LOT, MAX_BUILDING_H, assign, builtParcels, isBare, neighborhoodOf, maxHeightFor, neighborhoodOfParcel, parcelOpenSides, tooSmall, openSides, waterTowerLot, type Neighborhood, type Placed } from "./zoning";
 
 const key = (b: { x: number; y: number }): string => `${b.x},${b.y}`;
 const blockAt = (x: number, y: number): Block => blocks().find((b) => b.x === x && b.y === y)!;
@@ -169,6 +169,7 @@ describe("zoning", () => {
       const named = fixedParcel(p.parcel!);
       if (named) expect(p.recipe).toBe(named.recipe); // singular pieces are named, not drawn
       else if (front) expect(p.recipe).toBe(front.recipe); // so are the plaza fronts
+      else if (p.recipe === WEDGE_RECIPE && isOblique(p.parcel!)) expect(["moderno", "transicion", "clasico"], `${p.parcel!.cell.col},${p.parcel!.cell.row}`).toContain(p.neighborhood); // a thin ring-kind wedge falls back to the poly-aware recipe (#539)
       else expect(CATALOGUE[p.neighborhood].recipes.map((r) => r.name)).toContain(p.recipe);
       expect(p.lot.maxH).toBe(Math.min(top, maxHeightFor(p.parcel!.rect, top)));
     }

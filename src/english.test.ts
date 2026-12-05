@@ -77,18 +77,18 @@ const ALLOW: Record<string, RegExp[]> = {
   "src/city/axis-streets.ts": [/\bcostanera\b/gi], // axis kind of city-plan is layout data
   // #478: the south neighborhood zones by the barrio ids and paints the axes of the plan
   "src/scenes/tech-south.test.ts": [/Avenida del (?:Sur|Barrio)/g, /\bcostanera\b/gi, /\b[Bb]arrios?\b/g, /\bresidencial\b/g, /\bbajo\b/g, /\bbulevar\b/g, /\bescuela\b/g, /\bauditorio\b/g, /\bcasas\b/g],
-  "src/scenes/tech-zoning.ts": [/\bbajo\b/g, /\bresidencial\b/g, /\b[Bb]arrios?\b/g], // barrio ids of city-plan are layout data
+  "src/scenes/tech-zoning.ts": [/\bbajo\b/g, /\bresidencial\b/g, /\b[Bb]arrios?\b/g], // barrio ids are layout data
   "src/scenes/tech-zoning.test.ts": [/\bbajo\b/g, /\bresidencial\b/g, /\b[Bb]arrios?\b/g],
   "src/city/axis-streets.test.ts": [/Avenida del (?:Sur|Barrio)/g, /\bcostanera\b/gi, /\bbarrio\b/g],
-  "src/city/zoning.ts": [/\b[Bb]arrios?\b/g, /\bresidencial\b/g, /\bBARRIO_HEIGHTS\b/g, /\bCityBarrio\b/g, /\bisCityBarrio\b/g], // Barrio ids of city-plan are layout data (#477: `residencial` too)
-  "src/scenes/city.test.ts": [/\b[0-9a-f]{8}\b/g], // fingerprints of the pinned plinth pieces (a hash may spell a stem)
-  "src/city/lights.ts": [/\b[Bb]arrios?\b/g, /\bANIMABLE_BARRIOS\b/g], // barrio ids of city-plan are layout data (#480)
+  "src/city/zoning.ts": [/\b[Bb]arrios?\b/g, /\bresidencial\b/g, /\bBARRIO_HEIGHTS\b/g, /\bCityBarrio\b/g, /\bisCityBarrio\b/g], // barrio ids (the ring kinds of rings.ts) are layout data (#477: `residencial` too)
+  "src/scenes/city.test.ts": [/(?:EAST|MAIN)(?: =)? \[(?:"[0-9a-f]{8}",? ?)+\]/g], // fingerprints of the pinned plinth pieces and their "Was" history (a hash may spell a stem)
+  "src/city/lights.ts": [/\b[Bb]arrios?\b/g, /\bANIMABLE_BARRIOS\b/g], // barrio ids are layout data (#480)
   "src/city/lights.test.ts": [/\b[Bb]arrios?\b/g, /\bANIMABLE_BARRIOS\b/g],
-  "src/scenes/city-anim.test.ts": [/\b[Bb]arrios?\b/g, /\bANIMABLE_BARRIOS\b/g], // barrio ids of city-plan are layout data (#480)
+  "src/scenes/city-anim.test.ts": [/\b[Bb]arrios?\b/g, /\bANIMABLE_BARRIOS\b/g], // barrio ids are layout data (#480)
   "src/docs-glossary.test.ts": [/\b[Bb]arrios?\b/g, /Resume: ciudad/g], // barrio ids and the Resume: ciudad row of the storybook index (#477)
   "src/kit/kit.test.ts": [/\b[Bb]arrios?\b/g], // barrio ids of the plan (#477)
-  "src/city/office-heights.test.ts": [/\b[Bb]arrios?(?:At)?\b/g, /\bBARRIOS\b/g, /\bisBarrio\b/g, /\bBARRIO_HEIGHTS\b/g], // barrio ids of city-plan are layout data (#495)
-  "src/kit/office-band.test.ts": [/\b[Bb]arrios?\b/g], // barrio ids of city-plan are layout data (#495)
+  "src/city/office-heights.test.ts": [/\b[Bb]arrios?\b/g, /\bBARRIOS\b/g, /\bisBarrio\b/g, /\bBARRIO_HEIGHTS\b/g], // barrio ids (the ring kinds) are layout data (#495, #539)
+  "src/kit/office-band.test.ts": [/\b[Bb]arrios?\b/g], // barrio ids are layout data (#495)
   "src/city/zoning.test.ts": [/\b[Bb]arrios?\b/g, /\bresidencial\b/g, /\bcostanera\b/g, /\bBARRIO_HEIGHTS\b/g, /\bCityBarrio\b/g],
   // proper noun: the Fábrica de Luz is the real power station the boiler hall models (decision 2c)
   "src/scenes/boiler-house.ts": [/Fábrica de Luz/g],

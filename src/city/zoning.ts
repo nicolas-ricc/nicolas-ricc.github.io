@@ -107,7 +107,7 @@ export const BARRIO_HEIGHTS: Record<CityBarrio, { lo: number; hi: number }> = { 
 /** The cell of the water tower host (`patioResidential`, the tower on its courtyard) and of the library (A4: `(103, 201)` is a 21 x 5 wedge, so the nearest parcel that fronts the plaza or the axis). */
 export const WATER_TOWER_CELL = { col: 13, row: 291 } as const;
 export const LIBRARY_CELL = { col: 73, row: 201 } as const;
-/** The cell of the telecommunications tower: a `moderno` parcel of the west; `city()` builds it (`fixed.ts`, `telecom`), it is no kit recipe. */
+/** The cell of the telecommunications tower: a parcel of the west (its neighborhood is its ring draw, #539); `city()` builds it (`fixed.ts`, `telecom`), it is no kit recipe. */
 export const TELECOM_CELL = { col: -107, row: 231 } as const;
 /** Parcels with `c.x` below this are "the west" (#479): they come after the east in `builtParcels`. */
 export const WEST_DISTRICT_X = -54;
@@ -224,6 +224,9 @@ export function parcelLot(p: Parcel, n: Neighborhood, recipe: string, fixed: boo
   return { x: box.x, y: box.y, w: box.w, d: box.d, z: 0, open, maxH, ...(poly ? { poly } : {}) };
 }
 
+/** Recipe of a ring-kind wedge whose rect lot is too small for the drawn recipe (#539: a `moderno` draw has no poly-aware tower): `chamfer` builds on the inset polygon. */
+export const WEDGE_RECIPE = "chamfer";
+
 /** A block (or parcel: `parcel` set, `block` is its rect) with its neighborhood, recipe, assembled lot and tone. */
 export interface Placed { parcel?: Parcel; block: Block; neighborhood: Neighborhood; recipe: string; lot: Lot; tone: number }
 
@@ -260,6 +263,7 @@ export function assign(rng: Rng, districtRng: Rng, west = -Infinity): Placed[] {
   }
   const all = builtParcels();
   for (const f of FIXED_PARCELS) if (!all.some((p) => fixedParcel(p) === f)) throw new Error(`missing fixed parcel ${f.cell.col},${f.cell.row}`);
+  for (const f of PLAZA_FRONTS) if (!all.some((p) => plazaFront(p) === f)) throw new Error(`missing plaza front ${f.cell.col},${f.cell.row}`);
   for (const p of all) {
     const neighborhood = neighborhoodOfParcel(p), own = parcelRng(p, 0), fixed = fixedParcel(p), front = plazaFront(p), cat = CATALOGUE[neighborhood].recipes;
     let recipe = fixed?.recipe ?? front?.recipe ?? pick(own, cat);
@@ -267,7 +271,11 @@ export function assign(rng: Rng, districtRng: Rng, west = -Infinity): Placed[] {
       for (let k = 0; k < 5 && out.some((q) => rectsAdjacent(q.block, p.rect) && q.recipe === recipe); k++) recipe = pick(own, cat);
     }
     const top = maxHFor(neighborhood, p), maxH = Math.min(top, maxHeightFor(p.rect, top));
-    const lot = parcelLot(p, neighborhood, recipe, fixed !== undefined, parcelOpenSides(p), maxH);
+    let lot = parcelLot(p, neighborhood, recipe, fixed !== undefined, parcelOpenSides(p), maxH);
+    if (!fixed && !front && tooSmall(lot) && isOblique(p) && neighborhood !== "bajo" && isCityBarrio(neighborhood)) {
+      recipe = WEDGE_RECIPE; // a wedge too thin for the drawn recipe's rect lot: the poly-aware recipe fits its polygon (no draw, so the tone stays)
+      lot = parcelLot(p, neighborhood, recipe, false, parcelOpenSides(p), maxH);
+    }
     if (!fixed && neighborhood !== "bajo" && isCityBarrio(neighborhood)) lot.band = { lo: Math.min(BARRIO_HEIGHTS[neighborhood].lo, maxH), hi: maxH };
     out.push({ parcel: p, block: { ...p.rect, bank: "west", row: -2, kind: "parcel" }, neighborhood, recipe, lot, tone: own.int(-1, 1) });
   }
