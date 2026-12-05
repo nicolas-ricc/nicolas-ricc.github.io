@@ -120,6 +120,8 @@ const ALLOW: Record<string, RegExp[]> = {
   "src/lab/docs.test.ts": [
     // the centro costero closing (#480): its status line, §12 heading and the name of its spec and asset folder
     /centro[- ]costero|implementado \(#471; rama feature\/471-resume-centro-costero\)/g,
+    // #540: the README and the tech.ts docstring name the Avenida del Barrio (a proper noun of the plan)
+    /Avenida del Barrio/g,
     /casas con techo de teja|plaza de barrio|barrio costero|estación|paso a nivel|peor redibujo( en 5 s)?/g,
     EXHIBIT_IDS,
     // the zone signs closing (#364): its status line and an exhibit name of the storybook table
