@@ -4,7 +4,8 @@ import { polyline, v3 } from "../iso/geometry";
 import { bounds, isFlat, type Bounds, type Solid } from "../iso/solids";
 import { FAIR_FILL } from "../map/geo";
 import { bench, lamp, patioTree, streetTree } from "../kit/props";
-import { LOTS, WHEEL_FRONT, inLot, prism, rotBox, standsInFront, touch } from "./fair-kit";
+import { LOTS, WHEEL_FRONT, inLot, prism, rotBox, touch } from "./fair-kit";
+import { standsInFront } from "./fair-wheel";
 
 export interface Walk { name: "main" | "carousel" | "wheel" | "pier" | "booths"; x0: number; y0: number; x1: number; y1: number }
 /** Walk rectangles (A1, A2): main 4 wide, branches 3 wide, all clear of the lots. */

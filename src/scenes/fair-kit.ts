@@ -2,8 +2,7 @@
 import type { Accent } from "../iso/accent";
 import type { Facade } from "../iso/facade";
 import { v3, type Vec2 } from "../iso/geometry";
-import { isBehind, overlaps, screenBounds } from "../iso/depth";
-import { bounds, isFlat, type Bounds, type Plate, type Solid } from "../iso/solids";
+import type { Bounds, Plate, Solid } from "../iso/solids";
 import type { AccentColor, Material } from "../map/palette-iso";
 import { fairAt, fairShoreX } from "./sprawl-grid";
 
@@ -32,20 +31,6 @@ export const touch = (a: Bounds, b: Bounds): boolean => a.min.x < b.max.x && b.m
 /** Whole box on the fair's sand: its east and west edges, every 0.5 u in y. `fairAt` already excludes the bay, and the shore is not monotonic (it bends in and out along the bay), so the corners are not enough. */
 export const onSand = (b: Bounds): boolean => {
   for (let y = b.min.y; ; y = Math.min(y + 0.5, b.max.y)) { if (!fairAt(b.min.x, y) || !fairAt(b.max.x, y)) return false; if (y === b.max.y) return true; }
-};
-
-/** On the southeast beach, between the carousel and the boardwalk: 20 u radius so it reads from the cover. Position chosen so nothing static ends up in front of it on screen (the test's rule). */
-export const WHEEL = { x: 232, y: -78, r: 20, hub: 23, sides: 20 } as const;
-export function wheelSolid(angle: number): Solid {
-  return { kind: "wheel", at: v3(WHEEL.x, WHEEL.y, WHEEL.hub), r: WHEEL.r, width: 1.2, mat: "steel", sides: WHEEL.sides, angle, gondolas: { mat: "rust", w: 1.6, d: 1.2, h: 1.4 } };
-}
-
-const wheelBox = bounds(wheelSolid(0)), wheelScreen = screenBounds(wheelBox);
-/** True when a raised solid draws in front of the wheel on screen (the rule of fair-moves.test.ts, #513). */
-export const standsInFront = (s: Solid): boolean => {
-  if (isFlat(s)) return false;
-  const sb = bounds(s);
-  return overlaps(wheelScreen, screenBounds(sb)) && isBehind(wheelBox, sb);
 };
 
 export type LotName = "coaster" | "wheel" | "carousel" | "drop" | "bumper" | "arcade" | "ghost" | "mirrors" | "slide" | "flume" | "food" | "booths" | "boardwalk" | "pier" | "plaza";

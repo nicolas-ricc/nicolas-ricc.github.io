@@ -13,7 +13,7 @@ import { bleedTerrainAt } from "./terrain";
 import { zoneRng } from "./world";
 
 const scene = () => fair(createRng(7));
-const slender = (s: Solid) => (s.kind === "cylinder" && s.r <= 3) || (s.kind === "prism" && ((s.w <= 3 && s.d <= 3) || s.h <= 1)) || (s.kind === "poly" && s.h <= 1);
+const slender = (s: Solid) => (s.kind === "cylinder" && s.r <= 3) || (s.kind === "prism" && ((s.w <= 3 && s.d <= 3) || s.h <= 1)) || (s.kind === "poly" && s.h <= 1) || (s.kind === "beam" && s.w <= 1 && s.h <= 1);
 
 describe("fair", () => {
   it("is deterministic, lands in Portfolio on the fair strip with its materials and within budget", () => {
@@ -57,11 +57,11 @@ describe("fair", () => {
     expect(s.solids.filter((x) => x.kind === "cone" && x.r === 1.6).length).toBeGreaterThanOrEqual(10); // umbrellas
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "stone" && x.h === 6 && x.w === 1.5)).toHaveLength(2); // gate
     expect(s.solids.filter((x) => x.kind === "hull").length).toBeGreaterThanOrEqual(2); // stranded boats; measured #514: 2 for seed 7 (#513: 3)
-    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(130); // measured #515: 130 for seed 7 (123 of #514 + 7 amber tower lights; #514: 104 from #513, +6 waterfront lamps, +1 from the booth row, +12 walk lamps)
+    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(129); // measured #516: 129 (the hub dot went); #515: 130 for seed 7 (123 of #514 + 7 amber tower lights; #514: 104 from #513, +6 waterfront lamps, +1 from the booth row, +12 walk lamps)
     expect(new Set(s.accents.map((a) => a.color)).size).toBeGreaterThanOrEqual(3); // amber, cyan and magenta
   });
 
-  it("Ferris wheel: on the beach, axis at 23, r 20, 20 gondolas; nothing static ends up in front of it on screen", () => {
+  it("Ferris wheel: on the beach, axis at 23, r 20, 12 gondolas; nothing static ends up in front of it on screen", () => {
     const s = scene();
     const w = wheelSolid(0);
     expect(w).toMatchObject({ kind: "wheel", r: WHEEL.r, sides: WHEEL.sides, at: { x: WHEEL.x, y: WHEEL.y, z: WHEEL.hub } });
@@ -70,7 +70,6 @@ describe("fair", () => {
     expect(WHEEL.y).toBeGreaterThan(PIER.y + PIER.d); // on the beach south of the pier
     const wb = bounds(w);
     for (const x of s.solids) { if (isFlat(x)) continue; const sb = bounds(x); if (overlaps(screenBounds(wb), screenBounds(sb))) expect(isBehind(wb, sb), `${x.kind}/${x.mat} at (${sb.min.x.toFixed(1)}, ${sb.min.y.toFixed(1)})`).toBe(false); }
-    expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "steel" && x.h === WHEEL.hub)).toHaveLength(2); // columns behind the plane
   });
 
   it("drop tower: the gondola can be built at any height", () => {

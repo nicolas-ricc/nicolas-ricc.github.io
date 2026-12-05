@@ -7,8 +7,10 @@ import type { Rng } from "../map/seed";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
 import { COASTER_PATH, LIFT_SEGMENTS, coasterSolids } from "./fair-coaster";
 import { fairGround } from "./fair-ground";
-import { WATER_Z, WHEEL, cone, cyl, dot, onFair, inFront, onSand, prism, rotBox, sign, standsInFront, touch } from "./fair-kit";
-export { FAIR_MATS, WHEEL, wheelSolid } from "./fair-kit";
+import { WATER_Z, cone, cyl, dot, onFair, inFront, onSand, prism, rotBox, sign, touch } from "./fair-kit";
+import { WHEEL, standsInFront, wheelSupport } from "./fair-wheel";
+export { FAIR_MATS } from "./fair-kit";
+export { WHEEL, wheelSolid, wheelSupport } from "./fair-wheel";
 export { COASTER_PATH, LIFT_SEGMENTS, coasterAt, coasterLength, coasterPath, trainSolids } from "./fair-coaster";
 
 /**
@@ -114,15 +116,6 @@ function pier(out: Solid[], accents: Accent[]): void {
   const cx = x0 + PIER.len - 5, cy = y + PIER.d / 2;
   out.push(cyl(cx, cy, 0.8, 5, 4, "whitewash", 8), cone(cx, cy, 4.8, 5.6, 2.5, "copper", 8));
   accents.push(dot(cx, cy, 7.5, 1, "magenta"));
-}
-
-function wheelSupport(out: Solid[], accents: Accent[]): void {
-  const s = Math.SQRT1_2, { x, y } = WHEEL;
-  for (const su of [-1, 1]) out.push(prism(x + su * 2.5 * s - 1.5 * s - 0.4, y - su * 2.5 * s - 1.5 * s - 0.4, 0, 0.8, 0.8, WHEEL.hub, "steel")); // two columns behind the plane (−(1,1) side)
-  out.push(rotBox(x - 1.2 * s, y - 1.2 * s, 6, 0.8, -Math.PI / 4, WHEEL.hub - 0.4, 0.8, "steel")); // axle beam, behind
-  out.push(prism(x - 6, y - 4, 0, 12, 8, 0.6, "concrete"));
-  out.push(prism(x - 12, y - 8, 0, 3, 3, 2.5, "whitewash", { roof: "gable" })); accents.push(sign(x - 11.7, x - 9.3, y - 4.98, 0.8, 1.8, "amber")); // ticket booth, behind the wheel's plane
-  accents.push(dot(x, y, WHEEL.hub, 0.9, "amber"));
 }
 
 function carousel(out: Solid[], accents: Accent[]): void {
