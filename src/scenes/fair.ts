@@ -6,6 +6,7 @@ import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
 import { COASTER_PATH, LIFT_SEGMENTS, coasterSolids } from "./fair-coaster";
+import { bumperCars } from "./fair-bumper";
 import { carousel } from "./fair-carousel";
 import { DROP, dropTower } from "./fair-drop";
 import { fairGround } from "./fair-ground";
@@ -33,7 +34,6 @@ export interface FairScene { ground: Solid[]; solids: Solid[]; accents: Accent[]
 export const PIER = { x0: 247, y: -120, d: 10, len: 46 } as const;
 export const BOARDWALK_W = 8;
 export const ARCADE = { x: 112, y: -66 } as const;
-export const BUMPER = { x: 146, y: -68 } as const;
 /** Amber sign of the gate (south face): the neon marquee lines up with it. */
 const GATE_SIGN = { x0: 147.5, x1: 154.5, y: -41.98, z0: 6.1, z1: 7 } as const;
 /** Ghost train: stone hall on the boardwalk side of the pier, doors and track on its south face. */
@@ -317,14 +317,6 @@ export function boothRow(out: Solid[], accents: Accent[], rng: Rng, types: Booth
   });
 }
 
-function bumperCars(out: Solid[]): void {
-  const { x, y } = BUMPER;
-  out.push(prism(x, y, 0, 14, 10, 0.3, "plaza"));
-  for (const [dx, dy] of [[0, 0], [7, 0], [14, 0], [0, 10], [7, 10], [14, 10], [0, 5], [14, 5]] as const) out.push(prism(x + dx - 0.2, y + dy - 0.2, 0.3, 0.4, 0.4, 4, "steel"));
-  out.push(prism(x - 0.3, y - 0.3, 4.3, 14.6, 10.6, 0.4, "steel"), prism(x - 0.3, y + 10, 3.7, 14.6, 0.3, 0.6, "rust"));
-  for (let i = 0; i < 6; i++) out.push(prism(x + 1.5 + (i % 3) * 4, y + 2 + Math.floor(i / 3) * 4, 0.3, 1.8, 1.2, 0.8, i % 2 === 0 ? "rust" : "steel"));
-}
-
 /**
  * Stranded boat near `y0`: walks the shore (dy 0, +1, −1 … ±14) and, at each y, from 9 to 6 u from the water, until the
  * hull sits entirely on the fair's sand (`onSand`) and its footprint touches nothing in `taken`. At 9 u from the water it falls inside
@@ -380,10 +372,10 @@ export function fair(rng: Rng, opts: { legacyOnly?: boolean } = {}): FairScene {
   carousel(solids, accents);
   dropTower(solids, accents);
   const arcadeSigns = arcade(solids);
-  bumperCars(solids);
   if (!opts.legacyOnly) { ghostTrain(solids, accents); mirrorHouse(solids, accents); slide(solids, accents); flume(solids, accents); foodCourt(solids, accents); }
   beach(solids, rng, groundBounds); // after the static solids: the boats look for free space among them
   if (!opts.legacyOnly) boothRow(solids, accents, rng); // after the beach: its rng sequence (and the pinned boats) do not move
+  bumperCars(solids, accents, rng); // last rng consumer, outside legacyOnly: the old bumper cars were too; nothing else moves
   gate(solids, accents);
   const drop = { at: v3(DROP.x, DROP.y, 1), h: DROP.h };
   return { ground: [], solids, accents, wheelAxis: v3(WHEEL.x, WHEEL.y, WHEEL.hub), drop, neon: neon(drop), arcadeSigns };

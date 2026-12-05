@@ -20,7 +20,7 @@ import { excavator, excavatorBox, excavatorWheel } from "../scenes/excavator";
 import { COOLING as FACTORY_COOLING, PLANT, RAIL_YARD_X, STACK_BASE_H, STACKS } from "../scenes/factory";
 import { waterTower } from "../scenes/maltings";
 import { PUFF_LIFT, PUFF_RANGE } from "../scenes/factory-anim";
-import { ARCADE, BUMPER, CAROUSEL, DROP, FLUME_X1, PIER, WHEEL } from "../scenes/fair";
+import { ARCADE, CAROUSEL, DROP, FLUME_X1, PIER, WHEEL } from "../scenes/fair";
 import { LOTS } from "../scenes/fair-kit";
 import { jungle } from "../scenes/flora";
 import { CONTAINER_YARD, COOLING, POWER, PYLON_H, PYLON_N, PYLON_STEP, PYLON_X0, PYLON_Y, SILOS, STACKS_N, TANKS } from "../scenes/hinterland";
@@ -39,6 +39,7 @@ import { CLUB, PLAZAS, SCHOOL } from "../scenes/tech-zoning";
 import { TELECOM_CELL } from "../city/zoning";
 import type { Box } from "../world/frame";
 
+const BUMPER_LOT = LOTS.find((l) => l.name === "bumper")!;
 const COASTER_LOT = LOTS.find((l) => l.name === "coaster")!;
 
 export type GroupId = "factory" | "shipyard" | "hinterland" | "fair" | "city" | "tech" | "sea";
@@ -178,9 +179,9 @@ export const EXHIBITS: readonly Exhibit[] = [
   // to the west flush with the eave (x − 1), to the north half a unit above the eave; the boxes sit on the translated fair (#513: +16, +126)
   { id: "arcade", title: "Arcade", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: ARCADE.x - 1, y0: ARCADE.y - 0.5, x1: ARCADE.x + 24 + M, y1: ARCADE.y + 14 + M }, h: 9 }, // h 9: smallest integer that passes; inside 8.4
-  // flush to the north (half a unit above the bumper hall); the fair moved (+16, +126, #513)
+  // the lot (LOTS, fair-kit.ts, #518)
   { id: "autitos-chocadores", title: "Bumper cars", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: BUMPER.x - M, y0: BUMPER.y - 0.5, x1: BUMPER.x + 14 + M, y1: BUMPER.y + 10 + M }, h: 5 }, // h 5: smallest integer that passes; inside 4.7
+    box: { x0: BUMPER_LOT.x0, y0: BUMPER_LOT.y0, x1: BUMPER_LOT.x1, y1: BUMPER_LOT.y1 }, h: 7 }, // h 7: smallest integer that passes (6 fails): inside 6.8 (the sign board top); accents 0.28 (the floodlight spots) (#518)
   { id: "muelle", title: "Fair pier", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: PIER.x0 - M, y0: PIER.y - M, x1: PIER.x0 + PIER.len + M, y1: PIER.y + PIER.d + 6 }, h: 8 }, // h 8: smallest integer that passes; inside 7.3
   // the gothic tower and its cone reach z 18 (accents 0.7); nothing cut by the edge (0.05)

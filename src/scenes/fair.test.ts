@@ -8,6 +8,7 @@ import { createRng, SEED } from "../map/seed";
 import type { Accent } from "../iso/accent";
 import { BOOTH_ROW, BOOTH_TYPES, CHUTE, DROP, FAIR_MATS, FLUME, FLUME_DROP_X0, FLUME_PATH, FLUME_X1, FOOD_COURT, GHOST, LIFT_SEGMENTS, MIRRORS, PIER, SLIDE, WHEEL, boothRow, boothSlots, boothTypes, coasterPath, dropSolids, fair, flume, foodCourt, ghostTrain, logSolids, mirrorHouse, slide, wheelSolid } from "./fair";
 import { WHEEL_FRONT } from "./fair-kit";
+import { BUMPER_TRACK } from "./fair-bumper";
 import { slender } from "./fair-fixtures";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
 import { bleedTerrainAt } from "./terrain";
@@ -20,8 +21,8 @@ describe("fair", () => {
     expect(JSON.stringify(scene())).toBe(JSON.stringify(scene()));
     const s = scene();
     const raised = s.solids.filter((x) => !isFlat(x));
-    expect(raised.length).toBeGreaterThan(250); expect(raised.length).toBeLessThanOrEqual(1500); // measured #517: 1071 raised (seed 7; +20 from the drop tower, now 22 static raised, 2 before), 1051 after the carousel (+37, now 52 raised); #516: 1014 raised (seed 7; the wheel module adds 24, the old support had 5); #515: 995 raised (seed 7; the coaster adds 382); #514: 738 raised (seed 7); #513: 525 raised (seed 7), 535 in world(SEED); the cap is #509's provisional 1500
-    expect(s.accents.length).toBeLessThanOrEqual(400); // measured #514: 140 (seed 7); #513: 123 (seed 7), 122 in world(SEED)
+    expect(raised.length).toBeGreaterThan(250); expect(raised.length).toBeLessThanOrEqual(1500); // measured #518: 1122 raised (seed 7; the bumper module adds 68, the old floor had 17); #517: 1071 raised (seed 7; +20 from the drop tower, now 22 static raised, 2 before), 1051 after the carousel (+37, now 52 raised); #516: 1014 raised (seed 7; the wheel module adds 24, the old support had 5); #515: 995 raised (seed 7; the coaster adds 382); #514: 738 raised (seed 7); #513: 525 raised (seed 7), 535 in world(SEED); the cap is #509's provisional 1500
+    expect(s.accents.length).toBeLessThanOrEqual(400); // measured #518: +2 (the bumper floodlight spots); #514: 140 (seed 7); #513: 123 (seed 7), 122 in world(SEED)
     for (const x of s.solids) {
       const b = bounds(x);
       expect(FAIR_MATS).toContain(x.mat);
@@ -54,6 +55,8 @@ describe("fair", () => {
     expect(s.solids.some((x) => x.kind === "cylinder" && x.mat === "whitewash" && x.r === 5 && x.sides === 8)).toBe(true);
     expect(s.solids.some((x) => x.kind === "cone" && x.mat === "signal" && x.alt === "whitewash" && x.r === 7)).toBe(true); // carousel, striped roof (#517)
     expect(s.solids.some((x) => x.kind === "prism" && x.mat === "whitewash" && x.w === 24 && x.facade)).toBe(true); // arcade
+    expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "asphalt" && x.w === 20 && x.d === 14)).toHaveLength(1); // bumper track (#518)
+    expect(s.solids.filter((x) => x.kind === "cylinder" && x.mat === "steel" && x.r === 0.1 && x.at.y >= BUMPER_TRACK.y0 && x.at.y <= BUMPER_TRACK.y1)).toHaveLength(8); // bumper car poles (#518)
     expect(s.solids.filter((x) => x.kind === "cone" && x.r === 1.6).length).toBeGreaterThanOrEqual(10); // umbrellas
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "stone" && x.h === 6 && x.w === 1.5)).toHaveLength(2); // gate
     expect(s.solids.filter((x) => x.kind === "hull").length).toBeGreaterThanOrEqual(2); // stranded boats; measured #514: 2 for seed 7 (#513: 3)
@@ -466,7 +469,8 @@ describe("footprints of the new pieces (#327)", () => {
     expect(old.solids.some((x) => x.kind === "cylinder" && x.mat === "whitewash" && x.sides === 16)).toBe(false);
     expect(old.solids.some((x) => x.kind === "dome" && x.alt !== undefined)).toBe(false);
     expect(old.solids.some((x) => x.mat === "shallow")).toBe(false);
-    expect(old.solids.some((x) => x.kind === "prism" && x.mat === "copper" && x.w === 20)).toBe(false);
+    const inBumperTrack = (x: Solid) => { const b = bounds(x); return b.min.x >= BUMPER_TRACK.x0 && b.max.x <= BUMPER_TRACK.x1 && b.min.y >= BUMPER_TRACK.y0 && b.max.y <= BUMPER_TRACK.y1; };
+    expect(old.solids.some((x) => x.kind === "prism" && x.mat === "copper" && x.w === 20 && !inBumperTrack(x))).toBe(false); // the bumper cars stay in the legacy fair (#518): their copper roof is 20 wide
   });
   it("no new footprint overlaps an old one (the channel crosses the boardwalk overhead), nor another new one", () => {
     const old = fair(createRng(7), { legacyOnly: true }).solids.filter((x) => !isUmbrella(x) && x.kind !== "hull");

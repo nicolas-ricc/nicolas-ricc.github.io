@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Accent } from "../iso/accent";
 import { bounds, isFlat, type Bounds, type Solid } from "../iso/solids";
 import { createRng, SEED } from "../map/seed";
-import { BUMPER, fair } from "./fair";
+import { fair } from "./fair";
 import { LOTS, WHEEL_FRONT, inLot, touch } from "./fair-kit";
 import { standsInFront } from "./fair-wheel";
 import { FENCE_LOT, PLANTERS, SHORE_CHAIN, WALKS, fairGround } from "./fair-ground";
@@ -104,7 +104,8 @@ describe("fair ground (#514): walks and furniture", () => {
 
   it("walk lamps (≥ 8, so ≥ 14 lamps in all) and none in the autitos-chocadores box", () => {
     expect(lampPosts.length).toBeGreaterThanOrEqual(14);
-    for (const a of g.accents) if (a.kind === "dot") expect(a.at.x >= BUMPER.x - 3 && a.at.x <= BUMPER.x + 17 && a.at.y >= BUMPER.y - 0.5 && a.at.y <= BUMPER.y + 13).toBe(false);
+    const lot = LOTS.find((l) => l.name === "bumper")!;
+    for (const a of g.accents) if (a.kind === "dot") expect(a.at.x >= lot.x0 && a.at.x <= lot.x1 && a.at.y >= lot.y0 && a.at.y <= lot.y1).toBe(false);
   });
 
   it("no fence, bench, tree, bin or lamp inside a lot (the plaza excepted)", () => {
