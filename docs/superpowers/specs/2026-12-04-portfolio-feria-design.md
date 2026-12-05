@@ -213,3 +213,47 @@ patio de comidas, arcade) se mueven con la feria y se quedan como están.
   antes y después. Capturas del storybook de cada atracción del inventario de §6.
 - El presupuesto de sólidos y de tiempo de cuadro de Portfolio se mide antes y
   después: la feria pasa a estar dentro de la portada principal y crece en detalle.
+
+## 9. Antes y después
+
+Medido sobre `main` `2fc89d7` (2026-12-05, #510). Método, URLs y los valores de cada
+carga: [`antes/mediciones.md`](assets/2026-12-04-portfolio-feria/antes/mediciones.md).
+La columna «después» la llena el hijo de cierre (#520) con el mismo método.
+
+| Medida | Antes | Después |
+| --- | --- | --- |
+| Sólidos elevados de la feria (`fair`) | 565 | — |
+| Sólidos elevados de Portfolio (shipyard + factory + hinterland + fair) | 2 474 | — |
+| Sólidos elevados del mundo | 6 603 | — |
+| Acentos estáticos de la feria | 137 | — |
+| Acentos estáticos de Portfolio | 410 | — |
+| Acentos estáticos del mundo | 4 128 | — |
+| Polígonos estáticos (cálculo de `city-budget.test.ts`) | 73 020 | — |
+| Polígonos estáticos (`first draw` de `lab/world.html`) | 73 020 | — |
+| tick + render, `lab/world.html` tecla 4 (ms, media de 3) | 45.4 (tick 30.5 + render 14.9) | — |
+
+Las dos filas de polígonos estáticos coinciden en «antes» (73 020) aunque se miden por separado: el cálculo de `city-budget.test.ts` con `reducedMotion: true` y la línea `first draw` del navegador sin movimiento reducido. En «después» cada fila se compara sólo con la suya.
+
+El tick + render se midió en headless a 1600 × 900 a escala 2, con el host cargado y
+el modo de bloom en `fallback` (presupuesto de 15 ms superado). Solo es comparable con
+otra medición hecha con el mismo método (ver `mediciones.md`); las tres cargas fueron
+de 40.7 a 54.2 ms.
+
+Capturas «antes» (`?speed=0&bloom=on`, 1600 × 900 a escala 2, PNG de 3200 × 1800):
+[portada](assets/2026-12-04-portfolio-feria/antes/portada.png) (tecla `4`) y
+[Portfolio](assets/2026-12-04-portfolio-feria/antes/portfolio.png) (tecla `1`).
+En `main`, el encuadre de la tecla `1` corta la feria en el borde derecho y la
+portada recorta un poco su borde superior.
+
+Storybook, una por atracción de la feria:
+[noria](assets/2026-12-04-portfolio-feria/antes/storybook-noria.png),
+[montaña rusa](assets/2026-12-04-portfolio-feria/antes/storybook-montana-rusa.png),
+[torre de caída](assets/2026-12-04-portfolio-feria/antes/storybook-torre-caida.png),
+[carrusel](assets/2026-12-04-portfolio-feria/antes/storybook-carrusel.png),
+[arcade](assets/2026-12-04-portfolio-feria/antes/storybook-arcade.png),
+[autitos chocadores](assets/2026-12-04-portfolio-feria/antes/storybook-autitos-chocadores.png),
+[muelle](assets/2026-12-04-portfolio-feria/antes/storybook-muelle.png),
+[tren fantasma](assets/2026-12-04-portfolio-feria/antes/storybook-tren-fantasma.png),
+[casa de espejos](assets/2026-12-04-portfolio-feria/antes/storybook-casa-espejos.png),
+[tobogán](assets/2026-12-04-portfolio-feria/antes/storybook-tobogan.png),
+[tronco acuático](assets/2026-12-04-portfolio-feria/antes/storybook-tronco-acuatico.png).
