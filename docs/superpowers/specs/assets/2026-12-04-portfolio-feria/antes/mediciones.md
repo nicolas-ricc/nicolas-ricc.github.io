@@ -50,7 +50,7 @@ Líneas crudas de bloom:
 - Carga 2: `average 40.7 ms over 60 frames (tick 27.1 + render 13.6), budget 15 ms → fallback`
 - Carga 3: `average 54.2 ms over 60 frames (tick 36.2 + render 18.0), budget 15 ms → fallback`
 
-Rango de tick + render: 40.7 a 54.2 ms (media 45.4 ms). El tick + render de cada fila es el promedio informado por la página, que puede diferir en 0,1 ms de la suma de sus dos componentes redondeados.
+Rango de tick + render: 40.7 a 54.2 ms (media 45.4 ms). El tick + render de cada fila es el promedio informado por la página, que puede diferir en 0.1 ms de la suma de sus dos componentes redondeados.
 
 ## Carga del host
 
