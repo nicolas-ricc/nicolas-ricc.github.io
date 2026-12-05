@@ -149,6 +149,8 @@ const ALLOW: Record<string, RegExp[]> = {
     /\b[0-9a-f]{64}\b|Desde #471 el cartel es el del hotel|el cartel de Resume en la fachada del hotel|recorte del mundo|hasta #475/g,
     // #511: the deviation note the old lane specs carry, and the Spanish phrasing of the old lanes the guard bans
     /Desvío \(#509\): los carriles[^"]*/g, /entre los dos sitios/g,
+    // #520: the fair story's after-captures folder, the table headers and row labels of its mediciones.md, and the annotations its spec §6 and §8 carry
+    /\bdespues\b|\| Escena \| Sólidos elevados \| Acentos estáticos \||Polígonos estáticos \(city-budget\)|\| Carga \| first draw \(ms\) \| polígonos \||"Mundo"|no hecho:|cubierto por/g,
   ],
   "src/scenes/world-baseline.test.ts": [/"?[a-z-]+"?: "[0-9a-f]{8}\/[0-9a-f]{8}"/g],
 };

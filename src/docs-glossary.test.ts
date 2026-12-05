@@ -393,3 +393,21 @@ describe("glossary split by zone (#504)", () => {
     expect(line).not.toMatch(/\blanes\b/);
   });
 });
+
+describe("Portfolio glossary of the moved fair (#520)", () => {
+  const NEEDLES: Record<string, string[]> = {
+    Fair: ["FAIR", "x 100..296, y −186..−42", "(16, 126)", "#509"],
+    Waterfront: ["FAIR_FILL", "(274, −84)", "fairShoreX"],
+    "Fair entrance": ["GATE_SIGN", "x 104..198, y −42..−18"],
+    Launch: ["FERRY_ROUTE", "(298, −100)", "(644.1, −35.2)", "FERRY_OFF_MS", "FADE_U"],
+    Booths: ["BOOTH_ROW", "fairShoreX", "FOOD_COURT"],
+  };
+  for (const [term, needles] of Object.entries(NEEDLES)) {
+    it(`portfolio.md defines ${term}, and every Code: file exists and names identifiers it holds`, () => {
+      const sec = section(zoneDoc("portfolio"), term);
+      expect(sec, term).not.toBe("");
+      refsHoldIn(sec);
+      for (const s of needles) expect(sec, s).toContain(s);
+    });
+  }
+});
