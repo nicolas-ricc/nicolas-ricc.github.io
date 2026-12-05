@@ -44,8 +44,8 @@ describe("fair-anim", () => {
       expect(moved).toBeGreaterThan(0); expect(moved).toBeLessThanOrEqual(9.01);
       if (prevSeg < 6 && p.seg < 6) expect(moved).toBeLessThanOrEqual(3.01); // the speed is decided at the start of the tick
       prevSeg = p.seg;
-      // The real profile reaches 4.16 (track + 1.45 of the seat) between the lead car and the tail car (5.2 behind) on the steepest descent: 3 is not enough.
-      for (const s of a.train()) { const b = bounds(s); expect(Math.abs((b.min.z + b.max.z) / 2 - p.z)).toBeLessThan(4.2); }
+      // each car's body rides its own track point (#515): plan centre within the chord's sagitta (≈ 0.1 on r 6) of coasterAt(d − 2.6i)
+      a.train().filter((_, k) => k % 3 === 0).forEach((s, i) => { const b = bounds(s), q = coasterAt(d - 2.6 * i); expect(Math.hypot((b.min.x + b.max.x) / 2 - q.x, (b.min.y + b.max.y) / 2 - q.y)).toBeLessThan(0.15); });
     }
   });
   it("the gondola rises for 6 s, waits 1 s, falls in 0.6 s and returns to the base at the end of the cycle", () => {
