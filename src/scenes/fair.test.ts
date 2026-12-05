@@ -21,8 +21,8 @@ describe("fair", () => {
     expect(JSON.stringify(scene())).toBe(JSON.stringify(scene()));
     const s = scene();
     const raised = s.solids.filter((x) => !isFlat(x));
-    expect(raised.length).toBeGreaterThan(250); expect(raised.length).toBeLessThanOrEqual(1500); // measured #519: 1193 raised (seed 7; the booth row 35 → 94 with counters, awnings, signs and accessories); #518: 1122 raised (seed 7; the bumper module adds 68, the old floor had 17); #517: 1071 raised (seed 7; +20 from the drop tower, now 22 static raised, 2 before), 1051 after the carousel (+37, now 52 raised); #516: 1014 raised (seed 7; the wheel module adds 24, the old support had 5); #515: 995 raised (seed 7; the coaster adds 382); #514: 738 raised (seed 7); #513: 525 raised (seed 7), 535 in world(SEED); the cap is #509's provisional 1500
-    expect(s.accents.length).toBeLessThanOrEqual(400); // measured #519: 167 (seed 7; the booth row 3 bulbs each, no polys: 18 → 24); #518: +2 (the bumper floodlight spots); #514: 140 (seed 7); #513: 123 (seed 7), 122 in world(SEED)
+    expect(raised.length).toBeGreaterThan(250); expect(raised.length).toBeLessThanOrEqual(1300); // measured 2026-12-05 (#509 closing, #520): 1 182 raised (seed 7) × 1.1 = 1 300.2 → 1 300. before: 1 500 (#509 provisional). measured #519: 1193 raised (seed 7; the booth row 35 → 94 with counters, awnings, signs and accessories); #518: 1122 raised (seed 7; the bumper module adds 68, the old floor had 17); #517: 1071 raised (seed 7; +20 from the drop tower, now 22 static raised, 2 before), 1051 after the carousel (+37, now 52 raised); #516: 1014 raised (seed 7; the wheel module adds 24, the old support had 5); #515: 995 raised (seed 7; the coaster adds 382); #514: 738 raised (seed 7); #513: 525 raised (seed 7), 535 in world(SEED)
+    expect(s.accents.length).toBeLessThanOrEqual(200); // measured 2026-12-05 (#509 closing, #520): 164 accents (seed 7) × 1.1 = 180.4 → 200. before: 400 (#509 provisional). measured #519: 167 (seed 7; the booth row 3 bulbs each, no polys: 18 → 24); #518: +2 (the bumper floodlight spots); #514: 140 (seed 7); #513: 123 (seed 7), 122 in world(SEED)
     for (const x of s.solids) {
       const b = bounds(x);
       expect(FAIR_MATS).toContain(x.mat);
@@ -440,10 +440,10 @@ describe("footprints of the new pieces (#327)", () => {
     }
     for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) for (const a of ps[i]![1]) for (const b of ps[j]![1]) expect(touch2(bounds(a), bounds(b)), `${ps[i]![0]} vs ${ps[j]![0]}`).toBe(false);
   });
-  it("budget with everything: raised > 250 and ≤ 1500, accents ≤ 400", () => {
+  it("budget with everything: raised > 250 and ≤ 1300, accents ≤ 200", () => {
     const s = A();
     const raised = s.solids.filter((x) => !isFlat(x)).length;
-    expect(raised).toBeGreaterThan(250); expect(raised).toBeLessThanOrEqual(1500); // measured #513: 525 raised, 123 accents (seed 7); #509 provisional cap
-    expect(s.accents.length).toBeLessThanOrEqual(400);
+    expect(raised).toBeGreaterThan(250); expect(raised).toBeLessThanOrEqual(1300); // measured 2026-12-05 (#509 closing, #520): 1 182 raised, 164 accents (seed 7) × 1.1 = 1 300.2 → 1 300 (accents 180.4 → 200). before: 1 500 / 400 (#509 provisional). measured #513: 525 raised, 123 accents (seed 7)
+    expect(s.accents.length).toBeLessThanOrEqual(200);
   });
 });

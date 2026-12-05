@@ -1417,3 +1417,90 @@ describe("no doc describes the old lanes (#511)", () => {
     expect([...png.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   });
 });
+
+describe("fair story closing (#520)", () => {
+  const FAIR_ASSETS = "docs/superpowers/specs/assets/2026-12-04-portfolio-feria";
+  const SPEC_FILE = "docs/superpowers/specs/2026-12-04-portfolio-feria-design.md";
+  const text = (f: string) => readFileSync(`${ROOT}${f}`, "utf8");
+  /** The body of the `## <n>.` section of the fair spec, up to the next `## ` heading. */
+  const specSection = (n: number): string => {
+    const spec = text(SPEC_FILE), at = spec.search(new RegExp(`^## ${n}\\. `, "m"));
+    if (at < 0) return "";
+    const rest = spec.slice(at + 3), next = rest.search(/^## /m);
+    return next < 0 ? rest : rest.slice(0, next);
+  };
+  const FAIR_EXHIBITS = ["noria", "montana-rusa", "torre-caida", "carrusel", "arcade", "autitos-chocadores", "muelle", "tren-fantasma", "casa-espejos", "tobogan", "tronco-acuatico", "entrada-feria", "costanera-feria", "puestos"];
+
+  it("no #509 provisional cap is left: fair caps 1 300 / 200, CAPS.fair 1300, static polygons 83 700", () => {
+    const files = ["src/scenes/fair.test.ts", "src/scenes/fair-moves.test.ts", "src/scenes/city-budget.test.ts"].map((f) => [f, text(f)] as const);
+    for (const [f, src] of files) {
+      expect(src, f).not.toMatch(/toBeLessThanOrEqual\(1500\)|fair: 1500/);
+      expect(src, f).not.toMatch(/it\(["`][^"`]*1500/);
+      expect(src, f).toMatch(/2026-12-05[^\n]*#509|#509[^\n]*2026-12-05/);
+    }
+    const [fairTest, movesTest, budget] = files.map(([, s]) => s);
+    for (const src of [fairTest!, movesTest!]) { expect(src).toContain("toBeLessThanOrEqual(1300)"); expect(src).toContain("toBeLessThanOrEqual(200)"); }
+    expect(budget).toMatch(/fair: 1300/);
+    expect(budget).toContain("toBeLessThanOrEqual(83700)");
+  });
+
+  it("the after folder has the cover, Portfolio and the 14 fair exhibits: 3200 × 1800 PNG ≥ 100 KB, pairwise different", () => {
+    expect(EXHIBITS.filter((e) => e.group === "fair").map((e) => e.id).sort()).toEqual([...FAIR_EXHIBITS].sort());
+    const names = ["portada", "portfolio", ...FAIR_EXHIBITS.map((id) => `storybook-${id}`)];
+    const digests = new Set<string>();
+    for (const n of names) {
+      const f = `${ROOT}${FAIR_ASSETS}/despues/${n}.png`;
+      expect(existsSync(f), n).toBe(true);
+      const png = readFileSync(f);
+      expect([...png.subarray(0, 8)], n).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], n).toEqual([3200, 1800]);
+      expect(png.length, n).toBeGreaterThanOrEqual(100_000);
+      digests.add(createHash("sha256").update(png).digest("hex"));
+    }
+    expect(digests.size).toBe(names.length);
+  });
+
+  it("despues/mediciones.md has the tables of antes/mediciones.md, the measured commit and the tool version", () => {
+    const f = `${FAIR_ASSETS}/despues/mediciones.md`;
+    expect(existsSync(`${ROOT}${f}`)).toBe(true);
+    const after = existsSync(`${ROOT}${f}`) ? text(f) : "";
+    for (const h of ["| Escena | Sólidos elevados | Acentos estáticos |", "| Polígonos estáticos (city-budget) |", "| Carga | first draw (ms) | polígonos | tick (ms) | render (ms) | tick + render (ms) |"]) expect(after, h).toContain(h);
+    for (const row of ["fair", "Portfolio", "Mundo", "1", "2", "3", "Media"]) expect(after, row).toMatch(new RegExp(`^\\| ${row} \\|`, "m"));
+    expect(after).toMatch(/\b[0-9a-f]{40}\b/);
+    expect(after).toMatch(/agent-browser 0\.\d+\.\d+/);
+  });
+
+  it("the fair spec is implemented: status, §6 all ticked with an after capture, §8 annotated, §9 filled", () => {
+    expect(text(SPEC_FILE)).toMatch(/^\*\*Estado:\*\* implementada \(#509\)/m);
+    const items = specSection(6).split("\n").filter((l) => /^- \[[ x]\]/.test(l));
+    expect(items.length).toBeGreaterThan(20);
+    for (const l of items) {
+      expect(l.startsWith("- [x]"), l).toBe(true);
+      expect(/\]\(assets\/[\w-]+\/despues\/[\w-]+\.png\)|no hecho:/.test(l), l).toBe(true);
+    }
+    const checks = specSection(8).split("\n").filter((l) => l.startsWith("- "));
+    expect(checks.length).toBeGreaterThanOrEqual(4);
+    for (const l of checks) expect(/cubierto por|despues\//.test(l), l).toBe(true);
+    const rows = specSection(9).split("\n").filter((l) => l.startsWith("| ") && !l.startsWith("| Medida") && !l.startsWith("| ---"));
+    expect(rows.length).toBeGreaterThanOrEqual(9);
+    for (const r of rows) {
+      const cells = r.split("|").slice(1, -1).map((c) => c.trim());
+      expect(cells.length, r).toBe(3);
+      expect(cells[2], r).not.toBe("—");
+      expect(cells[2], r).toMatch(/\d/);
+    }
+    expect(specSection(9)).toContain("despues/portada.png");
+    expect(specSection(9)).toContain("despues/portfolio.png");
+  });
+
+  it("every PNG link of the fair spec resolves", () => {
+    const links = [...text(SPEC_FILE).matchAll(/\]\((assets\/[^)]+\.png)\)/g)].map((m) => m[1]!);
+    expect(links.length).toBeGreaterThan(0);
+    for (const l of links) expect(existsSync(`${ROOT}docs/superpowers/specs/${l}`), l).toBe(true);
+  });
+
+  it("README describes the moved fair: in front of the factory by the river, the waterfront, the launch to the bay and back, the ships to the lower-right (#520)", () => {
+    for (const s of ["in front of the factory", "waterfront won from", "the river (wall, railing and lamps)", "leaves the fair pier toward the lower-right edge", "2026-12-04-portfolio-feria-design.md"]) expect(readme.replace(/\s+/g, " "), s).toContain(s);
+    expect(readme).not.toContain("beach fair on the bay, north of the factory");
+  });
+});

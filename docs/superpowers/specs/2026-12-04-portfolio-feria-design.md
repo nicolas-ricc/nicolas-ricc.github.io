@@ -1,7 +1,7 @@
 # Portfolio: la feria baja hacia el centro, rutas de barcos a la esquina y feria con más detalle (diseño)
 
 **Fecha:** 2026-12-04
-**Estado:** diseño aprobado, sin implementar
+**Estado:** implementada (#509); cierre en #520
 **Antecede:** `2026-10-15-costura-90-portfolio-denso-galpones-feria-design.md` (feria
 y subzonas de Portfolio), `2026-09-15-mundo-3-tecnologico-feria-agua-barcos-design.md`
 (feria, lancha, carriles), `2026-11-16-tobogan-helter-skelter-design.md` (tobogán).
@@ -150,17 +150,17 @@ contra capturas del storybook.
 **Montaña rusa** (hoy: circuito rectangular de 24 tramos rectos, una columna
 0.5 × 0.5 por punto, estación de 4 postes y losa, tren de 3 coches)
 - [x] trazado con curvas peraltadas y una hélice o loop — #515: circuito cerrado de 55 vértices, subida recta a z 16, curva peraltada de 135° (r 7) en la cima, caída diagonal, hélice de 540° (r 6, z 10 → 4) y curva peraltada de 90° (r 6) a la estación ([después](assets/2026-12-04-portfolio-feria/despues/storybook-montana-rusa.png), [a mitad de recorrido](assets/2026-12-04-portfolio-feria/despues/storybook-montana-rusa-mitad.png))
-- [x] vía de dos rieles con durmientes y espina central — #515: rieles `steel` a 1,4 (el exterior 0,4 más alto en las curvas), durmientes `rust` cada 4 u, espina `steel`
-- [x] torres de celosía con cruces en X sobre zapatas de hormigón — #515: 33 torres cada ≤ 10 u, cruces en X por tramo entero de 4 u, zapatas 1,6 × 1,6; en la hélice 6 torres se abren sobre la vía de abajo (sin cruces: el tren de abajo pasa entre las patas) y las torres de z 4 no tienen tramo entero
-- [x] subida con cadena y pasarela de servicio — #515: cadena `rust` en el eje, pasarela `deck` de 0,8 al este
-- [x] estación con techo a dos aguas, andén, barandas, fila de espera y cabina — #515: andén 10 × 4 a z 3,9, techo `copper` a dos aguas sobre 4 postes, dos barandas, fila en zigzag de 4 vallas, cabina 2 × 2 × 2,5 con ventana al sur; andén al oeste de la vía para que el tren quede delante
-- [x] tren de 5 coches con asientos y barras de seguridad — #515: 5 coches × (carrocería, asiento `navy`, barra `steel`) cada 2,6 u, apoyados en dos bogies
+- [x] vía de dos rieles con durmientes y espina central — #515: rieles `steel` a 1,4 (el exterior 0,4 más alto en las curvas), durmientes `rust` cada 4 u, espina `steel` ([después](assets/2026-12-04-portfolio-feria/despues/storybook-montana-rusa.png))
+- [x] torres de celosía con cruces en X sobre zapatas de hormigón — #515: 33 torres cada ≤ 10 u, cruces en X por tramo entero de 4 u, zapatas 1,6 × 1,6; en la hélice 6 torres se abren sobre la vía de abajo (sin cruces: el tren de abajo pasa entre las patas) y las torres de z 4 no tienen tramo entero ([después](assets/2026-12-04-portfolio-feria/despues/storybook-montana-rusa.png))
+- [x] subida con cadena y pasarela de servicio — #515: cadena `rust` en el eje, pasarela `deck` de 0,8 al este ([después](assets/2026-12-04-portfolio-feria/despues/storybook-montana-rusa.png))
+- [x] estación con techo a dos aguas, andén, barandas, fila de espera y cabina — #515: andén 10 × 4 a z 3,9, techo `copper` a dos aguas sobre 4 postes, dos barandas, fila en zigzag de 4 vallas, cabina 2 × 2 × 2,5 con ventana al sur; andén al oeste de la vía para que el tren quede delante ([después](assets/2026-12-04-portfolio-feria/despues/storybook-montana-rusa.png))
+- [x] tren de 5 coches con asientos y barras de seguridad — #515: 5 coches × (carrocería, asiento `navy`, barra `steel`) cada 2,6 u, apoyados en dos bogies ([después](assets/2026-12-04-portfolio-feria/despues/storybook-montana-rusa.png))
 
 **Vuelta al mundo** (hoy: rueda r 20 de 20 lados, dos columnas y un eje, boletería)
 - [x] rayos y aro doble visibles — #516: aro interior en r 16 (`innerRim` del motor), rayos del buje al aro interior y rayos escalonados entre los dos aros; luces en ambos aros alternando color por tramo (40) ([después](assets/2026-12-04-portfolio-feria/despues/storybook-noria.png))
-- [x] caballete en A a cada lado con riostras — #516: dos caballetes (detrás y delante del plano de la rueda, a 2,4), patas `steel` inclinadas hasta el eje, riostra a z 11,5, zapatas `concrete`; el de delante es estático y se pinta bajo la rueda animada
-- [x] góndolas con techito, alternando dos o tres colores del mapa — #516: 12 góndolas `signal`/`safety`/`livery` con techo `whitewash` (`gondolas.mats`/`roof` del motor)
-- [x] andén de embarque con escalera y baranda — #516: andén `deck` 8 × 4 × 1,2 al pie, 3 escalones hacia el paseo, baranda atrás y en el extremo; boletería 2 × 2 × 2,4 con cartel, caja del motor `rust` y cartel en el buje
+- [x] caballete en A a cada lado con riostras — #516: dos caballetes (detrás y delante del plano de la rueda, a 2,4), patas `steel` inclinadas hasta el eje, riostra a z 11,5, zapatas `concrete`; el de delante es estático y se pinta bajo la rueda animada ([después](assets/2026-12-04-portfolio-feria/despues/storybook-noria.png))
+- [x] góndolas con techito, alternando dos o tres colores del mapa — #516: 12 góndolas `signal`/`safety`/`livery` con techo `whitewash` (`gondolas.mats`/`roof` del motor) ([después](assets/2026-12-04-portfolio-feria/despues/storybook-noria.png))
+- [x] andén de embarque con escalera y baranda — #516: andén `deck` 8 × 4 × 1,2 al pie, 3 escalones hacia el paseo, baranda atrás y en el extremo; boletería 2 × 2 × 2,4 con cartel, caja del motor `rust` y cartel en el buje ([después](assets/2026-12-04-portfolio-feria/despues/storybook-noria.png))
 
 **Calesita** (hoy: plataforma, 12 postes, cono `whitewash` con remate `copper`)
 - [x] techo a gajos con rayas alternadas y faldón festoneado — #517: cono de 12 gajos `signal`/`whitewash` (`alt` del motor), faldón de 12 placas en color opuesto al gajo y 24 bombitas ([después](assets/2026-12-04-portfolio-feria/despues/storybook-carrusel.png))
@@ -187,13 +187,14 @@ contra capturas del storybook.
 - [x] mostrador, letrero y bombitas en cada uno — #519: mostrador `deck` 0,8 × 4 × 1 al este, letrero plano `safety` en el borde del toldo, guirnalda de 3 bombitas (3 acentos por puesto); patio de comidas con 4 mesas de 4 sillas, 2 food trucks y 2 árboles ([después](assets/2026-12-04-portfolio-feria/despues/storybook-puestos.png))
 
 **Suelo y equipamiento** (hoy: arena y una pasarela de madera)
-- [x] veredas pavimentadas entre atracciones, con canteros — #514: veredas `paving` (vía principal x 177..181, y −120..−42, y 4 ramales), 6 canteros con árbol
-- [x] faroles, bancos, tachos y árboles a lo largo de los caminos — #514: 11 bancos, 5 tachos, 8 árboles, 12 faroles en las veredas y 6 en la costanera
-- [x] vallas bajas alrededor de cada atracción — #514: 71 piezas alrededor de montaña rusa, autitos, carrusel, torre y noria; huecos de 3 u en los ramales del carrusel y la noria
-- [x] borde de la costanera ganada con baranda (§3) — #514: muro en 25 tramos de ≤ 6 u, 42 postes y 25 barandas siguiendo el borde del relleno
+- [x] veredas pavimentadas entre atracciones, con canteros — #514: veredas `paving` (vía principal x 177..181, y −120..−42, y 4 ramales), 6 canteros con árbol ([después](assets/2026-12-04-portfolio-feria/despues/storybook-costanera-feria.png)) ([entrada](assets/2026-12-04-portfolio-feria/despues/storybook-entrada-feria.png)) ([Portfolio](assets/2026-12-04-portfolio-feria/despues/portfolio.png))
+- [x] faroles, bancos, tachos y árboles a lo largo de los caminos — #514: 11 bancos, 5 tachos, 8 árboles, 12 faroles en las veredas y 6 en la costanera ([costanera](assets/2026-12-04-portfolio-feria/despues/storybook-costanera-feria.png), [bancos y árboles entre las atracciones](assets/2026-12-04-portfolio-feria/despues/portfolio.png))
+- [x] vallas bajas alrededor de cada atracción — #514: 71 piezas alrededor de montaña rusa, autitos, carrusel, torre y noria; huecos de 3 u en los ramales del carrusel y la noria ([después](assets/2026-12-04-portfolio-feria/despues/portfolio.png)) ([storybook](assets/2026-12-04-portfolio-feria/despues/storybook-montana-rusa.png))
+- [x] borde de la costanera ganada con baranda (§3) — #514: muro en 25 tramos de ≤ 6 u, 42 postes y 25 barandas siguiendo el borde del relleno ([después](assets/2026-12-04-portfolio-feria/despues/storybook-costanera-feria.png))
 
 Las demás atracciones (tren fantasma, casa de espejos, tobogán, tronco acuático,
-patio de comidas, arcade) se mueven con la feria y se quedan como están.
+patio de comidas, arcade) se mueven con la feria y se quedan como están; sus capturas «después»:
+[tren fantasma](assets/2026-12-04-portfolio-feria/despues/storybook-tren-fantasma.png), [casa de espejos](assets/2026-12-04-portfolio-feria/despues/storybook-casa-espejos.png), [tobogán](assets/2026-12-04-portfolio-feria/despues/storybook-tobogan.png), [tronco acuático](assets/2026-12-04-portfolio-feria/despues/storybook-tronco-acuatico.png), [patio de comidas y puestos](assets/2026-12-04-portfolio-feria/despues/storybook-puestos.png) y [arcade](assets/2026-12-04-portfolio-feria/despues/storybook-arcade.png).
 
 ## 7. Lo que no cambia
 
@@ -205,39 +206,51 @@ patio de comidas, arcade) se mueven con la feria y se quedan como están.
 
 ## 8. Verificación
 
-- `npm test` y `npm run typecheck` en verde, con los tests de coordenadas fijas
-  reescritos a los valores de esta spec.
-- Un test nuevo: ningún sólido de la feria cae en agua salvo su muelle (y el tronco
-  acuático si sale a la bahía), y la feria no pisa sólidos de otras zonas.
-- Captura de la portada (`lab/world.html`, tecla `4`) y de Portfolio (tecla `1`)
-  antes y después. Capturas del storybook de cada atracción del inventario de §6.
-- El presupuesto de sólidos y de tiempo de cuadro de Portfolio se mide antes y
-  después: la feria pasa a estar dentro de la portada principal y crece en detalle.
+- `npm test` y `npm run typecheck` en verde — cubierto por: la corrida de ambos en el
+  cierre (#520); los tests de coordenadas fijas reescritos a los valores de esta spec en
+  `src/scenes/sea-anim.test.ts` (`describe` «route», «two lanes», «fair launch (#512)» y
+  «lanes to the lower-right corner (#511)»).
+- Un test nuevo de agua y solapes — cubierto por: `src/scenes/fair-moves.test.ts`
+  («no solid centre in water except the pier, its piles and posts, the pavilion and the
+  flume drop» y «no fair solid overlaps in plan a hinterland, shipyard or factory solid
+  of world(SEED)») y `src/scenes/fair-fill.test.ts` (`describe` «fair fill (#512)»). Ningún
+  sólido de la feria cae en agua salvo su muelle (y el tronco acuático si sale a la
+  bahía), y la feria no pisa sólidos de otras zonas.
+- Capturas antes y después — cubierto por: [portada](assets/2026-12-04-portfolio-feria/despues/portada.png)
+  (tecla `4` de `lab/world.html`) y [Portfolio](assets/2026-12-04-portfolio-feria/despues/portfolio.png)
+  (tecla `1`) en `despues/`, las 14 capturas de storybook de §9 (una por atracción del
+  inventario de §6) y `src/lab/docs.test.ts` (`describe` «fair story closing (#520)»), que
+  comprueba que existen, miden 3200 × 1800 y son todas distintas.
+- Presupuesto de sólidos y de tiempo de cuadro, antes y después — cubierto por: la tabla
+  de §9, `src/scenes/city-budget.test.ts` (topes de sólidos, acentos y «static polygons
+  of the world ≤ 83 700») y `src/scenes/fair.test.ts` («budget with everything: raised >
+  250 and ≤ 1300, accents ≤ 200»). La feria pasa a estar dentro de la portada principal
+  y crece en detalle.
 
 ## 9. Antes y después
 
 Medido sobre `main` `2fc89d7` (2026-12-05, #510). Método, URLs y los valores de cada
 carga: [`antes/mediciones.md`](assets/2026-12-04-portfolio-feria/antes/mediciones.md).
-La columna «después» la llena el hijo de cierre (#520) con el mismo método.
+La columna «después» se midió con el mismo método sobre `d5487b9` (2026-12-05, #520): [`despues/mediciones.md`](assets/2026-12-04-portfolio-feria/despues/mediciones.md). Entre paréntesis, la diferencia con «antes».
 
 | Medida | Antes | Después |
 | --- | --- | --- |
-| Sólidos elevados de la feria (`fair`) | 565 | — |
-| Sólidos elevados de Portfolio (shipyard + factory + hinterland + fair) | 2 474 | — |
-| Sólidos elevados del mundo | 6 603 | — |
-| Acentos estáticos de la feria | 137 | — |
-| Acentos estáticos de Portfolio | 410 | — |
-| Acentos estáticos del mundo | 4 128 | — |
-| Polígonos estáticos (cálculo de `city-budget.test.ts`) | 73 020 | — |
-| Polígonos estáticos (`first draw` de `lab/world.html`) | 73 020 | — |
-| tick + render, `lab/world.html` tecla 4 (ms, media de 3) | 45.4 (tick 30.5 + render 14.9) | — |
+| Sólidos elevados de la feria (`fair`) | 565 | 1 171 (+606) |
+| Sólidos elevados de Portfolio (shipyard + factory + hinterland + fair) | 2 474 | 3 078 (+604) |
+| Sólidos elevados del mundo | 6 603 | 7 207 (+604) |
+| Acentos estáticos de la feria | 137 | 164 (+27) |
+| Acentos estáticos de Portfolio | 410 | 432 (+22) |
+| Acentos estáticos del mundo | 4 128 | 4 150 (+22) |
+| Polígonos estáticos (cálculo de `city-budget.test.ts`) | 73 020 | 76 089 (+3 069) |
+| Polígonos estáticos (`first draw` de `lab/world.html`) | 73 020 | 76 089 (+3 069) |
+| tick + render, `lab/world.html` tecla 4 (ms, media de 3) | 45.4 (tick 30.5 + render 14.9) | 51.1 (tick 34.4 + render 16.8; +5.7) |
 
 Las dos filas de polígonos estáticos coinciden en «antes» (73 020) aunque se miden por separado: el cálculo de `city-budget.test.ts` con `reducedMotion: true` y la línea `first draw` del navegador sin movimiento reducido. En «después» cada fila se compara sólo con la suya.
 
 El tick + render se midió en headless a 1600 × 900 a escala 2, con el host cargado y
 el modo de bloom en `fallback` (presupuesto de 15 ms superado). Solo es comparable con
 otra medición hecha con el mismo método (ver `mediciones.md`); las tres cargas fueron
-de 40.7 a 54.2 ms.
+de 40.7 a 54.2 ms. Las de «después» (49.9 a 52.0 ms) corrieron con el host a una carga de 35 a 48 (ver `despues/mediciones.md`), así que la diferencia de 5.7 ms no se puede atribuir a la feria.
 
 Capturas «antes» (`?speed=0&bloom=on`, 1600 × 900 a escala 2, PNG de 3200 × 1800):
 [portada](assets/2026-12-04-portfolio-feria/antes/portada.png) (tecla `4`) y
@@ -257,3 +270,9 @@ Storybook, una por atracción de la feria:
 [casa de espejos](assets/2026-12-04-portfolio-feria/antes/storybook-casa-espejos.png),
 [tobogán](assets/2026-12-04-portfolio-feria/antes/storybook-tobogan.png),
 [tronco acuático](assets/2026-12-04-portfolio-feria/antes/storybook-tronco-acuatico.png).
+
+Capturas «después» (mismo método, sobre `d5487b9`): [portada](assets/2026-12-04-portfolio-feria/despues/portada.png) y [Portfolio](assets/2026-12-04-portfolio-feria/despues/portfolio.png), más las 14 de storybook: [noria](assets/2026-12-04-portfolio-feria/despues/storybook-noria.png), [montaña rusa](assets/2026-12-04-portfolio-feria/despues/storybook-montana-rusa.png), [torre de caída](assets/2026-12-04-portfolio-feria/despues/storybook-torre-caida.png), [carrusel](assets/2026-12-04-portfolio-feria/despues/storybook-carrusel.png), [arcade](assets/2026-12-04-portfolio-feria/despues/storybook-arcade.png), [autitos chocadores](assets/2026-12-04-portfolio-feria/despues/storybook-autitos-chocadores.png), [muelle](assets/2026-12-04-portfolio-feria/despues/storybook-muelle.png), [tren fantasma](assets/2026-12-04-portfolio-feria/despues/storybook-tren-fantasma.png), [casa de espejos](assets/2026-12-04-portfolio-feria/despues/storybook-casa-espejos.png), [tobogán](assets/2026-12-04-portfolio-feria/despues/storybook-tobogan.png), [tronco acuático](assets/2026-12-04-portfolio-feria/despues/storybook-tronco-acuatico.png), [entrada de la feria](assets/2026-12-04-portfolio-feria/despues/storybook-entrada-feria.png), [costanera](assets/2026-12-04-portfolio-feria/despues/storybook-costanera-feria.png), [puestos](assets/2026-12-04-portfolio-feria/despues/storybook-puestos.png).
+Con la feria movida, el encuadre de la tecla `1` ya no la corta: aparece entera en el borde derecho, con la noria, la montaña rusa y la costanera sobre la bahía; en la portada la feria queda más cerca del centro y las rutas de los barcos salen hacia la esquina inferior derecha, ya no hacia el sur.
+
+Los topes provisionales se reescribieron a lo medido × 1,1: la feria 1 300 sólidos elevados y 200 acentos, y los polígonos estáticos del mundo 83 700. El tope de acentos estáticos del mundo sigue en 4 400 (medido 4 150).
+

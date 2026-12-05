@@ -35,13 +35,14 @@ describe("Resume level 2 budget", () => {
     expect(s.accents.length).toBeLessThanOrEqual(3800);
   });
 
-  it("static polygons of the world ≤ 80 000 (same computation as stage.staticCount)", () => {
+  it("static polygons of the world ≤ 83 700 (same computation as stage.staticCount)", () => {
     const w = assembleWorld(undefined, { reducedMotion: true }).scene;
     // measured 2026-11-23 (#480), buildRenderList([...terrain.ground, ...ground, ...solids]).length of assembleWorld(undefined, { reducedMotion: true }): 43 546 × 1.1 = 47 900.6 → 47 900. before: 56 000
     // measured 2026-11-26 (#495): 52 442 × 1.1 = 57 686.2 → 57 700 (office heights; tick + render against main: −0.6 ms mean over 8 interleaved loads). before: 47 900
     // measured 2026-11-27 (#496, the strip; main 1188e7d: 52 442): 72 746 × 1.1 = 80 020.6 → 80 000. before: 57 700
+    // measured 2026-12-05 (#509 closing, #520): 76 089 × 1.1 = 83 697.9 → 83 700. before: 80 000
     // FPS against main 1188e7d (#480 method, 1600×900×1, 4 interleaved loads each, host load up to 13): tick + render mean main 17.25 ms, branch 18.2 ms, +0.95 ms ≤ +2 ms
-    expect(buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length).toBeLessThanOrEqual(80000);
+    expect(buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length).toBeLessThanOrEqual(83700);
   });
 
   it("the Writing platform left the static world (#427): static polygons drop below the 46 518 of feature/423 before it, plus the strip of #496", () => {
@@ -71,8 +72,9 @@ describe("raised solids per scene (#328)", () => {
   // #494 (2026-11-26): city 1 748 (was 1 700) × 1.1 = 1 922.8 → 1 900; the rest hold
   // #495 (2026-11-26): city 1 882 (was 1 748), under the 1 900 cap; the rest hold
   // #496 (2026-11-27, the strip): city 2 416 × 1.1 = 2 657.6 → 2 700; tech 1 622 × 1.1 = 1 784.2 → 1 800; the rest hold
+  // #509 closing (2026-12-05, #520): fair 1 171 × 1.1 = 1 288.1 → 1 300 (was 1 500, #509 provisional); shipyard 684 (was 686) × 1.1 = 752.4 → 800, the cap holds; the rest hold
   // before: shipyard 800, factory 900, city 1 900, fair 600, hinterland 500, tech 1 200
-  const CAPS = { shipyard: 800, factory: 800, city: 2700, fair: 1500, // #509 provisional: the fair grows in detail over the next children; the closing child re-measures (× 1.1)
+  const CAPS = { shipyard: 800, factory: 800, city: 2700, fair: 1300,
     hinterland: 500, tech: 1800 } as const;
   let w: ReturnType<typeof world>;
   beforeAll(() => { w = world(SEED); });

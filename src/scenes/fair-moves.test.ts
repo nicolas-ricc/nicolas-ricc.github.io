@@ -99,10 +99,10 @@ describe("fair moves (#513): the fair on dry land and out of the wheel's way", (
     for (const p of s.neon.marquee) { expect(p.y).toBeCloseTo(-41.96, 9); expect(p.z).toBe(7.6); }
   });
 
-  it("budget: raised in (250, 1500], accents ≤ 400", () => {
+  it("budget: raised in (250, 1300], accents ≤ 200", () => {
     const s = fair(zoneRng(SEED, "portfolio", 3)), raised = s.solids.filter((x) => !isFlat(x)).length;
-    expect(raised).toBeGreaterThan(250); expect(raised).toBeLessThanOrEqual(1500);
-    expect(s.accents.length).toBeLessThanOrEqual(400);
+    expect(raised).toBeGreaterThan(250); expect(raised).toBeLessThanOrEqual(1300); // measured 2026-12-05 (#509 closing, #520): world's fair 1 171 raised × 1.1 = 1 288.1 → 1 300, 164 accents × 1.1 = 180.4 → 200. before: 1 500 / 400 (#509 provisional)
+    expect(s.accents.length).toBeLessThanOrEqual(200);
   });
 });
 
