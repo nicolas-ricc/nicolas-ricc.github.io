@@ -2,9 +2,10 @@
 import type { Accent } from "../iso/accent";
 import type { Facade } from "../iso/facade";
 import { v3, type Vec2 } from "../iso/geometry";
-import type { Bounds, Plate, Solid } from "../iso/solids";
+import { isBehind, overlaps, screenBounds } from "../iso/depth";
+import { bounds, isFlat, type Bounds, type Plate, type Solid } from "../iso/solids";
 import type { AccentColor, Material } from "../map/palette-iso";
-import { fairAt } from "./sprawl-grid";
+import { fairAt, fairShoreX } from "./sprawl-grid";
 
 export const FAIR_MATS: readonly Material[] = ["shallow", "deck", "whitewash", "rust", "steel", "copper", "stone", "concrete", "plaza", "paving", "sand", "rail", "glass", "hull", "leaf", "leafDark", "signal", "livery", "safety", "awning"];
 export const WATER_Z = -1;
@@ -32,3 +33,41 @@ export const touch = (a: Bounds, b: Bounds): boolean => a.min.x < b.max.x && b.m
 export const onSand = (b: Bounds): boolean => {
   for (let y = b.min.y; ; y = Math.min(y + 0.5, b.max.y)) { if (!fairAt(b.min.x, y) || !fairAt(b.max.x, y)) return false; if (y === b.max.y) return true; }
 };
+
+/** On the southeast beach, between the carousel and the boardwalk: 20 u radius so it reads from the cover. Position chosen so nothing static ends up in front of it on screen (the test's rule). */
+export const WHEEL = { x: 232, y: -78, r: 20, hub: 23, sides: 20 } as const;
+export function wheelSolid(angle: number): Solid {
+  return { kind: "wheel", at: v3(WHEEL.x, WHEEL.y, WHEEL.hub), r: WHEEL.r, width: 1.2, mat: "steel", sides: WHEEL.sides, angle, gondolas: { mat: "rust", w: 1.6, d: 1.2, h: 1.4 } };
+}
+
+const wheelBox = bounds(wheelSolid(0)), wheelScreen = screenBounds(wheelBox);
+/** True when a raised solid draws in front of the wheel on screen (the rule of fair-moves.test.ts, #513). */
+export const standsInFront = (s: Solid): boolean => {
+  if (isFlat(s)) return false;
+  const sb = bounds(s);
+  return overlaps(wheelScreen, screenBounds(sb)) && isBehind(wheelBox, sb);
+};
+
+export type LotName = "coaster" | "wheel" | "carousel" | "drop" | "bumper" | "arcade" | "ghost" | "mirrors" | "slide" | "flume" | "food" | "booths" | "boardwalk" | "pier" | "plaza";
+export interface Lot { name: LotName; x0: number; y0: number; x1: number; y1: number }
+const lot = (name: LotName, x0: number, y0: number, x1: number, y1: number): Lot => ({ name, x0, y0, x1, y1 });
+/** Shore bands as 2 u slices in y: x spans `fairShoreX(y) − a` (west) to `fairShoreX(y) − b` (east) over the slice, sampled every 0.5 u. */
+const shoreSlices = (name: LotName, y0: number, y1: number, a: number, b: number): Lot[] => {
+  const out: Lot[] = [];
+  for (let y = y0; y < y1; y += 2) {
+    let x0 = Infinity, x1 = -Infinity;
+    for (let t = y; t <= y + 2; t += 0.5) { x0 = Math.min(x0, fairShoreX(t) - a); x1 = Math.max(x1, fairShoreX(t) - b); }
+    out.push(lot(name, x0, y, x1, y + 2));
+  }
+  return out;
+};
+/** Footprint boxes of the fair's attractions and shore bands (#514); the plaza is listed but is not a lot for the "nothing inside" rules. */
+export const LOTS: readonly Lot[] = [
+  lot("coaster", 110, -118, 172, -70), lot("wheel", 217, -93, 247, -63), lot("carousel", 186, -94, 202, -78), lot("drop", 160, -144, 172, -132),
+  lot("bumper", 143, -70, 163, -54), lot("arcade", 111, -67, 137, -52), lot("ghost", 112, -134, 136, -116), lot("mirrors", 138, -134, 158, -118),
+  lot("slide", 127, -173, 141, -159), lot("flume", 174, -174, 262, -164), lot("food", 115, -51, 177, -43), lot("pier", 247, -120, 293, -110),
+  ...shoreSlices("booths", -168, -84, 22, 18), ...shoreSlices("boardwalk", -186, -84, 16, 8),
+  lot("plaza", 104, -42, 198, -18), lot("plaza", 160, -18, 198, -2),
+];
+/** True when `b` strictly overlaps a lot other than the plaza. */
+export const inLot = (b: Bounds): boolean => LOTS.some((l) => l.name !== "plaza" && b.min.x < l.x1 && l.x0 < b.max.x && b.min.y < l.y1 && l.y0 < b.max.y);

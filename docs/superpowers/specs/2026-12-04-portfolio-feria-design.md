@@ -187,10 +187,10 @@ contra capturas del storybook.
 - [ ] mostrador, letrero y bombitas en cada uno
 
 **Suelo y equipamiento** (hoy: arena y una pasarela de madera)
-- [ ] veredas pavimentadas entre atracciones, con canteros
-- [ ] faroles, bancos, tachos y árboles a lo largo de los caminos
-- [ ] vallas bajas alrededor de cada atracción
-- [ ] borde de la costanera ganada con baranda (§3)
+- [x] veredas pavimentadas entre atracciones, con canteros — #514: veredas `paving` (vía principal x 177..181, y −120..−42, y 4 ramales), 6 canteros con árbol
+- [x] faroles, bancos, tachos y árboles a lo largo de los caminos — #514: 11 bancos, 5 tachos, 8 árboles, 12 faroles en las veredas y 6 en la costanera
+- [x] vallas bajas alrededor de cada atracción — #514: 71 piezas alrededor de montaña rusa, autitos, carrusel, torre y noria; huecos de 3 u en los ramales del carrusel y la noria
+- [x] borde de la costanera ganada con baranda (§3) — #514: muro en 25 tramos de ≤ 6 u, 42 postes y 25 barandas siguiendo el borde del relleno
 
 Las demás atracciones (tren fantasma, casa de espejos, tobogán, tronco acuático,
 patio de comidas, arcade) se mueven con la feria y se quedan como están.

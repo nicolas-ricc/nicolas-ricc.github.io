@@ -1,13 +1,13 @@
 import type { Accent } from "../iso/accent";
 import { chair, foodTruck, garland, place, table } from "../kit/props";
 import { polyline, v3, type PolyPoint, type Vec2, type Vec3 } from "../iso/geometry";
-import { bounds, isFlat, type Bounds, type Plate, type Solid } from "../iso/solids";
+import { bounds, type Bounds, type Plate, type Solid } from "../iso/solids";
 import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
-import { isBehind, overlaps, screenBounds } from "../iso/depth";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
-import { WATER_Z, cone, cyl, dot, onFair, inFront, onSand, prism, rotBox, sign, touch } from "./fair-kit";
-export { FAIR_MATS } from "./fair-kit";
+import { fairGround } from "./fair-ground";
+import { WATER_Z, WHEEL, cone, cyl, dot, onFair, inFront, onSand, prism, rotBox, sign, standsInFront, touch } from "./fair-kit";
+export { FAIR_MATS, WHEEL, wheelSolid } from "./fair-kit";
 
 /**
  * The beach fair, between the factory and the river (#513: it moved by (16, 126) onto the strip x 100..296, y −186..−42, its east shore the waterfront fill; Coney Island
@@ -22,8 +22,6 @@ export { FAIR_MATS } from "./fair-kit";
  */
 export interface FairScene { ground: Solid[]; solids: Solid[]; accents: Accent[]; wheelAxis: Vec3; drop: { at: Vec3; h: number }; neon: { marquee: Vec3[]; lift: Vec3[]; column: Vec3[]; ghost: Vec3[]; mirror: Vec3[] }; arcadeSigns: [Accent, Accent] }
 
-/** On the southeast beach, between the carousel and the boardwalk: 20 u radius so it reads from the cover. Position chosen so nothing static ends up in front of it on screen (the test's rule). */
-export const WHEEL = { x: 232, y: -78, r: 20, hub: 23, sides: 20 } as const;
 export const COASTER = { x0: 110, x1: 172, y0: -100, y1: -70 } as const;
 export const COASTER_PROFILE: readonly number[] = [4, 6, 8, 10, 12, 14, 13, 9, 5, 4, 6, 9, 12, 10, 6, 4, 5, 8, 11, 8, 5, 4, 4, 4];
 /** Circuit segments that are the train's (slow) climb: used by the lift lights and the animator. */
@@ -56,10 +54,6 @@ export const FLUME_PATH: readonly Vec3[] = [v3(FLUME.x0, FLUME_AXIS, 2.5), v3(FL
 export const FOOD_COURT = { x0: 116, x1: 176, y0: -50, y1: -44 } as const;
 
 // ---------------------------------------------------------------- builders for the animator
-
-export function wheelSolid(angle: number): Solid {
-  return { kind: "wheel", at: v3(WHEEL.x, WHEEL.y, WHEEL.hub), r: WHEEL.r, width: 1.2, mat: "steel", sides: WHEEL.sides, angle, gondolas: { mat: "rust", w: 1.6, d: 1.2, h: 1.4 } };
-}
 
 /** Rectangular circuit of 24 points (clockwise from the SW corner, along the south side toward the east) with the z of `COASTER_PROFILE`. */
 export function coasterPath(): Vec3[] {
@@ -127,7 +121,6 @@ function plankStretch(out: Solid[], accents: Accent[], x: number, y: number): vo
   out.push(prism(x + 2, y + 4, 0.6, 2, 0.6, 0.5, "deck"));
 }
 
-const wheelBox = bounds(wheelSolid(0)), wheelScreen = screenBounds(wheelBox);
 /** Plank stretches of the boardwalk from y −174 in steps of 18 while they end by the fair's south edge: on the fair's sand, off `WHEEL_FRONT`, and none of its raised pieces in front of the wheel on screen (#513; a plank without its lamp would read as a hole, so the whole stretch goes). The booth row and the flume read the same list. */
 function stretches(): { x: number; y: number; out: Solid[]; accents: Accent[] }[] {
   const list: { x: number; y: number; out: Solid[]; accents: Accent[] }[] = [];
@@ -136,7 +129,7 @@ function stretches(): { x: number; y: number; out: Solid[]; accents: Accent[] }[
     if (!onFair(x, y, BOARDWALK_W, 18) || inFront(x, y, x + BOARDWALK_W, y + 18)) continue;
     const pieces: Solid[] = [], dots: Accent[] = [];
     plankStretch(pieces, dots, x, y);
-    if (pieces.some((p) => { const b = bounds(p); return !isFlat(p) && overlaps(wheelScreen, screenBounds(b)) && isBehind(wheelBox, b); })) continue;
+    if (pieces.some(standsInFront)) continue;
     list.push({ x, y, out: pieces, accents: dots });
   }
   return list;
@@ -424,13 +417,14 @@ function boatAt(y0: number, heading: number, taken: readonly Bounds[]): Solid | 
   return null;
 }
 
-function beach(out: Solid[], rng: Rng): void {
+function beach(out: Solid[], rng: Rng, ground: readonly Bounds[]): void { // `ground`: the bounds of the ground pieces `fairGround` emitted (#514)
   let placed = 0, tries = 0;
   while (placed < 12 && tries++ < 200) {
     let y = rng.int(-172, -50), x = fairShoreX(y) - rng.int(3, 7);
     if (!fairAt(x, y) || bayWater(x, y)) continue;
     if (x + 1.6 > FLUME.x0 && x - 1.6 < FLUME_X1 && y + 1.6 > FLUME.y && y - 1.6 < FLUME.y + FLUME.w) { y = -165.4; x = Math.min(x, fairShoreX(y) - 3); } // out from under the channel (and back from the shore there); no extra rng, so the boats' headings do not move
     if (inFront(x - 1.6, y - 1.6, x + 1.6, y + 1.6)) continue; // off the wheel's front (A2): the same path as a rejected spot
+    if (ground.some((g) => touch(g, { min: { x: x - 1.6, y: y - 1.6, z: 0 }, max: { x: x + 1.6, y: y + 1.6, z: 0 } }))) continue; // off the ground pieces (#514): the same path as a rejected spot, no extra draw
     out.push(prism(x - 0.12, y - 0.12, 0, 0.25, 0.25, 2, "steel"), cone(x, y, 2, 1.6, 0.7, rng.chance(0.5) ? "whitewash" : "rust", 8));
     placed++;
   }
@@ -438,18 +432,20 @@ function beach(out: Solid[], rng: Rng): void {
   for (let k = 0; k < 4; k++) { const hull = boatAt(-158 + k * 28, rng.next() * Math.PI, taken); if (hull) { out.push(hull); taken.push(bounds(hull)); } }
 }
 
-/** Entrance: paving plaza south of the gate, pillars with the copper lintel (sign and marquee on its south face) and the steel fence along the south edge; the fence along `FAIR.x0` leaves the gap where `fairRoad` arrives. */
+/** Entrance: paving plaza south of the gate, pillars with the copper lintel (sign and marquee on its south face) and the steel fence along the south edge; the fence leaves the main walk's 4 u gap (x 177..181, #514); the fence along `FAIR.x0` leaves the gap where `fairRoad` arrives. */
 function gate(out: Solid[], accents: Accent[]): void {
   out.push(prism(104, -42, 0, 94, 24, 0.3, "paving"), prism(160, -18, 0, 38, 16, 0.3, "paving"));
   for (const x of [147, 154]) out.push(prism(x, -43.5, 0, 1.5, 1.5, 6, "stone"));
   out.push(prism(146.75, -43.5, 6, 9, 1.5, 1, "copper"));
-  for (const [x0, x1] of [[104, 146], [155, 200]] as const) out.push(prism(x0, -42.3, 0, x1 - x0, 0.3, 1.2, "steel"));
+  for (const [x0, x1] of [[104, 146], [155, 177], [181, 200]] as const) out.push(prism(x0, -42.3, 0, x1 - x0, 0.3, 1.2, "steel"));
   accents.push(sign(GATE_SIGN.x0, GATE_SIGN.x1, GATE_SIGN.y, GATE_SIGN.z0, GATE_SIGN.z1, "amber"));
   for (const [y0, y1] of [[FAIR.y0 + 8, -182], [-172, FAIR.y1]] as const) if (y1 > y0) out.push(prism(FAIR.x0, y0, 0, 0.3, y1 - y0, 1.2, "steel"));
 }
 
 export function fair(rng: Rng, opts: { legacyOnly?: boolean } = {}): FairScene {
   const solids: Solid[] = [], accents: Accent[] = [];
+  fairGround(solids, accents);
+  const groundBounds = solids.map(bounds); // first: the beach and the boats avoid its pieces (#514)
   boardwalk(solids, accents);
   pier(solids, accents);
   wheelSupport(solids, accents);
@@ -459,7 +455,7 @@ export function fair(rng: Rng, opts: { legacyOnly?: boolean } = {}): FairScene {
   const arcadeSigns = arcade(solids);
   bumperCars(solids);
   if (!opts.legacyOnly) { ghostTrain(solids, accents); mirrorHouse(solids, accents); slide(solids, accents); flume(solids, accents); foodCourt(solids, accents); }
-  beach(solids, rng); // after the static solids: the boats look for free space among them
+  beach(solids, rng, groundBounds); // after the static solids: the boats look for free space among them
   if (!opts.legacyOnly) boothRow(solids, accents, rng); // after the beach: its rng sequence (and the pinned boats) do not move
   gate(solids, accents);
   const drop = { at: v3(DROP.x, DROP.y, 1), h: DROP.h };
