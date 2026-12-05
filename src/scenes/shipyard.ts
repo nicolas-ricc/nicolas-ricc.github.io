@@ -75,7 +75,7 @@ function halls(out: Solid[]): void {
 }
 
 function street(out: Solid[]): void {
-  out.push(strip([{ x: STREET_X + STREET_W / 2, y: 0 }, { x: STREET_X + STREET_W / 2, y: BOTTOM }], STREET_W, -0.4, "road"));
+  out.push(strip([{ x: STREET_X + STREET_W / 2, y: -18 }, { x: STREET_X + STREET_W / 2, y: BOTTOM }], STREET_W, -0.4, "road"));
   out.push(prism(STREET_X + 5, 88, -0.4, 3, 7, 2.5, "rust"));     // truck going down the street
 }
 
@@ -118,17 +118,17 @@ function gantry(out: Solid[]): { trolley: Solid & { kind: "prism" }; range: [num
 // ---------------------------------------------------------------- material yard (north band)
 
 function materialYard(out: Solid[], rng: Rng): void {
-  for (const [x, y] of [[104, -58], [118, -58], [104, -50], [118, -50], [132, -56]] as const) { // sheets stacked with an offset
+  for (const [x, y] of [[0, -118], [14, -118], [0, -110], [14, -110], [28, -116]] as const) { // sheets stacked with an offset
     const layers = rng.int(2, 4);
     for (let l = 0; l < layers; l++) out.push(prism(x + l * 0.4, y + l * 0.4, l * 0.5, 10, 2, 0.5, "steel"));
   }
-  for (const [x, y] of [[104, -42], [122, -42], [140, -44]] as const) { // bundles of pipes
+  for (const [x, y] of [[0, -102], [18, -102], [36, -104]] as const) { // bundles of pipes
     for (let i = 0; i < 4; i++) out.push(prism(x, y + i * 1.2, 0, 14, 1, 1, "rust"));
   }
-  for (let i = 0; i < 6; i++) out.push({ kind: "cylinder", at: v3(149 + (i % 3) * 5, -57 + Math.floor(i / 3) * 5, 0), r: 1.5, h: 1.5, mat: "rust", sides: 8 }); // coils
-  for (let i = 0; i < 4; i++) out.push(prism(150 + (i % 2) * 12, -46 + Math.floor(i / 2) * 6, 0, 9, 4, 3, "steel", "step")); // hull sections
-  out.push({ kind: "cylinder", at: v3(174, -54, 0), r: 5, h: 8, mat: "concrete" });
-  out.push({ kind: "cylinder", at: v3(186, -42, 0), r: 4, h: 6, mat: "concrete" });
+  for (let i = 0; i < 6; i++) out.push({ kind: "cylinder", at: v3(45 + (i % 3) * 5, -117 + Math.floor(i / 3) * 5, 0), r: 1.5, h: 1.5, mat: "rust", sides: 8 }); // coils
+  for (let i = 0; i < 4; i++) out.push(prism(46 + (i % 2) * 12, -106 + Math.floor(i / 2) * 6, 0, 9, 4, 3, "steel", "step")); // hull sections
+  out.push({ kind: "cylinder", at: v3(70, -114, 0), r: 5, h: 8, mat: "concrete" });
+  out.push({ kind: "cylinder", at: v3(82, -102, 0), r: 4, h: 6, mat: "concrete" });
 }
 
 // ---------------------------------------------------------------- dry dock (NE)
@@ -155,9 +155,9 @@ function dryDock(out: Solid[], ground: Solid[]): void {
 /** Measures keyed by `portfolio-lights.ts` too (windows): see `halls()`. */
 function workshops(out: Solid[]): void {
   for (const x of [106, 134]) {
-    out.push(prism(x, -33, 0, 24, 14, 7, "concrete", "step"));
-    out.push(prism(x + 3, -30, 7, 2, 2, 1, "steel"));
-    out.push(prism(x + 18, -23, 7, 2, 2, 1, "steel"));
+    out.push(prism(x, -17, 0, 24, 14, 7, "concrete", "step"));
+    out.push(prism(x + 3, -14, 7, 2, 2, 1, "steel"));
+    out.push(prism(x + 18, -7, 7, 2, 2, 1, "steel"));
   }
 }
 

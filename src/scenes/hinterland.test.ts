@@ -49,8 +49,8 @@ describe("hinterland", () => {
     expect(s.solids.filter((x) => x.kind === "prism" && x.roof === "gable" && x.mat === "concrete").length).toBeGreaterThanOrEqual(3);
     expect(s.solids.filter((x) => x.kind === "cylinder" && x.r >= 7 && x.sides === 12)).toHaveLength(TANKS.length);
     expect(s.solids.filter((x) => x.kind === "cylinder" && x.mat === "concrete" && x.h === SILOS.h)).toHaveLength(SILOS.cols * SILOS.rows);
-    expect(s.solids.filter((x) => x.kind === "prism" && x.h === 14 && x.w === 1)).toHaveLength(PYLON_N - 2); // the last two would fall in the fair
-    expect(s.solids.filter((x) => x.kind === "prism" && x.d === 0.24).length).toBeGreaterThanOrEqual(2 * (PYLON_N - 4)); // cables
+    expect(s.solids.filter((x) => x.kind === "prism" && x.h === 14 && x.w === 1)).toHaveLength(PYLON_N); // #513: the fair no longer covers x 84..96, all pylons are built
+    expect(s.solids.filter((x) => x.kind === "prism" && x.d === 0.24).length).toBeGreaterThanOrEqual(2 * (PYLON_N - 1)); // cables: two per span, #513 all spans
     expect(s.solids.filter((x) => x.kind === "prism" && x.w === 6 && x.d === 2.4 && x.h === 2.6 && x.at.z > 0).length).toBeGreaterThan(20); // stacked containers
   });
 
@@ -75,7 +75,7 @@ describe("hinterland", () => {
     expect(s.solids.filter((x) => x.kind === "cone" && x.mat === "rust" && bounds(x).max.y < -204)).toHaveLength(3); // coal piles
     expect(s.ground.filter((g) => g.kind === "strip" && g.mat === "steel" && g.width === 0.8)).toHaveLength(1); // conveyor belt
     expect(s.solids.filter((x) => x.kind === "prism" && x.h === 1.2 && x.w !== 2.2 && x.mat === "steel" && bounds(x).max.y < -204)).toHaveLength(4); // power plant fence
-    expect(s.accents.filter((a) => a.kind === "dot" && a.color === "cyan" && a.at.y < ROAD_Y)).toHaveLength(4); // 2 lamps of the transformer yard + 2 of the street (x 4 and 60)
+    expect(s.accents.filter((a) => a.kind === "dot" && a.color === "cyan" && a.at.y < ROAD_Y)).toHaveLength(6); // 2 lamps of the transformer yard + 2 of the street (x 4 and 60) + 2 of the bulk pier (crane light and lamp, #513: the pier moved north of ROAD_Y)
     const north = s.solids.filter((x) => bounds(x).max.y < -204 && !isFlat(x));
     expect(north.length).toBeGreaterThan(30); expect(north.length).toBeLessThanOrEqual(250);
     for (const x of north) { const b = bounds(x); expect(inCoverQuad((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, 16 / 9, 30)).toBe(true); }

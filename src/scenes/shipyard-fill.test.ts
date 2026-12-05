@@ -49,17 +49,17 @@ describe.each(scenes)("material yard fill (%s)", (_, s) => {
 
   it("yard gantry: two rails, two steel legs 1×1×9 on the rails, a 1×24×1 beam at z 9 and a rust trolley at z 8", () => {
     const rails = gantry!.filter((x): x is Solid & { kind: "strip" } => x.kind === "strip" && x.mat === "rail");
-    expect(rails.map((r) => r.path.map((p) => [p.x, p.y]))).toEqual([[[104, -59.5], [192, -59.5]], [[104, -35.5], [192, -35.5]]]);
+    expect(rails.map((r) => r.path.map((p) => [p.x, p.y]))).toEqual([[[0, -119.5], [88, -119.5]], [[0, -95.5], [88, -95.5]]]); // #513: the yard moved to x 0..88, y −119..−96
     for (const r of rails) expect(s.ground).toContain(r);
     const legs = prisms(gantry!).filter((x) => x.mat === "steel" && x.w === 1 && x.d === 1 && x.h === 9);
-    expect(legs.map((x) => [x.at.x, x.at.y, x.at.z])).toEqual([[149, -59.5, 0], [149, -36.5, 0]]);
-    for (const [leg, y] of [[legs[0]!, -59.5], [legs[1]!, -35.5]] as const) { const b = bounds(leg); expect(b.min.y <= y && y <= b.max.y).toBe(true); }
-    expect(prisms(gantry!).filter((x) => x.mat === "steel" && x.w === 1 && x.d === 24 && x.h === 1).map((x) => [x.at.x, x.at.y, x.at.z])).toEqual([[149, -59.5, 9]]);
+    expect(legs.map((x) => [x.at.x, x.at.y, x.at.z])).toEqual([[45, -119.5, 0], [45, -96.5, 0]]);
+    for (const [leg, y] of [[legs[0]!, -119.5], [legs[1]!, -95.5]] as const) { const b = bounds(leg); expect(b.min.y <= y && y <= b.max.y).toBe(true); }
+    expect(prisms(gantry!).filter((x) => x.mat === "steel" && x.w === 1 && x.d === 24 && x.h === 1).map((x) => [x.at.x, x.at.y, x.at.z])).toEqual([[45, -119.5, 9]]);
     const trolley = prisms(gantry!).filter((x) => x.mat === "rust" && x.w === 2 && x.d === 2 && x.h === 1);
     expect(trolley).toHaveLength(1);
     const tb = bounds(trolley[0]!);
     expect(trolley[0]!.at.z).toBe(8);
-    expect(tb.min.y).toBeGreaterThanOrEqual(-58.5); expect(tb.max.y).toBeLessThanOrEqual(-36.5);
+    expect(tb.min.y).toBeGreaterThanOrEqual(-118.5); expect(tb.max.y).toBeLessThanOrEqual(-96.5);
     for (const l of legs) expect(cross(tb, bounds(l))).toBe(false);
   });
 

@@ -66,7 +66,8 @@ describe("raised solids per scene (#328)", () => {
   // #495 (2026-11-26): city 1 882 (was 1 748), under the 1 900 cap; the rest hold
   // #496 (2026-11-27, the strip): city 2 416 × 1.1 = 2 657.6 → 2 700; tech 1 622 × 1.1 = 1 784.2 → 1 800; the rest hold
   // before: shipyard 800, factory 900, city 1 900, fair 600, hinterland 500, tech 1 200
-  const CAPS = { shipyard: 800, factory: 800, city: 2700, fair: 600, hinterland: 500, tech: 1800 } as const;
+  const CAPS = { shipyard: 800, factory: 800, city: 2700, fair: 1500, // #509 provisional: the fair grows in detail over the next children; the closing child re-measures (× 1.1)
+    hinterland: 500, tech: 1800 } as const;
   let w: ReturnType<typeof world>;
   beforeAll(() => { w = world(SEED); });
   for (const [name, cap] of Object.entries(CAPS)) {
