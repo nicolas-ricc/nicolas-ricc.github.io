@@ -1,5 +1,5 @@
 import type { Accent } from "../iso/accent";
-import { chair, foodTruck, garland, place, table } from "../kit/props";
+import { chair, foodTruck, garland, patioTree, place, table } from "../kit/props";
 import { v3, type Vec2 } from "../iso/geometry";
 import type { Solid } from "../iso/solids";
 import type { Material } from "../map/palette-iso";
@@ -93,13 +93,15 @@ export function boothRow(out: Solid[], accents: Accent[], rng: Rng, slots: reado
   });
 }
 
-/** Food-truck court: five trucks facing south, 8 tables with 2 chairs each, three poles with a bulb garland at z 3. */
+/** Food-truck court: two trucks facing south at the ends, 4 tables with 4 chairs each, 2 patio trees, three poles with a bulb garland at z 3. */
 export function foodCourt(out: Solid[], accents: Accent[]): void {
-  TRUCK_TONES.forEach((mat, k) => place(out, accents, foodTruck(v3(118 + 12 * k, -50, 0), mat, "s")));
-  for (let k = 0; k < 8; k++) {
-    const x = 119 + 7.5 * k;
-    out.push(...table(v3(x, -46.5, 0)), ...chair(v3(x - 0.7, -46.25, 0)), ...chair(v3(x + 1.2, -46.25, 0)));
+  [117, 170].forEach((x, k) => place(out, accents, foodTruck(v3(x, -50, 0), TRUCK_TONES[k]!, "s")));
+  for (const tx of [126, 134, 158, 166]) {
+    const ty = -47.5;
+    out.push(...table(v3(tx, ty, 0)));
+    for (const [cx, cy] of [[tx + 0.25, ty - 0.7], [tx + 0.25, ty + 1.2], [tx - 0.7, ty + 0.25], [tx + 1.2, ty + 0.25]] as const) out.push(...chair(v3(cx, cy, 0)));
   }
+  for (const x of [141, 151]) out.push(...patioTree(v3(x, -47, 0)));
   const poles = [v3(116, -50.5, 3), v3(146, -44.5, 3), v3(176, -50.5, 3)];
   for (const p of poles) out.push(prism(p.x - 0.15, p.y - 0.15, 0, 0.3, 0.3, 3, "steel"));
   accents.push(...garland(poles));

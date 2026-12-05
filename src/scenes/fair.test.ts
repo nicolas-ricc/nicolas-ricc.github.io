@@ -421,13 +421,13 @@ describe("booth row (#327)", () => {
 });
 
 describe("food court (#327)", () => {
-  it("five trucks, 8 tables, 16 chairs and a garland, all inside FOOD_COURT", () => {
+  it("two trucks, 4 tables, 16 chairs, 2 trees and a garland, all inside FOOD_COURT", () => {
     expect(FOOD_COURT).toEqual({ x0: 116, x1: 176, y0: -50, y1: -44 });
     const { solids, accents } = build(foodCourt);
     const hatches = accents.filter((a) => a.kind === "poly" && a.color === "amber" && a.alpha === 0.9);
-    expect(hatches).toHaveLength(5);
+    expect(hatches).toHaveLength(2);
     for (const h of hatches) if (h.kind === "poly") for (const p of h.pts) { expect(p.y).toBeGreaterThanOrEqual(-50); expect(p.y).toBeLessThanOrEqual(-44); }
-    expect(solids.filter((x) => x.kind === "prism" && x.mat === "paving" && x.w === 1 && x.d === 1 && x.h === 0.7)).toHaveLength(8);
+    expect(solids.filter((x) => x.kind === "prism" && x.mat === "paving" && x.w === 1 && x.d === 1 && x.h === 0.7)).toHaveLength(4);
     expect(solids.filter((x) => x.kind === "prism" && x.mat === "paving" && x.w === 0.5 && x.d === 0.5 && x.h === 0.5)).toHaveLength(16);
     expect(solids.filter((x) => x.kind === "prism" && x.mat === "steel" && x.w === 0.3 && x.d === 0.3 && x.h === 3)).toHaveLength(3);
     expect(accents.filter((a) => a.kind === "dot" && a.color === "amber").length).toBeGreaterThan(20);
