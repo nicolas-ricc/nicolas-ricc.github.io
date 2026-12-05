@@ -46,7 +46,7 @@ export function boothTypes(rng: Rng, n: number): BoothType[] {
 }
 
 /**
- * Row of booths along the shore, facing east (the boardwalk): casilla 3 × 4 × 2.6, deck counter in front, awning of 4 inclined stripes
+ * Row of booths along the shore, facing east (the boardwalk): body 3 × 4 × 2.6, deck counter in front, awning of 4 inclined stripes
  * (the booth's colour, `signal` or `livery` by slot parity, alternating with `whitewash`), a safety sign on the lip and 3 bulbs; each type adds
  * its accessories. `types` (one per slot) replaces the draw; the tones always come from `rng`.
  */
@@ -57,7 +57,6 @@ export function boothRow(out: Solid[], accents: Accent[], rng: Rng, slots: reado
   const bulbs = ["amber", "cyan", "magenta"] as const;
   slots.forEach(({ x, y }, k) => {
     const type = types[k]!;
-    const body = (): Solid => prism(x, y, 0, 3, 4, 2.6, rng.pick(BOOTH_TONES));
     if (type === "foodTruck") {
       const t = foodTruck(v3(x + 0.8, y, 0), rng.pick(TRUCK_TONES), "e");
       out.push(...t.solids.filter((s) => s.mat !== "awning"));
@@ -65,7 +64,7 @@ export function boothRow(out: Solid[], accents: Accent[], rng: Rng, slots: reado
       out.push(prism(x, y, 0, 3, 2, 2.6, rng.pick(BOOTH_TONES)), prism(x + 0.8, y + 2.3, 0.4, 1.4, 1.4, 0.4, "signal"), prism(x + 1, y + 2.5, 0.8, 1, 1, 1.2, "glass"),
         ...stripes(x + 0.8, y + 2.3, 2, 1.4, 0.35, 0.2, "signal", "whitewash"));
       for (const a of [0, 1]) for (const b of [0, 1]) out.push(cyl(x + 1 + a, y + 2.5 + b, 0, 0.2, 0.4, "steel", 6));
-    } else out.push(body());
+    } else out.push(prism(x, y, 0, 3, 4, 2.6, rng.pick(BOOTH_TONES)));
     out.push(prism(x + 3, y, 0, 0.8, 4, 1, "deck"), ...stripes(x + 3, y, 2.2, 0.9, 1, 0.4, k % 2 === 0 ? "signal" : "livery", "whitewash"), prism(x + 3.9, y + 0.5, 2.2, 0.1, 3, 0.6, "safety"));
     for (let i = 0; i < 3; i++) accents.push(dot(x + 3.8, y + 0.5 + 1.5 * i, 2.95, 0.2, bulbs[(k + i) % 3]!));
     switch (type) {

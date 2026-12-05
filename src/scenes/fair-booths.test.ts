@@ -49,7 +49,7 @@ describe("fair booths (#519): catalog, draw and slots", () => {
       t.forEach((x, k) => { expect(BOOTH_TYPES).toContain(x); if (k > 0) expect(x).not.toBe(t[k - 1]); });
     }
   });
-  it("boothTypes handles short rows", () => {
+  it("boothTypes handles short rows (seed 7 draws no popcorn first, so the one slot becomes shooting)", () => {
     expect(boothTypes(createRng(7), 0)).toEqual([]);
     expect(boothTypes(createRng(7), 1)).toEqual(["shooting"]);
   });
@@ -149,8 +149,8 @@ describe("fair booths (#519): food court and budget", () => {
     const { solids, accents } = court();
     const hatches = accents.filter((a) => a.kind === "poly" && a.color === "amber" && a.alpha === 0.9);
     expect(hatches).toHaveLength(2);
-    const xs = hatches.flatMap((h) => (h.kind === "poly" ? h.pts.map((p) => p.x) : []));
-    expect(Math.min(...xs)).toBeLessThanOrEqual(122); expect(Math.max(...xs)).toBeGreaterThanOrEqual(170);
+    const boxes = solids.filter((x) => x.kind === "prism" && TRUCK_TONES.includes(x.mat) && x.w === 3.8 && x.d === 2.2).map(bounds).sort((a, b) => a.min.x - b.min.x);
+    expect(boxes.map((b) => b.min.x)).toEqual([117, 170]); // cargo boxes at the court's ends; cabs to x 122 and 175
     const tables = solids.filter((x) => x.kind === "prism" && x.mat === "paving" && x.w === 1 && x.d === 1 && x.h === 0.7);
     const chairs = solids.filter((x) => x.kind === "prism" && x.mat === "paving" && x.w === 0.5 && x.d === 0.5 && x.h === 0.5);
     expect(tables).toHaveLength(4); expect(chairs).toHaveLength(16);
