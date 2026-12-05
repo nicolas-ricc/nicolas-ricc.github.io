@@ -15,10 +15,10 @@ Code: `src/scenes/sign-hotel.ts` (`hotel`, `hotelStandIn`, `hotelSign`, `RESUME_
 
 | Ring | e (u) | moderno | transicion | clasico | bajo |
 |------|-------|---------|------------|---------|------|
-| A1 | 0–80 | 0 | 20 | 80 | 0 |
-| A2 | 80–200 | 70 | 25 | 5 | 0 |
-| A3 | 200–300 | 5 | 50 | 45 | 0 |
-| A4 | 300–350 | 0 | 0 | 20 | 80 |
+| A1 | 0 to 80 | 0 | 20 | 80 | 0 |
+| A2 | 80 to 200 | 70 | 25 | 5 | 0 |
+| A3 | 200 to 300 | 5 | 50 | 45 | 0 |
+| A4 | 300 to 350 | 0 | 0 | 20 | 80 |
 | A5 | ≥ 350 | 0 | 0 | 15 | 85 |
 
 Across each border the weights blend over `RING_BLEND` (18 u) on either side: they interpolate toward the nearer neighbour ring, up to 50/50 on the border itself, and a border belongs to the outer ring (`ringWeights`). Each parcel draws its kind from its own stream, `parcelRng(p, RING_SALT)` (`RING_SALT` is 8), through `ringKind`; the proportions are probabilities, not quotas. Some parcels skip the draw: the bars north of the plaza, the civic ones of `FIXED_PARCELS` (palace, theatre, library) and the three fixed fronts of `PLAZA_FRONTS` (103,171 chamfer, transicion; 103,201 mansard, clasico; 103,321 balconyBlock, transicion). The city builds every parcel on both sides of the coastal cut (the hotel lot gets its plinth only), except the four landmark cells tech keeps: `ARENA`, `AUDITORIUM` and the two `PLAZAS`.
