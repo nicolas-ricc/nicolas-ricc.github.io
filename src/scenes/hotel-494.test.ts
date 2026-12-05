@@ -10,7 +10,9 @@ import { HOTEL_LOT } from "./city-plan";
 import { sideKeys, visibleKeys } from "./sides-fixtures";
 import { HOTEL_BLOCK, HOTEL_ROOF, RESUME_SIGN, SIGN_BACKING, SIGN_SITE, hotel, hotelSign } from "./sign-hotel";
 
-// Acceptance criteria of #494: the hotel as one block to z 60 and RESUME standing on its roof, on the grid, under the train rule.
+// Acceptance criteria of #494: the hotel as one block and RESUME standing on its roof, on the grid, under the train rule.
+// #506: three floors off (14 to 11, same floor height 59.6 / 14). The roof and the sign drop DELTA from z 60, 62, 74 and 75.
+const ROOF = 0.4 + (11 * 59.6) / 14, DELTA = (3 * 59.6) / 14;
 
 const build = () => { const out: Solid[] = [], accents: Accent[] = [], lights: FixedLight[] = []; const lit = hotel(out, accents, lights); return { out, accents, lit }; };
 const H = build();
@@ -18,9 +20,9 @@ const signOnly = (() => { const out: Solid[] = [], accents: Accent[] = []; hotel
 const EPS = 1e-6;
 
 describe("the block (#494)", () => {
-  it("HOTEL_BLOCK is the lot minus the sidewalk and the roof is at z 60", () => {
+  it("HOTEL_BLOCK is the lot minus the sidewalk and the roof is at 0.4 + 11 floors (≈ 47.23)", () => {
     expect(HOTEL_BLOCK).toEqual({ x0: HOTEL_LOT.x + SIDEWALK, y0: HOTEL_LOT.y + SIDEWALK, x1: HOTEL_LOT.x + HOTEL_LOT.w - SIDEWALK, y1: HOTEL_LOT.y + HOTEL_LOT.d - SIDEWALK });
-    expect(HOTEL_ROOF).toBe(60);
+    expect(HOTEL_ROOF).toBeCloseTo(ROOF, 9);
   });
   it("one plaster solid from the ground to the roof covers the block, and nothing of the building stops at z 10", () => {
     const block = H.out.filter((s) => s.kind === "poly" && s.mat === "plaster" && s.z === 0);
@@ -50,7 +52,7 @@ describe("the block (#494)", () => {
 });
 
 describe("RESUME standing on the roof (#494)", () => {
-  it("RESUME_SIGN is a facade sign along −y, cap 12, baseline about z 62, top about z 74", () => {
+  it("RESUME_SIGN is a facade sign along −y, cap 12, baseline about z 62 − DELTA, top about z 74 − DELTA", () => {
     expect(RESUME_SIGN).toMatchObject({ id: "cartel-torre", text: "RESUME", size: 12, color: "greenMid", xHeight: 12, stroke: MARQUEE_FACE * 12, facade: true });
     expect(RESUME_SIGN.backing).toEqual([SIGN_BACKING]);
     for (const g of RESUME_SIGN.glyphs) {
@@ -60,9 +62,9 @@ describe("RESUME standing on the roof (#494)", () => {
     }
     const pts = RESUME_SIGN.glyphs.flatMap((g) => g.quads.flat()), zs = pts.map((p) => p.z), ys = pts.map((p) => p.y);
     expect(Math.min(...zs)).toBeGreaterThan(HOTEL_ROOF);
-    expect(Math.min(...zs)).toBeCloseTo(62, 0);
-    expect(Math.max(...zs)).toBeCloseTo(74, 0);
-    expect(Math.max(...zs)).toBeLessThanOrEqual(75);
+    expect(Math.min(...zs)).toBeCloseTo(62 - DELTA, 0);
+    expect(Math.max(...zs)).toBeCloseTo(74 - DELTA, 0);
+    expect(Math.max(...zs)).toBeLessThanOrEqual(75 - DELTA);
     expect(Math.min(...ys)).toBeGreaterThanOrEqual(HOTEL_BLOCK.y0);
     expect(Math.max(...ys)).toBeLessThanOrEqual(HOTEL_BLOCK.y1);
     expect(SIGN_SITE.z).toBe(RESUME_SIGN.glyphs[0]!.plane.origin.z);
@@ -93,11 +95,11 @@ describe("RESUME standing on the roof (#494)", () => {
     expect(signOnly.accents.filter((a) => a.kind === "dot" && a.color === "windowWarm").length).toBeGreaterThan(0);
     expect(signOnly.out.some((s) => s.mat === "glass")).toBe(false); // no glass panel
   });
-  it("a steel lattice behind reaches z 75; a walkway in front", () => {
+  it("a steel lattice behind reaches z 75 − DELTA; a walkway in front", () => {
     const front = Math.min(...RESUME_SIGN.glyphs.flatMap((g) => g.quads.flat()).map((p) => p.x));
     const beams = signOnly.out.filter((s) => s.kind === "beam" && s.mat === "steel");
     expect(beams.length).toBeGreaterThanOrEqual(20);
-    expect(Math.max(...beams.map((b) => bounds(b).max.z))).toBeCloseTo(75, 6);
+    expect(Math.max(...beams.map((b) => bounds(b).max.z))).toBeCloseTo(75 - DELTA, 6);
     for (const b of beams) if (bounds(b).max.z > HOTEL_ROOF + 2) expect(bounds(b).max.x).toBeLessThan(front);
     expect(signOnly.out.some((s) => bounds(s).min.x > front && bounds(s).max.z <= HOTEL_ROOF + 2 && bounds(s).max.z > HOTEL_ROOF)).toBe(true);
   });

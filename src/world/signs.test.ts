@@ -95,10 +95,10 @@ describe("signBox (#393)", () => {
         maxX: Math.max(...pts.map((p) => p.x)), maxY: Math.max(...pts.map((p) => p.y)),
       });
     }
-    // measured: the words at the laptop cover, in host px; RESUME on the hotel roof (#494; #521: TINKER ×1.5, was [600, 688, 70, 86])
+    // measured: the words at the laptop cover, in host px; RESUME on the hotel roof (#494), three floors lower (#506, was [322, 405, 191, 252]); #521: TINKER ×1.5, was [600, 688, 70, 86]
     const v = coverView(1366, 657);
     const r = (b: ScreenBox): number[] => [b.minX, b.maxX, b.minY, b.maxY].map(Math.round);
-    expect(r(toHost(signBox(RESUME_SIGN), v))).toEqual([322, 405, 191, 252]);
+    expect(r(toHost(signBox(RESUME_SIGN), v))).toEqual([322, 405, 212, 273]);
     expect(r(toHost(signBox(TINKER_SIGN), v))).toEqual([578, 710, 61, 85]);
   });
 });

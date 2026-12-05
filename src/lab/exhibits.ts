@@ -207,12 +207,12 @@ export const EXHIBITS: readonly Exhibit[] = [
   // the booth row (#519); h 7: smallest integer that passes (6 fails): inside 6.05 (the flume's water), animated 6.75 (its logs), cut neighbor 2.7. The issue's box is x 228..262, y −172..−80; y1 is −95 so the box clears the Ferris wheel (its solid reaches y −92.1): at −80 the edge cut the wheel's A-frame (z 23.3) and no h passed framing and neighbors, and at −90 the wheel showed whole, floating without its frame. The row's booths end at y −115
   { id: "puestos", title: "Game booths", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: 228, y0: -172, x1: 262, y1: -95 }, h: 7 },
-  // PLAZA_MAYOR ± 3; h 23 (#494): smallest integer that passes; accents 22.30, inside 5.2, cut neighbor 15.33 (the region frames the hotel block, z 60)
+  // PLAZA_MAYOR ± 3; h 16 (#506, was 23): smallest integer that passes; accents 13.49, inside 5.2, cut neighbor 15.33 (the region frames the hotel block, now z ≈ 47.2)
   { id: "plaza", title: "Plaza", zone: "cv", group: "city", kind: "region",
-    box: { x0: PLAZA_MAYOR.x - M, y0: PLAZA_MAYOR.y - M, x1: PLAZA_MAYOR.x + PLAZA_MAYOR.w + M, y1: PLAZA_MAYOR.y + PLAZA_MAYOR.d + M }, h: 23 },
-  // HOTEL_LOT ± 3; h 75: smallest integer that passes; inside 75 (lattice), accents 51.16, cut neighbor 0.02
+    box: { x0: PLAZA_MAYOR.x - M, y0: PLAZA_MAYOR.y - M, x1: PLAZA_MAYOR.x + PLAZA_MAYOR.w + M, y1: PLAZA_MAYOR.y + PLAZA_MAYOR.d + M }, h: 16 },
+  // HOTEL_LOT ± 3; h 63 (#506, was 75): smallest integer that passes; inside 62.23 (lattice), accents 38.39, cut neighbor 0.02
   { id: "hotel", title: "Hotel with the Resume sign", zone: "cv", group: "city", kind: "region",
-    box: { x0: HOTEL_LOT.x - M, y0: HOTEL_LOT.y - M, x1: HOTEL_LOT.x + HOTEL_LOT.w + M, y1: HOTEL_LOT.y + HOTEL_LOT.d + M }, h: 75 },
+    box: { x0: HOTEL_LOT.x - M, y0: HOTEL_LOT.y - M, x1: HOTEL_LOT.x + HOTEL_LOT.w + M, y1: HOTEL_LOT.y + HOTEL_LOT.d + M }, h: 63 },
   // from ramp to ramp; to the west and east flush with the neighboring blocks (buildings up to 10.7), to the north the riverside trees
   { id: "puente", title: "Bridge", zone: "cv", group: "city", kind: "region",
     box: { x0: WEST_COLS[WEST_COLS.length - 1]! + BLOCK_W + 0.5, y0: BRIDGE.y0 - 1, x1: EAST_COLS[0]! + 1, y1: BRIDGE.y1 + M }, h: 8 },
@@ -253,8 +253,8 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "selva", title: "Jungle", zone: "cv", group: "city", kind: "piece", build: (out) => jungle(out, createRng(SEED), { x0: -12, x1: 12, y0: -12, y1: 12 }, 14, 0) },
   { id: "cartel-torre", title: "Resume sign on the hotel roof", zone: "cv", group: "city", kind: "piece",
     build: (out, accents) => { hotelStandIn(out, accents); hotelSign(out, accents, v3(-HOTEL_CENTER.x, -HOTEL_CENTER.y, 0)); } },
-  // h 75: smallest integer that passes; inside 75 (lattice), accents 51.16, cut neighbor 0.02. The hotel and its sign come from the world (city() builds them): no `build`.
-  { id: "cartel-torre-escena", title: "Resume sign in its scene", zone: "cv", group: "city", kind: "context", h: 75, sign: RESUME_SIGN,
+  // h 63 (#506, was 75): smallest integer that passes; inside 62.23 (lattice), accents 38.39, cut neighbor 0.02. The hotel and its sign come from the world (city() builds them): no `build`.
+  { id: "cartel-torre-escena", title: "Resume sign in its scene", zone: "cv", group: "city", kind: "context", h: 63, sign: RESUME_SIGN,
     box: { x0: HOTEL_LOT.x - M, y0: HOTEL_LOT.y - M, x1: HOTEL_LOT.x + HOTEL_LOT.w + M, y1: HOTEL_LOT.y + HOTEL_LOT.d + M } },
   // tech district: each structure takes one parcel
   { id: "mastil", title: "Telecom mast", zone: "cv", group: "tech", kind: "region",
