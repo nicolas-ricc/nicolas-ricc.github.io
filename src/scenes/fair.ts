@@ -1,11 +1,12 @@
 import type { Accent } from "../iso/accent";
 import { chair, foodTruck, garland, place, table } from "../kit/props";
 import { polyline, v3, type PolyPoint, type Vec2, type Vec3 } from "../iso/geometry";
-import type { Facade } from "../iso/facade";
 import { bounds, type Bounds, type Plate, type Solid } from "../iso/solids";
-import type { AccentColor, Material } from "../map/palette-iso";
+import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
 import { FAIR, bayShoreX, bayWater, fairAt } from "./sprawl-grid";
+import { WATER_Z, cone, cyl, dot, onFair, onSand, prism, rotBox, sign, touch } from "./fair-kit";
+export { FAIR_MATS } from "./fair-kit";
 
 /**
  * The beach fair, north of the factory over the bay (Coney Island
@@ -52,22 +53,6 @@ const FLUME_LIFT_X1 = 172;
 export const FLUME_PATH: readonly Vec3[] = [v3(FLUME.x0, FLUME_AXIS, 2.5), v3(FLUME_LIFT_X1, FLUME_AXIS, 6), v3(FLUME_DROP_X0, FLUME_AXIS, 6), v3(FLUME_X1, FLUME_AXIS, 0.2)];
 /** Food-truck court at the entrance, south of the arcade: poles at the corners and the middle are centers, 0.65 u outside the box. */
 export const FOOD_COURT = { x0: 100, x1: 160, y0: -176, y1: -170 } as const;
-export const FAIR_MATS: readonly Material[] = ["shallow", "deck", "whitewash", "rust", "steel", "copper", "stone", "concrete", "plaza", "paving", "sand", "rail", "glass", "hull", "leaf", "leafDark", "signal", "livery", "safety", "awning"];
-const WATER_Z = -1;
-
-const prism = (x: number, y: number, z: number, w: number, d: number, h: number, mat: Material, extra: { roof?: "gable"; facade?: Facade; plates?: Plate[] } = {}): Solid => ({ kind: "prism", at: v3(x, y, z), w, d, h, mat, ...extra });
-const cyl = (x: number, y: number, z: number, r: number, h: number, mat: Material, sides = 8): Solid => ({ kind: "cylinder", at: v3(x, y, z), r, h, mat, sides });
-const cone = (x: number, y: number, z: number, r: number, h: number, mat: Material, sides = 8): Solid => ({ kind: "cone", at: v3(x, y, z), r, h, mat, sides });
-const dot = (x: number, y: number, z: number, r: number, color: AccentColor): Accent => ({ kind: "dot", at: v3(x, y, z), r, color });
-/** Sign: light poly on a vertical plane parallel to the x axis (south face), from `x0..x1` and `z0..z1`. */
-const sign = (x0: number, x1: number, y: number, z0: number, z1: number, color: AccentColor): Accent => ({ kind: "poly", pts: [v3(x0, y, z0), v3(x1, y, z0), v3(x1, y, z1), v3(x0, y, z1)], color });
-/** Box rotated by `heading` centered at (cx, cy): for tracks, beams and train cars. */
-const rotBox = (cx: number, cy: number, len: number, wid: number, heading: number, z: number, h: number, mat: Material): Solid => {
-  const c = Math.cos(heading), s = Math.sin(heading), hl = len / 2, hw = wid / 2;
-  const p = (dx: number, dy: number): Vec2 => ({ x: cx + dx * c - dy * s, y: cy + dx * s + dy * c });
-  return { kind: "poly", footprint: [p(-hl, -hw), p(hl, -hw), p(hl, hw), p(-hl, hw)], z, h, mat };
-};
-const onFair = (x: number, y: number, w: number, d: number): boolean => [[x, y], [x + w, y], [x + w, y + d], [x, y + d]].every(([px, py]) => fairAt(px!, py!));
 
 // ---------------------------------------------------------------- builders for the animator
 
@@ -402,12 +387,6 @@ function bumperCars(out: Solid[]): void {
   for (let i = 0; i < 6; i++) out.push(prism(x + 1.5 + (i % 3) * 4, y + 2 + Math.floor(i / 3) * 4, 0.3, 1.8, 1.2, 0.8, i % 2 === 0 ? "rust" : "steel"));
 }
 
-/** Footprints (boxes in x and y) that overlap with a non-empty interior. */
-const touch = (a: Bounds, b: Bounds): boolean => a.min.x < b.max.x && b.min.x < a.max.x && a.min.y < b.max.y && b.min.y < a.max.y;
-/** Whole box on the fair's sand: its east and west edges, every 0.5 u in y. `fairAt` already excludes the bay, and the shore is not monotonic (at y −276..−268 it drops to 211 and rises again), so the corners are not enough. */
-const onSand = (b: Bounds): boolean => {
-  for (let y = b.min.y; ; y = Math.min(y + 0.5, b.max.y)) { if (!fairAt(b.min.x, y) || !fairAt(b.max.x, y)) return false; if (y === b.max.y) return true; }
-};
 
 /**
  * Stranded boat near `y0`: walks the shore (dy 0, +1, −1 … ±14) and, at each y, from 9 to 6 u from the water, until the
