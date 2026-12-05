@@ -86,12 +86,16 @@ console.log(JSON.stringify({
 
 | Archivo | URL | Tecla | Viewport | Bloom |
 |---|---|---|---|---|
-| `inicio-1920x1080.png` | `http://localhost:5173/` | — | 1920 × 1080 @2x | fallback (46,4 ms, tick 31,4 + render 15,0) |
-| `inicio-390x750.png` | `http://localhost:5173/` | — | 390 × 750 @2x | fallback (44,3 ms, tick 29,7 + render 14,6) |
-| `zona-resume-1920x1080.png` | `http://localhost:5173/lab/world.html?speed=0` | 2 | 1920 × 1080 @2x | on (3,3 ms, tick 0,1 + render 3,2) |
-| `portada.png` | `http://localhost:5173/lab/world.html?speed=0` | 4 | 1600 × 900 @2x | on (3,1 ms, tick 0,1 + render 3,0) |
+| `inicio-1920x1080.png` | `http://localhost:5173/` | — | 1920 × 1080 @2x | fallback (46.4 ms, tick 31.4 + render 15.0) |
+| `inicio-390x750.png` | `http://localhost:5173/` | — | 390 × 750 @2x | fallback (44.3 ms, tick 29.7 + render 14.6) |
+| `zona-resume-1920x1080.png` | `http://localhost:5173/lab/world.html?speed=0` | 2 | 1920 × 1080 @2x | on (3.3 ms, tick 0.1 + render 3.2) |
+| `portada.png` | `http://localhost:5173/lab/world.html?speed=0` | 4 | 1600 × 900 @2x | on (3.1 ms, tick 0.1 + render 3.0) |
 
 Las capturas del sitio corren con el reloj real (D5), por lo que no son reproducibles byte a byte; las del lab usan `?speed=0`.
+
+Con `?speed=0` el tick de los animadores es casi nulo (0.1 ms), así que la sonda de bloom del lab queda bajo el presupuesto de 15 ms y elige `on`; el sitio, con el reloj real, elige `fallback`. Las capturas «después» (#541) se comparan con estas solo si repiten las mismas URLs.
+
+En `inicio-390x750.png` el cartel RESUME queda cortado en el borde izquierdo (se lee «UME»): es el encuadre de teléfono de `main` en e044931, registrado tal cual como línea de base.
 
 ## Script de capturas
 
