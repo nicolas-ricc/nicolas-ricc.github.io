@@ -411,3 +411,20 @@ describe("Portfolio glossary of the moved fair (#520)", () => {
     });
   }
 });
+
+describe("height rings vocabulary (#541)", () => {
+  it("docs/context/resume.md defines Ring with a Code: line naming the rings, the zoning and the cells tech keeps", () => {
+    const ring = section(zoneDoc("resume"), "Ring");
+    expect(ring.trimStart().startsWith("(Anillo.)")).toBe(true);
+    const refs = Object.fromEntries(codeRefs(ring).map((r) => [r.file, r.idents]));
+    expect(refs["src/city/rings.ts"]).toEqual(expect.arrayContaining(["plazaDistance", "RINGS", "RING_BLEND", "ringWeights", "ringKind", "RING_SALT"]));
+    expect(refs["src/city/zoning.ts"]).toEqual(expect.arrayContaining(["neighborhoodOfParcel", "PLAZA_FRONTS", "builtParcels"]));
+    expect(refs["src/scenes/tech-zoning.ts"]).toEqual(expect.arrayContaining(["ARENA", "AUDITORIUM", "PLAZAS"]));
+    refsHoldIn(ring);
+  });
+  for (const term of ["Parcel", "Strip", "Axis"]) {
+    it(`CONTEXT.md ${term}: every Code: file exists and names identifiers it holds`, () => {
+      refsHoldIn(section(read("CONTEXT.md"), term));
+    });
+  }
+});

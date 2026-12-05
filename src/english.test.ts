@@ -81,6 +81,7 @@ const ALLOW: Record<string, RegExp[]> = {
   "src/city/lights.test.ts": [/\b[Bb]arrios?\b/g, /\bANIMABLE_BARRIOS\b/g],
   "src/scenes/city-anim.test.ts": [/\b[Bb]arrios?\b/g, /\bANIMABLE_BARRIOS\b/g], // barrio ids are layout data (#480)
   "src/docs-glossary.test.ts": [/\b[Bb]arrios?\b/g, /Resume: ciudad/g], // barrio ids and the Resume: ciudad row of the storybook index (#477)
+  "src/docs-507.test.ts": [/\bbarrioAt\b|\bBARRIO_STEP\b/g, /parcels and barrios/g], // #541: the deleted zoning function and the old README phrase the closing checks ban
   "src/kit/kit.test.ts": [/\b[Bb]arrios?\b/g], // barrio ids of the plan (#477)
   "src/city/office-heights.test.ts": [/\b[Bb]arrios?\b/g, /\bBARRIOS\b/g, /\bisBarrio\b/g, /\bBARRIO_HEIGHTS\b/g], // barrio ids (the ring kinds) are layout data (#495, #539)
   "src/kit/office-band.test.ts": [/\b[Bb]arrios?\b/g], // barrio ids are layout data (#495)
