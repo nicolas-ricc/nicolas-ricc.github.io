@@ -85,8 +85,9 @@ describe("fair-anim neon", () => {
     const f0 = a.neon();
     expect(on(s.neon.marquee, f0)).toHaveLength(4);
     expect(on(s.neon.lift, f0)).toHaveLength(2);
-    // the lowest light (z 3) is inside the gondola at the base (z 1 to 3.2): hidden (#396)
-    expect(on(s.neon.column, f0).map((d) => [d.color, d.r])).toEqual(Array(5).fill(["magentaBleed", 0.25]));
+    // the lowest light (z 3) is above the gondola at the base (z 1, backrests top at 2.9) and on the mast's south face: no longer hidden
+    // measured #517: 6 lights at rest (5 with the old 1 × 1 mast, whose seats reached z 3.2 and hid the lowest one)
+    expect(on(s.neon.column, f0).map((d) => [d.color, d.r])).toEqual(Array(6).fill(["magentaBleed", 0.25]));
     for (const x of f0) expect(x.color).toMatch(/^(cyan|magenta)/);
     expect(r.neon()).toEqual(f0);
     expect(r.tick(1000).neon).toBe(false);
@@ -244,13 +245,14 @@ describe("fair-anim #396: the gondola hides the column lights", () => {
     const s = fair(createRng(7)), a = createFairAnim(s, { reducedMotion: false });
     for (let t = 0; t < 3000; t += 100) a.tick(100);
     expect(a.dropZ()).toBeCloseTo(11, 9);
+    // measured #517: same list with the new 2.4 mast, the column on its south face (DROP.y + 1.25) and the backrest ring; the 10.6 dot is still the only one behind the ring
     // ray from (150, −263.2, 10.6) toward the camera reaches z 11 at (0.56, 1.36) from the axis: 1.47 < 2.22, inside the ring
     const idx = on(s.neon.column, a.neon()).map((d) => [s.neon.column.findIndex((p) => p.z === d.at.z), d.color]);
     expect(idx).toEqual([[0, "magenta"], [1, "magenta"], [3, "magentaBleed"], [4, "magentaBleed"], [5, "magentaBleed"]]);
   });
-  it("reduced motion: same as today except the dot inside the gondola at the base", () => {
+  it("reduced motion: same as today, with no dot hidden at the base (measured #517)", () => {
     const s = fair(createRng(7)), a = createFairAnim(s, { reducedMotion: false }), r = createFairAnim(s, { reducedMotion: true });
-    expect(on(s.neon.column, r.neon())).toEqual(s.neon.column.slice(1).map((at) => ({ kind: "dot", at, r: NEON_OFF_R, color: "magentaBleed" })));
+    expect(on(s.neon.column, r.neon())).toEqual(s.neon.column.map((at) => ({ kind: "dot", at, r: NEON_OFF_R, color: "magentaBleed" })));
     const rest = (x: Accent[]) => x.filter((d) => !on(s.neon.column, [d]).length);
     expect(rest(r.neon())).toEqual(rest(a.neon()));
     expect(on(s.neon.marquee, r.neon())).toHaveLength(4); expect(on(s.neon.lift, r.neon())).toHaveLength(2);
