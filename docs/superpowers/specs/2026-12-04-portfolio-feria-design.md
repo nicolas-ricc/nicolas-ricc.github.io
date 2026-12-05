@@ -149,12 +149,12 @@ contra capturas del storybook.
 
 **Montaña rusa** (hoy: circuito rectangular de 24 tramos rectos, una columna
 0.5 × 0.5 por punto, estación de 4 postes y losa, tren de 3 coches)
-- [ ] trazado con curvas peraltadas y una hélice o loop
-- [ ] vía de dos rieles con durmientes y espina central
-- [ ] torres de celosía con cruces en X sobre zapatas de hormigón
-- [ ] subida con cadena y pasarela de servicio
-- [ ] estación con techo a dos aguas, andén, barandas, fila de espera y cabina
-- [ ] tren de 5 coches con asientos y barras de seguridad
+- [x] trazado con curvas peraltadas y una hélice o loop — #515: circuito cerrado de 55 vértices, subida recta a z 16, curva peraltada de 135° (r 7) en la cima, caída diagonal, hélice de 540° (r 6, z 10 → 4) y curva peraltada de 90° (r 6) a la estación ([después](assets/2026-12-04-portfolio-feria/despues/storybook-montana-rusa.png), [a mitad de recorrido](assets/2026-12-04-portfolio-feria/despues/storybook-montana-rusa-mitad.png))
+- [x] vía de dos rieles con durmientes y espina central — #515: rieles `steel` a 1,4 (el exterior 0,4 más alto en las curvas), durmientes `rust` cada 4 u, espina `steel`
+- [x] torres de celosía con cruces en X sobre zapatas de hormigón — #515: 33 torres cada ≤ 10 u, cruces en X por tramo de 4 u, zapatas 1,6 × 1,6; en la hélice las torres se abren sobre la vía de abajo
+- [x] subida con cadena y pasarela de servicio — #515: cadena `rust` en el eje, pasarela `deck` de 0,8 al este
+- [x] estación con techo a dos aguas, andén, barandas, fila de espera y cabina — #515: andén 10 × 4 a z 3,9, techo `copper` a dos aguas sobre 4 postes, dos barandas, fila en zigzag de 4 vallas, cabina 2 × 2 × 2,5 con ventana
+- [x] tren de 5 coches con asientos y barras de seguridad — #515: 5 coches × (carrocería, asiento `navy`, barra `steel`) cada 2,6 u, apoyados en dos bogies
 
 **Vuelta al mundo** (hoy: rueda r 20 de 20 lados, dos columnas y un eje, boletería)
 - [ ] rayos y aro doble visibles
