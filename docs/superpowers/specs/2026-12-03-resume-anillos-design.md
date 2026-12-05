@@ -100,3 +100,34 @@ A1 es una corona clásica alrededor de la plaza y las torres viven en A2.
   comprobar en capturas que el cartel se lee en inicio y en zona.
 - **Docs:** `CONTEXT.md` (Parcel, Strip, Recipe) y un ADR nuevo en `docs/adr/`:
   los anillos reemplazan las bandas, la regla de escalón y el corte como frontera.
+
+## 7. Antes y después
+
+El «antes» se midió sobre e044931b160f905a69c1bf714eeeac7f9099737a con el
+método de [antes/mediciones.md](assets/2026-12-03-resume-anillos/antes/mediciones.md).
+El «después» lo completa el hijo de cierre (#541) con el mismo método y los
+mismos scripts.
+
+| Medida | Antes | Después |
+| --- | --- | --- |
+| Sólidos elevados de `city` | 2 410 | — |
+| Sólidos elevados de `tech` | 1 622 | — |
+| Sólidos elevados del mundo | 7 209 | — |
+| Acentos estáticos de `city` | 3 572 | — |
+| Acentos estáticos de `tech` | 203 | — |
+| Acentos estáticos del mundo | 4 209 | — |
+| Polígonos estáticos | 75 928 | — |
+| Tick + render medio (ms) | 41.6 | — |
+
+El tick + render es la media de tres cargas frescas de `lab/world.html`, tecla
+4, viewport 1600 900 2, headless, con el bloom en `fallback`; la carga del host
+está registrada en mediciones.md.
+
+Capturas «antes»:
+
+- [inicio 1920×1080](assets/2026-12-03-resume-anillos/antes/inicio-1920x1080.png)
+- [inicio 390×750](assets/2026-12-03-resume-anillos/antes/inicio-390x750.png)
+  (en el teléfono el cartel RESUME queda cortado en el borde izquierdo: es la
+  línea de base tal cual)
+- [zona Resume 1920×1080](assets/2026-12-03-resume-anillos/antes/zona-resume-1920x1080.png)
+- [portada](assets/2026-12-03-resume-anillos/antes/portada.png)
