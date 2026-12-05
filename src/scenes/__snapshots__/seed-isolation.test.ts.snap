@@ -9,10 +9,10 @@ exports[`seed isolation (#479) > Portfolio and Writing solids snapshot unchanged
     "solids": 770,
   },
   "fair": {
-    "accents": 122,
+    "accents": 130,
     "ground": 0,
-    "sha256": "9cc544e2cc3316f678793311b30689e33d6fed5b352e09a3debc7e35fd012382",
-    "solids": 537,
+    "sha256": "4971db010c0d0e42f428f5ede073f5ede142ac7698fd981fc4d55ed6c9873489",
+    "solids": 620,
   },
   "hinterland": {
     "accents": 15,

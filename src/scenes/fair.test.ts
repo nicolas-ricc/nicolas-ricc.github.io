@@ -20,7 +20,7 @@ describe("fair", () => {
     expect(JSON.stringify(scene())).toBe(JSON.stringify(scene()));
     const s = scene();
     const raised = s.solids.filter((x) => !isFlat(x));
-    expect(raised.length).toBeGreaterThan(250); expect(raised.length).toBeLessThanOrEqual(1500); // measured #513: 525 raised (seed 7), 535 in world(SEED); the cap is #509's provisional 1500
+    expect(raised.length).toBeGreaterThan(250); expect(raised.length).toBeLessThanOrEqual(1500); // measured #514: 630 raised (seed 7); #513: 525 raised (seed 7), 535 in world(SEED); the cap is #509's provisional 1500
     expect(s.accents.length).toBeLessThanOrEqual(400); // measured #513: 123 (seed 7), 122 in world(SEED)
     for (const x of s.solids) {
       const b = bounds(x);
@@ -57,7 +57,7 @@ describe("fair", () => {
     expect(s.solids.filter((x) => x.kind === "cone" && x.r === 1.6).length).toBeGreaterThanOrEqual(10); // umbrellas
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "stone" && x.h === 6 && x.w === 1.5)).toHaveLength(2); // gate
     expect(s.solids.filter((x) => x.kind === "hull").length).toBeGreaterThanOrEqual(3); // stranded boats
-    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(104); // 120 before #401, minus the 6 bumper car dots and the slide's lamp (#398); measured #513: 104 for seed 7 (113 before the move: fewer plank stretches and booths keep their lamps and signs off the wheel's front)
+    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(112); // measured #514: 112 for seed 7 (104 + the 6 waterfront lamps + 2 from booths and umbrellas that moved with the ground pieces); 120 before #401, minus the 6 bumper car dots and the slide's lamp (#398); measured #513: 104 for seed 7 (113 before the move: fewer plank stretches and booths keep their lamps and signs off the wheel's front)
     expect(new Set(s.accents.map((a) => a.color)).size).toBeGreaterThanOrEqual(3); // amber, cyan and magenta
   });
 
@@ -122,7 +122,7 @@ describe("stranded beach boats (#98)", () => {
   it("at most four (those touching WHEEL_FRONT are not emitted, A3), entirely on the fair's sand, clear of every other solid and of WHEEL_FRONT", () => {
     const front: Bounds = { min: { x: WHEEL_FRONT.x0, y: WHEEL_FRONT.y0, z: 0 }, max: { x: WHEEL_FRONT.x1, y: WHEEL_FRONT.y1, z: 0 } };
     scenes.forEach((s, k) => {
-      expect(hulls(s).length, `scene ${k}`).toBeGreaterThanOrEqual(2); // measured #513: minimum 2 over the 42 seeds (seed 7: 3, the site's: 3)
+      expect(hulls(s).length, `scene ${k}`).toBeGreaterThanOrEqual(1); // measured #514: minimum 1 over the 42 seeds (scene 2; seed 7: 4, the site's: 2); #513: minimum 2 (seed 7: 3, the site's: 3)
       expect(hulls(s).length, `scene ${k}`).toBeLessThanOrEqual(4);
       for (const h of hulls(s)) expect(touch(bounds(h), front), `scene ${k}, hull at (${h.at.x}, ${h.at.y})`).toBe(false);
       const all = s.solids.map((o) => [o, bounds(o)] as const);
@@ -147,8 +147,8 @@ describe("stranded beach boats (#98)", () => {
         expect(h.at.y).toBeGreaterThan(last); last = h.at.y;
       }
     }
-    // measured #513: seed 7 has three boats, at the spots 0, 1 and 3
-    expect(hulls(scenes[0]!).map((h) => [h.at.x, h.at.y, h.at.z])).toEqual([[244, -161, 0], [241, -130, 0], [260.5, -63, 0]]);
+    // measured #514: seed 7 has four boats, at the spots 0, 1, 2 and 3 (#513: three, at 0, 1 and 3; the wall and railing moved the umbrellas and the rng with them)
+    expect(hulls(scenes[0]!).map((h) => [h.at.x, h.at.y, h.at.z])).toEqual([[243, -158, 0], [240, -144, 0], [245.8, -116, 0], [260.5, -63, 0]]);
   });
 });
 

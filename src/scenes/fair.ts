@@ -6,6 +6,7 @@ import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
 import { isBehind, overlaps, screenBounds } from "../iso/depth";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
+import { fairGround } from "./fair-ground";
 import { WATER_Z, WHEEL, cone, cyl, dot, onFair, inFront, onSand, prism, rotBox, sign, touch, wheelSolid } from "./fair-kit";
 export { FAIR_MATS, WHEEL, wheelSolid } from "./fair-kit";
 
@@ -419,12 +420,14 @@ function boatAt(y0: number, heading: number, taken: readonly Bounds[]): Solid | 
 }
 
 function beach(out: Solid[], rng: Rng): void {
+  const ground = out.map(bounds); // what is emitted before the beach: the ground pieces (#514)
   let placed = 0, tries = 0;
   while (placed < 12 && tries++ < 200) {
     let y = rng.int(-172, -50), x = fairShoreX(y) - rng.int(3, 7);
     if (!fairAt(x, y) || bayWater(x, y)) continue;
     if (x + 1.6 > FLUME.x0 && x - 1.6 < FLUME_X1 && y + 1.6 > FLUME.y && y - 1.6 < FLUME.y + FLUME.w) { y = -165.4; x = Math.min(x, fairShoreX(y) - 3); } // out from under the channel (and back from the shore there); no extra rng, so the boats' headings do not move
     if (inFront(x - 1.6, y - 1.6, x + 1.6, y + 1.6)) continue; // off the wheel's front (A2): the same path as a rejected spot
+    if (ground.some((g) => touch(g, { min: { x: x - 1.6, y: y - 1.6, z: 0 }, max: { x: x + 1.6, y: y + 1.6, z: 0 } }))) continue; // off the ground pieces (#514): the same path as a rejected spot, no extra draw
     out.push(prism(x - 0.12, y - 0.12, 0, 0.25, 0.25, 2, "steel"), cone(x, y, 2, 1.6, 0.7, rng.chance(0.5) ? "whitewash" : "rust", 8));
     placed++;
   }
@@ -444,6 +447,7 @@ function gate(out: Solid[], accents: Accent[]): void {
 
 export function fair(rng: Rng, opts: { legacyOnly?: boolean } = {}): FairScene {
   const solids: Solid[] = [], accents: Accent[] = [];
+  fairGround(solids, accents); // first: the beach and the boats avoid its pieces (#514)
   boardwalk(solids, accents);
   pier(solids, accents);
   wheelSupport(solids, accents);
