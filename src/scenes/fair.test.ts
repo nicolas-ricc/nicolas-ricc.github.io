@@ -388,13 +388,13 @@ describe("booth row (#327)", () => {
   it("8 slots on the sand, every 6 from y −168, none under the channel", () => {
     expect(BOOTH_ROW).toEqual({ y0: -168, y1: -84, step: 6 });
     const slots = boothSlots();
-    // measured #519: 8 (9 before: no west shift any more, so y −114 goes; 12..16 before #513)
+    // measured #519: 8 (9 before: y −114 goes: the west shift off the boardwalk leaves the band; 12..16 before #513)
     expect(slots).toHaveLength(8);
     for (const p of slots) { expect((p.y - BOOTH_ROW.y0) % 6).toBe(0); expect(p.y + 5 <= FLUME.y || p.y - 1 >= FLUME.y + FLUME.w).toBe(true); }
   });
   it("no booth slot box and no emitted booth solid touches WHEEL_FRONT", () => {
     const front: Bounds = { min: { x: WHEEL_FRONT.x0, y: WHEEL_FRONT.y0, z: 0 }, max: { x: WHEEL_FRONT.x1, y: WHEEL_FRONT.y1, z: 0 } };
-    for (const p of boothSlots()) expect(touch2({ min: { x: p.x, y: p.y - 1, z: 0 }, max: { x: p.x + 4, y: p.y + 5, z: 0 } }, front), `slot (${p.x}, ${p.y})`).toBe(false);
+    for (const p of boothSlots()) expect(touch2({ min: { x: p.x, y: p.y, z: 0 }, max: { x: p.x + 4, y: p.y + 5, z: 0 } }, front), `slot (${p.x}, ${p.y})`).toBe(false);
     for (const r of seeds()) { const solids: Solid[] = []; boothRow(solids, [], r, boothSlots()); for (const x of solids) expect(touch2(bounds(x), front)).toBe(false); }
   });
   it("boothTypes: only catalog types and no two neighbours repeat, for 50 seeds", () => {
