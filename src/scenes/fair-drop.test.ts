@@ -6,11 +6,11 @@ import * as fairModule from "./fair";
 import { DROP_CYCLE_MS, DROP_RISE_MS, DROP_STEP_MS, createFairAnim } from "./fair-anim";
 import { DROP, dropSolids, dropTower } from "./fair-drop";
 import { LOTS } from "./fair-kit";
+import { slender } from "./fair-fixtures";
 
 const LOT = LOTS.find((l) => l.name === "drop")!;
 const EPS = 1e-6, FENCE = 5.5;
 const inLot = (b: Bounds) => b.min.x >= LOT.x0 - EPS && b.max.x <= LOT.x1 + EPS && b.min.y >= LOT.y0 - EPS && b.max.y <= LOT.y1 + EPS;
-const slender = (s: Solid) => (s.kind === "cylinder" && s.r <= 3) || (s.kind === "prism" && ((s.w <= 3 && s.d <= 3) || s.h <= 1)) || (s.kind === "poly" && s.h <= 1) || (s.kind === "beam" && s.w <= 1 && s.h <= 1);
 const build = () => { const out: Solid[] = [], accents: Accent[] = []; dropTower(out, accents); return { out, accents }; };
 const prisms = (out: Solid[]) => out.flatMap((s) => (s.kind === "prism" ? [s] : []));
 const radius = (b: Bounds) => Math.hypot((b.min.x + b.max.x) / 2 - DROP.x, (b.min.y + b.max.y) / 2 - DROP.y);
@@ -25,6 +25,7 @@ describe("fair-drop (#517): the static tower", () => {
   it("at most 50 raised solids; nothing non-slender above 18.5", () => {
     const { out } = build();
     expect(out.filter((s) => !isFlat(s)).length).toBeLessThanOrEqual(50);
+    expect(out.filter((s) => !isFlat(s))).toHaveLength(22); // measured #517
     for (const s of out) if (!slender(s)) expect(bounds(s).max.z).toBeLessThanOrEqual(18.5);
   });
 
@@ -114,6 +115,15 @@ describe("fair-drop (#517): the seat ring", () => {
       const seat = rest[2 * k]!, back = rest[2 * k + 1]!;
       expect(back.max.z).toBeGreaterThan(seat.max.z);
       expect(radius(back)).toBeLessThan(radius(seat));
+    }
+  });
+
+  it("each backrest rises from its seat's top: the two boxes never overlap", () => {
+    const rest = dropSolids(1).slice(1).map(bounds);
+    for (let k = 0; k < 8; k++) {
+      const seat = rest[2 * k]!, back = rest[2 * k + 1]!;
+      const overlap = Math.min(seat.max.x, back.max.x) > Math.max(seat.min.x, back.min.x) && Math.min(seat.max.y, back.max.y) > Math.max(seat.min.y, back.min.y) && Math.min(seat.max.z, back.max.z) > Math.max(seat.min.z, back.min.z) + EPS;
+      expect(overlap, `seat ${k}`).toBe(false);
     }
   });
 

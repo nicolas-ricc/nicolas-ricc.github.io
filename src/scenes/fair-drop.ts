@@ -8,13 +8,13 @@ export const DROP = { x: 166, y: -138, h: 24 } as const;
 
 const FENCE = 5.5, GATE = 1; // fence half-side; half-width of the gate gap on the east side
 
-/** Gondola of the drop tower at height `z`: `rust` ring, then eight seats, each followed by its backrest (nearer the axis, taller). */
+/** Gondola of the drop tower at height `z`: `rust` ring, then eight seats, each followed by its backrest (nearer the axis, taller, rising from the seat's top so the two boxes never overlap). */
 export function dropSolids(z: number): Solid[] {
   const out: Solid[] = [cyl(DROP.x, DROP.y, z, 2.4, 1.4, "rust")];
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-    out.push(prism(DROP.x + 3 * c - 0.3, DROP.y + 3 * s - 0.3, z + 0.5, 0.6, 0.6, 0.25, k % 2 ? "safety" : "signal"));
-    out.push(prism(DROP.x + 2.55 * c - 0.2, DROP.y + 2.55 * s - 0.2, z + 0.5, 0.4, 0.4, 1.4, "steel"));
+    out.push(prism(DROP.x + 3.05 * c - 0.3, DROP.y + 3.05 * s - 0.3, z + 0.5, 0.6, 0.6, 0.25, k % 2 ? "safety" : "signal"));
+    out.push(prism(DROP.x + 2.55 * c - 0.2, DROP.y + 2.55 * s - 0.2, z + 0.75, 0.4, 0.4, 1.15, "steel"));
   }
   return out;
 }
@@ -36,6 +36,6 @@ export function dropTower(out: Solid[], accents: Accent[]): void {
   down(x1 - t, y0, y - GATE); down(x1 - t, y + GATE, y1); // east, around the gap
   for (const gy of [y - GATE, y + GATE - 0.2]) out.push(prism(x1 - 0.2, gy, 0, 0.2, 0.2, 1.4, "steel")); // gate posts inside the gap
 
-  out.push(prism(169.2, -135.4, 0, 2, 2, 2.4, "whitewash")); // cabin beside the gate
-  accents.push(sign(169.4, 171, -133.38, 1.5, 2.2, "amber"));
+  out.push(prism(x + 3.2, y + 2.6, 0, 2, 2, 2.4, "whitewash")); // cabin beside the gate
+  accents.push(sign(x + 3.4, x + 5, y + 4.62, 1.5, 2.2, "amber"));
 }

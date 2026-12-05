@@ -4,11 +4,11 @@ import { bounds, isFlat, type Bounds, type Solid } from "../iso/solids";
 import * as fairModule from "./fair";
 import { CAROUSEL, carousel } from "./fair-carousel";
 import { LOTS } from "./fair-kit";
+import { slender } from "./fair-fixtures";
 
 const LOT = LOTS.find((l) => l.name === "carousel")!;
 const EPS = 1e-6, ROOF_Z = 3.6;
 const inLot = (b: Bounds) => b.min.x >= LOT.x0 - EPS && b.max.x <= LOT.x1 + EPS && b.min.y >= LOT.y0 - EPS && b.max.y <= LOT.y1 + EPS;
-const slender = (s: Solid) => (s.kind === "cylinder" && s.r <= 3) || (s.kind === "prism" && ((s.w <= 3 && s.d <= 3) || s.h <= 1)) || (s.kind === "poly" && s.h <= 1) || (s.kind === "beam" && s.w <= 1 && s.h <= 1);
 const build = () => { const out: Solid[] = [], accents: Accent[] = []; carousel(out, accents); return { out, accents }; };
 const centre = (b: Bounds) => ({ x: (b.min.x + b.max.x) / 2, y: (b.min.y + b.max.y) / 2 });
 const radius = (p: { x: number; y: number }) => Math.hypot(p.x - CAROUSEL.x, p.y - CAROUSEL.y);
@@ -27,6 +27,7 @@ describe("fair-carousel (#517)", () => {
   it("at most 80 raised solids and 24 accents; nothing non-slender above 18.5", () => {
     const { out, accents } = build();
     expect(out.filter((s) => !isFlat(s)).length).toBeLessThanOrEqual(80);
+    expect(out.filter((s) => !isFlat(s))).toHaveLength(52); // measured #517
     expect(accents.length).toBeLessThanOrEqual(24);
     for (const s of out) if (!slender(s)) expect(bounds(s).max.z).toBeLessThanOrEqual(18.5);
   });

@@ -15,9 +15,9 @@ export function carousel(out: Solid[], accents: Accent[]): void {
   out.push(cyl(x, y, 0, 7.6, 0.3, "concrete", 16), cyl(x, y, 0, 7, 0.6, "deck", 16));
 
   // west access: two handrails, each with an outer post on the ground and an inner post on the platform
-  for (const ry of [-87.4, -84.6]) {
-    out.push(prism(186.2, ry - 0.06, 1.1, 1.62, 0.12, 0.12, "steel"));
-    out.push(prism(186.2, ry - 0.06, 0, 0.12, 0.12, 1.1, "steel"), prism(187.7, ry - 0.06, 0.6, 0.12, 0.12, 0.5, "steel"));
+  for (const ry of [y - 1.4, y + 1.4]) {
+    out.push(prism(x - 7.8, ry - 0.06, 1.1, 1.62, 0.12, 0.12, "steel"));
+    out.push(prism(x - 7.8, ry - 0.06, 0, 0.12, 0.12, 1.1, "steel"), prism(x - 6.3, ry - 0.06, 0.6, 0.12, 0.12, 0.5, "steel"));
   }
 
   for (let k = 0; k < SIDES; k++) {
@@ -41,5 +41,5 @@ export function carousel(out: Solid[], accents: Accent[]): void {
   out.push(cone(x, y, 6.6, 1.2, 1.5, "copper", 8), prism(x - 0.075, y - 0.075, 8.1, 0.15, 0.15, 2, "steel"));
   out.push({ kind: "poly", footprint: [{ x: x + 0.075, y: y - 0.03 }, { x: x + 1.275, y: y - 0.03 }, { x: x + 1.275, y: y + 0.03 }, { x: x + 0.075, y: y + 0.03 }], z: 9.3, h: 0.7, mat: "signal" });
 
-  out.push(prism(186.2, -79.7, 0, 1.5, 1.5, 2, "whitewash")); // operator booth, beside the entrance
+  out.push(prism(x - 7.8, y + 6.3, 0, 1.5, 1.5, 2, "whitewash")); // operator booth, in the lot's SW corner
 }
