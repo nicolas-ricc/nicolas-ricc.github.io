@@ -129,7 +129,7 @@ Capturas «antes»:
 
 - [inicio 1920×1080](assets/2026-12-03-resume-anillos/antes/inicio-1920x1080.png)
 - [inicio 390×750](assets/2026-12-03-resume-anillos/antes/inicio-390x750.png)
-  (en el teléfono el cartel RESUME queda cortado en el borde izquierdo: es la
+  (en el teléfono el cartel RESUME queda cortado en el borde izquierdo. Es la
   línea de base tal cual)
 - [zona Resume 1920×1080](assets/2026-12-03-resume-anillos/antes/zona-resume-1920x1080.png)
 - [portada](assets/2026-12-03-resume-anillos/antes/portada.png)

@@ -95,7 +95,7 @@ Las capturas del sitio corren con el reloj real, por lo que no son reproducibles
 
 Con `?speed=0` el tick de los animadores es casi nulo (0.1 ms), así que la sonda de bloom del lab queda bajo el presupuesto de 15 ms y elige `on`; el sitio, con el reloj real, elige `fallback`. Las capturas «después» (#541) se comparan con estas solo si repiten las mismas URLs.
 
-En `inicio-390x750.png` el cartel RESUME queda cortado en el borde izquierdo (se lee «UME»): es el encuadre de teléfono de `main` en e044931, registrado tal cual como línea de base.
+En `inicio-390x750.png` el cartel RESUME queda cortado en el borde izquierdo (se lee «UME»). Es el encuadre de teléfono de `main` en e044931, registrado tal cual como línea de base.
 
 ## Script de cargas
 
@@ -118,7 +118,7 @@ echo "$c" | grep -E "first draw|bloom"
 
 ## Script de capturas
 
-Script no versionado (`.scratch/cap-538.sh`), una carga fresca por archivo y con la extensión PixiJS DevTools para leer el encuadre. Uso: `cap-538.sh <archivo> <url> <tecla|-> <ancho> <alto>`, por ejemplo `cap-538.sh portada.png 'http://localhost:5173/lab/world.html?speed=0' 4 1600 900` y `cap-538.sh inicio-390x750.png http://localhost:5173/ - 390 750`. El cierre (#541) lo puede reusar tal cual cambiando la carpeta de salida (`O`) y el registro (`L`). El script no verifica la salida de `eval`, `press` ni `screenshot`: un fallo aparece como texto raro en el registro, que hay que revisar junto con cada imagen.
+Script no versionado (`.scratch/cap-538.sh`), una carga fresca por archivo y con la extensión PixiJS DevTools para leer el encuadre. Uso: `cap-538.sh <archivo> <url> <tecla|-> <ancho> <alto>`, por ejemplo `cap-538.sh portada.png 'http://localhost:5173/lab/world.html?speed=0' 4 1600 900` y `cap-538.sh inicio-390x750.png http://localhost:5173/ - 390 750`. El cierre (#541) lo puede reusar tal cual cambiando la carpeta de salida (`O`) y el registro (`L`). El script no verifica la salida de `eval`, `press` ni `screenshot`. Un fallo aparece como texto inesperado en el registro, que hay que revisar junto con cada imagen.
 
 ```bash
 #!/bin/bash
