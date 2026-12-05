@@ -21,7 +21,7 @@ export const CROSSING_PLAZA_R = 11;
 export interface Bounds2 { x0: number; y0: number; x1: number; y1: number }
 /** The city builds parcels inside these. `x0 = -Infinity` since #479: the city owns the west to the edge of the view (the lab cuts it with `city()`'s `opts.west`). */
 export const CITY_BOUNDS: Bounds2 = { x0: -Infinity, y0: LAND.y0, x1: LAND.x1, y1: 348 }; // #493: the city's street domain ends at the Avenida del Sur (y 348)
-/** The city / coastal cut: the Avenida del Barrio. The city builds parcels north of it, the coastal neighbourhood (`southParcels`) south of it. #493: one constant (was 318 in many places). */
+/** The city / coastal cut: the Avenida del Barrio. The city builds the parcels on both sides (`builtParcels`: north of it, then `southParcels` but the tech cells, #540); it is no zoning frontier. #493: one constant (was 318 in many places). */
 export const COASTAL_CUT_Y = 378;
 /** The whole cover width, to the city / coastal cut: the domain of the parcels the city builds (#493: includes the 348..378 row). */
 export const PLAN_BOUNDS: Bounds2 = { x0: -Infinity, y0: LAND.y0, x1: LAND.x1, y1: COASTAL_CUT_Y };

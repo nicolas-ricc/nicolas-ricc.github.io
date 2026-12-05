@@ -469,7 +469,7 @@ describe("city on the new layout (#472)", () => {
     // measured at #472: 8 (the inscribed-rect lots); at #477 the polygon lots (bounding box of the inset) leave cells (−17,171) ×2 and (43,291)
     const world = city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3));
     const bare = world.placed.filter((pp) => pp.placed.parcel && tooSmall(pp.placed.lot));
-    expect(bare).toHaveLength(5); // #540: 5, the 3 new ones are south parcels (was 2). #493: 2 (was 3): the cell (43, 291) is no sliver on the new plaza length; (−17, 171) ×2 remain. #539: a thin oblique wedge whose drawn recipe leaves a sliver lot falls back to `WEDGE_RECIPE` ((43, 171) and (−17, 351) build), so still 2
+    expect(bare).toHaveLength(5); // #540: 5, the 3 new ones are south parcels, (−197, 441) ×2 and (−257, 471) (was 2). #493: 2 (was 3): the cell (43, 291) is no sliver on the new plaza length; (−17, 171) ×2 remain. #539: a thin oblique wedge whose drawn recipe leaves a sliver lot falls back to `WEDGE_RECIPE` ((43, 171) and (−17, 351) build), so still 2
     for (const pp of bare) {
       expect(pp.piece.solids).toEqual([]);
       expect(world.solids.filter((x) => x.kind === "poly" && x.mat === "paving" && x.h === PLINTH_H && samePoly(x.footprint, pp.placed.parcel!.poly))).toHaveLength(1);

@@ -1,3 +1,4 @@
+import { COASTAL_CUT_Y } from "./city-plan";
 import type { Accent } from "../iso/accent";
 import { v3, type Vec3 } from "../iso/geometry";
 import type { Solid } from "../iso/solids";
@@ -59,7 +60,7 @@ export function world(seed: number, opts: { zones?: readonly WorldZone[] } = {})
     for (const sc of [sy, fa]) { ground.push(...sc.ground); solids.push(...sc.solids); accents.push(...sc.accents); }
   }
   if (zones.includes("cv")) {
-    ct = city(zoneRng(seed, "cv"), zoneRng(seed, "cv", 1), zoneRng(seed, "cv", 3), { west: opts.zones ? WORLD.x0 : -Infinity });
+    ct = city(zoneRng(seed, "cv"), zoneRng(seed, "cv", 1), zoneRng(seed, "cv", 3), opts.zones ? { west: WORLD.x0, south: COASTAL_CUT_Y } : { west: -Infinity }); // #540: the zoned world has no bleed, so no south of the cut
     ground.push(...ct.ground); solids.push(...ct.solids); accents.push(...ct.accents);
   }
   let se: SeaScene | null = null;

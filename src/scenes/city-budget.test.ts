@@ -46,8 +46,8 @@ describe("Resume level 2 budget", () => {
     // measured 2026-11-26 (#495): 52 442 × 1.1 = 57 686.2 → 57 700 (office heights; tick + render against main: −0.6 ms mean over 8 interleaved loads). before: 47 900
     // measured 2026-11-27 (#496, the strip; main 1188e7d: 52 442): 72 746 × 1.1 = 80 020.6 → 80 000. before: 57 700
     // measured 2026-12-05 (#509 closing, #520): 76 089 × 1.1 = 83 697.9 → 83 700. before: 80 000
+    // FPS against main 1188e7d (#496; #480 method, 1600×900×1, 4 interleaved loads each, host load up to 13): tick + render mean main 17.25 ms, branch 18.2 ms, +0.95 ms ≤ +2 ms
     // measured 2026-12-05 (#540, #507: the south of the cut is the city's; 6b4d5af: 68 967): 81 652 × 1.1 = 89 817.2 → 89 800. before: 83 700. The FPS against main is #541's
-    // FPS against main 1188e7d (#480 method, 1600×900×1, 4 interleaved loads each, host load up to 13): tick + render mean main 17.25 ms, branch 18.2 ms, +0.95 ms ≤ +2 ms
     expect(buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length).toBeLessThanOrEqual(89800);
   });
 

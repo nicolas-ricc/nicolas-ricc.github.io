@@ -12,7 +12,7 @@ import { isSouthCore, southParcels, techBlocks } from "./sprawl-grid";
 import { tech, type TechScene } from "./tech";
 import * as techZoning from "./tech-zoning";
 import { ARENA, AUDITORIUM, PLAZAS } from "./tech-zoning";
-import { zoneRng } from "./world";
+import { world, zoneRng } from "./world";
 
 // Acceptance criteria of #540: the south of the coastal cut goes to the city; tech keeps the arena, the auditorium, two plazas and the waterfront.
 const TECH_CELLS = [ARENA, AUDITORIUM, ...PLAZAS];
@@ -81,6 +81,7 @@ describe("the south of the cut goes to the city (#540)", () => {
     expect(tall.length).toBeGreaterThanOrEqual(1);
   });
 
+  // the rest of the city is bounded by city.test.ts «nothing but the hotel's own solids exceeds 21, except banded west-bank parcels (50 + PLINTH_H)» and office-heights.test.ts
   it("no piece on a south parcel rises above 50 + PLINTH_H", () => {
     for (const q of s.placed) if (q.placed.parcel && q.placed.parcel.c.y > COASTAL_CUT_Y) for (const x of q.piece.solids) expect(bounds(x).max.z, cellKey(q.placed.parcel)).toBeLessThanOrEqual(50 + PLINTH_H + 1e-9);
   });
@@ -93,7 +94,15 @@ describe("the south of the cut goes to the city (#540)", () => {
     const ground: Solid[] = [], solids: Solid[] = [], lights: FixedLight[] = [];
     streets(ground, solids, lights);
     for (const x of solids) expect(bounds(x).max.y, JSON.stringify(bounds(x))).toBeLessThanOrEqual(COASTAL_CUT_Y);
+    expect(lights.length).toBeGreaterThan(0);
+    for (const f of lights) expect(f.at.y, JSON.stringify(f.at)).toBeLessThanOrEqual(COASTAL_CUT_Y);
   });
+
+  it("the zoned world (the lab, no bleed) builds nothing of the city south of the cut", () => {
+    const c = world(SEED, { zones: ["portfolio", "cv"] }).city!;
+    for (const x of c.solids) expect(bounds(x).max.y, JSON.stringify(bounds(x))).toBeLessThanOrEqual(COASTAL_CUT_Y + 1);
+    expect(c.placed.some((q) => q.placed.parcel && q.placed.parcel.c.y > COASTAL_CUT_Y)).toBe(false);
+  }, 120000);
 
   it("tech builds only its cells: techBlocks() are the four TECH_CELLS", () => {
     expect(techBlocks().map((b) => cellKey(b.parcel!)).sort()).toEqual(TECH_CELLS.map((c) => `${c.col},${c.row}`).sort());

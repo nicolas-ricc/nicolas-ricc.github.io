@@ -5,6 +5,7 @@ import { BLEED, HEADLAND, WORLD, distToHeadland, pointInPolygon, worldZoneAt } f
 import { allIsoColors } from "../map/palette-iso";
 import { STAIR_TOWER } from "./boiler-house";
 import { city } from "./city";
+import { COASTAL_CUT_Y } from "./city-plan";
 import { PLANT } from "./factory";
 import { LIGHTHOUSE } from "./sea";
 import { HOTEL_BLOCK, hotel } from "./sign-hotel";
@@ -186,6 +187,6 @@ describe("world", () => {
   it("the city lights come from zoneRng(seed, \"cv\", 3)", () => {
     const w = world(7, { zones: ["cv"] });
     expect(w.city!.lights.windows.length).toBeGreaterThan(0);
-    expect(JSON.stringify(w.city!.lights)).toBe(JSON.stringify(city(zoneRng(7, "cv"), zoneRng(7, "cv", 1), zoneRng(7, "cv", 3), { west: WORLD.x0 }).lights)); // with a zone filter the lab cuts the west (#479)
+    expect(JSON.stringify(w.city!.lights)).toBe(JSON.stringify(city(zoneRng(7, "cv"), zoneRng(7, "cv", 1), zoneRng(7, "cv", 3), { west: WORLD.x0, south: COASTAL_CUT_Y }).lights)); // with a zone filter the lab cuts the west (#479) and the south of the cut (#540)
   });
 });
