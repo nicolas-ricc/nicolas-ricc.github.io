@@ -81,13 +81,12 @@ describe("zoning of the south (#478)", () => {
     zoneKinds(spy, blocks);
     expect(calls).toEqual(Array(blocks.length - 6).fill("chance:0.12")); // 6 fixed cells
   });
-  it("bajo parcels are low; residencial ones are houses, monoblock, plaza or low; every south parcel is in the neighborhood", () => {
+  it("every non-fixed south parcel is houses, monoblock, plaza or low, and in the neighborhood", () => {
     for (const { b, k, p } of south) {
       expect(inNeighborhood(b)).toBe(true);
       const fixed = [SCHOOL, CLUB, ARENA, AUDITORIUM, ...PLAZAS].some((c) => isCell(b, c));
       if (fixed) continue;
-      if (p.barrio === "bajo") expect(k, `${p.cell.col},${p.cell.row}`).toBe("low");
-      else expect(["houses", "monoblock", "plaza", "low"]).toContain(k);
+      expect(["houses", "monoblock", "plaza", "low"]).toContain(k);
       if (k === "monoblock") expect(p.area).toBeGreaterThanOrEqual(450);
     }
   });
@@ -155,7 +154,7 @@ describe("tech on the south parcels (#478)", () => {
       return `${k}|${raised.length}|${prints.join(";")}`;
     };
     let pairs = 0;
-    const res = south.filter((x) => x.p.barrio === "residencial");
+    const res = south;
     res.forEach((a, i) => res.forEach((c, j) => { if (j > i && neighbors(a.p, c.p)) { pairs++; expect(signature(a), `${a.p.cell.col},${a.p.cell.row} ↔ ${c.p.cell.col},${c.p.cell.row}`).not.toBe(signature(c)); } }));
     expect(pairs).toBeGreaterThan(10);
   });

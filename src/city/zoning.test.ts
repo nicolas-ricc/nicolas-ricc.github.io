@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { COVER_MARGIN, inCoverQuad } from "../map/geo";
 import { createRng } from "../map/seed";
 import { RECIPES } from "../kit/index";
 import { LANDMARK_MAX_H } from "../kit/piece";
@@ -10,7 +9,7 @@ import { SIGN_BACKING } from "../scenes/hotel-plan";
 import { screenBounds } from "../iso/depth";
 import { v3 } from "../iso/geometry";
 import { SEED } from "../map/seed";
-import { BARRIO_HEIGHTS, CATALOGUE, FIXED, WEST_DISTRICT_X, TELECOM_CELL, FOOTBRIDGE_LOT, MAX_BUILDING_H, assign, builtParcels, isBare, isStrip, stripZoning, neighborhoodOf, maxHeightFor, neighborhoodOfParcel, parcelOpenSides, tooSmall, openSides, waterTowerLot, type Neighborhood, type Placed } from "./zoning";
+import { BARRIO_HEIGHTS, CATALOGUE, WEDGE_RECIPE, isOblique, FIXED, WEST_DISTRICT_X, isStrip, TELECOM_CELL, FOOTBRIDGE_LOT, MAX_BUILDING_H, assign, builtParcels, isBare, neighborhoodOf, maxHeightFor, neighborhoodOfParcel, parcelOpenSides, tooSmall, openSides, waterTowerLot, type Neighborhood, type Placed } from "./zoning";
 
 const key = (b: { x: number; y: number }): string => `${b.x},${b.y}`;
 const blockAt = (x: number, y: number): Block => blocks().find((b) => b.x === x && b.y === y)!;
@@ -161,14 +160,17 @@ describe("zoning", () => {
       const top = fixed || p.neighborhood === "district" ? LANDMARK_MAX_H : MAX_BUILDING_H;
       expect(p.lot.maxH).toBe(top); // the blocks (strip and east bank) keep `top`
     }
-    const onParcels = placed.filter((q) => q.parcel), ruled = parcelNeighborhoods(builtParcels());
-    for (const [i, p] of onParcels.entries()) {
-      expect(p.neighborhood).toBe(isStrip(p.parcel!) ? stripZoning().get(p.parcel!) : ruled[i]); // neighborhoodOfParcel plus the neighbour rule (#477); the strip by its field (#496)
+    const onParcels = placed.filter((q) => q.parcel);
+    for (const p of onParcels) {
+      const front = plazaFront(p.parcel!);
+      expect(p.neighborhood).toBe(neighborhoodOfParcel(p.parcel!));
       expect(p.lot.open).toEqual(parcelOpenSides(p.parcel!));
       const top = maxHFor(p.neighborhood, p.parcel!);
       const named = fixedParcel(p.parcel!);
       if (named) expect(p.recipe).toBe(named.recipe); // singular pieces are named, not drawn
-      else expect(catalogueFor(p.neighborhood, p.parcel!).map((r) => r.name)).toContain(p.recipe);
+      else if (front) expect(p.recipe).toBe(front.recipe); // so are the plaza fronts
+      else if (p.recipe === WEDGE_RECIPE && isOblique(p.parcel!)) expect(["moderno", "transicion", "clasico"], `${p.parcel!.cell.col},${p.parcel!.cell.row}`).toContain(p.neighborhood); // a thin ring-kind wedge falls back to the poly-aware recipe (#539)
+      else expect(CATALOGUE[p.neighborhood].recipes.map((r) => r.name)).toContain(p.recipe);
       expect(p.lot.maxH).toBe(Math.min(top, maxHeightFor(p.parcel!.rect, top)));
     }
     expect(JSON.stringify(sceneAssign())).not.toBe(JSON.stringify(assign(createRng(9), createRng(8))));
@@ -179,11 +181,10 @@ describe("zoning", () => {
     expect(tooSmall({ x: 0, y: 0, w: 7, d: 9, z: 0, open: [], maxH: 18 })).toBe(false);
   });
 
-  it("the tone of the blocks and of the east parcels comes from rng and does not depend on districtRng; the west's comes from districtRng (#479)", () => {
-    const tones = (d: number, west: boolean) => assign(createRng(7), createRng(d)).filter((p) => (p.parcel !== undefined && p.parcel.c.x < WEST_DISTRICT_X) === west).map((p) => p.tone);
-    expect(tones(8, false)).toEqual(tones(9, false));
-    expect(tones(8, true)).toHaveLength(tones(9, true).length);
-    expect(tones(8, true)).not.toEqual(tones(9, true));
+  it("the tone of a parcel comes from its own stream (parcelRng(p, 0)), independent of rng and districtRng", () => {
+    const tones = (r: number, d: number) => assign(createRng(r), createRng(d)).filter((p) => p.parcel).map((p) => p.tone);
+    expect(tones(7, 8)).toEqual(tones(9, 10));
+    expect(tones(7, 8).some((t) => t !== 0)).toBe(true);
   });
 
   it("with the world seed ≥ 14 distinct recipes are used", () => {
@@ -255,16 +256,8 @@ describe("zoning over parcels (#472)", () => {
     }
   });
 
-  it("barrio → neighborhood: each barrio keeps its own (residencial = bajo), bars north of the plaza; the neighbour rule only lowers", () => {
-    const map = { clasico: "clasico", transicion: "transicion", moderno: "moderno", bajo: "bajo", residencial: "bajo" } as const;
-    const placed = placedParcels(), ps = placed.map((q) => q.parcel!), ns = parcelNeighborhoods(ps); // #493: `placed` hoisted out of the loop (the 81 parcels made the repeated call time out at 5 s)
-    ps.forEach((p, i) => {
-      const bars = p.c.y < 206 && p.rect.x + p.rect.w >= 157;
-      const civic = fixedParcel(p)?.civic === true; // the three civic pieces take no part in the barrios
-      expect(neighborhoodOfParcel(p), `${p.cell.col},${p.cell.row}`).toBe(bars ? "bars" : civic ? "civic" : map[p.barrio]);
-      if (!isStrip(p)) expect(placed[i]!.neighborhood).toBe(ns[i]); // #496: the strip is zoned by the field (stripZoning), not by this rule
-      if (!bars && !civic) expect(BARRIO_STEP[ns[i] as CityBarrio], `${p.cell.col},${p.cell.row}`).toBeLessThanOrEqual(BARRIO_STEP[map[p.barrio]]);
-    });
+  it("a parcel's neighborhood is bars, civic, a plaza front's or a ring kind", () => {
+    for (const q of placedParcels()) expect(["bars", "civic", "moderno", "transicion", "clasico", "bajo"], `${q.parcel!.cell.col},${q.parcel!.cell.row}`).toContain(q.neighborhood);
   });
 
   it("bars are exactly the two parcels north of the plaza (columns 133 and 163)", () => {
@@ -296,101 +289,58 @@ import { polygonDistance } from "../kit/lettering";
 import { chamferPoly, insetPoly } from "../kit/polygon";
 import { outsideConvex, triangleOverlap } from "../kit/lot-fixtures";
 import { CRATERS } from "../scenes/city-grid";
-import { PITCH as GRID_PITCH, PLAZA_MAYOR, axis, inPlazaMayor, onAxis, pointInPoly, polyBox } from "../scenes/city-plan";
+import { PLAZA_MAYOR, axis, inPlazaMayor, onAxis, pointInPoly, polyBox } from "../scenes/city-plan";
 import type { Side } from "../kit/types";
 import { city } from "../scenes/city";
 import {
-  BARRIO_STEP, FIXED_PARCELS, LIBRARY_CELL, MODERNO_SLAB, OCHAVA, TOWER_FREE_H, WATER_TOWER_CELL,
-  catalogueFor, fixedParcel, maxHFor, ochava, parcelLot, parcelNeighborhoods, towerZone, type CityBarrio,
+  FIXED_PARCELS, LIBRARY_CELL, OCHAVA, WATER_TOWER_CELL,
+  fixedParcel, maxHFor, ochava, parcelLot, plazaFront,
 } from "./zoning";
 
 describe("barrios (#477)", () => {
   const scene = city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3));
   const onParcels = scene.placed.filter((q) => q.placed.parcel);
   const cellKey = (p: Parcel) => `${p.cell.col},${p.cell.row}`;
-  const square = (x: number, y: number, barrio: Parcel["barrio"], c?: { x: number; y: number }, d = 150): Parcel => {
+  const square = (x: number, y: number, c?: { x: number; y: number }): Parcel => {
     const poly = [{ x, y }, { x: x + 24, y }, { x: x + 24, y: y + 24 }, { x, y: y + 24 }];
-    return { poly, c: c ?? { x: x + 12, y: y + 12 }, area: 576, d, barrio, cell: { col: x, row: y }, rect: { x, y, w: 24, d: 24 } };
+    return { poly, c: c ?? { x: x + 12, y: y + 12 }, area: 576, cell: { col: x, row: y }, rect: { x, y, w: 24, d: 24 } };
   };
-  const pieceH = (q: (typeof onParcels)[number]) => Math.max(...q.piece.solids.map((s) => solidBounds(s).max.z)) - q.placed.lot.z;
   const isFixed = (p: Parcel) => fixedParcel(p) !== undefined;
-  const PARTAKE = (n: string) => n !== "bars" && n !== "civic";
 
-  it("every city parcel has a barrio neighbourhood from the table, with the issue's catalogues", () => {
+  it("every city parcel has a neighbourhood from the table (ring kinds, bars or civic), with the issue's catalogues", () => {
     for (const q of onParcels) expect(["clasico", "transicion", "moderno", "bajo", "bars", "civic"], cellKey(q.placed.parcel!)).toContain(q.placed.neighborhood);
     const weights = (z: Neighborhood) => Object.fromEntries(CATALOGUE[z].recipes.map((r) => [r.name, r.weight]));
     expect(weights("clasico")).toEqual({ cornerCupola: 30, mansard: 25, classic: 20, portalBase: 15, chamfer: 10 });
     expect(weights("transicion")).toEqual({ balconyBlock: 35, decoStepped: 25, chamfer: 20, courtyardO: 20 });
     expect(weights("moderno")).toEqual({ podiumTower: 45, glassTower: 30, twinTowers: 25 }); // towers only, no campus (#495)
-    expect(weights("bajo")).toEqual({ rowHouses: 40, patioResidential: 35, courtyardU: 25 });
+    expect(weights("bajo")).toEqual({ scatterHouses: 100 });
     expect(weights("bars")).toEqual({ shopRow: 50, gallery: 20, patioResidential: 20, courtyardO: 10, portalBase: 30 });
     expect(CATALOGUE.clasico.lights).toEqual({ on: 0.5, warm: 0.95 });
     expect(CATALOGUE.transicion.lights).toEqual({ on: 0.5, warm: 0.6 });
     expect(CATALOGUE.moderno.lights).toEqual({ on: 0.4, warm: 0.15 });
     expect(CATALOGUE.bajo.lights).toEqual({ on: 0.55, warm: 0.95 });
     for (const z of ["clasico", "transicion", "moderno", "bajo"] as const) expect(CATALOGUE[z].style).toBe(z);
-    expect(MODERNO_SLAB).toEqual([{ name: "campus", weight: 50 }, { name: "classic", weight: 50 }]);
-    expect(BARRIO_STEP).toEqual({ bajo: 0, clasico: 1, transicion: 2, moderno: 3 });
   });
 
   it("heights per barrio stay in the spec ranges", () => {
     for (const q of onParcels) {
       const p = q.placed.parcel!, n = q.placed.neighborhood;
-      const cap = isFixed(p) ? LANDMARK_MAX_H : n === "clasico" || n === "transicion" || n === "bajo" ? BARRIO_HEIGHTS[n].hi : n === "moderno" ? (towerZone(p) ? BARRIO_HEIGHTS.moderno.hi : 21) : MAX_BUILDING_H;
+      const cap = isFixed(p) ? LANDMARK_MAX_H : n === "clasico" || n === "transicion" || n === "moderno" || n === "bajo" ? BARRIO_HEIGHTS[n].hi : MAX_BUILDING_H;
       for (const s of q.piece.solids) expect(solidBounds(s).max.z, `${cellKey(p)} ${q.placed.recipe}`).toBeLessThanOrEqual(cap + PLINTH_H + 0.5);
     }
   });
 
-  it("maxHFor and catalogueFor follow the table and the tower zone", () => {
-    const north = square(-100, 230, "moderno", { x: -88, y: 250 }, 230), south = square(-100, 320, "moderno", { x: -88, y: 330 }, 230), near = square(-100, 230, "moderno", { x: -88, y: 250 }, 140);
-    expect([towerZone(north), towerZone(south), towerZone(near)]).toEqual([true, false, false]);
-    expect(maxHFor("moderno", north)).toBe(50);
-    expect(maxHFor("moderno", south)).toBe(TOWER_FREE_H);
-    expect(TOWER_FREE_H).toBe(21);
-    expect(maxHFor("clasico", north)).toBe(BARRIO_HEIGHTS.clasico.hi);
-    expect(maxHFor("transicion", north)).toBe(BARRIO_HEIGHTS.transicion.hi);
-    expect(maxHFor("bajo", north)).toBe(BARRIO_HEIGHTS.bajo.hi);
-    expect(maxHFor("bars", north)).toBe(MAX_BUILDING_H);
-    expect(catalogueFor("moderno", north)).toEqual(CATALOGUE.moderno.recipes);
-    expect(catalogueFor("moderno", south)).toEqual(MODERNO_SLAB);
-    expect(catalogueFor("moderno", near)).toEqual(MODERNO_SLAB);
-    expect(catalogueFor("clasico", south)).toEqual(CATALOGUE.clasico.recipes);
-  });
-
-  it("no two neighbouring parcels differ by more than one barrio step", () => {
-    const ps = onParcels.map((q) => q.placed.parcel!), ns = onParcels.map((q) => q.placed.neighborhood);
-    const near = (a: Parcel, b: Parcel) => polygonDistance(a.poly, b.poly) <= STREET + 1 || (Math.abs(a.cell.col - b.cell.col) <= GRID_PITCH && Math.abs(a.cell.row - b.cell.row) <= GRID_PITCH);
-    for (let i = 0; i < ps.length; i++) for (let j = 0; j < ps.length; j++) {
-      if (i === j || !PARTAKE(ns[i]!) || !PARTAKE(ns[j]!) || !near(ps[i]!, ps[j]!)) continue;
-      expect(Math.abs(BARRIO_STEP[ns[i] as CityBarrio] - BARRIO_STEP[ns[j] as CityBarrio]), `${cellKey(ps[i]!)} ${ns[i]} / ${cellKey(ps[j]!)} ${ns[j]}`).toBeLessThanOrEqual(1);
-    }
-  });
-
-  it("the neighbour rule only lowers, repeats until stable and skips bars", () => {
-    expect(parcelNeighborhoods([square(0, 0, "moderno"), square(30, 0, "transicion"), square(60, 0, "bajo")])).toEqual(["transicion", "clasico", "bajo"]);
-    // a bars parcel (north of the plaza, east of x 157) between a moderno and a bajo one takes no part: each is 6 from the bars parcel (its
-    // neighbour, were it to take part as the clasico of its barrio) and the two are 36 apart, in cells 60 apart: nothing lowers
-    const bars = square(160, 170, "clasico", { x: 172, y: 182 });
-    expect(parcelNeighborhoods([square(130, 170, "moderno", { x: 142, y: 212 }), bars, square(190, 170, "bajo", { x: 202, y: 212 })])).toEqual(["moderno", "bars", "bajo"]);
-    expect(parcelNeighborhoods([square(130, 170, "moderno", { x: 142, y: 212 }), { ...bars, c: { x: 172, y: 212 } }, square(190, 170, "bajo", { x: 202, y: 212 })])).toEqual(["transicion", "clasico", "bajo"]); // the same parcel as a clasico takes part
-    // across an axis band (12 wide) two parcels of adjacent cells are neighbours
-    expect(parcelNeighborhoods([square(0, 0, "moderno"), { ...square(0, 36, "bajo"), cell: { col: 0, row: 30 } }])).toEqual(["clasico", "bajo"]);
+  it("maxHFor is the cap of the kind (the table), LANDMARK_MAX_H for a fixed parcel", () => {
+    const p = square(-100, 230, { x: -88, y: 250 });
+    for (const n of ["moderno", "transicion", "clasico", "bajo"] as const) expect(maxHFor(n, p)).toBe(BARRIO_HEIGHTS[n].hi);
+    expect(maxHFor("bars", p)).toBe(MAX_BUILDING_H);
+    const telecom = onParcels.map((q) => q.placed.parcel!).find((q) => fixedParcel(q)?.recipe === "telecom")!;
+    expect(maxHFor("moderno", telecom)).toBe(LANDMARK_MAX_H);
   });
 
   it("polygonDistance measures convex parcel polygons: 6 across a common street, 0 when they touch", () => {
-    expect(polygonDistance(square(0, 0, "clasico").poly, square(30, 0, "clasico").poly)).toBeCloseTo(6, 9);
-    expect(polygonDistance(square(0, 0, "clasico").poly, square(24, 0, "clasico").poly)).toBe(0);
-  });
-
-  it("towers only north of y 320", () => {
-    for (const q of onParcels) {
-      const p = q.placed.parcel!;
-      // the other barrios rise to their own band (#495): the tower zone is the moderno one
-      if (q.placed.neighborhood === "moderno" && pieceH(q) > TOWER_FREE_H + 1e-6) expect(p.c.y < 320 && p.d >= 150, `${cellKey(p)} ${q.placed.recipe} h ${pieceH(q)}`).toBe(true);
-    }
-    // the plan beyond the city (built from #479): every tower-zone parcel is moderno and the rest of the moderno ones are off it
-    const plan = parcels(PLAN_BOUNDS);
-    expect(plan.some((p) => p.barrio === "moderno" && towerZone(p))).toBe(true);
+    expect(polygonDistance(square(0, 0).poly, square(30, 0).poly)).toBeCloseTo(6, 9);
+    expect(polygonDistance(square(0, 0).poly, square(24, 0).poly)).toBe(0);
   });
 
   it("bars front the costanera north of the bridge", () => {
@@ -445,12 +395,12 @@ describe("barrios (#477)", () => {
   });
 
   it("parcelLot: inset polygon on oblique parcels, ochava in clasico and transicion, rect fallback", () => {
-    const rect = square(0, 0, "transicion");
+    const rect = square(0, 0);
     const t = parcelLot(rect, "transicion", "courtyardO", false, [], 16);
     expect(t).toMatchObject({ x: SIDEWALK, y: SIDEWALK, w: 24 - 2 * SIDEWALK, d: 24 - 2 * SIDEWALK, maxH: 16 });
     expect(t.poly).toEqual(ochava([{ x: 1.5, y: 1.5 }, { x: 22.5, y: 1.5 }, { x: 22.5, y: 22.5 }, { x: 1.5, y: 22.5 }], 2));
     expect(t.poly).toHaveLength(8);
-    expect(parcelLot(square(0, 0, "moderno"), "moderno", "glassTower", false, [], 50).poly).toBeUndefined();
+    expect(parcelLot(square(0, 0), "moderno", "glassTower", false, [], 50).poly).toBeUndefined();
     expect(OCHAVA).toEqual({ clasico: 2.4, transicion: 2 });
     expect(ochava([{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 6.5 }, { x: 0, y: 6.5 }], 2.4)).toEqual(chamferPoly(chamferPoly([{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 6.5 }, { x: 0, y: 6.5 }], 2.4), 2));
 
@@ -469,7 +419,7 @@ describe("barrios (#477)", () => {
     const plain = parcelLot(w, "bajo", "rowHouses", false, [], 6);
     expect(plain.poly).toEqual(inset);
 
-    const sliver: Parcel = { poly: [{ x: 0, y: 0 }, { x: 40, y: 10 }, { x: 40, y: 12.8 }, { x: 0, y: 2.8 }], c: { x: 20, y: 6.4 }, area: 112, d: 150, barrio: "bajo", cell: { col: 0, row: 0 }, rect: { x: 0, y: 2.8, w: 10, d: 2.5 } };
+    const sliver: Parcel = { poly: [{ x: 0, y: 0 }, { x: 40, y: 10 }, { x: 40, y: 12.8 }, { x: 0, y: 2.8 }], c: { x: 20, y: 6.4 }, area: 112, cell: { col: 0, row: 0 }, rect: { x: 0, y: 2.8, w: 10, d: 2.5 } };
     expect(insetPoly(sliver.poly, SIDEWALK)).toBeNull();
     const fb = parcelLot(sliver, "bajo", "rowHouses", false, [], 6);
     expect(fb.poly).toBeUndefined();
@@ -496,7 +446,7 @@ describe("barrios (#477)", () => {
       expect(hits, `${f.recipe}`).toHaveLength(1);
       expect(hits[0]!.placed.recipe).toBe(f.recipe);
       expect(tooSmall(hits[0]!.placed.lot), f.recipe).toBe(false);
-      expect(hits[0]!.placed.neighborhood).toBe(f.civic ? "civic" : f.recipe === "telecom" ? "moderno" : "transicion"); // the TELECOM parcel is in the moderno barrio (#479); #493: the plaza centre moved 15 u south, so the construction site (centroid ~ (55, 273)) is 104.5 u from it: clasico, and since #495 (clasico < 80) transicion
+      expect(hits[0]!.placed.neighborhood).toBe(f.civic ? "civic" : neighborhoodOfParcel(hits[0]!.placed.parcel!)); // the non-civic pieces (site, water tower, telecom) take their ring kind (#539)
     }
   });
 
@@ -534,14 +484,7 @@ describe("barrios (#477)", () => {
   });
 });
 
-describe("the west does not move the east (#479)", () => {
-  // #495: re-recorded once: moderno draws towers only (campus left its catalogue), so the picks of its parcels and the retries after them redealt (Task 1 had already moved moderno parcels to districtRng): lines whose barrio did not change moved too, through the shared rng.
-  it("the east parcels keep their pre-#479 recipe, neighborhood and tone", () => {
-    const east = assign(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1)).filter((p) => p.parcel && p.parcel.c.x >= -54)
-      .map((p) => `${p.parcel!.cell.col},${p.parcel!.cell.row} ${p.parcel!.rect.x},${p.parcel!.rect.y} ${p.neighborhood} ${p.recipe} ${p.tone}`);
-    expect(east).toMatchSnapshot();
-  });
-
+describe("builtParcels order and cut", () => {
   it("row 171 parcels respect the train rule: every lot south of the track is capped so y - 1.4 z >= 134.5", () => {
     const south = worldAssign().filter((p) => p.parcel && p.parcel.rect.y > 134.2);
     expect(south.length).toBeGreaterThan(0);
@@ -549,7 +492,7 @@ describe("the west does not move the east (#479)", () => {
   });
 
   it("the west comes after the east and its parcels are all west of WEST_DISTRICT_X", () => {
-    const ps = builtParcels(), first = ps.findIndex((p) => p.c.x < WEST_DISTRICT_X);
+    const ps = builtParcels().filter((p) => !isStrip(p)), first = ps.findIndex((p) => p.c.x < WEST_DISTRICT_X);
     expect(first).toBeGreaterThan(0);
     for (const [i, p] of ps.entries()) expect(p.c.x < WEST_DISTRICT_X, `${i}`).toBe(i >= first);
   });
@@ -560,14 +503,5 @@ describe("the west does not move the east (#479)", () => {
     expect(builtParcels()).toBe(builtParcels());
     expect(TELECOM_CELL).toEqual({ col: -107, row: 231 });
     expect(() => assign(createRng(1), createRng(2), -60)).not.toThrow();
-  });
-});
-
-describe("the strip does not move the core (#496)", () => {
-  it("the core keeps its pre-#496 parcels, neighborhoods, recipes and tones", () => {
-    const core = worldAssign().filter((p) => p.parcel && inCoverQuad(p.parcel.c.x, p.parcel.c.y, 16 / 9, COVER_MARGIN))
-      .map((p) => `${p.parcel!.cell.col},${p.parcel!.cell.row} ${p.parcel!.rect.x},${p.parcel!.rect.y} ${p.parcel!.barrio} ${p.neighborhood} ${p.recipe} ${p.tone} ${p.lot.maxH.toFixed(3)}`);
-    expect(core.length).toBeGreaterThan(50);
-    expect(core).toMatchSnapshot();
   });
 });

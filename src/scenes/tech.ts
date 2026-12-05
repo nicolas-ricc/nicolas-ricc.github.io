@@ -11,7 +11,7 @@ import { PLINTH_H, prism } from "./city-pieces";
 import { jungle } from "./flora";
 import { recipe } from "../kit";
 import { seat } from "../kit/piece";
-import { CATALOGUE, isStrip, maxHFor, parcelLot, parcelOpenSides, parcelRng, stripRecipe, stripZoning, tooSmall, type Neighborhood } from "../city/zoning";
+import { CATALOGUE, isStrip, maxHFor, neighborhoodOfParcel, parcelLot, parcelOpenSides, parcelRng, pick, tooSmall, type Neighborhood } from "../city/zoning";
 import { GREEN_BELT, techBlocks, type SprawlBlock } from "./sprawl-grid";
 import { base, type NeighborhoodCtx, type HomeWindow } from "./neighborhood";
 import { houses } from "./neighborhood-houses";
@@ -87,11 +87,11 @@ function low(ctx: NeighborhoodCtx, b: SprawlBlock): void {
 
 /**
  * A parcel of the strip (#496, what a pan shows outside the cover): `bajo` is `scatterHouses` (houses with sheds and yards, some lots empty),
- * any other neighborhood a recipe of its `CATALOGUE` (`catalogueFor`) at its height cap. Lot by `parcelLot`, seated with the neighborhood's style,
+ * any other neighborhood a recipe drawn from its `CATALOGUE` at its height cap. Lot by `parcelLot`, seated with the neighborhood's style,
  * plinth on the parcel like `low()`; a sliver is plinth only. Windows to `homes` in one group.
  */
 export function stripBlock(ctx: NeighborhoodCtx, b: SprawlBlock, n: Neighborhood): void {
-  const pc = b.parcel!, name = stripRecipe(n, pc, ctx.rng);
+  const pc = b.parcel!, name = pick(ctx.rng, CATALOGUE[n].recipes);
   const lot = parcelLot(pc, n, name, false, parcelOpenSides(pc), maxHFor(n, pc));
   if (tooSmall(lot)) { base(ctx, b, PLINTH_H, "paving"); return; }
   const { piece, plinth } = seat(recipe(name), lot, ctx.rng, STYLES[n]);
@@ -126,6 +126,6 @@ export function tech(rng: Rng): TechScene {
   // the green belt west of the content, around the west line: no cones in front of the train (#280)
   jungle(solids, rng, { x0: -238, x1: WORLD.x0 - 2, y0: GREEN_BELT.y0 + 2, y1: GREEN_BELT.y1 - 2 }, 48, 0.4, { y: RAIL_Y, train: TRAIN_CLEAR });
   // the strip (outside the cover) after everything that draws from the shared rng, each block from its own stream: the core does not move (#496)
-  for (const b of all) if (isStrip(b.parcel!)) stripBlock({ ...ctx, rng: parcelRng(b.parcel!, 2) }, b, stripZoning().get(b.parcel!) ?? "bajo");
+  for (const b of all) if (isStrip(b.parcel!)) stripBlock({ ...ctx, rng: parcelRng(b.parcel!, 2) }, b, neighborhoodOfParcel(b.parcel!));
   return { ground, solids, accents, signs, homes };
 }

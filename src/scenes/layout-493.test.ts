@@ -1,11 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import type { Accent } from "../iso/accent";
 import { bounds, type Solid } from "../iso/solids";
 import { BLEED, WORLD } from "../map/geo";
 import { SEED } from "../map/seed";
 import type { FixedLight } from "../city/lights";
 import { FIXED_PARCELS, builtParcels } from "../city/zoning";
-import { AXES, CITY_BOUNDS, COASTAL_CUT_Y, HOTEL_LOT, PLAN_BOUNDS, PLAZA_CENTER, PLAZA_MAYOR, axis, axisBand, barrioAt, crossingPlazas, intersectionArea, parcels, pointInPoly } from "./city-plan";
+import { AXES, CITY_BOUNDS, COASTAL_CUT_Y, HOTEL_LOT, PLAN_BOUNDS, PLAZA_CENTER, PLAZA_MAYOR, axis, axisBand, crossingPlazas, intersectionArea, parcels, pointInPoly } from "./city-plan";
+import { city } from "./city";
 import { hotel } from "./sign-hotel";
 import { builtAt, southParcels } from "./sprawl-grid";
 import { tech } from "./tech";
@@ -41,10 +42,15 @@ describe("layout constants (#493)", () => {
 
 describe("one city / coastal cut at y 378 (#493)", () => {
   const built = builtParcels(), south = southParcels();
-  it("the city builds a row of clásico blocks between y 348 and 378", () => {
-    const row = built.filter((p) => p.c.y > 348 && p.c.y < 378);
+  let placedParcels: Set<unknown>;
+  beforeAll(() => {
+    const scene = city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3));
+    placedParcels = new Set(scene.placed.map((q) => q.placed.parcel).filter(Boolean));
+  }, 60000);
+  it("the city builds every parcel of the 348..378 row", () => {
+    const row = parcels(PLAN_BOUNDS).filter((p) => p.c.y > 348 && p.c.y < 378);
     expect(row.length).toBeGreaterThanOrEqual(10);
-    for (const p of row) expect(p.barrio, `${p.cell.col},${p.cell.row}`).toBe("clasico");
+    for (const p of row) expect(placedParcels.has(p), `${p.cell.col},${p.cell.row}`).toBe(true);
   });
   it("the city builds nothing south of the cut, the coastal neighbourhood nothing north of it", () => {
     for (const p of built) expect(p.c.y, `${p.cell.col},${p.cell.row}`).toBeLessThan(COASTAL_CUT_Y);
@@ -52,10 +58,6 @@ describe("one city / coastal cut at y 378 (#493)", () => {
   });
   it("no south parcel overlaps a city parcel", () => {
     for (const s of south) for (const b of built) expect(intersectionArea(s.poly, b.poly), `${s.cell.col},${s.cell.row} × ${b.cell.col},${b.cell.row}`).toBeLessThan(1e-6);
-  });
-  it("barrioAt: bajo south of the cut, never a city barrio", () => {
-    expect(["bajo", "residencial"]).toContain(barrioAt({ x: 0, y: COASTAL_CUT_Y + 1 }));
-    expect(barrioAt({ x: -200, y: 363 })).toBe("clasico");
   });
   it("no built parcel (city or coastal) lies on an axis band, the Plaza Mayor, a crossing plaza or the hotel lot", () => {
     const holes = [...AXES.map((a) => ({ name: a.id, poly: axisBand(a) })), { name: "plaza", poly: rect(PLAZA_MAYOR) }, { name: "hotel", poly: rect(HOTEL_LOT) }, ...crossingPlazas().map((poly, i) => ({ name: `crossing ${i}`, poly }))];

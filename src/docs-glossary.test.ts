@@ -303,9 +303,9 @@ describe("city plan vocabulary (#480)", () => {
       }
     });
   }
-  it("Parcel names city-plan.ts, parcels, barrioAt, inscribedRect and Lot.poly; Axis names AXES, AxisKind and crossingPlazas", () => {
+  it("Parcel names city-plan.ts, parcels, plazaDistance, inscribedRect and Lot.poly; Axis names AXES, AxisKind and crossingPlazas", () => {
     const parcel = section(glossary, "Parcel"), axis = section(glossary, "Axis");
-    for (const s of ["src/scenes/city-plan.ts", "parcels", "barrioAt", "inscribedRect", "Lot.poly"]) expect(parcel, s).toContain(s);
+    for (const s of ["src/scenes/city-plan.ts", "parcels", "plazaDistance", "inscribedRect", "Lot.poly"]) expect(parcel, s).toContain(s);
     for (const s of ["src/scenes/city-plan.ts", "AXES", "AxisKind", "crossingPlazas"]) expect(axis, s).toContain(s);
   });
 });
