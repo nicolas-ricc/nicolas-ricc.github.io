@@ -8,7 +8,7 @@ import { createRng, SEED } from "../map/seed";
 import type { Accent } from "../iso/accent";
 import { BOOTH_ROW, BOOTH_TYPES, CHUTE, COASTER_PROFILE, DROP, FAIR_MATS, FLUME, FLUME_DROP_X0, FLUME_PATH, FLUME_X1, FOOD_COURT, GHOST, LIFT_SEGMENTS, MIRRORS, PIER, SLIDE, WHEEL, boothRow, boothSlots, boothTypes, coasterPath, dropSolids, fair, flume, foodCourt, ghostTrain, logSolids, mirrorHouse, slide, trainSolids, wheelSolid } from "./fair";
 import { WHEEL_FRONT } from "./fair-kit";
-import { FAIR, bayShoreX, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
+import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
 import { bleedTerrainAt } from "./terrain";
 import { zoneRng } from "./world";
 
@@ -39,7 +39,7 @@ describe("fair", () => {
     for (const x of scene().solids) {
       const b = bounds(x), cx = (b.min.x + b.max.x) / 2, cy = (b.min.y + b.max.y) / 2;
       const pier = x.kind === "prism" && x.mat === "deck" && x.at.z === -1;
-      const onPier = b.min.y >= PIER.y - 0.5 && b.max.y <= PIER.y + PIER.d + 1 && b.min.x > bayShoreX(PIER.y) - 16; // piles (south side) and garland over the pier
+      const onPier = b.min.y >= PIER.y - 0.5 && b.max.y <= PIER.y + PIER.d + 1 && b.min.x >= PIER.x0 - 0.5; // piles (south side) and garland over the pier
       const pavilionCone = x.kind === "cone" && x.mat === "copper" && x.r === 5.6; // the pavilion roof, at the tip of the pier
       const flumeDrop = x.mat === "deck" && b.min.z <= 0.2 && b.min.x >= FLUME_DROP_X0 - 0.01 && b.min.y >= FLUME.y - 2 && b.max.y <= FLUME.y + FLUME.w + 1; // #327: the log flume drop, over the shore
       if (!pier && !onPier && !pavilionCone && !flumeDrop) expect(bayWater(cx, cy)).toBe(false);
@@ -49,7 +49,7 @@ describe("fair", () => {
 
   it("boardwalk with street lamps, pier with pavilion and garland, carousel, arcades with facade, bumper cars, umbrellas, gate", () => {
     const s = scene();
-    expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "deck" && x.d === 18 && x.h === 0.6).length).toBeGreaterThanOrEqual(4); // measured #513: 4 stretches (y −174..−120); the ones at −102, −84 touch WHEEL_FRONT and −66 would stand in front of the wheel (A1)
+    expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "deck" && x.d === 18 && x.h === 0.6)).toHaveLength(4); // measured #513: 4 stretches (y −174..−120); the ones at −102, −84 touch WHEEL_FRONT and −66 would stand in front of the wheel (A1)
     expect(s.solids.some((x) => x.kind === "prism" && x.mat === "deck" && x.at.z === -1 && x.w === 46)).toBe(true);
     expect(s.solids.some((x) => x.kind === "cylinder" && x.mat === "whitewash" && x.r === 5 && x.sides === 8)).toBe(true);
     expect(s.solids.some((x) => x.kind === "cone" && x.mat === "whitewash" && x.r === 7)).toBe(true); // carousel
@@ -394,8 +394,15 @@ describe("booth row (#327)", () => {
   it("9..16 slots on the sand, every 6 from y −168, none under the channel", () => {
     expect(BOOTH_ROW).toEqual({ y0: -168, y1: -84, step: 6 });
     const slots = boothSlots();
-    expect(slots.length).toBeGreaterThanOrEqual(9); // measured #513: 9 (12..16 before: the slots in the wheel's front, y −108..−84, are not emitted) expect(slots.length).toBeLessThanOrEqual(16);
+    // measured #513: 9 (12..16 before: the slots in the wheel's front, y −108..−84, are not emitted)
+    expect(slots.length).toBeGreaterThanOrEqual(9);
+    expect(slots.length).toBeLessThanOrEqual(16);
     for (const p of slots) { expect((p.y - BOOTH_ROW.y0) % 6).toBe(0); expect(p.y + 5 <= FLUME.y || p.y - 1 >= FLUME.y + FLUME.w).toBe(true); }
+  });
+  it("no booth slot box and no emitted booth solid touches WHEEL_FRONT", () => {
+    const front: Bounds = { min: { x: WHEEL_FRONT.x0, y: WHEEL_FRONT.y0, z: 0 }, max: { x: WHEEL_FRONT.x1, y: WHEEL_FRONT.y1, z: 0 } };
+    for (const p of boothSlots()) expect(touch2({ min: { x: p.x, y: p.y - 1, z: 0 }, max: { x: p.x + 4, y: p.y + 5, z: 0 } }, front), `slot (${p.x}, ${p.y})`).toBe(false);
+    for (const r of seeds()) { const solids: Solid[] = []; boothRow(solids, [], r); for (const x of solids) expect(touch2(bounds(x), front)).toBe(false); }
   });
   it("boothTypes: only catalog types and no two neighbours repeat, for 50 seeds", () => {
     expect(BOOTH_TYPES).toEqual(["food", "foodTruck", "shooting", "cottonCandy", "fortune", "tickets", "rings"]);
