@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { v3 } from "../iso/geometry";
 import { FAIR_MATS as FROM_FAIR, WHEEL as FAIR_WHEEL, wheelSolid as fairWheelSolid } from "./fair";
-import { FAIR_MATS, LOTS, WHEEL, inLot, prism, rotBox, standsInFront, touch, wheelSolid } from "./fair-kit";
+import { FAIR_MATS, LOTS, inLot, prism, rotBox, touch } from "./fair-kit";
+import { WHEEL, standsInFront, wheelSolid } from "./fair-wheel";
 import { fairShoreX } from "./sprawl-grid";
 
 describe("fair-kit", () => {

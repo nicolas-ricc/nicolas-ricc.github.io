@@ -24,7 +24,7 @@ describe("fair moves (#513): values", () => {
   it("FAIR, PIER, WHEEL, WHEEL_FRONT and the translated attractions", () => {
     expect(FAIR).toEqual({ x0: 100, y0: -186, y1: -42 });
     expect(PIER).toEqual({ x0: 247, y: -120, d: 10, len: 46 });
-    expect(WHEEL).toEqual({ x: 232, y: -78, r: 20, hub: 23, sides: 20 });
+    expect(WHEEL).toEqual({ x: 232, y: -78, r: 20, hub: 23, sides: 20, innerRim: 16, width: 1.2 });
     expect(WHEEL_FRONT).toEqual({ x0: 246, y0: -108, x1: 280, y1: -64 });
     COASTER_PATH.forEach((p, i) => { // the circuit and its rails inside the coaster lot (#515)
       const inside = p.x - 0.85 >= 110 && p.x + 0.85 <= 172 && p.y - 0.85 >= -118 && p.y + 0.85 <= -70;

@@ -35,7 +35,7 @@ export type Solid = (
    * so a clockwise face is culled. Faces are emitted in list order, which is the painter's order inside the solid; a coplanar decal goes right after the face that receives it.
    */
   | { kind: "mesh"; faces: MeshFace[]; mat: Material }
-  | { kind: "wheel"; at: Vec3; r: number; width: number; mat: Material; sides: number; angle: number; gondolas?: { mat: Material; w: number; d: number; h: number }; hollow?: boolean; slots?: number; buckets?: { n: number; depth: number; teeth: number; mat: Material } }
+  | { kind: "wheel"; at: Vec3; r: number; width: number; mat: Material; sides: number; angle: number; gondolas?: { mat: Material; w: number; d: number; h: number; n?: number; mats?: Material[]; roof?: Material }; innerRim?: number; hollow?: boolean; slots?: number; buckets?: { n: number; depth: number; teeth: number; mat: Material } }
 ) & {
   tone?: number /* integer, −2..+2 */;
   /** Kit test metadata: two solids whose boxes interpenetrate on purpose pass the kit's interpenetration check only if both carry it; rendering ignores it. */
@@ -356,6 +356,8 @@ export const WHEEL_NORMAL: Vec3 = { x: SQ, y: SQ, z: 0 };
 export const wheelPoint = (at: Vec3, a: number, rho: number): Vec3 => v3(at.x + WHEEL_U.x * rho * Math.cos(a), at.y + WHEEL_U.y * rho * Math.cos(a), at.z + rho * Math.sin(a));
 
 /** Wheel facing the camera: rim in sectors, spokes, hub (all in the plane, tone `top`) and gondolas as prisms hanging from the rim.
+ *  `innerRim` (spoked wheel only): second rim at `innerRim − width .. innerRim`; hub spokes stop at it and staggered spokes (half a side) join it to the outer rim.
+ *  `gondolas`: `n` prisms (default `sides`); gondola `k` takes `mats[k % mats.length]`, or `mat` when `mats` is empty; `roof` adds a slab 0.2 larger on each side, 0.25 thick, on top of each body.
  *  `hollow`: double rim (outer + inner at `r − 2.2·width .. r − 1.2·width`), no spokes or hub; `slots`: radial bars of width `width/3` joining the two rims (only with `hollow`).
  *  `buckets`: `n` trapezoidal buckets protruding `depth` from the outer rim, with an inner mesh (60 %, `toneOffset −2`) and `teeth` triangular teeth of side `depth/3`, evenly spaced on the edge of greater angle
  *  (the edge measures ≈ `depth`: with more than 3 teeth the bases overlap). */
@@ -376,7 +378,12 @@ function wheel(s: Solid & { kind: "wheel" }): Face[] {
   for (let k = 0; k < s.sides; k++) {
     const a0 = s.angle + (2 * Math.PI * k) / s.sides, a1 = s.angle + (2 * Math.PI * (k + 1)) / s.sides;
     out.push(sector(a0, a1, inner, s.r));
-    out.push(s.hollow ? sector(a0, a1, s.r - 2.2 * s.width, s.r - 1.2 * s.width) : bar(a0, hub, inner));
+    if (s.hollow) out.push(sector(a0, a1, s.r - 2.2 * s.width, s.r - 1.2 * s.width));
+    else if (s.innerRim !== undefined) {
+      out.push(bar(a0, hub, s.innerRim - s.width));
+      out.push(sector(a0, a1, s.innerRim - s.width, s.innerRim));
+      out.push(bar(a0 + Math.PI / s.sides, s.innerRim, inner));
+    } else out.push(bar(a0, hub, inner));
   }
   if (!s.hollow) out.push(flat(Array.from({ length: 8 }, (_, k) => wheelPoint(s.at, s.angle + (2 * Math.PI * k) / 8, hub))));
   else {
@@ -412,9 +419,11 @@ function wheel(s: Solid & { kind: "wheel" }): Face[] {
   }
   if (s.gondolas) {
     const g = s.gondolas;
-    for (let k = 0; k < s.sides; k++) {
-      const p = wheelPoint(s.at, s.angle + (2 * Math.PI * (k + 0.5)) / s.sides, s.r - s.width / 2);
-      out.push(...extrude(rect(p.x - g.w / 2, p.y - g.d / 2, g.w, g.d), p.z - g.h, g.h, g.mat));
+    const n = g.n ?? s.sides, mats = g.mats?.length ? g.mats : [g.mat];
+    for (let k = 0; k < n; k++) {
+      const p = wheelPoint(s.at, s.angle + (2 * Math.PI * (k + 0.5)) / n, s.r - s.width / 2);
+      out.push(...extrude(rect(p.x - g.w / 2, p.y - g.d / 2, g.w, g.d), p.z - g.h, g.h, mats[k % mats.length]!));
+      if (g.roof) out.push(...extrude(rect(p.x - g.w / 2 - 0.2, p.y - g.d / 2 - 0.2, g.w + 0.4, g.d + 0.4), p.z, 0.25, g.roof));
     }
   }
   return out;

@@ -157,10 +157,10 @@ contra capturas del storybook.
 - [x] tren de 5 coches con asientos y barras de seguridad — #515: 5 coches × (carrocería, asiento `navy`, barra `steel`) cada 2,6 u, apoyados en dos bogies
 
 **Vuelta al mundo** (hoy: rueda r 20 de 20 lados, dos columnas y un eje, boletería)
-- [ ] rayos y aro doble visibles
-- [ ] caballete en A a cada lado con riostras
-- [ ] góndolas con techito, alternando dos o tres colores del mapa
-- [ ] andén de embarque con escalera y baranda
+- [x] rayos y aro doble visibles — #516: aro interior en r 16 (`innerRim` del motor), rayos del buje al aro interior y rayos escalonados entre los dos aros; luces en ambos aros alternando color por tramo (40) ([después](assets/2026-12-04-portfolio-feria/despues/storybook-noria.png))
+- [x] caballete en A a cada lado con riostras — #516: dos caballetes (detrás y delante del plano de la rueda, a 2,4), patas `steel` inclinadas hasta el eje, riostra a z 11,5, zapatas `concrete`; el de delante es estático y se pinta bajo la rueda animada
+- [x] góndolas con techito, alternando dos o tres colores del mapa — #516: 12 góndolas `signal`/`safety`/`livery` con techo `whitewash` (`gondolas.mats`/`roof` del motor)
+- [x] andén de embarque con escalera y baranda — #516: andén `deck` 8 × 4 × 1,2 al pie, 3 escalones hacia el paseo, baranda atrás y en el extremo; boletería 2 × 2 × 2,4 con cartel, caja del motor `rust` y cartel en el buje
 
 **Calesita** (hoy: plataforma, 12 postes, cono `whitewash` con remate `copper`)
 - [ ] techo a gajos con rayas alternadas y faldón festoneado
