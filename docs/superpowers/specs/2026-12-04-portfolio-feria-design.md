@@ -163,16 +163,16 @@ contra capturas del storybook.
 - [x] andén de embarque con escalera y baranda — #516: andén `deck` 8 × 4 × 1,2 al pie, 3 escalones hacia el paseo, baranda atrás y en el extremo; boletería 2 × 2 × 2,4 con cartel, caja del motor `rust` y cartel en el buje
 
 **Calesita** (hoy: plataforma, 12 postes, cono `whitewash` con remate `copper`)
-- [ ] techo a gajos con rayas alternadas y faldón festoneado
-- [ ] banderín en el remate
-- [ ] caballitos y bancos sobre la plataforma
-- [ ] escalón de acceso y baranda
+- [x] techo a gajos con rayas alternadas y faldón festoneado — #517: cono de 12 gajos `signal`/`whitewash` (`alt` del motor), faldón de 12 placas en color opuesto al gajo y 24 bombitas ([después](assets/2026-12-04-portfolio-feria/despues/storybook-carrusel.png))
+- [x] banderín en el remate — #517: mástil sobre el remate `copper` con banderín `signal` ([después](assets/2026-12-04-portfolio-feria/despues/storybook-carrusel.png))
+- [x] caballitos y bancos sobre la plataforma — #517: 12 caballitos en 3 colores sobre postes en r 5, 2 bancos, columna central ([después](assets/2026-12-04-portfolio-feria/despues/storybook-carrusel.png))
+- [x] escalón de acceso y baranda — #517: escalón perimetral r 7,6, 2 pasamanos al oeste (llegada del paseo), cabina del operador ([después](assets/2026-12-04-portfolio-feria/despues/storybook-carrusel.png))
 
 **Torre de caída** (hoy: mástil 1 × 1 × 24 sobre losa, anillo animado)
-- [ ] mástil con franjas o celosía
-- [ ] anillo de asientos con respaldos
-- [ ] base con vallado y cabina de operador
-- [ ] remate con motor y antena
+- [x] mástil con franjas o celosía — #517: 8 tramos 2,4 × 2,4 alternando `signal`/`whitewash` hasta z 24 ([después](assets/2026-12-04-portfolio-feria/despues/storybook-torre-caida.png))
+- [x] anillo de asientos con respaldos — #517: anillo `rust` con 8 asientos y 8 respaldos, animado por `fair.drop` ([después](assets/2026-12-04-portfolio-feria/despues/storybook-torre-caida.png))
+- [x] base con vallado y cabina de operador — #517: losa `concrete` 6 × 6, vallado ±5,5 con puerta al este, cabina 2 × 2 × 2,4 con cartel ([después](assets/2026-12-04-portfolio-feria/despues/storybook-torre-caida.png))
+- [x] remate con motor y antena — #517: casa de máquinas `rust` 3 × 3 × 2, antena y luz (magenta: la paleta no tiene rojo) ([después](assets/2026-12-04-portfolio-feria/despues/storybook-torre-caida.png))
 
 **Autitos chocadores** (hoy: piso 14 × 10, 8 postes, techo plano, 6 autitos)
 - [ ] borde de goma alrededor de la pista
