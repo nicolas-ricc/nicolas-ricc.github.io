@@ -1433,7 +1433,7 @@ describe("fair story closing (#520)", () => {
   };
   const FAIR_EXHIBITS = ["noria", "montana-rusa", "torre-caida", "carrusel", "arcade", "autitos-chocadores", "muelle", "tren-fantasma", "casa-espejos", "tobogan", "tronco-acuatico", "entrada-feria", "costanera-feria", "puestos"];
 
-  it("no #509 provisional cap is left: fair caps 1 300 / 200, CAPS.fair 1300, static polygons 83 700", () => {
+  it("no #509 provisional cap is left: fair caps 1 300 / 200, CAPS.fair 1300, static polygons 89 800 (#540)", () => {
     const files = ["src/scenes/fair.test.ts", "src/scenes/fair-moves.test.ts", "src/scenes/city-budget.test.ts"].map((f) => [f, text(f)] as const);
     for (const [f, src] of files) {
       expect(src, f).not.toMatch(/toBeLessThanOrEqual\(1500\)|fair: 1500/);
@@ -1443,7 +1443,7 @@ describe("fair story closing (#520)", () => {
     const [fairTest, movesTest, budget] = files.map(([, s]) => s);
     for (const src of [fairTest!, movesTest!]) { expect(src).toContain("toBeLessThanOrEqual(1300)"); expect(src).toContain("toBeLessThanOrEqual(200)"); }
     expect(budget).toMatch(/fair: 1300/);
-    expect(budget).toContain("toBeLessThanOrEqual(83700)");
+    expect(budget).toContain("toBeLessThanOrEqual(89800)");
   });
 
   it("the after folder has the cover, Portfolio and the 14 fair exhibits: 3200 × 1800 PNG ≥ 100 KB, pairwise different", () => {

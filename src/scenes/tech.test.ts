@@ -103,9 +103,9 @@ describe("face and accent budget (#249)", () => {
   it("blockRect: the block plus 2 of sidewalk", () => {
     expect(blockRect({ x: 132, y: 448, w: 24, d: 18 })).toEqual({ x0: 130, y0: 446, x1: 158, y1: 468 });
   });
-  it("the whole district ≤ +10 %, the neighborhood region ≤ +25 %", () => {
+  it("the whole district ≤ +10 %, the neighborhood region ≤ +10 % (#540)", () => {
     expect(facesIn(everything, { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 })).toBeLessThanOrEqual(Math.floor(TECH_FACES_BEFORE * 1.1));
-    expect(facesIn(everything, NEIGHBORHOOD_REGION)).toBeLessThanOrEqual(Math.floor(REGION_FACES_BEFORE * 1.25));
+    expect(facesIn(everything, NEIGHBORHOOD_REGION)).toBeLessThanOrEqual(Math.floor(REGION_FACES_BEFORE * 1.1));
   });
   it("each plaza and the waterfront within its cap", () => {
     worldBlocks.forEach((b, i) => {

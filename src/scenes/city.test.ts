@@ -90,7 +90,7 @@ describe("city", () => {
       expect(b.kind !== "prism" || b.h <= (banded.some((r) => inRect(bounds(b), r)) ? 50 : inDistrict(b) || inFixed(b) ? 24 : MAX_BUILDING_H)).toBe(true);
       expect(blocks().some((blk) => inRect(bounds(b), blk)) || rects.some((r) => inRect(bounds(b), { x: r.x - 0.8, y: r.y - 0.8, w: r.w + 1.6, d: r.d + 1.6 }))).toBe(true); // inside a block or a parcel
     }
-  });
+  }, 45_000); // #540 (2026-12-05): the city builds the south of the cut: 18 s in the full parallel suite, over the 15 s default; 45 s
 
   it("freight lots (#325): a freightShed or openDock each, each on a 24 × 13 paving plinth (#142: neither brings ground)", () => {
     const s = scene(), lots = blocks().filter((b) => b.kind === "freight");
