@@ -1,7 +1,7 @@
 import type { Accent } from "../iso/accent";
 import { v3, type Vec2 } from "../iso/geometry";
 import { bounds, type Solid } from "../iso/solids";
-import { BOTTOM, DOCK, QUAY_W, QUAY_X, WORLD, ZONE_SPLIT_Y, eastBank, northCoastY } from "../map/geo";
+import { BOTTOM, DOCK, QUAY_W, QUAY_X, ZONE_SPLIT_Y, eastBank, northCoastY } from "../map/geo";
 import { createRng, type Rng } from "../map/seed";
 import { industrialLamp, place } from "../kit/props";
 import { jungle as flora } from "./flora";
@@ -56,9 +56,12 @@ const prism = (x: number, y: number, z: number, w: number, d: number, h: number,
 
 const strip = (path: Vec2[], width: number, z: number, mat: Solid["mat"]): Solid => ({ kind: "strip", path, width, z, mat });
 
+/** #512: the fair fill's south edge, where the quay wall starts (spec 2026-12-04 §3). */
+export const QUAY_Y0 = -40;
+
 function quay(out: Solid[], accents: Accent[]): void {
-  out.push(prism(QUAY_X, WORLD.y0, WATER_Z, QUAY_W, BOTTOM - WORLD.y0, 1.5, "concrete"));
-  for (let y = WORLD.y0 + 6; y < BOTTOM; y += 12) out.push({ kind: "cylinder", at: v3(QUAY_X + 2, y, 0.5), r: 0.7, h: 1, mat: "steel", sides: 6 });
+  out.push(prism(QUAY_X, QUAY_Y0, WATER_Z, QUAY_W, BOTTOM - QUAY_Y0, 1.5, "concrete"));
+  for (let y = QUAY_Y0 + 6; y < BOTTOM; y += 12) out.push({ kind: "cylinder", at: v3(QUAY_X + 2, y, 0.5), r: 0.7, h: 1, mat: "steel", sides: 6 });
   for (const y of [20, 80]) place(out, accents, industrialLamp(v3(QUAY_X - 1.4, y, 0))); // lamps
 }
 
