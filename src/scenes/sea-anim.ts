@@ -22,10 +22,7 @@ import { ship as buildShip, shipAt, wake, type ShipKind } from "./ships";
  * sent to the lower-right corner in #511 (spec 2026-12-04-portfolio-feria-design.md §4).
  */
 // Outbound lane: the path of the hull's CENTER (see `shipAt` in ships.ts), so the three ship sizes
-// share the same lane. Two straight legs: from the harbor mouth (362, −16), inside the cover, east-southeast to
-// (600, 30) and southeast to the sea end (804.3, 234.3). Length 531.3 u. It passes north of Writing's wide site
-// (570, 105) and leaves the bottom edge of the cover near the lower-right corner, about 42 u further left on screen
-// than the return lane.
+// share the same lane. Length 531.3 u. It passes north of Writing's wide site (570, 105).
 //
 // The sea end is outside the 16:9 cover, so the `FADE_U` fade falls in the bleed; the harbor-mouth one is visible,
 // on purpose. Validated against water, `depthAt` ≥ 6, `worldZoneAt === "blog"` for x ≥ 380, occlusion by static
@@ -33,12 +30,10 @@ import { ship as buildShip, shipAt, wake, type ShipKind } from "./ships";
 // launch (> 20 u), the ≥ 14 u to both Writing rafts and to the headland, and the signs not crossed. Do not move
 // vertices without revalidating with sea-anim.test.ts.
 export const LANE_OUT: readonly Readonly<Vec2>[] = [{ x: 362, y: -16 }, { x: 600, y: 30 }, { x: 804.3, y: 234.3 }];
-// Return lane, in the direction of travel (sea → harbor mouth): it enters at (834.6, 205.4), outside the cover, crosses the
-// cover's bottom edge about 22 u from the lower-right corner, goes northwest to (640, −8) and west to the harbor
-// mouth (397, −39). Length 533.8 u.
-// Like the outbound lane it passes north of Writing's wide site. Its separation from the outbound lane keeps the
-// on-screen silhouettes of two freighters (about 55 px tall), one per lane, from ever touching. Validated like
-// the outbound lane and with those silhouettes. Do not move vertices without revalidating with sea-anim.test.ts.
+// Return lane, in the direction of travel (sea → harbor mouth). Length 533.8 u. Like the outbound lane it passes
+// north of Writing's wide site. Its separation from the outbound lane keeps the on-screen silhouettes of two
+// freighters (about 55 px tall), one per lane, from touching. Validated like the outbound lane and with those
+// silhouettes. Do not move vertices without revalidating with sea-anim.test.ts.
 export const LANE_BACK: readonly Readonly<Vec2>[] = [{ x: 834.6, y: 205.4 }, { x: 640, y: -8 }, { x: 397, y: -39 }];
 export const SHIPS: readonly { kind: ShipKind; phase: number }[] = [{ kind: "cargo", phase: 0 }, { kind: "tug", phase: 1 / 3 }, { kind: "barge", phase: 2 / 3 }];
 // Single speed: with different speeds a ship would catch up with the one ahead in the same lane and they would overlap.

@@ -132,7 +132,7 @@ function buoysAndWreck(out: Solid[], ground: Solid[], accents: Accent[]): Vec3[]
 /**
  * Wreck (#83): a 40 u coaster split in two and sunk in the trench. The stern (`WRECK`) sits
  * ~16 u east of the slope (`abyssX(262)` ≈ 474) and the whole hull falls in `abyss`. Moving it means
- * revalidating the lanes with sea-anim.test.ts (the #87 rule: no static solid covers a ship), as any static solid in the sea.
+ * revalidating the lanes with sea-anim.test.ts (the #87 rule: no static solid covers a ship).
  * The center of the hull is underwater; the bow sticks out (a rusty wedge with its deck and the bitt) and the
  * stern house (rusty hull band, whitewashed deckhouse with windows, funnel and mast). Local coordinates as
  * in the ships.ts kit: x from stern (0) to bow (`WRECK_LEN`), y to starboard, rotated by `WRECK.heading`.
