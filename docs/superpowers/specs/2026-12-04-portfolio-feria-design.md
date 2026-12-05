@@ -242,8 +242,8 @@ de 40.7 a 54.2 ms.
 Capturas «antes» (`?speed=0&bloom=on`, 1600 × 900 a escala 2, PNG de 3200 × 1800):
 [portada](assets/2026-12-04-portfolio-feria/antes/portada.png) (tecla `4`) y
 [Portfolio](assets/2026-12-04-portfolio-feria/antes/portfolio.png) (tecla `1`).
-Se observa que, en `main`, el encuadre de la tecla `1` corta la feria en el borde
-derecho y que la portada recorta un poco su borde superior.
+En `main`, el encuadre de la tecla `1` corta la feria en el borde derecho y la
+portada recorta un poco su borde superior.
 
 Storybook, una por atracción de la feria:
 [noria](assets/2026-12-04-portfolio-feria/antes/storybook-noria.png),
