@@ -103,7 +103,7 @@ A1 es una corona clásica alrededor de la plaza y las torres viven en A2.
 
 ## 7. Antes y después
 
-El «antes» se midió sobre e044931b160f905a69c1bf714eeeac7f9099737a con el
+El «antes» se midió sobre `e044931` con el
 método de [antes/mediciones.md](assets/2026-12-03-resume-anillos/antes/mediciones.md).
 El «después» lo completa el hijo de cierre (#541) con el mismo método y los
 mismos scripts.
@@ -121,7 +121,7 @@ mismos scripts.
 
 El tick + render es la media de tres cargas frescas de `lab/world.html`, tecla
 4, viewport 1600 900 2, headless, con el bloom en `fallback`; la carga del host
-está registrada en mediciones.md.
+está registrada en `mediciones.md`.
 
 Capturas «antes»:
 
