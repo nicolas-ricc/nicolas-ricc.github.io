@@ -2,7 +2,7 @@
 
 Medido el 2026-12-05 sobre el commit 900de7b21075e8b7a525ad62f6c7cc674a33200c de la rama `agent/541-anillos-cierre` (cabeza de la historia #507 más los commits de cierre de #541 hasta ese punto; `src/` es el medido). La comparación contra `main` usa el commit e044931b160f905a69c1bf714eeeac7f9099737a (el mismo de `antes/`).
 
-Herramientas: agent-browser (el mismo de `antes/`), HeadlessChrome, servidor de desarrollo Vite en `localhost:5173` (rama) y `localhost:5174` (worktree de e044931 con `node_modules` enlazado), `npx tsx`.
+Herramientas: agent-browser 0.45.0 (`agent-browser --version`) sobre HeadlessChrome 158.0.0.0 (`navigator.userAgent`: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36`, leído con `agent-browser eval` al cerrar las mediciones; las mismas versiones que `antes/`), servidor de desarrollo Vite en `localhost:5173` (rama) y `localhost:5174` (worktree de e044931 con `node_modules` enlazado), `npx tsx`.
 
 ## Método
 
@@ -70,7 +70,20 @@ Calentamientos: main `41.0 ms` (75 928 polígonos), rama `40.1 ms` (81 652).
 | rama | 40.0 |
 | Delta (rama − main) | −0.9 |
 
-Umbral: rama ≤ main + 2 ms. La rama queda 0.9 ms **por debajo** de `main`: se cumple, no se abre follow-up. Modo de bloom en las seis: `fallback`. La diferencia está dentro del ruido (rango por lado ≈ 0.8 ms).
+Umbral: rama ≤ main + 2 ms. La rama queda 0.9 ms **por debajo** de `main`: se cumple, no se abre follow-up. Modo de bloom en las seis: `fallback`. La diferencia está dentro del ruido: el rango de `main` es 0.8 ms (40.4 a 41.2) y el de la rama 0.4 ms (39.7 a 40.1).
+
+Líneas crudas de bloom (b):
+
+- Calentamiento main: `average 41.0 ms over 60 frames (tick 27.0 + render 14.1), budget 15 ms → fallback`
+- Calentamiento rama: `average 40.1 ms over 60 frames (tick 26.0 + render 14.2), budget 15 ms → fallback`
+- Lectura 1 (main): `average 40.4 ms over 60 frames (tick 26.7 + render 13.7), budget 15 ms → fallback`
+- Lectura 2 (rama): `average 40.1 ms over 60 frames (tick 26.6 + render 13.5), budget 15 ms → fallback`
+- Lectura 3 (main): `average 41.2 ms over 60 frames (tick 27.5 + render 13.7), budget 15 ms → fallback`
+- Lectura 4 (rama): `average 40.1 ms over 60 frames (tick 26.2 + render 13.9), budget 15 ms → fallback`
+- Lectura 5 (main): `average 41.0 ms over 60 frames (tick 26.7 + render 14.2), budget 15 ms → fallback`
+- Lectura 6 (rama): `average 39.7 ms over 60 frames (tick 26.9 + render 12.8), budget 15 ms → fallback`
+
+Capturas de carga (`.scratch/bloom-load-*.png`, no versionadas): se abrieron `bloom-load-1-5173.png` (a, rama, DPR 2) y `bloom-load-m2-5174.png` (b, main, DPR 1). Ambas muestran el encuadre de portada (ciudad al oeste, RESUME sobre el hotel, Portfolio arriba, Writing a la derecha), no el cuadro `all`. Las otras siete no se abrieron.
 
 ## Carga del host
 
