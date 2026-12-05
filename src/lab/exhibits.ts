@@ -195,7 +195,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   // h 10: smallest integer that passes; inside 7, accents 0, cut neighbor 9.45
   { id: "entrada-feria", title: "Fair entrance", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: 102, y0: -52, x1: 200, y1: -16 }, h: 10 },
-  // h 32: smallest integer that passes; inside 3.8, cut neighbor 1.6, accents 31.36 (the lamp halos)
+  // h 32: smallest integer that passes; inside 3.8, cut neighbor 1.6, accents 31.36 (the wheel's lights at x ≥ 236)
   { id: "costanera-feria", title: "Fair waterfront", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: 236, y0: -112, x1: 278, y1: -60 }, h: 32 },
   // PLAZA_MAYOR ± 3; h 23 (#494): smallest integer that passes; accents 22.30, inside 5.2, cut neighbor 15.33 (the region frames the hotel block, z 60)
