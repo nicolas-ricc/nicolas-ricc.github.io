@@ -166,7 +166,7 @@ export const SHIPYARD_HALLS: readonly Hall[] = [{ x0: 10, y0: -52, x1: 100, y1: 
 /** The hall the piece exhibit stands the sign on: 40 × 16 centred at the origin. */
 export const STAND_IN_HALL: Hall = { x0: -20, y0: -8, x1: 20, y1: 8 };
 
-/** Plan of the factory siding's gauge (rails plus the locomotive's half-width 1.3): ground posts keep off it. */
+/** Plan of the factory siding's gauge (rails plus the locomotive's half-width 1.3): the keep-out of the sign's ground posts at its site. */
 export const SIDING_GAUGE: Hall = { x0: WORLD.x0, y0: SIDING_Y - 1.3, x1: 110, y1: SIDING_Y + 1.3 };
 
 const EAVE = 10, RIDGE_RISE = 3.5;
@@ -198,22 +198,32 @@ const B_REAR = -3.45 * TINKER_SCALE, B_FRONT = 0, PLANK_B = [-3 * TINKER_SCALE, 
 const at3 = (at: Vec3, s: number, b: number, z: number): Vec3 => v3(at.x + U.x * s + N.x * b, at.y + U.y * s + N.y * b, z);
 const straddles = (x: number, y: number, halls: readonly Hall[]) => halls.some((h) => { const k = corners(x, y, POST).filter(([a, b]) => inPlan(a, b, h)).length; return k > 0 && k < 4; });
 
-const onGauge = (x: number, y: number) => x < SIDING_GAUGE.x1 && x + POST > SIDING_GAUGE.x0 && y < SIDING_GAUGE.y1 && y + POST > SIDING_GAUGE.y0;
+const onAny = (x: number, y: number, keepOut: readonly Hall[]) => keepOut.some((k) => x < k.x1 && x + POST > k.x0 && y < k.y1 && y + POST > k.y0);
 const edgeShifts = (x: number, y: number, h: Hall) => [h.x0 - x - POST - EDGE, h.x0 - x + EDGE, h.x1 - x - POST - EDGE, h.x1 - x + EDGE].map((d) => ({ x: x + d, y })).concat([h.y0 - y - POST - EDGE, h.y0 - y + EDGE, h.y1 - y - POST - EDGE, h.y1 - y + EDGE].map((d) => ({ x, y: y + d })));
 
-/** Top-left corner of a foot of side POST centred near (cx, cy), nudged by the smallest shift in x or y that takes it off every hall edge (wholly in a plan or wholly out of all of them) and off the siding gauge. */
+/** Top-left corner of a foot of side POST centred near (cx, cy), nudged by the smallest shift in x or y that takes it off every hall edge: wholly in a plan or wholly out of all of them. */
 function footAt(cx: number, cy: number, halls: readonly Hall[]): { x: number; y: number } {
-  const x = cx - POST / 2, y = cy - POST / 2, bad = (p: { x: number; y: number }) => straddles(p.x, p.y, halls) || onGauge(p.x, p.y);
-  if (!bad({ x, y })) return { x, y };
-  const shifts = [...halls, SIDING_GAUGE].flatMap((h) => edgeShifts(x, y, h));
-  const best = shifts.filter((p) => !bad(p)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
-  if (!best) throw new Error("tinkerSign: no post position clear of the hall edges and the siding gauge");
+  const x = cx - POST / 2, y = cy - POST / 2;
+  if (!straddles(x, y, halls)) return { x, y };
+  const best = halls.flatMap((h) => edgeShifts(x, y, h)).filter((p) => !straddles(p.x, p.y, halls)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+  if (!best) throw new Error("tinkerSign: no post position clear of the hall edges");
   return best;
 }
 
-/** Steel post (0.3·TINKER_SCALE)² standing on the roof or ground (the highest roof point under its foot) up to `top`, nudged off any hall edge and the siding gauge. */
-function post(out: Solid[], cx: number, cy: number, top: number, halls: readonly Hall[]): void {
-  const f = footAt(cx, cy, halls), base = roofUnder(f.x, f.y, POST, halls);
+/** A ground foot (outside every hall) that overlaps a keep-out slides along its row (u) by the smallest distance that clears every keep-out and hall edge, so it stays under its row beam. */
+function offKeepOut(f: { x: number; y: number }, halls: readonly Hall[], keepOut: readonly Hall[]): { x: number; y: number } {
+  const onRoof = halls.some((h) => corners(f.x, f.y, POST).every(([a, b]) => inPlan(a, b, h)));
+  if (onRoof || !onAny(f.x, f.y, keepOut)) return f;
+  const along = (t: number) => ({ x: f.x + U.x * t, y: f.y + U.y * t });
+  const ts = keepOut.flatMap((k) => [(k.x0 - POST - EDGE - f.x) / U.x, (k.x1 + EDGE - f.x) / U.x, (k.y0 - POST - EDGE - f.y) / U.y, (k.y1 + EDGE - f.y) / U.y]);
+  const best = ts.filter((t) => { const p = along(t); return !onAny(p.x, p.y, keepOut) && !straddles(p.x, p.y, halls); }).sort((a, b) => Math.abs(a) - Math.abs(b))[0];
+  if (best === undefined) throw new Error("tinkerSign: no post position along its row clear of the keep-outs");
+  return along(best);
+}
+
+/** Steel post (0.3·TINKER_SCALE)² standing on the roof or ground (the highest roof point under its foot) up to `top`, nudged off any hall edge and, on the ground, slid along its row off the keep-outs. */
+function post(out: Solid[], cx: number, cy: number, top: number, halls: readonly Hall[], keepOut: readonly Hall[]): void {
+  const f = offKeepOut(footAt(cx, cy, halls), halls, keepOut), base = roofUnder(f.x, f.y, POST, halls);
   out.push(interlock(prism(f.x, f.y, base, POST, POST, top - base, "steel")));
 }
 
@@ -222,22 +232,22 @@ const beam = (out: Solid[], from: Vec3, to: Vec3, w: number, h: number, mat: "st
   out.push(mat === "steel" ? interlock(b) : b);
 };
 
-/** Scaffold under the deck: two rows of posts, beams along and across, rust planks every 2 u, a ladder at the first end, two sagging cables, end posts with a top beam and two chains holding the `l`. */
-function scaffold(out: Solid[], at: Vec3, halls: readonly Hall[]): void {
+/** Scaffold under the deck: two rows of posts, beams along and across, rust planks every PLANK_STEP, a ladder at the first end, two sagging cables, end posts with a top beam and two chains holding the `l`. */
+function scaffold(out: Solid[], at: Vec3, halls: readonly Hall[], keepOut: readonly Hall[]): void {
   const panels = tinkerSpec(at).backing.map((p) => { if (p.kind !== "poly") throw new Error("tinkerSign: panel"); return p; });
   const sOf = (p: { x: number; y: number }) => (p.x - at.x) * U.x + (p.y - at.y) * U.y;
   const sMin = Math.min(...panels.flatMap((p) => p.footprint.map(sOf))), sMax = Math.max(...panels.flatMap((p) => p.footprint.map(sOf)));
   const deck = deckTop(at), zBeam = deck - PLANK_H - FRAME_W / 2, zPost = zBeam - FRAME_W / 2;
   const n = Math.round((sMax - sMin) / POST_STEP), sk = Array.from({ length: n + 1 }, (_, k) => sMin + ((sMax - sMin) * k) / n);
   for (const b of [B_REAR, B_FRONT]) {
-    for (const s of sk) { const c = at3(at, s, b, 0); post(out, c.x, c.y, zPost, halls); }
+    for (const s of sk) { const c = at3(at, s, b, 0); post(out, c.x, c.y, zPost, halls, keepOut); }
     for (let k = 0; k < n; k++) beam(out, at3(at, sk[k]!, b, zBeam), at3(at, sk[k + 1]!, b, zBeam), FRAME_W, FRAME_W); // one beam per span: a long diagonal beam's box would cover half the neighbourhood
   }
   for (const s of sk) beam(out, at3(at, s, B_REAR, zBeam), at3(at, s, B_FRONT, zBeam), FRAME_W, FRAME_W);
   for (let s = sMin + PLANK_W / 2 + 0.3 * TINKER_SCALE; s <= sMax - PLANK_W / 2; s += PLANK_STEP) for (const b of PLANK_B) beam(out, at3(at, s, b - PLANK_LEN / 2, deck - PLANK_H / 2), at3(at, s, b + PLANK_LEN / 2, deck - PLANK_H / 2), PLANK_W, PLANK_H, "rust");
 
   const top = Math.max(...panels.map((p) => bounds(p).max.z)) + TOP_CLEAR + TOP_W / 2, sEnd = [sMin - 0.5 * TINKER_SCALE, sMax + 0.5 * TINKER_SCALE];
-  for (const s of sEnd) { const c = at3(at, s, B_REAR, 0); post(out, c.x, c.y, top, halls); }
+  for (const s of sEnd) { const c = at3(at, s, B_REAR, 0); post(out, c.x, c.y, top, halls, keepOut); }
   const sTop = [sEnd[0]!, ...sk.slice(1, -1), sEnd[1]!]; // one top beam per span, like the deck beams: one long beam's box would cover the substation fence
   for (let k = 0; k < sTop.length - 1; k++) beam(out, at3(at, sTop[k]!, B_REAR, top), at3(at, sTop[k + 1]!, B_REAR, top), TOP_W, TOP_W);
   const hung = panels[6]!, hb = bounds(hung), hs = hung.footprint.map(sOf), chainZ = top - TOP_W / 2;
@@ -257,9 +267,9 @@ function scaffold(out: Solid[], at: Vec3, halls: readonly Hall[]): void {
   }
 }
 
-/** The Portfolio sign at `at` over `halls`: the scaffold and the nine letters. */
-export function tinkerSign(out: Solid[], accents: Accent[], at: Vec3, halls: readonly Hall[] = SHIPYARD_HALLS): void {
-  scaffold(out, at, halls);
+/** The Portfolio sign at `at` over `halls`: the scaffold and the nine letters. Ground posts keep off `keepOut` (by default the factory siding, for the world site). */
+export function tinkerSign(out: Solid[], accents: Accent[], at: Vec3, halls: readonly Hall[] = SHIPYARD_HALLS, keepOut: readonly Hall[] = [SIDING_GAUGE]): void {
+  scaffold(out, at, halls, keepOut);
   tinkerLetters(out, accents, at);
 }
 

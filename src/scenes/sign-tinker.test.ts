@@ -9,6 +9,7 @@ import { toWorld } from "../kit/lettering";
 import { BUILDER_FACE, contourQuads } from "../kit/marquee";
 import { neon } from "../kit/props";
 import { unpairedLampParts } from "./lamp-fixtures";
+import { EXHIBITS } from "../lab/exhibits";
 import { WORLD } from "../map/geo";
 import { assembleWorld } from "../world/assemble";
 import { SIDING_Y } from "./factory";
@@ -44,7 +45,7 @@ const maxRoof = (x: number, y: number, w: number, halls: readonly Hall[]) => {
 const inHall = (p: { x: number; y: number }, h: Hall) => p.x >= h.x0 && p.x <= h.x1 && p.y >= h.y0 && p.y <= h.y1;
 
 function sign(at: Vec3, halls: readonly Hall[] = SHIPYARD_HALLS) { const out: Solid[] = [], accents: Accent[] = []; tinkerSign(out, accents, at, halls); return { out, accents }; }
-function piece() { const out: Solid[] = [], accents: Accent[] = []; hallStandIn(out); tinkerSign(out, accents, PIECE_AT, [STAND_IN_HALL]); return { out, accents }; }
+function piece() { const out: Solid[] = [], accents: Accent[] = []; hallStandIn(out); tinkerSign(out, accents, PIECE_AT, [STAND_IN_HALL], []); return { out, accents }; }
 
 /** Pairs of solids whose boxes interpenetrate, both-interlocked pairs and (solid, hall) pairs whose solid stands on the roof excused. */
 function clashes(out: Solid[], halls: readonly { solid: Solid; hall: Hall }[] = []): string[] {
@@ -254,7 +255,7 @@ describe("tinker sign scaffold (#379)", () => {
   });
 
   it.each(AT)("#521: the top beam is split per span: collinear, chained end to end, none longer in plan than 1.5 POST_STEP (%s)", (_n, at) => {
-    const top = beams(sign(at, at === PIECE_AT ? [STAND_IN_HALL] : SHIPYARD_HALLS).out, 0.25 * S).filter((b) => b.from.z === b.to.z && b.from.z > 25);
+    const top = beams(sign(at, at === PIECE_AT ? [STAND_IN_HALL] : SHIPYARD_HALLS).out, 0.25 * S).filter((b) => b.from.z === b.to.z && b.from.z > Math.max(...tinkerSpec(at).backing.map((p) => bounds(p).max.z)));
     expect(top.length).toBeGreaterThanOrEqual(3);
     const s0 = (p: Vec3) => dot(sub(p, at), U), n0 = (p: Vec3) => dot(sub(p, at), N);
     for (let k = 0; k < top.length; k++) {
@@ -277,6 +278,24 @@ describe("tinker sign scaffold (#379)", () => {
       const inside = p.at.x < g.x1 && p.at.x + p.w > g.x0 && p.at.y < g.y1 && p.at.y + p.d > g.y0;
       expect(inside, `post at ${p.at.x}, ${p.at.y}`).toBe(false);
     }
+  });
+
+  it.each([["site", TINKER_SITE, SHIPYARD_HALLS, undefined], ["piece", PIECE_AT, [STAND_IN_HALL], []]] as const)("#521: every post meets a row beam in plan: its centre within (POST + FRAME_W)/2 of the rear or front row line (%s)", (_n, at, halls, keepOut) => {
+    const out: Solid[] = [];
+    tinkerSign(out, [], at, halls, keepOut);
+    const n0 = (x: number, y: number) => dot(v3(x - at.x, y - at.y, 0), N), rows = [-3.45 * S, 0], reach = (0.3 * S + 0.25 * S) / 2;
+    for (const p of steelPosts(out)) {
+      const n = n0(p.at.x + p.w / 2, p.at.y + p.d / 2);
+      expect(Math.min(...rows.map((b) => Math.abs(n - b))), `post at ${p.at.x}, ${p.at.y}`).toBeLessThanOrEqual(reach + 1e-9);
+    }
+  });
+
+  it("#521: the piece exhibit builds the sign with no keep-out (the siding is world geography)", () => {
+    const e = EXHIBITS.find((x) => x.id === "cartel-taller");
+    if (e?.kind !== "piece") throw new Error("cartel-taller is a piece");
+    const got: Solid[] = [];
+    e.build(got, []);
+    expect(got).toEqual(piece().out);
   });
 
   it.each(AT)("every rust plank rests on a steel beam under it (%s)", (_n, at) => {
