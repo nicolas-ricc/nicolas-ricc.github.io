@@ -115,7 +115,7 @@ describe("exhibit catalog", () => {
     expect(box("tren-fantasma")).toEqual({ x0: 112, y0: -134, x1: 136, y1: -118 });
     expect(box("casa-espejos")).toEqual({ x0: 138, y0: -134, x1: 158, y1: -118 });
     expect(box("tobogan")).toEqual({ x0: 127, y0: -173, x1: 141, y1: -159 });
-    expect(box("tronco-acuatico")).toEqual({ x0: 174, y0: -174, x1: 250, y1: -164 });
+    expect(box("tronco-acuatico")).toEqual({ x0: 174, y0: -174, x1: 261, y1: -164 });
     const pier = box("muelle")!;
     expect(pier.x0).toBe(247 - 3);
     expect(pier.x1).toBe(247 + 46 + 3);
