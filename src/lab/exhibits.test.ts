@@ -34,7 +34,7 @@ const CATALOG: Record<GroupId, string[]> = {
   hinterland: ["central-termica", "tanques", "silos", "alta-tension", "playa-contenedores"],
   fair: ["noria", "montana-rusa", "torre-caida", "carrusel", "arcade", "autitos-chocadores", "muelle", "tren-fantasma", "casa-espejos", "tobogan", "tronco-acuatico", "entrada-feria", "costanera-feria", "puestos"],
   city: ["plaza", "hotel", "puente", "malecon", "manzana-derrumbada", "manzana-casco", "manzana-transicion", "obra", "punta-sur", "galpones", "playa-carga", "mercado-pescado"],
-  tech: ["mastil", "arena", "auditorio", "torres", "monoblock", "casas", "escuela", "club", "plaza-barrio", "costanera", "barrio"],
+  tech: ["mastil", "arena", "auditorio", "torres", "plaza-barrio", "costanera", "barrio"], // #540: monoblock, casas, escuela and club left with the coastal neighborhood
   sea: ["faro", "casa-farero", "boyas", "pecio"],
 };
 const ANIMATED = ["chimeneas", "excavadora", "noria", "hotel", "faro", "estacion", "paso-a-nivel", "playa-carga", "tronco-acuatico"];
