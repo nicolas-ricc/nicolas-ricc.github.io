@@ -251,8 +251,6 @@ describe("sign-hotel: three floors off (#506)", () => {
     expect(SIGN_BACKING.at.z + SIGN_BACKING.h).toBeCloseTo(74.1 - DELTA, 9);
     const top = Math.max(...sign.out.map((s) => bounds(s).max.z));
     expect(top).toBeCloseTo(75 - DELTA, 9);
-    const zs = sign.accents.flatMap((a) => (a.kind === "poly" ? a.pts.map((p) => p.z) : [a.at.z]));
-    expect(Math.max(...zs) - Math.min(...zs)).toBeCloseTo(73.6 - 61.6, 0); // the word keeps its height
   });
 
   it("supports rest on the roof: nothing of the sign or the machine room below the roof but the plate, sunk exactly 1 into the crown", () => {

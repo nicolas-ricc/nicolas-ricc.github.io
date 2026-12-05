@@ -12,13 +12,13 @@ import { MARQUEE_RESUME } from "../kit/marquee-resume";
 import { interlock } from "../kit/piece";
 import { lamp } from "../kit/props";
 import { prism } from "./city-pieces";
-import { BLOCK_CHAMFER, HOTEL_BLOCK, HOTEL_CAP, HOTEL_CENTER, HOTEL_FLOORS, HOTEL_ROOF, HOTEL_TRACKING, LETTER_DEPTH, SIGN_BACKING, SIGN_FRONT_X, SIGN_INK_S, SIGN_STRETCH, SIGN_TOP, SIGN_Z0, blockFootprint } from "./hotel-plan";
+import { BLOCK_CHAMFER, HOTEL_BLOCK, HOTEL_CORNICE_H as CORNICE_H, HOTEL_CAP, HOTEL_CENTER, HOTEL_FLOORS, HOTEL_ROOF, HOTEL_TRACKING, LETTER_DEPTH, SIGN_BACKING, SIGN_FRONT_X, SIGN_INK_S, SIGN_STRETCH, SIGN_TOP, SIGN_Z0, blockFootprint } from "./hotel-plan";
 
 export { HOTEL_BLOCK, HOTEL_CAP, HOTEL_CENTER, HOTEL_FLOORS, HOTEL_ROOF, HOTEL_TRACKING, LETTER_DEPTH, SIGN_BACKING, SIGN_FRONT_X, SIGN_INK_S, SIGN_STRETCH, SIGN_TOP, SIGN_Z0, blockFootprint } from "./hotel-plan";
 
 const BULB_R = 0.35, BULB_X = 0.05;
 const LAYOUT = marqueeLayout(HOTEL_CAP, HOTEL_TRACKING), INK_X0 = LAYOUT[0]!.box.x0, W = LAYOUT.at(-1)!.box.x1 - INK_X0; // ink width
-const CORNICE_H = 0.4, CORNICE_GROW = 0.3;
+const CORNICE_GROW = 0.3;
 
 /** Where the sign stands: the center of the ink in y, on the baseline, on the letters' front plane. */
 export const SIGN_SITE: Vec3 = v3(SIGN_FRONT_X, SIGN_INK_S - (W * SIGN_STRETCH) / 2, SIGN_Z0);

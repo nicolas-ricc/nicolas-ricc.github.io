@@ -7,10 +7,10 @@ import { chamferedRect } from "../kit/forms/composite";
  * without importing the hotel's building (`sign-hotel.ts` reaches `city/lights.ts`, which imports zoning).
  */
 
-/** The hotel's floors (#506: 11, was 14) and the height of one floor (59.6 / 14, unchanged). */
-export const HOTEL_FLOORS = 11, FLOOR_H = 59.6 / 14;
-/** The hotel's block: the lot (73, 234, 54 × 81) minus the 1.5 sidewalk; its roof z (0.4 + floors × floor height, ≈ 47.2); its center; the corner chamfer. */
-export const HOTEL_BLOCK = { x0: 74.5, y0: 235.5, x1: 125.5, y1: 313.5 }, HOTEL_ROOF = 0.4 + HOTEL_FLOORS * FLOOR_H, HOTEL_CENTER: Vec2 = { x: 100, y: 274.5 }, BLOCK_CHAMFER = 2.4;
+/** The hotel's floors (#506: 11, was 14), the height of one floor (unchanged: the 14-floor block's body, 60 − cornice, over its 14 floors) and the crown cornice's height. */
+export const HOTEL_FLOORS = 11, FLOOR_H = 59.6 / 14, HOTEL_CORNICE_H = 0.4;
+/** The hotel's block: the lot (73, 234, 54 × 81) minus the 1.5 sidewalk; its roof z (cornice + floors × floor height, ≈ 47.2); its center; the corner chamfer. */
+export const HOTEL_BLOCK = { x0: 74.5, y0: 235.5, x1: 125.5, y1: 313.5 }, HOTEL_ROOF = HOTEL_CORNICE_H + HOTEL_FLOORS * FLOOR_H, HOTEL_CENTER: Vec2 = { x: 100, y: 274.5 }, BLOCK_CHAMFER = 2.4;
 
 /** The block's footprint (chamfered rect), displaced by `d`. */
 export const blockFootprint = (d: Vec2 = { x: 0, y: 0 }): Vec2[] => chamferedRect(HOTEL_BLOCK.x0 + d.x, HOTEL_BLOCK.y0 + d.y, HOTEL_BLOCK.x1 - HOTEL_BLOCK.x0, HOTEL_BLOCK.y1 - HOTEL_BLOCK.y0, BLOCK_CHAMFER);
