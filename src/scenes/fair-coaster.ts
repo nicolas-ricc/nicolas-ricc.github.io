@@ -55,7 +55,6 @@ export const coasterPath = (): Vec3[] => [...COASTER_PATH];
 
 // Constant: computed once, the animator calls `coasterAt`/`trainSolids` every frame. The first point goes again at the end: `polyline` is open.
 const LINE = polyline([...COASTER_PATH, COASTER_PATH[0]!]);
-/** Plan length of the circuit. */
 export const coasterLength = (): number => LINE.length;
 /** Point and heading at plan distance `dist` from vertex 0 (interpolated z, `.seg` = segment index); the train loops, so any finite distance wraps. */
 export function coasterAt(dist: number): PolyPoint {
