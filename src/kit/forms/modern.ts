@@ -38,10 +38,10 @@ export function glassTower(lot: Lot, rng: Rng, style: Style): Piece {
   const cap = lot.band ? lot.maxH : Math.min(lot.maxH, LANDMARK_MAX_H), threeFit = glassFits(3, 3, cap);
   const hMax = glassMaxH(cap, threeFit ? [2, 3] : [2]);
   const h = hMax < 16 ? hMax : Math.min(hMax, banded(lot, rng.int(16, hMax), 16, hMax));
-  const bw = rng.int(12, 14), bd = rng.int(10, 12);
+  const bw = Math.min(rng.int(12, 14), w), bd = Math.min(rng.int(10, 12), d); // a narrow lot (a ring can draw a tower on any parcel) shrinks the body to fit
   const bx = x + (w - bw) / 2, by = y + (d - bd) / 2;
   const drawn = rng.int(2, 3);
-  const tiers = threeFit ? drawn : 2; // with a low cap three bodies of at least 3 don't fit: forced to two, the rng is consumed all the same
+  const tiers = threeFit && Math.min(bw, bd) >= 10 ? drawn : 2; // with a low cap or a narrow body three bodies of at least 3 don't fit: forced to two, the rng is consumed all the same
   const insets = [0, 2, 4];
   let z = lot.z;
   tierHeights(h, tiers).forEach((th, t) => {

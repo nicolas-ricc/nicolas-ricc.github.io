@@ -5,17 +5,17 @@ import { bounds, type Bounds } from "../iso/solids";
 import { RECIPES } from "../kit/index";
 import { LANDMARK_MAX_H } from "../kit/piece";
 import { chamferPoly, insetPoly } from "../kit/polygon";
-import { polygonDistance } from "../kit/lettering";
 import type { Lot, Side, StyleId } from "../kit/types";
 import { inCore } from "../map/geo";
-import { fieldKind, mixes } from "./strip-mix";
+import { RING_KINDS, RING_SALT, plazaDistance, ringKind, type RingKind } from "./rings";
 import { createRng, type Rng } from "../map/seed";
 import { PLINTH_H } from "../scenes/city-pieces";
 import { AVENUE, BLOCK_W, EAST_COLS, FREIGHT_ROW, ROWS, SIDEWALK, STREET, WEST_QUAY, blocks, estuaryEast, type Block, type Rect } from "../scenes/city-grid";
 import { isSouthCore, southParcels } from "../scenes/sprawl-grid";
+import { isTechCell } from "../scenes/tech-zoning";
 import { SIGN_BACKING } from "../scenes/hotel-plan";
 import { TRAIN_CLEAR } from "../scenes/station";
-import { COASTAL_CUT_Y, HOTEL_LOT, PITCH, PLAN_BOUNDS, inCrossingPlaza, inPlazaMayor, onAxis, parcels, polyBox, type Parcel } from "../scenes/city-plan";
+import { COASTAL_CUT_Y, HOTEL_LOT, PLAN_BOUNDS, inCrossingPlaza, inPlazaMayor, onAxis, parcels, polyBox, type Parcel } from "../scenes/city-plan";
 
 /**
  * Resume zoning: which neighborhood each block belongs to, which recipes
@@ -53,7 +53,7 @@ export const CATALOGUE = {
   clasico: { recipes: [{ name: "cornerCupola", weight: 30 }, { name: "mansard", weight: 25 }, { name: "classic", weight: 20 }, { name: "portalBase", weight: 15 }, { name: "chamfer", weight: 10 }], style: "clasico", lights: { on: 0.5, warm: 0.95 } },
   transicion: { recipes: [{ name: "balconyBlock", weight: 35 }, { name: "decoStepped", weight: 25 }, { name: "chamfer", weight: 20 }, { name: "courtyardO", weight: 20 }], style: "transicion", lights: { on: 0.5, warm: 0.6 } },
   moderno: { recipes: [{ name: "podiumTower", weight: 45 }, { name: "glassTower", weight: 30 }, { name: "twinTowers", weight: 25 }], style: "moderno", lights: { on: 0.4, warm: 0.15 } },
-  bajo: { recipes: [{ name: "rowHouses", weight: 40 }, { name: "patioResidential", weight: 35 }, { name: "courtyardU", weight: 25 }], style: "bajo", lights: { on: 0.55, warm: 0.95 } },
+  bajo: { recipes: [{ name: "scatterHouses", weight: 100 }], style: "bajo", lights: { on: 0.55, warm: 0.95 } },
 } as const satisfies Record<Neighborhood, Catalogue>;
 
 /** Covered market block: fixed, its front toward the station street (east). */
@@ -98,24 +98,19 @@ export function pick(rng: Rng, recipes: readonly { name: string; weight: number 
 const BLOCK_D = 18; // depth of the strip and east blocks (city-grid keeps it private)
 const adjacent = (a: Block, b: Block): boolean => Math.abs(a.x - b.x) <= BLOCK_W + STREET && Math.abs(a.y - b.y) <= BLOCK_D + STREET;
 /** Two rects are adjacent when the gap between them is at most one street on both axes. */
-const rectsAdjacent = (a: Rect, b: Rect): boolean => Math.max(a.x - (b.x + b.w), b.x - (a.x + a.w), 0) <= STREET && Math.max(a.y - (b.y + b.d), b.y - (a.y + a.d), 0) <= STREET;
+export const rectsAdjacent = (a: Rect, b: Rect): boolean => Math.max(a.x - (b.x + b.w), b.x - (a.x + a.w), 0) <= STREET && Math.max(a.y - (b.y + b.d), b.y - (a.y + a.d), 0) <= STREET;
 
-/** Barrios of the west bank by height step: a neighbour may differ by one step at most. */
-export type CityBarrio = "bajo" | "clasico" | "transicion" | "moderno";
-export const BARRIO_STEP: Record<CityBarrio, number> = { bajo: 0, clasico: 1, transicion: 2, moderno: 3 };
-const isCityBarrio = (n: Neighborhood): n is CityBarrio => n in BARRIO_STEP;
+/** The four ring kinds of the west bank (`rings.ts`). */
+export type CityBarrio = RingKind;
+const isCityBarrio = (n: Neighborhood): n is CityBarrio => (RING_KINDS as readonly string[]).includes(n);
 /** Height range per barrio, the issue's table: totals above the lot (plinth excluded); the top is the cap (#495). */
 export const BARRIO_HEIGHTS: Record<CityBarrio, { lo: number; hi: number }> = { bajo: { lo: 6, hi: 8 }, clasico: { lo: 14, hi: 22 }, transicion: { lo: 24, hi: 34 }, moderno: { lo: 40, hi: 50 } };
-/** Cap of a `moderno` tower outside the tower zone. */
-export const TOWER_FREE_H = 21;
-/** What a `moderno` parcel outside the tower zone draws: slabs, no towers. */
-export const MODERNO_SLAB = [{ name: "campus", weight: 50 }, { name: "classic", weight: 50 }] as const;
 /** The cell of the water tower host (`patioResidential`, the tower on its courtyard) and of the library (A4: `(103, 201)` is a 21 x 5 wedge, so the nearest parcel that fronts the plaza or the axis). */
 export const WATER_TOWER_CELL = { col: 13, row: 291 } as const;
 export const LIBRARY_CELL = { col: 73, row: 201 } as const;
-/** The cell of the telecommunications tower: a `moderno` parcel of the west; `city()` builds it (`fixed.ts`, `telecom`), it is no kit recipe. */
+/** The cell of the telecommunications tower: a parcel of the west (its neighborhood is its ring draw, #539); `city()` builds it (`fixed.ts`, `telecom`), it is no kit recipe. */
 export const TELECOM_CELL = { col: -107, row: 231 } as const;
-/** Parcels with `c.x` below this are "the west" (#479): they come after the east in `assign` and `builtParcels`, and draw only from `districtRng`, so the east keeps the draws it had before. */
+/** Parcels with `c.x` below this are "the west" (#479): they come after the east in `builtParcels`. */
 export const WEST_DISTRICT_X = -54;
 /** Singular pieces by grid cell; `civic` ones take the `civic` neighborhood. */
 export const FIXED_PARCELS: readonly { cell: { col: number; row: number }; recipe: string; civic?: true }[] = [
@@ -126,135 +121,77 @@ export const FIXED_PARCELS: readonly { cell: { col: number; row: number }; recip
   { cell: WATER_TOWER_CELL, recipe: "patioResidential" },
   { cell: TELECOM_CELL, recipe: "telecom" },
 ];
+/** Plaza fronts: the cells whose recipe and neighborhood the world seed gave them before the rings, pinned (#539). Ordinary parcels otherwise. */
+export const PLAZA_FRONTS: readonly { cell: { col: number; row: number }; recipe: string; neighborhood: Neighborhood }[] = [
+  { cell: { col: 103, row: 171 }, recipe: "chamfer", neighborhood: "transicion" },
+  { cell: { col: 103, row: 201 }, recipe: "mansard", neighborhood: "clasico" },
+  { cell: { col: 103, row: 321 }, recipe: "balconyBlock", neighborhood: "transicion" },
+];
 const cellKey = (c: { col: number; row: number }): string => `${c.col},${c.row}`;
 let largestArea: Map<string, number> | undefined; // area of the largest built parcel per cell, computed once (`builtParcels()` never changes)
-/** The `FIXED_PARCELS` entry of a parcel (its cell). Of two parcels in one cell the largest by area gets it. */
-export function fixedParcel(p: Parcel): (typeof FIXED_PARCELS)[number] | undefined {
-  const f = FIXED_PARCELS.find((e) => e.cell.col === p.cell.col && e.cell.row === p.cell.row);
+/** The table entry of a parcel's cell; of two parcels in one cell the largest by area gets it. */
+function largestInCell<T extends { cell: { col: number; row: number } }>(table: readonly T[], p: Parcel): T | undefined {
+  const f = table.find((e) => e.cell.col === p.cell.col && e.cell.row === p.cell.row);
   if (!f) return undefined;
   if (!largestArea) { largestArea = new Map(); for (const q of builtParcels()) largestArea.set(cellKey(q.cell), Math.max(largestArea.get(cellKey(q.cell)) ?? 0, q.area)); }
   return p.area >= (largestArea.get(cellKey(p.cell)) ?? 0) ? f : undefined;
 }
-/** Towers rise only north of y 320 and from the Plaza Mayor's 150 u out (#495). */
-export const towerZone = (p: Parcel): boolean => p.c.y < 320 && p.d >= 150;
+/** The `FIXED_PARCELS` entry of a parcel (its cell). */
+export const fixedParcel = (p: Parcel): (typeof FIXED_PARCELS)[number] | undefined => largestInCell(FIXED_PARCELS, p);
+/** The `PLAZA_FRONTS` entry of a parcel (its cell). */
+export const plazaFront = (p: Parcel): (typeof PLAZA_FRONTS)[number] | undefined => largestInCell(PLAZA_FRONTS, p);
+/** The two parcels north of the plaza are bars. */
+export const isBarsParcel = (p: Parcel): boolean => p.c.y < 206 && p.rect.x + p.rect.w >= 157;
 
-/** Cap of a neighborhood's buildings on a parcel (the sign rule `maxHeightFor` still applies on top). Fixed pieces: `LANDMARK_MAX_H`, 21 outside the tower zone. */
+/** Cap of a neighborhood's buildings on a parcel (the sign rule `maxHeightFor` still applies on top). Fixed pieces: `LANDMARK_MAX_H`. */
 export function maxHFor(n: Neighborhood, p: Parcel): number {
   return Math.min(neighborhoodCap(n, p), trainCap(p));
 }
 /** Train rule (station.ts): south of the track a solid needs `y_min - 1.4 z_max >= 134.5`, so a parcel there is capped at `(y - 134.5) / 1.4` minus the plinth and 1 u for the roof props that rise above the lot cap. */
 const trainCap = (p: Parcel): number => p.rect.y > TRAIN_CLEAR.y1 ? (p.rect.y - 134.5) / 1.4 - PLINTH_H - 1 : Infinity;
 function neighborhoodCap(n: Neighborhood, p: Parcel): number {
-  if (fixedParcel(p)) return towerZone(p) ? LANDMARK_MAX_H : TOWER_FREE_H;
-  return n === "clasico" || n === "transicion" || n === "bajo" ? BARRIO_HEIGHTS[n].hi : n === "moderno" ? (towerZone(p) ? BARRIO_HEIGHTS.moderno.hi : TOWER_FREE_H) : MAX_BUILDING_H;
+  if (fixedParcel(p)) return LANDMARK_MAX_H;
+  return isCityBarrio(n) ? BARRIO_HEIGHTS[n].hi : MAX_BUILDING_H;
 }
-/** Recipes of a neighborhood on a parcel: `moderno` off the tower zone draws slabs. */
-export const catalogueFor = (n: Neighborhood, p: Parcel): readonly { name: string; weight: number }[] => n === "moderno" && !towerZone(p) ? MODERNO_SLAB : CATALOGUE[n].recipes;
 
-/** Neighborhood of a parcel by its barrio (`residencial` = `bajo`); the two parcels north of the plaza are bars and the civic singular ones civic. */
+/** Neighborhood of a parcel: bars, civic (`FIXED_PARCELS`), a plaza front's, else the ring kind drawn from the parcel's own stream (`RING_SALT`) at its distance to the plaza. */
 export function neighborhoodOfParcel(p: Parcel): Neighborhood {
-  if (p.c.y < 206 && p.rect.x + p.rect.w >= 157) return "bars";
+  if (isBarsParcel(p)) return "bars";
   if (fixedParcel(p)?.civic) return "civic";
-  return p.barrio === "residencial" ? "bajo" : p.barrio;
-}
-
-const polyBoxes = new WeakMap<Parcel, { x0: number; y0: number; x1: number; y1: number }>();
-const boxOf = (p: Parcel): { x0: number; y0: number; x1: number; y1: number } => {
-  let b = polyBoxes.get(p);
-  if (!b) { b = { x0: Math.min(...p.poly.map((v) => v.x)), y0: Math.min(...p.poly.map((v) => v.y)), x1: Math.max(...p.poly.map((v) => v.x)), y1: Math.max(...p.poly.map((v) => v.y)) }; polyBoxes.set(p, b); }
-  return b;
-};
-/** Parcels are neighbours when their cells are one pitch apart or their polygons ≤ STREET + 1 apart. The cell rule first, then the polygon bounding boxes (their gap on an axis is a lower bound of `polygonDistance`, so a pair further apart than that is rejected exactly), then the polygon distance. */
-const nearParcels = (a: Parcel, b: Parcel): boolean => {
-  if (Math.abs(a.cell.col - b.cell.col) <= PITCH && Math.abs(a.cell.row - b.cell.row) <= PITCH) return true;
-  const p = boxOf(a), q = boxOf(b);
-  return Math.max(p.x0 - q.x1, q.x0 - p.x1, p.y0 - q.y1, q.y0 - p.y1) <= STREET + 1 && polygonDistance(a.poly, b.poly) <= STREET + 1;
-};
-const stepOf = (n: Neighborhood): number => BARRIO_STEP[n as CityBarrio];
-const joinsRule = (n: Neighborhood): boolean => n in BARRIO_STEP;
-const neighborhoodOfStep = (k: number): CityBarrio => (Object.keys(BARRIO_STEP) as CityBarrio[]).find((b) => BARRIO_STEP[b] === k)!;
-
-/** Neighborhoods of `ps` after the neighbour rule: a parcel more than one step above its lowest neighbour (`nearParcels`) drops to that step + 1; repeats in order until stable. Bars and civic take no part. */
-export function parcelNeighborhoods(ps: readonly Parcel[]): Neighborhood[] {
-  const out = ps.map(neighborhoodOfParcel);
-  const near = ps.map((a, i) => joinsRule(out[i]!) ? ps.flatMap((b, j) => j !== i && joinsRule(out[j]!) && nearParcels(a, b) ? [j] : []) : []);
-  for (let changed = true; changed;) {
-    changed = false;
-    for (let i = 0; i < ps.length; i++) {
-      if (near[i]!.length === 0) continue;
-      const low = Math.min(...near[i]!.map((j) => stepOf(out[j]!)));
-      if (stepOf(out[i]!) > low + 1) { out[i] = neighborhoodOfStep(low + 1); changed = true; }
-    }
-  }
-  return out;
-}
-
-/**
- * Neighborhoods of the strip (#496) after the one-step rule, with `base` as each parcel's own. Core parcels (`coreNs`, their neighborhoods) are fixed;
- * neighbours are `nearParcels`; bars and civic take no part. A strip parcel with core neighbours is first clamped into `[max(core) - 1, min(core) + 1]`
- * (empty: the upper bound wins). Then two phases settle strip-strip pairs differing by more than one:
- * 1. drops: the higher drops to the lower + 1, but never under its core lower bound `max(core) - 1` (it is pinned from below);
- * 2. rises: the lower of a pair still apart rises to the higher - 1 (this is the pinned case).
- * Termination: phase 1 only lowers steps and each step is bounded below by its parcel's lower bound (>= 0), so it ends in at most 3 * n lowerings; phase 2
- * only raises steps and no step exceeds the maximum present after phase 1 (a raise sets s_j = s_i - 1 < max), so it ends in at most 3 * n raisings. At the fixed point of
- * phase 2 every strip-strip pair is within one step (no pair has s_i > s_j + 1), and every strip parcel is within one step of its core neighbours; the one case
- * the rule cannot hold is the empty clamp (a parcel with both a bajo and a moderno core neighbour): geometry then decides, never the rule.
- */
-export function stripNeighborhoods(strip: readonly Parcel[], core: readonly Parcel[], coreNs: readonly Neighborhood[], base: (p: Parcel) => Neighborhood): Neighborhood[] {
-  const out = strip.map(base), s = out.map(stepOf);
-  const coreNear = strip.map((a, i) => joinsRule(out[i]!) ? core.flatMap((b, j) => joinsRule(coreNs[j]!) && nearParcels(a, b) ? [stepOf(coreNs[j]!)] : []) : []);
-  const near = strip.map((a, i) => joinsRule(out[i]!) ? strip.flatMap((b, j) => j !== i && joinsRule(out[j]!) && nearParcels(a, b) ? [j] : []) : []);
-  const lower = coreNear.map((c) => c.length ? Math.max(...c) - 1 : 0);
-  strip.forEach((_, i) => { if (coreNear[i]!.length) s[i] = Math.max(0, Math.min(Math.max(s[i]!, lower[i]!), Math.min(...coreNear[i]!) + 1)); });
-  for (let changed = true; changed;) { // phase 1: drops
-    changed = false;
-    for (let i = 0; i < strip.length; i++) {
-      if (near[i]!.length === 0) continue;
-      const to = Math.min(...near[i]!.map((j) => s[j]!)) + 1;
-      const down = Math.max(to, lower[i]!);
-      if (s[i]! > down) { s[i] = down; changed = true; }
-    }
-  }
-  for (let changed = true; changed;) { // phase 2: rises
-    changed = false;
-    for (let i = 0; i < strip.length; i++) {
-      for (const j of near[i]!) if (s[j]! < s[i]! - 1) { s[j] = s[i]! - 1; changed = true; }
-    }
-  }
-  return out.map((n, i) => joinsRule(n) ? neighborhoodOfStep(s[i]!) : n);
-}
-let stripMemo: Map<Parcel, Neighborhood> | undefined;
-/** Neighborhood of every strip parcel of the city (north of `COASTAL_CUT_Y`) and of the coastal neighborhood (south), by the mixing field (`strip-mix.ts`; where it does not mix, by `neighborhoodOfParcel`) and the step rule against the core (the south core counts as `bajo`). Memoized. */
-export function stripZoning(): Map<Parcel, Neighborhood> {
-  if (stripMemo) return stripMemo;
-  const cityCore = builtParcels().filter((p) => !isStrip(p)), south = southParcels(), strip = [...builtParcels().filter(isStrip), ...south.filter(isStrip)];
-  const core = [...cityCore, ...south.filter((p) => !isStrip(p))], coreNs = [...parcelNeighborhoods(cityCore), ...south.filter((p) => !isStrip(p)).map((): Neighborhood => "bajo")];
-  const ns = stripNeighborhoods(strip, core, coreNs, (p) => mixes(p.c) ? fieldKind(p.c.x, p.c.y) : neighborhoodOfParcel(p));
-  return stripMemo = new Map(strip.map((p, i) => [p, ns[i]!]));
+  return plazaFront(p)?.neighborhood ?? ringKind(plazaDistance(p.c), parcelRng(p, RING_SALT).next());
 }
 
 /** Smallest lot side the kit recipes are safe on (below it courtyards and chamfers spill past the lot or give NaN); on a smaller lot city.ts keeps the plinth and builds nothing. */
 export const MIN_LOT_SIDE = 7;
 export const tooSmall = (lot: Lot): boolean => Math.min(lot.w, lot.d) < MIN_LOT_SIDE;
 
-/** The strip (#496): a parcel outside the core (the cover plus `COVER_MARGIN`), built because a pan shows it. Core parcels keep everything they had; strip parcels come after them and draw only from `parcelRng`. */
+/** The strip (#496): a parcel outside the core (the cover plus `COVER_MARGIN`), built because a pan shows it. It comes after the core parcels in `builtParcels`. */
 export const isStrip = (p: Parcel): boolean => p.c.y > COASTAL_CUT_Y ? !isSouthCore(p) : !inCore(p.c.x, p.c.y);
-/** Recipe of a strip parcel: `bajo` builds houses (`scatterHouses`), any other neighborhood draws from its catalogue. */
-export const stripRecipe = (n: Neighborhood, p: Parcel, rng: Rng): string => n === "bajo" ? "scatterHouses" : pick(rng, catalogueFor(n, p));
-/** Rng of one parcel: a 32-bit mix of its cell, its rect origin and `salt` (0 recipe and tone, 1 seat). City and south parcels come from one grid, so cell + rect identify a parcel. */
+/** Rng of one parcel: a 32-bit mix of its cell, its rect origin and `salt` (0 recipe and tone, 1 seat, 2 tech strip, `RING_SALT` kind). City and south parcels come from one grid, so cell + rect identify a parcel. */
 export function parcelRng(p: Parcel, salt: number): Rng {
   let h = 2654435769 ^ salt;
   for (const v of [p.cell.col, p.cell.row, Math.round(8 * p.rect.x), Math.round(8 * p.rect.y), salt]) h = Math.imul(h ^ v, 2246822507) ^ (h >>> 15);
   return createRng(h >>> 0);
 }
 
-/** The parcels that get a building: those of `PLAN_BOUNDS` with `c.x > west` (default: all) north of `COASTAL_CUT_Y` (378), the hotel lot excluded (plinth only). The core east (`c.x >= WEST_DISTRICT_X`) comes first in `parcels()` order, then the core west, then the strip (#496) in the same order. Memoized per `west`. */
+/** The parcels of the city north of `COASTAL_CUT_Y` (378) that get a building: those of `PLAN_BOUNDS` with `c.x > west` (default: all), the hotel lot excluded (plinth only). The core east (`c.x >= WEST_DISTRICT_X`) comes first in `parcels()` order, then the core west, then the strip (#496) in the same order. Memoized per `west`. #540: it is what `builtParcels` was before the south went to the city. */
+const northCache = new Map<number, Parcel[]>();
+export function northParcels(west = -Infinity): Parcel[] {
+  let out = northCache.get(west);
+  if (!out) {
+    const ps = parcels(PLAN_BOUNDS).filter((p) => p.c.x > west && p.c.y < COASTAL_CUT_Y && !isHotelLot(p)), core = ps.filter((p) => !isStrip(p));
+    out = [...core.filter((p) => p.c.x >= WEST_DISTRICT_X), ...core.filter((p) => p.c.x < WEST_DISTRICT_X), ...ps.filter(isStrip)];
+    northCache.set(west, out);
+  }
+  return out;
+}
+
+/** The parcels that get a building: `northParcels(west)` followed by the south of the cut (#540: `southParcels()` with `c.x > west`) except the tech cells (`TECH_CELLS`: arena, auditorium and two plazas, which `tech()` builds). Memoized per `west`. */
 const builtCache = new Map<number, Parcel[]>();
 export function builtParcels(west = -Infinity): Parcel[] {
   let out = builtCache.get(west);
   if (!out) {
-    const ps = parcels(PLAN_BOUNDS).filter((p) => p.c.x > west && p.c.y < COASTAL_CUT_Y && !isHotelLot(p)), core = ps.filter((p) => !isStrip(p));
-    out = [...core.filter((p) => p.c.x >= WEST_DISTRICT_X), ...core.filter((p) => p.c.x < WEST_DISTRICT_X), ...ps.filter(isStrip)];
+    out = [...northParcels(west), ...southParcels().filter((p) => p.c.x > west && !isTechCell(p))];
     builtCache.set(west, out);
   }
   return out;
@@ -299,6 +236,9 @@ export function parcelLot(p: Parcel, n: Neighborhood, recipe: string, fixed: boo
   return { x: box.x, y: box.y, w: box.w, d: box.d, z: 0, open, maxH, ...(poly ? { poly } : {}) };
 }
 
+/** Recipe of a ring-kind wedge whose rect lot is too small for the drawn recipe (#539: a `moderno` draw has no poly-aware tower): `chamfer` builds on the inset polygon. */
+export const WEDGE_RECIPE = "chamfer";
+
 /** A block (or parcel: `parcel` set, `block` is its rect) with its neighborhood, recipe, assembled lot and tone. */
 export interface Placed { parcel?: Parcel; block: Block; neighborhood: Neighborhood; recipe: string; lot: Lot; tone: number }
 
@@ -307,10 +247,11 @@ export interface Placed { parcel?: Parcel; block: Block; neighborhood: Neighborh
  * collapse (fixed.ts draws it) and the bare blocks (`isBare`: city.ts gives them only a plinth). Fixed ones take their recipe without drawing; the
  * district draws with `districtRng` (its sequence doesn't change if another neighborhood's does) and the
  * rest with `rng`. Residential retries up to 5 times if it repeats the recipe
- * of an already assigned adjacent block. Then the parcels of `builtParcels()`: neighborhood by
- * `parcelNeighborhoods`, a `FIXED_PARCELS` recipe or one drawn from `catalogueFor` (`moderno` with
- * `districtRng`; clasico, transicion and bajo retry like residential; every parcel west of `WEST_DISTRICT_X` draws pick, retries and tone from `districtRng` and comes after the east ones; `west` cuts the parcels by centroid, the lab's), cap `maxHFor` and lot `parcelLot`.
- * A parcel that is not fixed and draws from its barrio's `CATALOGUE` recipes (so not a `moderno` slab) gets `lot.band = { min(lo, maxH), maxH }` (#495): the barrio's recipes build within it; `band.hi` is the final cap.
+ * of an already assigned adjacent block. Then every parcel of the uncut `builtParcels()` in its order (#539): neighborhood by `neighborhoodOfParcel`,
+ * a `FIXED_PARCELS` or `PLAZA_FRONTS` recipe or one drawn from the catalogue, all from the parcel's own `parcelRng(p, 0)` (`rng` and `districtRng` are not consumed);
+ * clasico and transicion retry up to 5 times while an already placed adjacent block or parcel has the same recipe; cap `maxHFor`, lot `parcelLot`, tone last.
+ * A parcel that is not fixed and is clasico, transicion or moderno gets `lot.band = { min(lo, maxH), maxH }` (#495): the kind's recipes build within it; `band.hi` is the final cap.
+ * `west` cuts after zoning (the lab's): only the parcels with `c.x > west` are returned, and the cut-off ones still count for retries.
  * The lot is at street level (`z: 0`):
  * `city()` seats it (`seat`), lifting it onto the plinth unless the piece brings `ground`.
  */
@@ -332,23 +273,25 @@ export function assign(rng: Rng, districtRng: Rng, west = -Infinity): Placed[] {
     };
     out.push({ block: b, neighborhood, recipe, lot, tone: rng.int(-1, 1) });
   }
-  // the neighbour rule runs over every parcel, so a cut (`west`) does not change the neighborhood of those that remain
-  const all = builtParcels().filter((p) => !isStrip(p)), ns = parcelNeighborhoods(all), allNs = new Map(all.map((p, i) => [p, ns[i]!])), built = builtParcels(west), zones = stripZoning();
+  const all = builtParcels();
   for (const f of FIXED_PARCELS) if (!all.some((p) => fixedParcel(p) === f)) throw new Error(`missing fixed parcel ${f.cell.col},${f.cell.row}`);
-  built.forEach((p) => {
-    const strip = isStrip(p), neighborhood = strip ? zones.get(p)! : allNs.get(p)!, isWest = p.c.x < WEST_DISTRICT_X, own = strip ? parcelRng(p, 0) : undefined;
-    const r = own ?? (isWest || neighborhood === "moderno" ? districtRng : rng), fixed = fixedParcel(p), cat = catalogueFor(neighborhood, p), houses = strip && neighborhood === "bajo"; // a strip `bajo` parcel builds houses, not blocks
-    let recipe = fixed?.recipe ?? (strip ? stripRecipe(neighborhood, p, r) : pick(r, cat));
-    if (!fixed && !houses && (neighborhood === "clasico" || neighborhood === "transicion" || neighborhood === "bajo")) {
-      // a strip parcel only retries against strip parcels, so its draws do not depend on the core's recipes
-      for (let k = 0; k < 5 && out.some((q) => (!strip || (q.parcel && isStrip(q.parcel))) && rectsAdjacent(q.block, p.rect) && q.recipe === recipe); k++) recipe = pick(r, cat);
+  for (const f of PLAZA_FRONTS) if (!all.some((p) => plazaFront(p) === f)) throw new Error(`missing plaza front ${f.cell.col},${f.cell.row}`);
+  for (const p of all) {
+    const neighborhood = neighborhoodOfParcel(p), own = parcelRng(p, 0), fixed = fixedParcel(p), front = plazaFront(p), cat = CATALOGUE[neighborhood].recipes;
+    let recipe = fixed?.recipe ?? front?.recipe ?? pick(own, cat);
+    if (!fixed && !front && (neighborhood === "clasico" || neighborhood === "transicion")) {
+      for (let k = 0; k < 5 && out.some((q) => rectsAdjacent(q.block, p.rect) && q.recipe === recipe); k++) recipe = pick(own, cat);
     }
     const top = maxHFor(neighborhood, p), maxH = Math.min(top, maxHeightFor(p.rect, top));
-    const lot = parcelLot(p, neighborhood, recipe, fixed !== undefined, parcelOpenSides(p), maxH);
-    if (!fixed && !houses && cat === CATALOGUE[neighborhood].recipes && isCityBarrio(neighborhood)) lot.band = { lo: Math.min(BARRIO_HEIGHTS[neighborhood].lo, maxH), hi: maxH };
-    out.push({ parcel: p, block: { ...p.rect, bank: "west", row: -2, kind: "parcel" }, neighborhood, recipe, lot, tone: (own ?? (isWest ? districtRng : rng)).int(-1, 1) });
-  });
-  return out;
+    let lot = parcelLot(p, neighborhood, recipe, fixed !== undefined, parcelOpenSides(p), maxH);
+    if (!fixed && !front && tooSmall(lot) && isOblique(p) && neighborhood !== "bajo" && isCityBarrio(neighborhood)) {
+      recipe = WEDGE_RECIPE; // a wedge too thin for the drawn recipe's rect lot: the poly-aware recipe fits its polygon (no draw, so the tone stays)
+      lot = parcelLot(p, neighborhood, recipe, false, parcelOpenSides(p), maxH);
+    }
+    if (!fixed && neighborhood !== "bajo" && isCityBarrio(neighborhood)) lot.band = { lo: Math.min(BARRIO_HEIGHTS[neighborhood].lo, maxH), hi: maxH };
+    out.push({ parcel: p, block: { ...p.rect, bank: "west", row: -2, kind: "parcel" }, neighborhood, recipe, lot, tone: own.int(-1, 1) });
+  }
+  return out.filter((q) => !q.parcel || q.parcel.c.x > west);
 }
 
 /** Square lot (minimum 5) centered in the courtyard; with a courtyard smaller than 5 the tower grazes the walls. */

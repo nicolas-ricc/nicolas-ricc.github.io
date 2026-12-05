@@ -34,7 +34,7 @@ const CATALOG: Record<GroupId, string[]> = {
   hinterland: ["central-termica", "tanques", "silos", "alta-tension", "playa-contenedores"],
   fair: ["noria", "montana-rusa", "torre-caida", "carrusel", "arcade", "autitos-chocadores", "muelle", "tren-fantasma", "casa-espejos", "tobogan", "tronco-acuatico", "entrada-feria", "costanera-feria", "puestos"],
   city: ["plaza", "hotel", "puente", "malecon", "manzana-derrumbada", "manzana-casco", "manzana-transicion", "obra", "punta-sur", "galpones", "playa-carga", "mercado-pescado"],
-  tech: ["mastil", "arena", "auditorio", "torres", "monoblock", "casas", "escuela", "club", "plaza-barrio", "costanera", "barrio"],
+  tech: ["mastil", "arena", "auditorio", "torres", "plaza-barrio", "costanera", "barrio"], // #540: monoblock, casas, escuela and club left with the coastal neighborhood
   sea: ["faro", "casa-farero", "boyas", "pecio"],
 };
 const ANIMATED = ["chimeneas", "excavadora", "noria", "hotel", "faro", "estacion", "paso-a-nivel", "playa-carga", "tronco-acuatico"];
@@ -579,11 +579,17 @@ describe("barrio exhibits (#477)", () => {
     expect(q.map((p) => `${p.placed.parcel!.cell.col},${p.placed.parcel!.cell.row} ${p.placed.recipe}`)).toEqual(["43,261 constructionSite"]);
     expect(ex("obra").title).toBe("Construction site");
   });
-  it("manzana-casco frames a clasico parcel (a portal base since #495); manzana-transicion a transicion parcel", () => {
+  it("manzana-casco frames a clasico parcel (a portal base); manzana-transicion a transicion parcel (a courtyard O) (#539)", () => {
     expect(framed("manzana-casco").map((p) => [p.placed.neighborhood, p.placed.recipe])).toEqual([["clasico", "portalBase"]]);
     expect(ex("manzana-casco").title).toBe("Classic block");
-    expect(framed("manzana-transicion").map((p) => p.placed.neighborhood)).toEqual(["transicion"]);
+    expect(framed("manzana-transicion").map((p) => [p.placed.neighborhood, p.placed.recipe])).toEqual([["transicion", "courtyardO"]]);
     expect(ex("manzana-transicion").title).toBe("Transition block");
+  });
+  it("torres frames two adjacent moderno parcels with tower recipes (#539)", () => {
+    const e = ex("torres");
+    if (e.kind !== "region") throw new Error("torres is not a region");
+    const inBox = placed.filter((q) => { const r = q.placed.parcel!.rect; return r.x - 3 >= e.box.x0 && r.y - 3 >= e.box.y0 && r.x + r.w + 3 <= e.box.x1 && r.y + r.d + 3 <= e.box.y1; });
+    expect(inBox.map((p) => [p.placed.neighborhood, ["podiumTower", "glassTower", "twinTowers"].includes(p.placed.recipe)])).toEqual([["moderno", true], ["moderno", true]]);
   });
   it("manzana-distrito is a moderno glass tower piece taller than 21", () => {
     const e = ex("manzana-distrito");

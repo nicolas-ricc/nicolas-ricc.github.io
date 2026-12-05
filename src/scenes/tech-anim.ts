@@ -1,13 +1,11 @@
 import type { Accent } from "../iso/accent";
 import { createRng, type Rng } from "../map/seed";
-import { ALWAYS_LIT } from "./neighborhood";
 import type { TechScene } from "./tech";
 
 /**
  * The tech district at night, without Pixi: the amber signs pulse (alpha
  * 0.6..1, period 3 s) and the windows of the neighborhood (`homes`) turn on
- * and off per group with their own wall clock, except those of
- * `ALWAYS_LIT`. Frame 0 = everything on and still.
+ * and off per group with their own wall clock. Frame 0 = everything on and still.
  */
 export const SIGN_PERIOD_MS = 3000, SIGN_STEP_MS = 150;
 export const HOMES_GAP_MS: [number, number] = [3000, 7000];
@@ -21,7 +19,7 @@ export function createTechAnim(scene: TechScene, rng: Rng, opts: { reducedMotion
   // neighborhood lights: own stream, derived from the rng
   const homesRng = createRng(rng.int(0, SEED_MAX));
   const groupLit = new Map<string, boolean>(); for (const h of scene.homes) if (!groupLit.has(h.group)) groupLit.set(h.group, h.lit);
-  const flipGroups = [...groupLit.keys()].filter((g) => !ALWAYS_LIT.has(g));
+  const flipGroups = [...groupLit.keys()];
   let homesTimer = homesRng.int(HOMES_GAP_MS[0], HOMES_GAP_MS[1]), homesFired = 0;
   const signAlpha = () => 0.8 + 0.2 * Math.cos((2 * Math.PI * (clock % SIGN_PERIOD_MS)) / SIGN_PERIOD_MS); // clock 0 → alpha 1 (frame 0 still and on)
   return {

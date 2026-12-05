@@ -297,6 +297,22 @@ describe("kit: modern family", () => {
     }
   });
 
+  it("glassTower on an 8 × 8 lot keeps every body inside the lot; only the 0.3 capping slabs overhang (#539)", () => {
+    const lot: Lot = { x: 2, y: 3, w: 8, d: 8, z: 0, open: ["s"], maxH: 50 };
+    for (const seed of SEEDS) {
+      const p = recipe("glassTower")(lot, createRng(seed), STYLES.moderno);
+      const bodies = p.solids.filter((s) => s.kind === "prism" && s.mat === "curtain");
+      expect(bodies.length, `seed ${seed}`).toBeGreaterThan(0);
+      for (const s of p.solids) {
+        const b = bounds(s), cap = s.kind === "prism" && s.h === 0.3 && s.mat !== "curtain", m = cap ? 0.3 + 1e-6 : 1e-6;
+        expect(b.min.x, `seed ${seed}`).toBeGreaterThanOrEqual(lot.x - m);
+        expect(b.max.x, `seed ${seed}`).toBeLessThanOrEqual(lot.x + lot.w + m);
+        expect(b.min.y, `seed ${seed}`).toBeGreaterThanOrEqual(lot.y - m);
+        expect(b.max.y, `seed ${seed}`).toBeLessThanOrEqual(lot.y + lot.d + m);
+      }
+    }
+  });
+
   it("classic: the clock is an amberBleed octagon with alpha 0.9 and radius 1.2, 0.02 in front of the body's south face", () => {
     for (const seed of SEEDS) {
       const p = recipe("classic")(LOTS[0]!, createRng(seed), STYLES.district);

@@ -43,9 +43,9 @@ describe("integration of main into story #35", () => {
     for (const [m, tones] of Object.entries(ISO_TONES)) expect(Object.keys(tones).sort(), m).toEqual(ladder);
   });
 
-  it("the world brings the kit's city and main's neighborhood", () => {
+  it("the world brings the kit's city and tech without windows (#540: every window is the city's)", () => {
     const w = world(SEED);
     expect(w.city!.placed.length).toBeGreaterThan(0); // story: kit pieces per neighborhood
-    expect(w.tech!.homes.length).toBeGreaterThan(0); // main: windows of the coastal neighborhood
+    expect(w.tech!.homes).toEqual([]); // #540: was > 0 (windows of the coastal neighborhood)
   });
 });

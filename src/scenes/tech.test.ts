@@ -4,12 +4,11 @@ import { RAIL_Y } from "./shipyard";
 import { WORLD, ZONE_SPLIT_Y, worldZoneAt } from "../map/geo";
 import type { Material } from "../map/palette-iso";
 import { createRng, SEED } from "../map/seed";
-import { isStrip } from "../city/zoning";
 import { GREEN_BELT, techBlocks, type SprawlBlock } from "./sprawl-grid";
 import { ARENA, AUDITORIUM, MAX_TECH_H, TECH_MATS, tech } from "./tech";
 import { techAnimator } from "./tech-animator";
-import { ACCENT_CAP, NEIGHBORHOOD_REGION, WATERFRONT_RECT, FACE_CAPS, REGION_FACES_BEFORE, TECH_FACES_BEFORE, blockRect, facesIn, insideInflated } from "./tech-budget";
-import { inNeighborhood, isCell, zoneKinds, type Kind } from "./tech-zoning";
+import { ACCENT_CAP, NEIGHBORHOOD_REGION, WATERFRONT_RECT, FACE_CAPS, REGION_FACES_BEFORE, TECH_FACES_BEFORE, blockRect, facesIn } from "./tech-budget";
+import { TECH_CELLS, isCell, zoneKinds } from "./tech-zoning";
 import { southStreets } from "./tech-streets";
 import { zoneRng } from "./world";
 import { bleedTerrainAt, terrainAt } from "./terrain";
@@ -28,7 +27,8 @@ describe("tech", () => {
     // cap = measured × 1.10, rounded up to the next hundred. Measured 1120 raised solids with tech(createRng(7)) on agent/479 without the west
     // (#479; it was 1524 with the west and the south): 1120 × 1.10 = 1232 → 1300
     // measured 2026-11-27 (#496, the strip, on main 1188e7d): 1599 × 1.10 = 1758.9 → 1800
-    expect(raised.length).toBeGreaterThan(400); expect(raised.length).toBeLessThan(1800);
+    // measured 2026-12-05 (#540, #507: tech keeps its cells): 370 raised solids × 1.10 = 407 → 500. before: 1800
+    expect(raised.length).toBeGreaterThan(200); expect(raised.length).toBeLessThan(500);
     for (const x of s.solids) {
       const b = bounds(x);
       expect(b.min.y).toBeGreaterThanOrEqual(ZONE_SPLIT_Y);
@@ -52,9 +52,11 @@ describe("tech", () => {
     }
   });
 
-  it("the blocks are the south parcels, far from the content; the signs are amber", () => {
+  it("the blocks are the four TECH_CELLS, south of the content; the signs are amber", () => {
     const s = scene();
-    expect(techBlocks().filter((b) => b.dist >= 160).length).toBeGreaterThan(5);
+    // #540: 4 blocks (was every south parcel: more than 5 at dist >= 160); the four are at dist 58..147
+    expect(techBlocks()).toHaveLength(TECH_CELLS.length);
+    expect(techBlocks().every((b) => b.dist >= 58)).toBe(true); // (43, 381) is the nearest, dist 58
     expect(s.signs.length).toBeGreaterThan(0); // the auditorium's
     for (const a of s.signs) expect(a.kind === "poly" && a.color).toBe("amber");
   });
@@ -72,8 +74,8 @@ describe("tech", () => {
 
 // the real world: the zone rng and the kind of each block according to the pre-pass
 const worldScene = tech(zoneRng(SEED, "cv", 2));
-// #496: tech() zones the core only; the strip (stripBlock) is not part of this pre-pass model
-const worldBlocks = techBlocks().filter((b) => !isStrip(b.parcel!)), worldKinds = zoneKinds(zoneRng(SEED, "cv", 2), worldBlocks);
+// #540: tech zones its four cells, by cell and with no rng (was the core of the south, with an rng draw)
+const worldBlocks = techBlocks(), worldKinds = zoneKinds(worldBlocks);
 const everything = [...worldScene.solids, ...worldScene.ground];
 /** `everything` without the south street furniture (multiset by JSON): lamps and trees on a sidewalk fall inside the neighboring blockRect. */
 const furniture = southStreets();
@@ -82,48 +84,9 @@ const withoutFurniture = ((): Solid[] => {
   for (const s of [...furniture.solids, ...furniture.ground]) { const k = JSON.stringify(s); left.set(k, (left.get(k) ?? 0) + 1); }
   return everything.filter((s) => { const k = JSON.stringify(s), n = left.get(k) ?? 0; if (n > 0) { left.set(k, n - 1); return false; } return true; });
 })();
-// neighbors by cell: the south parcels sit on a 30-unit lattice
-const neighbors = (a: SprawlBlock, b: SprawlBlock) => { const p = a.parcel, q = b.parcel; return !!p && !!q && ((p.cell.row === q.cell.row && Math.abs(p.cell.col - q.cell.col) === 30) || (p.cell.col === q.cell.col && Math.abs(p.cell.row - q.cell.row) === 30)); };
-const homesOf = (kind: Kind) => worldScene.homes.filter((w) => worldBlocks.some((b, i) => { const r = blockRect(b); return worldKinds[i] === kind && w.pts.every((p) => p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 && p.y <= r.y1); }));
-
-describe("coastal neighborhood (#249)", () => {
-  it("variety: two neighboring blocks of the neighborhood never have the same signature", () => {
-    const r2 = (v: number) => Math.round(v * 2) / 2;
-    const signature = (b: SprawlBlock, kind: Kind) => {
-      const raised = worldScene.solids.filter((x) => !isFlat(x) && insideInflated(x, blockRect(b)));
-      const prints = raised.flatMap((x) => {
-        if ((x.kind !== "prism" && x.kind !== "poly" && x.kind !== "ramp") || x.h < 1) return [];
-        const bb = bounds(x);
-        return [[r2(bb.min.x - b.x), r2(bb.min.y - b.y), r2(bb.max.x - bb.min.x), r2(bb.max.y - bb.min.y)].join(",")];
-      }).sort();
-      return `${kind}|${raised.length}|${prints.join(";")}`;
-    };
-    let pairs = 0;
-    worldBlocks.forEach((a, i) => worldBlocks.forEach((b, j) => {
-      if (j <= i || !neighbors(a, b) || !inNeighborhood(a) || !inNeighborhood(b)) return;
-      pairs++;
-      expect(signature(a, worldKinds[i]!), `${a.x},${a.y} ↔ ${b.x},${b.y}`).not.toBe(signature(b, worldKinds[j]!));
-    }));
-    expect(pairs).toBeGreaterThan(10);
-  });
-
-  it("lights: flat windows on a wall, homogeneous groups, lit fractions per kind", () => {
-    expect(worldScene.homes.length).toBeGreaterThan(0);
-    const byGroup = new Map<string, boolean>();
-    for (const w of worldScene.homes) {
-      expect(w.pts).toHaveLength(4);
-      expect(w.pts.every((p) => p.x === w.pts[0]!.x) || w.pts.every((p) => p.y === w.pts[0]!.y)).toBe(true);
-      if (byGroup.has(w.group)) expect(w.lit, w.group).toBe(byGroup.get(w.group));
-      byGroup.set(w.group, w.lit);
-    }
-    const share = (ws: { lit: boolean }[]) => ws.filter((w) => w.lit).length / ws.length;
-    const mono = homesOf("monoblock"), houseHomes = homesOf("houses");
-    expect(mono.length).toBeGreaterThan(0); expect(houseHomes.length).toBeGreaterThan(0);
-    expect(share(mono)).toBeGreaterThanOrEqual(0.30); expect(share(mono)).toBeLessThanOrEqual(0.45);
-    expect(share(houseHomes)).toBeGreaterThanOrEqual(0.15); expect(share(houseHomes)).toBeLessThanOrEqual(0.40);
-    const fixed = [...homesOf("school"), ...homesOf("club")];
-    expect(fixed.length).toBeGreaterThanOrEqual(2);
-    for (const w of fixed) expect(w.lit).toBe(true);
+describe("coastal neighborhood (#249, #540)", () => {
+  it("lights: tech has no windows, every window of the world is the city's (#540, was the neighborhood's homes by kind)", () => {
+    expect(worldScene.homes).toEqual([]);
   });
 
   it("the neighborhood materials are in TECH_MATS", () => {
@@ -140,14 +103,13 @@ describe("face and accent budget (#249)", () => {
   it("blockRect: the block plus 2 of sidewalk", () => {
     expect(blockRect({ x: 132, y: 448, w: 24, d: 18 })).toEqual({ x0: 130, y0: 446, x1: 158, y1: 468 });
   });
-  it("the whole district ≤ +10 %, the neighborhood region ≤ +25 %", () => {
+  it("the whole district ≤ +10 %, the neighborhood region ≤ +10 % (#540)", () => {
     expect(facesIn(everything, { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 })).toBeLessThanOrEqual(Math.floor(TECH_FACES_BEFORE * 1.1));
     expect(facesIn(everything, NEIGHBORHOOD_REGION)).toBeLessThanOrEqual(Math.floor(REGION_FACES_BEFORE * 1.25));
   });
-  it("each new block and the waterfront within its cap", () => {
+  it("each plaza and the waterfront within its cap", () => {
     worldBlocks.forEach((b, i) => {
-      const k = worldKinds[i]!;
-      if (k === "monoblock" || k === "houses" || k === "plaza" || k === "school" || k === "club" || k === "low") expect(facesIn(withoutFurniture, blockRect(b)), `${k} ${b.x},${b.y}`).toBeLessThanOrEqual(FACE_CAPS[k]);
+      if (worldKinds[i] === "plaza") expect(facesIn(withoutFurniture, blockRect(b)), `plaza ${b.x},${b.y}`).toBeLessThanOrEqual(FACE_CAPS.plaza);
     });
     expect(facesIn(everything, WATERFRONT_RECT)).toBeLessThanOrEqual(FACE_CAPS.waterfront);
   });

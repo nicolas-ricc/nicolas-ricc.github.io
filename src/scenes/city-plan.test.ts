@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Vec2 } from "../iso/geometry";
 import {
   AXES, BRIDGE_LANDING, CITY_BOUNDS, COASTAL_CUT_Y, HOTEL_LOT, LAND, PLAN_BOUNDS, PLAZA_CENTER, PLAZA_MAYOR,
-  axisBand, barrioAt, crossingPlazas, intersectionArea, parcels, pointInPoly, polyArea, polyPerimeter,
+  axisBand, crossingPlazas, intersectionArea, parcels, pointInPoly, polyArea, polyPerimeter,
 } from "./city-plan";
 
 /** Issue #472 (Trazado): the pure layout of the west bank. Plan: docs/plans/2026-11-23-472-trazado-city-plan.md. */
@@ -71,16 +71,6 @@ describe("city-plan crossing plazas (#472)", () => {
       expect(Math.hypot(c.x - PLAZA_CENTER.x, c.y - PLAZA_CENTER.y)).toBeGreaterThan(50);
       centers.forEach((o, j) => { if (i !== j) expect(Math.hypot(c.x - o.x, c.y - o.y)).toBeGreaterThan(26); });
     });
-  });
-});
-
-describe("city-plan barrios (#472)", () => {
-  it("barrioAt on the four reference points", () => {
-    expect(barrioAt(PLAZA_CENTER)).toBe("clasico");
-    expect(barrioAt({ x: 100, y: 400 })).toBe("residencial");
-    expect(barrioAt({ x: -200, y: 200 })).toBe("moderno");
-    expect(barrioAt({ x: -200, y: 300 })).toBe("moderno");
-    expect(barrioAt({ x: -200, y: 330 })).toBe("transicion");
   });
 });
 
@@ -161,15 +151,11 @@ describe("city-plan parcels (#472)", () => {
     expect(parcels(PLAN_BOUNDS)).not.toBe(parcels(SOUTH_BOUNDS));
   });
 
-  it("parcels come in row, then column order, and carry their barrio and distance", () => {
+  it("parcels come in row, then column order", () => {
     const ps = parcels(CITY_BOUNDS);
     for (let i = 1; i < ps.length; i++) {
       const a = ps[i - 1]!.cell, b = ps[i]!.cell;
       expect(a.row < b.row || (a.row === b.row && a.col <= b.col)).toBe(true);
-    }
-    for (const p of ps) {
-      expect(p.barrio).toBe(barrioAt(p.c));
-      expect(p.d).toBeCloseTo(Math.hypot(p.c.x - PLAZA_CENTER.x, p.c.y - PLAZA_CENTER.y), 9);
     }
   });
 });

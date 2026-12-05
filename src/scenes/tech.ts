@@ -4,20 +4,11 @@ import type { Solid } from "../iso/solids";
 import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
 import { WORLD } from "../map/geo";
-import { SIDEWALK } from "./city-grid";
 import { place, sign } from "../kit/props";
-import { STYLES } from "../kit/styles";
 import { PLINTH_H, prism } from "./city-pieces";
 import { jungle } from "./flora";
-import { recipe } from "../kit";
-import { seat } from "../kit/piece";
-import { CATALOGUE, isStrip, maxHFor, parcelLot, parcelOpenSides, parcelRng, stripRecipe, stripZoning, tooSmall, type Neighborhood } from "../city/zoning";
 import { GREEN_BELT, techBlocks, type SprawlBlock } from "./sprawl-grid";
 import { base, type NeighborhoodCtx, type HomeWindow } from "./neighborhood";
-import { houses } from "./neighborhood-houses";
-import { club } from "./neighborhood-club";
-import { school } from "./neighborhood-school";
-import { monoblock } from "./neighborhood-monoblock";
 import { plaza } from "./neighborhood-plaza";
 import { waterfront } from "./waterfront";
 import { southStreets } from "./tech-streets";
@@ -26,14 +17,13 @@ import { TRAIN_CLEAR } from "./station";
 import { ARENA, AUDITORIUM, zoneKinds } from "./tech-zoning";
 
 /**
- * Tech district of Resume: a coastal residential neighborhood to the south of
- * the coastal cut (`COASTAL_CUT_Y`, y 378), built on the city-plan parcels (`southParcels`; the city builds
- * those north of it) with the avenues continuing through it (monoblocks,
- * houses, low rows, school, club, plazas and waterfront). Two landmarks: arena and auditorium.
- * The windows of the neighborhood are accents (`homes`). The west of the map is the city's (#479).
+ * Tech district of Resume, what is left of the coastal neighborhood (#540): the city builds every parcel of the plan,
+ * north and south of the Avenida del Barrio, by rings around the Plaza Mayor, and `tech.ts` keeps the arena, the auditorium,
+ * two plazas and the illuminated waterfront on the estuary, plus the south streets and the jungle of the green belt.
+ * `homes` stays, always empty: every window of the world belongs to the city (`city/lights.ts`).
  * It only exists with the whole world (it lives over the bleed).
  * Spec: docs/superpowers/specs/2026-09-15-mundo-3-tecnologico-feria-agua-barcos-design.md §3
- * and docs/superpowers/specs/2026-10-27-barrio-costero-design.md.
+ * and, as historical origin, docs/superpowers/specs/2026-10-27-barrio-costero-design.md.
  */
 export interface TechScene { ground: Solid[]; solids: Solid[]; accents: Accent[]; signs: Accent[]; homes: HomeWindow[] }
 
@@ -68,54 +58,12 @@ function auditorium(ctx: NeighborhoodCtx, signs: Accent[], b: SprawlBlock): void
   place(out, signs, sign(v3(cx - 3, b.y + b.d - 1.4, PLINTH_H + 3.4), 6, 1.2));
 }
 
-const LOW_RECIPES = [["rowHouses", 40], ["patioResidential", 35], ["courtyardU", 25]] as const;
-const LOW_MAX_H = 6;
-
-/** Low residential parcel: a kit recipe on the lot (the rect minus the sidewalk), plinth on the parcel polygon, windows in one `homes` group. */
-function low(ctx: NeighborhoodCtx, b: SprawlBlock): void {
-  const pc = b.parcel!, roll = ctx.rng.next() * 100;
-  let acc = 0;
-  const name = LOW_RECIPES.find(([, w]) => roll < (acc += w))![0];
-  const lot = { x: b.x + SIDEWALK, y: b.y + SIDEWALK, w: b.w - 2 * SIDEWALK, d: b.d - 2 * SIDEWALK, z: 0, open: parcelOpenSides(pc), maxH: LOW_MAX_H };
-  if (tooSmall(lot)) { base(ctx, b, PLINTH_H, "paving"); return; }
-  const { piece, plinth } = seat(recipe(name), lot, ctx.rng, STYLES.residential);
-  if (plinth) base(ctx, b, PLINTH_H, "paving");
-  ctx.solids.push(...piece.solids); ctx.ground.push(...piece.ground); ctx.accents.push(...piece.accents);
-  const group = `${pc.rect.x},${pc.rect.y}:low`, lit = ctx.rng.chance(0.55);
-  for (const w of piece.windows) ctx.homes.push({ pts: w.pts, lit, group });
-}
-
-/**
- * A parcel of the strip (#496, what a pan shows outside the cover): `bajo` is `scatterHouses` (houses with sheds and yards, some lots empty),
- * any other neighborhood a recipe of its `CATALOGUE` (`catalogueFor`) at its height cap. Lot by `parcelLot`, seated with the neighborhood's style,
- * plinth on the parcel like `low()`; a sliver is plinth only. Windows to `homes` in one group.
- */
-export function stripBlock(ctx: NeighborhoodCtx, b: SprawlBlock, n: Neighborhood): void {
-  const pc = b.parcel!, name = stripRecipe(n, pc, ctx.rng);
-  const lot = parcelLot(pc, n, name, false, parcelOpenSides(pc), maxHFor(n, pc));
-  if (tooSmall(lot)) { base(ctx, b, PLINTH_H, "paving"); return; }
-  const { piece, plinth } = seat(recipe(name), lot, ctx.rng, STYLES[n]);
-  if (plinth) base(ctx, b, PLINTH_H, "paving");
-  ctx.solids.push(...piece.solids); ctx.ground.push(...piece.ground); ctx.accents.push(...piece.accents);
-  // #496: a chamfered or oblique wall carries windows on a diagonal; `homes` are flat on an axis wall, so those are left out.
-  // The houses light as one group (lit by the catalogue's fraction, like `low()`); a taller block, like the city, lights window by window: each is kept
-  // with the catalogue's fraction and its group starts lit
-  const group = `${pc.rect.x},${pc.rect.y}:strip`, lit = n === "bajo" ? ctx.rng.chance(CATALOGUE[n].lights.on) : true;
-  const keep = (): boolean => n === "bajo" || ctx.rng.chance(CATALOGUE[n].lights.on);
-  for (const w of piece.windows) if ((w.pts.every((p) => p.x === w.pts[0]!.x) || w.pts.every((p) => p.y === w.pts[0]!.y)) && keep()) ctx.homes.push({ pts: w.pts, lit, group });
-}
-
 export function tech(rng: Rng): TechScene {
   const ground: Solid[] = [], solids: Solid[] = [], accents: Accent[] = [], signs: Accent[] = [], homes: HomeWindow[] = [];
-  const all = techBlocks(), blocks = all.filter((b) => !isStrip(b.parcel!)), kinds = zoneKinds(rng, blocks), ctx: NeighborhoodCtx = { solids, ground, accents, homes, rng };
+  const blocks = techBlocks(), kinds = zoneKinds(blocks), ctx: NeighborhoodCtx = { solids, ground, accents, homes, rng };
   blocks.forEach((b, i) => {
     switch (kinds[i]) {
-      case "monoblock": monoblock(ctx, b); break;
-      case "houses": houses(ctx, b); break;
-      case "school": school(ctx, b); break;
-      case "club": club(ctx, b); break;
       case "plaza": plaza(ctx, b); break;
-      case "low": low(ctx, b); break;
       case "arena": arena(ctx, b); break;
       case "auditorium": auditorium(ctx, signs, b); break;
     }
@@ -125,7 +73,5 @@ export function tech(rng: Rng): TechScene {
   ground.push(...south.ground); solids.push(...south.solids); accents.push(...south.accents);
   // the green belt west of the content, around the west line: no cones in front of the train (#280)
   jungle(solids, rng, { x0: -238, x1: WORLD.x0 - 2, y0: GREEN_BELT.y0 + 2, y1: GREEN_BELT.y1 - 2 }, 48, 0.4, { y: RAIL_Y, train: TRAIN_CLEAR });
-  // the strip (outside the cover) after everything that draws from the shared rng, each block from its own stream: the core does not move (#496)
-  for (const b of all) if (isStrip(b.parcel!)) stripBlock({ ...ctx, rng: parcelRng(b.parcel!, 2) }, b, stripZoning().get(b.parcel!) ?? "bajo");
   return { ground, solids, accents, signs, homes };
 }

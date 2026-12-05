@@ -1,50 +1,32 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { bounds } from "../iso/solids";
 import { SEED } from "../map/seed";
-import { PLAZA_CENTER, barrioAt, type Parcel } from "../scenes/city-plan";
+import type { Parcel } from "../scenes/city-plan";
 import { PLINTH_H } from "../scenes/city-pieces";
 import { city, type CityScene } from "../scenes/city";
 import { TRAIN_CLEAR } from "../scenes/station";
 import { zoneRng } from "../scenes/world";
-import { BARRIO_HEIGHTS, TOWER_FREE_H, maxHFor, towerZone } from "./zoning";
+import { BARRIO_HEIGHTS, MAX_BUILDING_H, maxHFor } from "./zoning";
 
 // #495, spec 2026-11-26 §7: office city. Ranges are totals above the lot; the top is the cap.
-const at = (d: number, y: number) => ({ x: PLAZA_CENTER.x - Math.sqrt(Math.max(0, d * d - (y - PLAZA_CENTER.y) ** 2)), y });
-const parcel = (c: { x: number; y: number }, d: number, rectY = 230): Parcel => {
+const parcel = (c: { x: number; y: number }, rectY = 230): Parcel => {
   const poly = [{ x: c.x - 12, y: rectY }, { x: c.x + 12, y: rectY }, { x: c.x + 12, y: rectY + 24 }, { x: c.x - 12, y: rectY + 24 }];
-  return { poly, c, area: 576, d, barrio: "moderno", cell: { col: 9999, row: 9999 }, rect: { x: c.x - 12, y: rectY, w: 24, d: 24 } };
+  return { poly, c, area: 576, cell: { col: 9999, row: 9999 }, rect: { x: c.x - 12, y: rectY, w: 24, d: 24 } };
 };
 
-describe("caps and tower zone", () => {
+describe("caps", () => {
   it("BARRIO_HEIGHTS is the issue's table", () => {
     expect(BARRIO_HEIGHTS).toEqual({ bajo: { lo: 6, hi: 8 }, clasico: { lo: 14, hi: 22 }, transicion: { lo: 24, hi: 34 }, moderno: { lo: 40, hi: 50 } });
   });
 
-  it("maxHFor caps each barrio at the top of its range; moderno off the tower zone keeps TOWER_FREE_H", () => {
-    const inZone = parcel({ x: -100, y: 250 }, 260), off = parcel({ x: -100, y: 330 }, 260, 320);
-    expect(maxHFor("clasico", inZone)).toBe(22);
-    expect(maxHFor("transicion", inZone)).toBe(34);
-    expect(maxHFor("moderno", inZone)).toBe(50);
-    expect(maxHFor("bajo", inZone)).toBe(8);
-    expect(maxHFor("moderno", off)).toBe(TOWER_FREE_H);
-  });
-
-  it("towerZone: north of y 320 and from d 150", () => {
-    expect(towerZone(parcel({ x: -100, y: 319.9 }, 150))).toBe(true);
-    expect(towerZone(parcel({ x: -100, y: 320 }, 150))).toBe(false);
-    expect(towerZone(parcel({ x: -100, y: 250 }, 149.9))).toBe(false);
-    expect(towerZone(parcel({ x: -100, y: 250 }, 205))).toBe(true);
-  });
-
-  it("barrioAt by distance to PLAZA_CENTER: clasico < 80, transicion < 150, moderno north of y 320", () => {
-    expect(barrioAt(at(79.9, 263))).toBe("clasico");
-    expect(barrioAt(at(80, 263))).toBe("transicion");
-    expect(barrioAt(at(149.9, 263))).toBe("transicion");
-    expect(barrioAt(at(150, 263))).toBe("moderno");
-    expect(barrioAt({ x: -200, y: 300 })).toBe("moderno");
-    expect(barrioAt({ x: -200, y: 319 })).toBe("moderno");
-    expect(barrioAt({ x: -200, y: 330 })).toBe("transicion");
-    expect(barrioAt({ x: -200, y: 363 })).toBe("clasico"); // the 348..378 row stays clasico (#493)
+  it("maxHFor caps each ring kind at the top of its range, wherever the parcel stands", () => {
+    for (const p of [parcel({ x: -100, y: 250 }), parcel({ x: -100, y: 330 }, 320)]) {
+      expect(maxHFor("clasico", p)).toBe(22);
+      expect(maxHFor("transicion", p)).toBe(34);
+      expect(maxHFor("moderno", p)).toBe(50);
+      expect(maxHFor("bajo", p)).toBe(8);
+      expect(maxHFor("bars", p)).toBe(MAX_BUILDING_H);
+    }
   });
 });
 
@@ -56,12 +38,12 @@ describe("built city", () => {
   const BARRIOS = ["clasico", "transicion", "moderno", "bajo"] as const;
   const isBarrio = (n: string): n is (typeof BARRIOS)[number] => (BARRIOS as readonly string[]).includes(n);
 
-  it("every non-fixed barrio parcel carries the band { min(lo, maxH), maxH }; the rest carry none", () => {
+  it("every non-fixed clasico, transicion and moderno parcel carries the band { min(lo, maxH), maxH }; bajo and the rest carry none", () => {
     let banded = 0;
     for (const q of onParcels()) {
-      const n = q.placed.neighborhood, lot = q.placed.lot, slab = n === "moderno" && !towerZone(q.placed.parcel!);
+      const n = q.placed.neighborhood, lot = q.placed.lot;
       const fixed = ["civicPalace", "theatre", "library", "constructionSite", "telecom"].includes(q.placed.recipe) || (q.placed.parcel!.cell.col === 13 && q.placed.parcel!.cell.row === 291);
-      if (isBarrio(n) && !fixed && !slab) {
+      if (n !== "bajo" && isBarrio(n) && !fixed) {
         expect(lot.band, `${q.placed.parcel!.cell.col},${q.placed.parcel!.cell.row}`).toEqual({ lo: Math.min(BARRIO_HEIGHTS[n].lo, lot.maxH), hi: lot.maxH });
         banded++;
       } else expect(lot.band, `${q.placed.parcel!.cell.col},${q.placed.parcel!.cell.row} ${n}`).toBeUndefined();
@@ -81,11 +63,6 @@ describe("built city", () => {
       const tops = onParcels().filter((q) => q.placed.neighborhood === n && q.placed.lot.band && q.piece.solids.length).map(pieceTop);
       expect(Math.max(...tops), n).toBeGreaterThanOrEqual(lo);
     }
-  }, 60000);
-
-  it("moderno draws towers only (no campus) in the tower zone", () => {
-    // a #496 strip parcel can be moderno off the tower zone (y ≥ 320): it draws MODERNO_SLAB, campus included
-    expect(onParcels().filter((q) => q.placed.neighborhood === "moderno" && towerZone(q.placed.parcel!) && q.placed.recipe === "campus")).toEqual([]);
   }, 60000);
 
   it("no west-bank parcel solid rises above 50 + PLINTH_H", () => {

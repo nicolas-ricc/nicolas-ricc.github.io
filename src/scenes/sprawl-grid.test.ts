@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BLEED, CELL, QUAY_X, RIVER_HALF, WORLD, ZONE_SPLIT_X, coverQuad, inBuildRegion, inCoverQuad, pointInPolygon, riverCenter } from "../map/geo";
 import { CITY_EDGE, estuaryEast } from "./city-grid";
 import { isStrip } from "../city/zoning";
+import { isTechCell } from "./tech-zoning";
 import { GREEN_BELT, REACH, bayShoreX, builtAt, fairAt, reachAt, parcelBlock, southParcels, techBlocks, urbanAt } from "./sprawl-grid";
 import { bleedTerrainAt, bleedZ, terrainAt } from "./terrain";
 
@@ -63,10 +64,10 @@ describe("sprawl-grid", () => {
     }
   });
 
-  it("techBlocks: one block per south parcel", () => {
+  it("techBlocks: one block per tech cell parcel (#540: 4, was one per south parcel)", () => {
     const all = techBlocks(), ps = southParcels();
-    expect(all.length).toBeGreaterThan(40);
-    expect(all).toEqual(ps.map(parcelBlock));
+    expect(all).toHaveLength(4);
+    expect(all).toEqual(ps.filter(isTechCell).map(parcelBlock));
     const b = parcelBlock(ps[0]!);
     expect(b).toEqual({ ...ps[0]!.rect, dist: Math.max(0, ps[0]!.c.y - WORLD.y1), parcel: ps[0] });
   });

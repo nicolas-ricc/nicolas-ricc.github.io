@@ -26,7 +26,7 @@ excavator with an animated wheel, `factory.wheel`), `city.ts`
 (the Resume orchestrator: the Plaza Mayor and, on its west side, the hotel with the RESUME sign on its facade) and `sea.ts` (point, lighthouse and ships of Blog). The pieces of
 Resume live in `src/city/` (`zoning.ts` neighborhoods, `fixed.ts` fixed pieces,
 `streets.ts` streets (lanes, crosswalks, median, lamps, traffic lights, crossing plazas, costanera), `lights.ts` windows, neon signs, washed facades and the box occlusion of the fixed pieces' lights; its 40 animatable windows, `MAX_ANIMABLE`, are split among the four barrios by `animableQuota`) and in the
-kit `src/kit/` (explored in `lab/kit.html`); the west bank's plan (axes, Plaza Mayor, parcels and barrios) is
+kit `src/kit/` (explored in `lab/kit.html`); the west bank's plan (axes, Plaza Mayor, parcels and the height rings around it) is
 `src/scenes/city-plan.ts`, which zoning and streets read. At the end
 of the west track, where the shipyard's boiler shop used to be, stands the
 terminal station (`station.ts`, modeled on Tigre Station of the Mitre
@@ -49,11 +49,11 @@ world has its origin at `(-60, -60)` and a terrain bleed around all
 the content, so that the *cover* camera never shows sky; on the
 bleed live the built margins, `hinterland.ts` (Portfolio's industry
 to the north and west of the factory, with its power plant) and
-`tech.ts` (Resume's coastal residential neighborhood south of the southern avenue, on
-the estuary: monoblocks, houses with tile roofs, a school, a club, plazas and an
-illuminated waterfront on the pier; the city itself reaches the edge of the
-view, its west district built by `city.ts`, which a green belt separates from
-the hinterland); `fair.ts` is the fair, in front of the factory
+`tech.ts` (what is left of Resume's coastal neighborhood, on the estuary; the city itself reaches
+the edge of the view: `city.ts` builds every parcel of the plan, north and south
+of the Avenida del Barrio, in rings around the Plaza Mayor, and a green belt
+separates it from the hinterland; `tech.ts` keeps the arena, the auditorium, two
+plazas and the illuminated waterfront on the estuary); `fair.ts` is the fair, in front of the factory
 by the river, between the tank farm and the shipyard's workshops, with
 its entrance plaza and gate facing the shipyard street, its waterfront won from
 the river (wall, railing and lamps) and its pier on the bay; the estuary and the sea continue south until they
@@ -147,6 +147,7 @@ Specs in `docs/superpowers/specs/`
 `2026-11-17-carteles-de-zona-integracion-design.md`,
 `2026-11-20-writing-balsa-tablones-design.md`,
 `2026-11-22-resume-centro-costero-design.md`,
+`2026-12-03-resume-anillos-design.md`,
 `2026-12-04-portfolio-feria-design.md`).
 
 `/lab/storybook.html` is the structures storybook: it shows one building or

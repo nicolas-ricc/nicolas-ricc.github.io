@@ -21,7 +21,7 @@ export const CROSSING_PLAZA_R = 11;
 export interface Bounds2 { x0: number; y0: number; x1: number; y1: number }
 /** The city builds parcels inside these. `x0 = -Infinity` since #479: the city owns the west to the edge of the view (the lab cuts it with `city()`'s `opts.west`). */
 export const CITY_BOUNDS: Bounds2 = { x0: -Infinity, y0: LAND.y0, x1: LAND.x1, y1: 348 }; // #493: the city's street domain ends at the Avenida del Sur (y 348)
-/** The city / coastal cut: the Avenida del Barrio. The city builds parcels north of it, the coastal neighbourhood (`southParcels`) south of it. #493: one constant (was 318 in many places). */
+/** The city / coastal cut: the Avenida del Barrio. The city builds the parcels on both sides (`builtParcels`: north of it, then `southParcels` except the tech cells, #540); it is no zoning frontier. #493: one constant (was 318 in many places). */
 export const COASTAL_CUT_Y = 378;
 /** The whole cover width, to the city / coastal cut: the domain of the parcels the city builds (#493: includes the 348..378 row). */
 export const PLAN_BOUNDS: Bounds2 = { x0: -Infinity, y0: LAND.y0, x1: LAND.x1, y1: COASTAL_CUT_Y };
@@ -208,23 +208,9 @@ export function crossingPlazas(): Vec2[][] {
 export const inCrossingPlaza = (x: number, y: number): boolean => crossingPlazas().some((p) => pointInPoly(x, y, p));
 export const inPlazaMayor = (x: number, y: number): boolean => inRect(PLAZA_MAYOR, x, y);
 
-// ---------------------------------------------------------------- barrios
-
-export type Barrio = "clasico" | "transicion" | "moderno" | "bajo" | "residencial";
-/** Barrio by distance to the Plaza Mayor (clasico under 80, transicion under 150, moderno beyond; #495), then by the south bands; moderno south of y 320 is transicion. */
-export function barrioAt(c: Vec2): Barrio {
-  const d = Math.hypot(c.x - PLAZA_CENTER.x, c.y - PLAZA_CENTER.y);
-  let b: Barrio = d < 80 ? "clasico" : d < 150 ? "transicion" : "moderno";
-  if (c.y > CITY_BOUNDS.y1) b = "clasico"; // #493: the 348..378 row is city, clasico barrio
-  if (c.y > COASTAL_CUT_Y) b = "bajo";
-  if (c.y > 380) b = "residencial";
-  if (b === "moderno" && c.y > 320) b = "transicion";
-  return b;
-}
-
 // ---------------------------------------------------------------- parcels
 
-export interface Parcel { poly: Vec2[]; c: Vec2; area: number; d: number; barrio: Barrio; cell: { col: number; row: number }; rect: Rect }
+export interface Parcel { poly: Vec2[]; c: Vec2; area: number; cell: { col: number; row: number }; rect: Rect }
 
 /** Largest axis-aligned rectangle (1 u lattice of the box, plus its exact edges) whose corners and edge midpoints lie in `poly`. */
 export function inscribedRect(poly: readonly Vec2[]): Rect {
@@ -282,11 +268,11 @@ export function parcels(bounds: Bounds2): Parcel[] {
         if (!hotel) {
           hotel = true;
           const hc = { x: HOTEL_LOT.x + HOTEL_LOT.w / 2, y: HOTEL_LOT.y + HOTEL_LOT.d / 2 };
-          out.push({ poly: rectPoly(HOTEL_LOT), c: hc, area: HOTEL_LOT.w * HOTEL_LOT.d, d: Math.hypot(hc.x - PLAZA_CENTER.x, hc.y - PLAZA_CENTER.y), barrio: barrioAt(hc), cell: { col: 73, row: 231 }, rect: { ...HOTEL_LOT } });
+          out.push({ poly: rectPoly(HOTEL_LOT), c: hc, area: HOTEL_LOT.w * HOTEL_LOT.d, cell: { col: 73, row: 231 }, rect: { ...HOTEL_LOT } });
         }
         continue;
       }
-      out.push({ poly, c, area, d: Math.hypot(c.x - PLAZA_CENTER.x, c.y - PLAZA_CENTER.y), barrio: barrioAt(c), cell: { col, row }, rect: inscribedRect(poly) });
+      out.push({ poly, c, area, cell: { col, row }, rect: inscribedRect(poly) });
     }
   }
   out.sort((a, b) => a.cell.row - b.cell.row || a.cell.col - b.cell.col);

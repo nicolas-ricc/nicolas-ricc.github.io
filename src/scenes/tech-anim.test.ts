@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { createRng } from "../map/seed";
-import { tech } from "./tech";
-import { ALWAYS_LIT } from "./neighborhood";
+import { v3 } from "../iso/geometry";
+import { tech, type TechScene } from "./tech";
 import { HOMES_GAP_MS, SIGN_PERIOD_MS, SIGN_STEP_MS, createTechAnim } from "./tech-anim";
 
-const setup = (reducedMotion = false) => { const scene = tech(createRng(7)); return { scene, anim: createTechAnim(scene, createRng(3), { reducedMotion }) }; };
+// #540: the world has no `tech.homes` (every window is the city's); the layer is tested on a synthetic scene with 4 groups of 2 windows (was the neighborhood's windows)
+const win = (i: number) => [v3(i, 0, 0), v3(i + 1, 0, 0), v3(i + 1, 0, 1), v3(i, 0, 1)];
+const synth = (): TechScene => ({ ...tech(createRng(7)), homes: ["a", "b", "c", "d"].flatMap((g, k) => [0, 1].map((j) => ({ pts: win(k * 4 + j), lit: k % 2 === 0, group: g }))) });
+const setup = (reducedMotion = false) => { const scene = synth(); return { scene, anim: createTechAnim(scene, createRng(3), { reducedMotion }) }; };
 
 describe("tech-anim", () => {
   it("frame 0: the signs are at alpha 1", () => {
@@ -57,14 +60,6 @@ describe("tech-anim: neighborhood windows (#249)", () => {
     expect(a.fired().homes).toBe(b.fired().homes);
     expect(a.homes()).toEqual(b.homes());
   });
-  it("the school staircase and the club gym never turn off", () => {
-    const { scene, anim } = setup();
-    const fixed = scene.homes.filter((h) => ALWAYS_LIT.has(h.group)).map((h) => key(h.pts));
-    expect(fixed.length).toBeGreaterThanOrEqual(2);
-    // the lit set only changes on a tick that reports `homes` (#496: recomputing it every tick made the test slow with the strip's windows)
-    for (const k of fixed) expect(litKeys(anim).has(k)).toBe(true);
-    for (let i = 0; i < 1200; i++) { if (!anim.tick(100).homes) continue; const lit = litKeys(anim); for (const k of fixed) expect(lit.has(k)).toBe(true); }
-  }, 10_000);
   it("with reduced-motion or an invalid dt nothing changes", () => {
     const r = setup(true);
     const h0 = r.anim.homes();
@@ -77,7 +72,7 @@ describe("tech-anim: neighborhood windows (#249)", () => {
     expect(anim.fired()).toEqual({ homes: 0 });
   });
   it("with no homes the layer returns [] and never reports changes", () => {
-    const anim = createTechAnim({ ...tech(createRng(7)), homes: [] }, createRng(3), { reducedMotion: false });
+    const anim = createTechAnim({ ...synth(), homes: [] }, createRng(3), { reducedMotion: false });
     expect(anim.homes()).toEqual([]);
     for (let i = 0; i < 600; i++) expect(anim.tick(100).homes).toBe(false);
   });
@@ -85,7 +80,7 @@ describe("tech-anim: neighborhood windows (#249)", () => {
 
 describe("tech-anim: chunking (#125)", () => {
   const chunked = (dts: number[]) => {
-    const anim = createTechAnim(tech(createRng(7)), createRng(3), { reducedMotion: false });
+    const anim = createTechAnim(synth(), createRng(3), { reducedMotion: false });
     for (const dt of dts) anim.tick(dt);
     return anim;
   };
@@ -104,6 +99,15 @@ describe("tech-anim: chunking (#125)", () => {
   it("an irregular chunking leaves the same as its sum", () => {
     const dts = [16, 33, 100, 250, 1000, 5000, 7000, 33, 12000];
     same(chunked(dts), chunked([dts.reduce((s, x) => s + x, 0)]));
+  });
+});
+
+describe("tech-anim in the world (#540)", () => {
+  it("the world scene has no homes: the layer is empty and never changes", () => {
+    const scene = tech(createRng(7)), anim = createTechAnim(scene, createRng(3), { reducedMotion: false });
+    expect(scene.homes).toEqual([]);
+    expect(anim.homes()).toEqual([]);
+    for (let i = 0; i < 600; i++) expect(anim.tick(100).homes).toBe(false);
   });
 });
 
