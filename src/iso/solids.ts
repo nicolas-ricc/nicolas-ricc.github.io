@@ -23,7 +23,7 @@ export type Solid = (
   | { kind: "poly"; footprint: Vec2[]; z: number; h: number; mat: Material; facade?: Facade; plates?: Plate[] }
   | { kind: "ramp"; at: Vec3; w: number; d: number; h: number; mat: Material; dir: RampDir; plates?: Plate[] }
   | { kind: "cylinder"; at: Vec3; r: number; h: number; mat: Material; sides?: number; facade?: Facade; plates?: Plate[] }
-  | { kind: "cone"; at: Vec3; r: number; h: number; mat: Material; sides?: number }
+  | { kind: "cone"; at: Vec3; r: number; h: number; mat: Material; sides?: number; alt?: Material }
   | { kind: "dome"; at: Vec3; r: number; h: number; mat: Material; sides?: number; rings?: number; alt?: Material }
   | { kind: "vault"; at: Vec3; len: number; w: number; h: number; axis: "x" | "y"; mat: Material; segments?: number }
   | { kind: "beam"; from: Vec3; to: Vec3; w: number; h: number; mat: Material }
@@ -219,14 +219,15 @@ function ramp(at: Vec3, w: number, d: number, h: number, dir: RampDir, mat: Mate
   ];
 }
 
-function cone(at: Vec3, r: number, h: number, sides: number, mat: Material): Face[] {
+/** Cone: base face first, then one side per base edge. Odd sides take `alt` if given: gores (the base keeps `mat`). */
+function cone(at: Vec3, r: number, h: number, sides: number, mat: Material, alt: Material = mat): Face[] {
   const base = regular(at.x, at.y, r, sides);
   const apex = v3(at.x, at.y, at.z + h);
   const c = v3(at.x, at.y, at.z + h / 3);
   const out = [face(base.map((p) => v3(p.x, p.y, at.z)), mat, c)];
   for (let i = 0; i < sides; i++) {
     const a = base[i]!, b = base[(i + 1) % sides]!;
-    out.push(face([v3(a.x, a.y, at.z), v3(b.x, b.y, at.z), apex], mat, c));
+    out.push(face([v3(a.x, a.y, at.z), v3(b.x, b.y, at.z), apex], i % 2 ? alt : mat, c));
   }
   return out;
 }
@@ -443,7 +444,7 @@ function facesOf(s: Solid): Face[] {
     case "poly": return withPlates(extrude(s.footprint, s.z, s.h, s.mat), s.footprint, s, polyEdge(s.footprint));
     case "ramp": return withPlates(ramp(s.at, s.w, s.d, s.h, s.dir, s.mat), rect(s.at.x, s.at.y, s.w, s.d), { plates: s.plates }, (k) => RAMP_WALL_EDGE[k]!);
     case "cylinder": { const fp = regular(s.at.x, s.at.y, s.r, s.sides ?? 8); return withPlates(extrude(fp, s.at.z, s.h, s.mat), fp, s); }
-    case "cone": return cone(s.at, s.r, s.h, s.sides ?? 6, s.mat);
+    case "cone": return cone(s.at, s.r, s.h, s.sides ?? 6, s.mat, s.alt);
     case "dome": return dome(s.at, s.r, s.h, s.sides ?? 12, s.rings ?? 3, s.mat, s.alt);
     case "vault": return vault(s);
     case "beam": return beam(s);

@@ -1822,7 +1822,7 @@ describe("cone alternating gores (#517)", () => {
     `);
   });
   it("with alt the odd sides take alt; the base and the even sides keep mat", () => {
-    const f = tessellateAll({ kind: "cone", at: v3(0, 0, 0), r: 7, h: 3, mat: "signal", sides: 12, alt: "whitewash" } as Solid);
+    const f = tessellateAll({ kind: "cone", at: v3(0, 0, 0), r: 7, h: 3, mat: "signal", sides: 12, alt: "whitewash" });
     expect(f).toHaveLength(13);
     expect(f[0]!.mat).toBe("signal");
     for (let i = 0; i < 12; i++) expect(f[i + 1]!.mat, `side ${i}`).toBe(i % 2 ? "whitewash" : "signal");
