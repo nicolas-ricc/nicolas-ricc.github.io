@@ -181,10 +181,10 @@ contra capturas del storybook.
 - [x] barandas de espera y escalones — #518: 3 barandas `steel` en zigzag frente a la entrada sur, 2 peldaños `concrete`, cabina del operador 1,5 × 1,5 × 2,2 ([después](assets/2026-12-04-portfolio-feria/despues/storybook-autitos-chocadores.png))
 
 **Puestos** (hoy: 7 tipos en hilera)
-- [ ] toldos rayados
-- [ ] carrito de pochoclo con ruedas y toldo
-- [ ] tiro al blanco con diana y premios colgados
-- [ ] mostrador, letrero y bombitas en cada uno
+- [x] toldos rayados — #519: 8 casillas mirando a la pasarela, toldo de 4 franjas inclinadas alternando `signal`/`whitewash` o `livery`/`whitewash` ([después](assets/2026-12-04-portfolio-feria/despues/storybook-puestos.png))
+- [x] carrito de pochoclo con ruedas y toldo — #519: tipo `popcorn` (peso 10): caja `glass` 1 × 1 × 1,2 sobre carro `signal` con 4 ruedas y toldo rayado propio; la fila garantiza uno por semilla ([después](assets/2026-12-04-portfolio-feria/despues/storybook-puestos.png))
+- [x] tiro al blanco con diana y premios colgados — #519: diana de 3 discos concéntricos `signal`/`whitewash` sobre el techo y 4 premios bajo el toldo; la fila garantiza uno por semilla ([después](assets/2026-12-04-portfolio-feria/despues/storybook-puestos.png))
+- [x] mostrador, letrero y bombitas en cada uno — #519: mostrador `deck` 0,8 × 4 × 1 al este, letrero plano `safety` en el borde del toldo, guirnalda de 3 bombitas (3 acentos por puesto); patio de comidas con 4 mesas de 4 sillas, 2 food trucks y 2 árboles ([después](assets/2026-12-04-portfolio-feria/despues/storybook-puestos.png))
 
 **Suelo y equipamiento** (hoy: arena y una pasarela de madera)
 - [x] veredas pavimentadas entre atracciones, con canteros — #514: veredas `paving` (vía principal x 177..181, y −120..−42, y 4 ramales), 6 canteros con árbol
