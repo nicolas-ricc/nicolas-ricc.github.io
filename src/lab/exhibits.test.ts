@@ -129,7 +129,7 @@ describe("exhibit catalog", () => {
     expect(e("costanera-feria")).toMatchObject({ title: "Fair waterfront", zone: "portfolio", group: "fair", kind: "region", box: { x0: 236, y0: -112, x1: 278, y1: -60 } });
   });
   it("the booths region of #519 with the issue's box and title", () => {
-    expect(EXHIBITS.find((x) => x.id === "puestos")).toMatchObject({ title: "Game booths", zone: "portfolio", group: "fair", kind: "region", box: { x0: 228, y0: -172, x1: 262, y1: -80 } });
+    expect(EXHIBITS.find((x) => x.id === "puestos")).toMatchObject({ title: "Game booths", zone: "portfolio", group: "fair", kind: "region", box: { x0: 228, y0: -172, x1: 262, y1: -90 } }); // y1 −90, not the issue's −80: −80 cuts the Ferris wheel's A-frame (z 23.3) and no h passes framing and neighbors
   });
   it("every box falls inside the world plus the bleed and is not inverted", () => {
     for (const { id, box } of regions) {
