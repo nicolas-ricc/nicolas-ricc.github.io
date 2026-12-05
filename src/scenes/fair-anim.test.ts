@@ -65,7 +65,7 @@ describe("fair-anim", () => {
     a.tick(1000); expect(a.dropZ()).toBeCloseTo(DROP.h - 3, 1);
     a.tick(600); expect(a.dropZ()).toBeCloseTo(1, 1);
     a.tick(DROP_CYCLE_MS - 7600); expect(a.dropZ()).toBeCloseTo(1, 1);
-    expect(a.drop()).toHaveLength(9);
+    expect(a.drop()).toHaveLength(17);
   });
   it("the hall's signs alternate every 500 ms; with reduced-motion nothing changes and the wheel has its 40 fixed lights", () => {
     const a = setup();
@@ -226,7 +226,7 @@ function rayHits(at: Vec3, z: number): boolean {
 describe("fair-anim #396: the gondola hides the column lights", () => {
   it("over the whole cycle no column dot is emitted inside or behind the gondola silhouette, and the rest still are", () => {
     const s = fair(createRng(7)), a = createFairAnim(s, { reducedMotion: false });
-    for (const p of s.neon.column) { expect(p.x).toBe(DROP.x); expect(p.y).toBe(DROP.y + 0.8); }
+    for (const p of s.neon.column) { expect(p.x).toBe(DROP.x); expect(p.y).toBe(DROP.y + 1.25); }
     let projOnly = 0, any = 0;
     for (let t = 0; t < DROP_CYCLE_MS; t += DROP_STEP_MS) {
       const z = a.dropZ(), g = dropSolids(z), col = on(s.neon.column, a.neon());

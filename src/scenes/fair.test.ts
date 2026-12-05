@@ -52,7 +52,7 @@ describe("fair", () => {
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "deck" && x.d === 18 && x.h === 0.6)).toHaveLength(4); // measured #513: 4 stretches (y −174..−120); the ones at −102, −84 touch WHEEL_FRONT and −66 would stand in front of the wheel (A1)
     expect(s.solids.some((x) => x.kind === "prism" && x.mat === "deck" && x.at.z === -1 && x.w === 46)).toBe(true);
     expect(s.solids.some((x) => x.kind === "cylinder" && x.mat === "whitewash" && x.r === 5 && x.sides === 8)).toBe(true);
-    expect(s.solids.some((x) => x.kind === "cone" && x.mat === "whitewash" && x.r === 7)).toBe(true); // carousel
+    expect(s.solids.some((x) => x.kind === "cone" && x.mat === "signal" && x.alt === "whitewash" && x.r === 7)).toBe(true); // carousel, striped roof (#517)
     expect(s.solids.some((x) => x.kind === "prism" && x.mat === "whitewash" && x.w === 24 && x.facade)).toBe(true); // arcade
     expect(s.solids.filter((x) => x.kind === "cone" && x.r === 1.6).length).toBeGreaterThanOrEqual(10); // umbrellas
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "stone" && x.h === 6 && x.w === 1.5)).toHaveLength(2); // gate
@@ -73,7 +73,7 @@ describe("fair", () => {
   });
 
   it("drop tower: the gondola can be built at any height", () => {
-    expect(dropSolids(1)).toHaveLength(9);
+    expect(dropSolids(1)).toHaveLength(17); // #517: ring, 8 seats, 8 backrests
     expect(bounds(dropSolids(DROP.h - 3)[0]!).max.z).toBeLessThanOrEqual(DROP.h + 1);
   });
 
@@ -93,7 +93,7 @@ describe("fair", () => {
     expect(s.neon.column[5]!.z).toBeCloseTo(s.drop.h - 2, 9);
     const steps = s.neon.column.slice(1).map((p, k) => p.z - s.neon.column[k]!.z);
     for (const d of steps) expect(d).toBeCloseTo(steps[0]!, 9);
-    for (const p of s.neon.column) { expect(p.x).toBe(DROP.x); expect(p.y).toBe(DROP.y + 0.8); }
+    for (const p of s.neon.column) { expect(p.x).toBe(DROP.x); expect(p.y).toBe(DROP.y + 1.25); } // #517: on the striped mast's south face
   });
 });
 
