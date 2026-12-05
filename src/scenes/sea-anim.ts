@@ -56,7 +56,7 @@ export const BUOY_PERIOD_MS = 2000;
 export const NEON_STEP_MS = 200, COAST_PERIOD_MS = 3000, KEEPER_SIGN_MS = 4000;
 const GALLERY_R_DOT = 0.45, GALLERY_LIT = 2;
 
-// Fair launch (#512): moored by the fair's pier (spec §5; it moves with the pier in a later child), it
+// Fair launch (#512): moored off the fill, where the fair's pier will stand (spec §5; the pier moves there in #513), it
 // leaves to the lower right, outside the ships' return lane, and the fade ends past the edge of the cover
 // (the end is fixed 29.5 u past it; part of the fade is still inside). One pause per cycle, at the pier.
 export const FERRY_ROUTE: readonly Vec2[] = [{ x: 298, y: -100 }, { x: 420, y: -64 }, { x: 644.1, y: -35.2 }];

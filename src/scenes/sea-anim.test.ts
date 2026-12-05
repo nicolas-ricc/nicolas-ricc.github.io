@@ -264,7 +264,7 @@ describe("fair launch (#512)", () => {
   const turn = (a: number) => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
   const hullOf = (f: ShipFrame) => { const h = f.solids.find((s) => s.kind === "hull"); if (!h || h.kind !== "hull") throw new Error("expected a hull"); return h.at; };
 
-  it("leaves the fair pier toward the lower right: route exact, 353 u, moored in Portfolio water and ending outside the cover", () => {
+  it("leaves the fair toward the lower right: route exact, 353 u, moored in Portfolio water and ending outside the cover", () => {
     expect(FERRY_ROUTE).toEqual([{ x: 298, y: -100 }, { x: 420, y: -64 }, { x: 644.1, y: -35.2 }]);
     expect(Math.abs(L - 353)).toBeLessThanOrEqual(1);
     expect(isWaterAt(298, -100)).toBe(true);
@@ -273,7 +273,7 @@ describe("fair launch (#512)", () => {
     expect(inCoverQuad(644.1, -35.2)).toBe(false);
   });
 
-  it("starts moored at the pier with alpha 1", () => {
+  it("starts moored with alpha 1", () => {
     expect(ferryAt(0)).toMatchObject({ leg: "pier", dist: 0, alpha: 1 });
     const f = setup().a.ferry();
     expect(f.alpha).toBe(1);
@@ -326,7 +326,7 @@ describe("fair launch (#512)", () => {
       const box = bounds({ kind: "hull", at: v3(p.x, p.y, -1), len: SHIP_SPECS.ferry.len, beam: SHIP_SPECS.ferry.beam, h: SHIP_SPECS.ferry.h, mat: "hull" });
       for (const s of statics) { const sb = bounds(s); if (overlaps(screenBounds(box), screenBounds(sb))) expect(isBehind(box, sb)).toBe(false); }
     }
-  }, 15_000); // ~3 s alone since the freight yard of #325 adds solids to the world; the full parallel suite stretches it past the default 5 s
+  }, 60_000); // ~3 s alone (#325's freight yard adds solids to the world); the full parallel suite on a loaded host stretched it past 15 s (#512)
 });
 
 describe("sea, beam and buoys", () => {

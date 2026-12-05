@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { polyline } from "../iso/geometry";
 import { worldZoneAt } from "../map/geo";
-import { BEAM_PERIOD_MS, CYCLE_MS, FADE_U, FERRY_PAUSE_MS, FERRY_ROUTE, FERRY_SPEED, LANE_SPEED, OFF_MS, PORT_MS, SHIPS, createSeaAnim, laneLength } from "./sea-anim";
+import { BEAM_PERIOD_MS, CYCLE_MS, FADE_U, FERRY_OFF_MS, FERRY_PAUSE_MS, FERRY_ROUTE, FERRY_SPEED, LANE_SPEED, OFF_MS, PORT_MS, SHIPS, createSeaAnim, laneLength } from "./sea-anim";
 import { seaAnimator } from "./sea-animator";
 import { accentZone } from "../world/veil";
 import { world } from "./world";
@@ -77,7 +77,7 @@ describe("seaAnimator", () => {
     // the launch's zone is a decision, not a measurement: by position its lights stand in both zones
     expect([...launch].sort()).toEqual(["blog", "portfolio"]);
   });
-  it("the launch layers forward its alpha: fading on the way out, 1 moored and with reduced motion (#512)", () => {
+  it("the launch layers forward its alpha: fading on the way out and in on the way back, 0 off screen, 1 moored and with reduced motion (#512)", () => {
     const ids = ["sea.ferry", "sea.ferryWake", "sea.ferryLights"];
     const fade = FERRY_PAUSE_MS + ((polyline(FERRY_ROUTE).length - FADE_U / 2) / FERRY_SPEED) * 1000;
     const a = seaAnimator(world(7).sea!, { reducedMotion: false }), ref = createSeaAnim(world(7).sea!, { reducedMotion: false });
@@ -87,6 +87,14 @@ describe("seaAnimator", () => {
     expect(alpha).toBeGreaterThan(0);
     expect(alpha).toBeLessThan(1);
     for (const id of ids) expect(a.layer(id)).toMatchObject({ alpha });
+    const off = FADE_U / 2 / FERRY_SPEED * 1000 + FERRY_OFF_MS / 2; // past the end, half the wait
+    a.tick(off); ref.tick(off);
+    expect(ref.ferry().alpha).toBe(0);
+    for (const id of ids) expect(a.layer(id)).toMatchObject({ alpha: 0 });
+    const back = FERRY_OFF_MS / 2 + (FADE_U / 2 / FERRY_SPEED) * 1000; // halfway into the fade-in
+    a.tick(back); ref.tick(back);
+    expect(ref.ferry().alpha).toBeCloseTo(0.5, 6);
+    for (const id of ids) expect(a.layer(id)).toMatchObject({ alpha: ref.ferry().alpha });
     const r = seaAnimator(world(7).sea!, { reducedMotion: true });
     for (const id of ids) expect(r.layer(id)).toMatchObject({ alpha: 1 });
   });

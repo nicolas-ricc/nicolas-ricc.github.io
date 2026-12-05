@@ -25,7 +25,7 @@ export function shipyardTerrainAt(x: number, y: number): Terrain {
   if (x < 0) return y < 110 ? "slab" : "jungle"; // west column: rail yard and piles, jungle to the south
   if (x >= DOCK.x && x < DOCK.x + DOCK.w && y >= DOCK.y && y < DOCK.y + DOCK.d) return "dock";
   if (x < QUAY_X) return x < 42 && y > 100 ? "jungle" : y >= BOTTOM ? "jungle" : "slab"; // the north band (y < 0) is factory slab
-  if (inFairFill(x, y)) return "east"; // the waterfront fill is sand over the channel (#512, spec §3)
+  if (inFairFill(x, y)) return "east"; // the waterfront fill is sand over the channel (#512, spec §3); its strip west of QUAY_X stays slab, under the quay
   if (x <= eastBank(y) || inMouth(x, y)) return "water";
   return x > 330 || y > 124 ? "jungle" : "east";
 }
