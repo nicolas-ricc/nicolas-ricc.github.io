@@ -127,3 +127,44 @@ Each check prints `PASS`/`FAIL <reason>`; exit 1 if any fails.
 
 - [ ] Step 1: append `## 7. Antes y después`: one line saying the «antes» column is measured in `assets/2026-12-03-resume-anillos/antes/mediciones.md` (commit SHA) and «después» is filled by the closing child (#541); table `| Medida | Antes | Después |` with rows: sólidos elevados de `city`, de `tech`, del mundo; acentos estáticos de `city`, de `tech`, del mundo; polígonos estáticos; tick + render medio (ms, tecla 4); then a list linking the four captures.
 - [ ] Step 2: E3 passes; `npm test` and `npm run typecheck` green. Commit `docs(#538): spec §7 before/after table with the «before» column`.
+
+## Assumptions
+
+Decided after the grilling (technical; any option satisfies the issue). Rejected alternative in parentheses.
+
+- **A1 Capture timeout.** `cap-538.sh` waits ≤ 200 s for first draw and the bloom verdict; on timeout it exits 1 without a screenshot, and the capture is retried once; a second failure is written in the stage comment. (Screenshot anyway: could freeze a pre-verdict mode.)
+- **A2 Clean, fresh tree.** Before Task 1 and Task 2: `git fetch origin feature/507-anillos-plaza`, `git status --porcelain -- src lab scripts index.html vite.config.ts package.json package-lock.json` empty, plus the D2 diff. (Trust HEAD only: tsx and Vite read the working tree.)
+- **A3 Own dev server.** Kill anything on 5173 and start `npm run dev -- --host --port 5173` from `/work` before measuring. (Reuse a running one: unknown checkout.)
+- **A4 Frozen ref.** The SHA recorded is the one `origin/feature/507-anillos-plaza` had when measured; the evals compare against that SHA, written in `mediciones.md`, not a moving ref. If the branch moves before the PR merges, the numbers stand for the recorded SHA (siblings are blocked by #538, so it should not move). (Re-measure on every move.)
+- **A5 Own session.** `AGENT_BROWSER_SESSION=m538` for loads and captures, so `close` never touches another session. Host contention is not controlled; it is recorded with `uptime` (as #510). (Wait for an idle host: there is none.)
+- **A6 Extension only for captures.** The extension adds hooks, not drawing; captures and loads are kept separate as in #510. The auto bloom mode of each capture is logged; it is not claimed equal to the loads' mode. (Captures without the extension: no proof that the key landed.)
+- **A7 Row cross-check.** The eval parses the scene table of `mediciones.md` row by row (scene → raised, accents) and §7 row by row, and compares each to the script output / `Media` row, not to "anywhere in the file".
+- **A8 PNG audit.** Each PNG is opened with the image reader in Task 2 Step 3 and described in the stage-4 comment (blank / `all` / loading are rejected by eye; the size threshold is only a floor for black frames, values from #510's 100 KB and half for the 4× smaller phone image).
+- **A9 Binaries.** Committing PNG captures under `docs/superpowers/specs/assets/` is the existing practice (#510, #520 commit 3200 × 1800 PNGs); no ADR rules on it.
+- **A10 Script reuse by #541.** The script is a record of how the «antes» numbers were taken; if #541 changes scenes, adapting it is #541's job and is outside this issue.
+- **A11 Partial failure.** Task 1 and Task 2 commit separately; a half-done Task 2 leaves untracked PNGs that are overwritten on rerun; `captures-538.log` uses the last entry per file. Discarded loads are listed in `mediciones.md` under «Método».
+
+## Grilling
+
+Rounds: 1 (griller model: fable). Questions: 20. Answers by source: ISSUE 4 (Q6, Q10 partially, Q17, Q19), CODE 9, DOC 3, NO SOURCE → technical assumption 11 (A1–A11). Spec ambiguities: 0. Follow-ups opened: 0. Second round not run: the revision adds safeguards (A1–A11) to the same three tasks, no step removed, no new seam.
+
+1. Bloom verdict under `speed=0`: CODE `src/world/bloom-runtime.ts:22-37` — the probe samples `tickMs`/`renderMs` on every postrender and logs `[prefix] bloom:` once the budget decides; `speed` only scales `deltaMS` passed to `stage.tick` (`src/lab/page.ts:91-95`). Timeout → A1.
+2. Camera after the key: CODE `src/lab/page.ts:69-75,85` — `fit()` sets `position`/`scale` synchronously on keydown; no tween in the lab.
+3. Clean working tree / fresh ref → A2.
+4. Dev server identity → A3.
+5. Moving ref → A4.
+6. Mean tick + render: ISSUE "tick + render de la línea `[lab] bloom:` en `lab/world.html` tecla 4, tres cargas frescas, con la media. Anotar … la carga del host." Comparability with #541 is #541's call; this child records host load.
+7. Script reuse → A10.
+8. Shapes: CODE `src/scenes/world.ts:50` (`world(seed)` → `WorldScene`), `src/iso/solids.ts:54` (`isFlat`), `src/scenes/city-budget.test.ts:1-40` (same `assembleWorld(...).scene` + `buildRenderList` and `isFlat` imports). `worldScene` is a consistency print; the script exits 1 if the assembled world disagrees with the sum.
+9. Static accents: DOC CONTEXT.md, Accent/Animator — animator lights are `AnimLayer`s of kind `accent`, not `scene.accents`; CODE `city-budget.test.ts` names `s.accents.length` "static accents". ISSUE: "acentos estáticos por escena y del mundo".
+10. Site lines: CODE `src/main.ts:48` (`[mapa] first draw`) and `src/main.ts:201` (`attachBloom({… prefix: "mapa" })`, no viewport condition).
+11. Wrong row → A7.
+12. Thresholds and audit → A8.
+13. Session → A5.
+14. Extension → A6; DOC CLAUDE.md: the hooks are installed "without touching code".
+15. 0.45.0: DOC `docs/superpowers/specs/assets/2026-12-04-portfolio-feria/antes/mediciones.md` — same recipe with agent-browser 0.45.0 produced 3200 × 1800 PNGs; E1 checks the 2× size.
+16. `.scratch/` is in `.git/info/exclude`; CODE `vitest.config.ts:5` (`include: ["src/**/*.test.ts", "scripts/**/*.test.ts"]`). The eval script and the capture log go into the stage-3/4 comments of #538.
+17. ISSUE: "Agregar a la spec una sección `## 7. Antes y después`"; the spec ends at `## 6.` today (`grep '^## '`); siblings are blocked by #538. No test under `src/` reads this spec (`grep -rn 2026-12-03-resume-anillos src` empty).
+18. Partial failure → A11.
+19. ISSUE: "tecla 4"; viewport `1600 900 2` is ISSUE: "Convenciones de medición de #480 … viewport de agent-browser `1600 900 2`". Key pressed right after first draw: some of the 60 samples may precede it (declared in `mediciones.md`, as #510).
+20. Binaries → A9. Vocabulary: the terms are the issue's own ("sólidos elevados", "acentos estáticos", "polígonos estáticos") and #510's `mediciones.md`; "portada" = cover frame (DOC CONTEXT.md, Cover frame: "lab key `4`").
