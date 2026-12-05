@@ -64,6 +64,20 @@ Ring proportions, seed 7 (`.scratch/rings-541.ts`, same filter as the test «rin
 
 ---
 
+### Task 0 (stage 3): evals, failing
+
+**Files:** Create `src/docs-507.test.ts`; modify `src/docs-glossary.test.ts`, `src/english.test.ts` (an `ALLOW` entry for the Spanish strings and the `despues` / `antes` path stems the new test pins).
+
+- `src/docs-507.test.ts`, describe «rings story closing (#541)»:
+  - `GROWTH_507`: `city-budget.test.ts` defines `const GROWTH_507 = {`, holds `GROWTH_507.polygons` and `GROWTH_507.accents` once each, no `GROWTH_540`, no `provisional`.
+  - PNGs: the four `despues/` files exist, PNG signature, IHDR 3840×2160, 780×1500, 3840×2160, 3200×1800; ≥ 50 KB; SHA-256 differs from the `antes/` file of the same name.
+  - `CONTEXT.md` contains none of `barrioAt`, `towerZone`, `BARRIO_STEP`, `strip-mix`, `stripNeighborhoods`, `stripZoning`, `stripRecipe`, `stripBlock`, `zoneKinds`, `Tech builds those south`.
+  - ADR: exactly one `docs/adr/0006-*.md`; has `## Status`, `## Context`, `## Decision`, `## Consequences` in that order and a line starting `Sources:`; Status names `Accepted`, `2026-12-03`, `#507`.
+  - README: no `parcels and barrios`; contains `height rings`; contains `2026-12-03-resume-anillos-design.md`.
+  - spec: `**Estado:** implementada (#507)`; §7 table has no `—` cell; contains four `despues/<name>.png` and four `antes/<name>.png` links, each resolving to a file, and `despues/mediciones.md`; contains `## 8.`.
+- `src/docs-glossary.test.ts`: `docs/context/resume.md` has `### Ring` followed by `(Anillo.)`; its `Code:` line names the three files and every identifier of Task 3 Step 2, and `refsHoldIn` passes; `refsHoldIn` also runs on the `CONTEXT.md` entries Parcel, Strip and Axis (Recipe is already in `KIT_TERMS`).
+- Run `npx vitest run src/docs-507.test.ts src/docs-glossary.test.ts`: the new checks fail (PNG, ADR, README, spec, `GROWTH_507`, Ring, CONTEXT names); the pre-existing ones pass. Commit `test(#541): evals`. Between Task 0 and Task 5 the suite is red only on these evals; each task turns its own green; `npm test` is green from Task 5 on.
+
 ### Task 1: `GROWTH_507` in the budget tests
 
 **Files:** Modify `src/scenes/city-budget.test.ts`.
@@ -76,10 +90,10 @@ Ring proportions, seed 7 (`.scratch/rings-541.ts`, same filter as the test «rin
 
 **Files:** Create `docs/superpowers/specs/assets/2026-12-03-resume-anillos/despues/mediciones.md` and the four PNGs.
 
-- [ ] Step 1: `npx tsx .scratch/measure-541.ts` and `npx tsx .scratch/rings-541.ts` on HEAD; keep the outputs.
+- [ ] Step 1: `npx tsx .scratch/measure-541.ts` and `npx tsx .scratch/rings-541.ts` on HEAD; keep the outputs. If a figure differs from the planning-time table, amend `GROWTH_507` and its comment (Task 1) in this task's commit, and use the new figures in Tasks 4 and 5.
 - [ ] Step 2: D2(a): three loads of the branch with the #538 script (`.scratch/load541.sh`, session `m541`), plus one warm-up; `uptime` before/after.
-- [ ] Step 3: D2(b): `git worktree add /tmp/main-541 origin/main`, symlink `node_modules`, `npx vite --host --port 5174` there and `npx vite --host --port 5173` in `/work`; viewport `1600 900 1`; warm-up on each; loads main 1, branch 1, main 2, branch 2, main 3, branch 3; check polygon counts (75 928 / 81 652); `uptime` before/after. Stop both servers and remove the worktree afterwards.
-- [ ] Step 4: captures per D3 with the dev server on 5173. Open each PNG with the image reader and describe it; record the bloom mode of each.
+- [ ] Step 3: D2(b): `git worktree add /tmp/main-541 origin/main`, symlink `node_modules`, `npx vite --host --port 5174` there and `npx vite --host --port 5173` in `/work`; viewport `1600 900 1`; warm-up on each; loads main 1, branch 1, main 2, branch 2, main 3, branch 3; check polygon counts (75 928 / 81 652); `uptime` before/after. Stop both servers and remove the worktree afterwards. Pin: `git worktree add /tmp/main-541 e044931` (= `origin/main` today). Before starting, free the ports (`fuser -k 5173/tcp 5174/tcp`) and start Vite with `--strictPort`. Cleanup on any abort: `pkill -f "vite --host --port 517"`, `git worktree remove --force /tmp/main-541`, `git worktree prune`, `agent-browser close` in sessions `m541` and `c541`. Over the threshold: open the follow-up of Global Constraints with `board create` and write it in §7.
+- [ ] Step 4: captures per D3 with the dev server on 5173 (session `c541`). Open each PNG with the image reader and describe it (whole map / Resume zone / cover; RESUME letters; any tower over them); record the bloom mode of each and the output of `agent-browser errors` after the key (or after the bloom line on the site), which must be empty.
 - [ ] Step 5: write `despues/mediciones.md` in Spanish with the layout of `antes/mediciones.md` (header with SHA and tools, Método, scenes table, polygons, loads table D2(a), FPS-against-main table D2(b) with six rows and means, host load, ring proportions table, captures table, scripts that differ from `antes/`).
 - [ ] Step 6: the PNG eval of `src/docs-507.test.ts` passes. Commit `docs(#541): «after» measurements, FPS against main and captures`.
 
@@ -107,3 +121,31 @@ Ring proportions, seed 7 (`.scratch/rings-541.ts`, same filter as the test «rin
 - [ ] Step 2: §7: «Después» column filled with the Task 2 figures plus a «Diferencia» column; the six FPS readings and the means, threshold verdict; the ring proportion table (observed vs table); the four «después» links next to the four «antes»; the sign verdict per capture; link to `despues/mediciones.md`.
 - [ ] Step 3: `## 8. Criterios de aceptación de #507`: one line per criterion of #507 with the test (file and `it` name) or artefact that covers it.
 - [ ] Step 4: `npm test`, `npm run typecheck`, `npm run build` green; `lab/world.html` keys `2` and `4` with no console errors. Commit `docs(#541): spec implemented, §7 complete and criteria map`.
+
+## Assumptions
+
+Decided after the grilling (technical; any option satisfies the issue). Rejected alternative in parentheses.
+
+- **A1 `main` is e044931.** `git rev-parse origin/main` = e044931, the commit `antes/` measured; the worktree is pinned to that SHA. (Follow the moving ref: a later main would make «main» and «antes» differ.)
+- **A2 `GROWTH_507` is the story's net growth.** #539 did not touch `city-budget.test.ts` (it lowered the polygons 75 928 → 68 967); `GROWTH_540` was measured from that lowered base, so the story's net growth against main is 5 724, not 12 685. `GROWTH_495/496/515/518/519` all predate e044931 and do not overlap. (Keep `GROWTH_540` and add `GROWTH_507`: subtracts #540's growth twice.)
+- **A3 Key `4` on both sides of the FPS run.** The #480 plan read the site's `[mapa] bloom:` with no key; the issue names `lab/world.html` and `[lab] bloom:`, which without a key measures the `all` frame. Pressing `4` at first draw (as #538) measures the cover on both sides. The 2 ms threshold applies to the DPR 1 figures (issue: «viewport `1600 900 1`»). (No key: a frame nobody sees on the site.)
+- **A4 Noise.** Three loads per side, as the issue says; the «antes» spread was 1.0 ms (41.0–42.0). No `uptime` value invalidates a run; it is recorded. A load whose polygon count is wrong or whose bloom line never comes is redone. (More loads: the issue fixes three.)
+- **A5 Follow-up for the FPS threshold** is the issue's own conditional deliverable («abre un follow-up»), opened in Task 2 only if crossed.
+- **A6 Sign verdict.** #507's criterion is «El cartel RESUME no queda tapado»: the check is that no building covers a letter. The phone cover framing already cut RESUME at the left edge on main («UME», `antes/mediciones.md`); that crop comes from `coverView`, which this story does not touch. If the «después» phone capture shows the same crop, §7 says so and points to the follow-up #545 opened in stage 2 for the phone framing. A tower is told from an edge crop because the crop ends at the image border with letters missing entirely, while a tower draws a building's facade over letters inside the frame. (Change `coverView` here: outside the rings story.)
+- **A7 Scratch.** `.scratch/` is in `.git/info/exclude`; `measure-541.ts` and `rings-541.ts` already exist; `load541.sh` and `cap-541.sh` are rebuilt from `antes/mediciones.md` «Script de cargas» / «Script de capturas» (`O` = output folder, `L` = log file). Commits add files by name.
+- **A8 Other docs.** `grep` of `barrioAt|towerZone|BARRIO_STEP|strip-mix|stripNeighborhoods` over `docs/context/`, `docs/adr/` and `README.md` finds nothing; no ADR is superseded (none of 0001–0005 is about zoning).
+- **A9 English guard** scans `src/`, `lab/`, `README.md` and `CLAUDE.md` only (`src/english.test.ts:226-230`), not `CONTEXT.md` nor `docs/`.
+- **A10 Docs needles.** `src/lab/docs.test.ts` has no needle on «parcels and barrios»; nothing to adjust there unless a run says otherwise.
+
+## Criteria map (#541)
+
+- §7 complete, eight capture links, sign verdict, spec implemented → Tasks 2 and 5; evals «spec» and «PNGs».
+- Four «después» captures, RESUME seen → Task 2 Step 4; eval «PNGs»; visual verdict in §7 (manual verification, listed in the PR).
+- Caps at measured × 1.1 with «#507», `GROWTH_507` in both #427 tests, none provisional → Task 1; eval «GROWTH_507».
+- CONTEXT.md without the seven names, Ring entry with valid `Code:`, ADR 0006, README → Tasks 3 and 4; evals «CONTEXT», «Ring», «ADR», «README».
+- `npm test`, `npm run typecheck`, `npm run build` green → Task 5 Step 4.
+- The `## 8.` criteria map of #507 and the README spec list come from the issue's «Qué hacer» 4 (spec: «una línea por criterio de aceptación de #507»; README: «la lista de specs si enumera las de Resume»); the «Diferencia» column from «Qué hacer» 3 («con la diferencia»).
+
+## Grilling
+
+Rounds: 1 (griller model: fable). Questions: 20. Answers by source: ISSUE 7 (Q7 partially, Q8, Q10, Q13 partially, Q18 partially, Q20, Q6 partially), CODE 7 (Q1, Q4, Q5, Q11, Q14, Q15, Q19), DOC 2 (Q12, Q18), NO SOURCE 8 → technical assumptions A1–A10 (Q2, Q3, Q9, Q16, Q17 became plan steps). Spec ambiguities: 0. Follow-ups opened: 1, #545 (phone cover framing cuts RESUME, pre-existing on main). Second round not run: the revision adds an eval task and safeguards to the same five tasks, same seams.
