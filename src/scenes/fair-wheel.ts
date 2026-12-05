@@ -25,20 +25,20 @@ export const standsInFront = (s: Solid): boolean => {
 const S = Math.SQRT1_2, ALONG_U = -Math.PI / 4;
 /** World point of the wheel frame: `u` along the wheel's plane (1, −1), `n` along its normal (1, 1), towards the camera. */
 const P = (u: number, n: number) => ({ x: WHEEL.x + S * (u + n), y: WHEEL.y + S * (n - u) });
-const FOOT = 13, FOOT_Z = 0.4;
+const FOOT = 13, FOOT_Z = 0.4, BRACE_Z = 11.5;
 
 /** Static support: two A-frames (one each side of the plane), axle, boarding platform with steps and railing, ticket booth, motor box and a hub sign. */
 export function wheelSupport(out: Solid[], accents: Accent[]): void {
-  const hub = WHEEL.hub, beam = (a: { x: number; y: number }, za: number, b: { x: number; y: number }, zb: number, w: number, mat: "steel"): Solid => ({ kind: "beam", from: v3(a.x, a.y, za), to: v3(b.x, b.y, zb), w, h: w, mat });
-  const braceU = (FOOT * (hub - 11.5)) / (hub - FOOT_Z);
+  const hub = WHEEL.hub, beam = (a: { x: number; y: number }, za: number, b: { x: number; y: number }, zb: number, w: number): Solid => ({ kind: "beam", from: v3(a.x, a.y, za), to: v3(b.x, b.y, zb), w, h: w, mat: "steel" });
+  const braceU = (FOOT * (hub - BRACE_Z)) / (hub - FOOT_Z);
   for (const n of [-2.4, 2.4]) {
     for (const u of [-FOOT, FOOT]) {
       const f = P(u, n);
-      out.push(prism(f.x - 0.8, f.y - 0.8, 0, 1.6, 1.6, FOOT_Z, "concrete"), beam(f, FOOT_Z, P(0, n), hub, 0.5, "steel"));
+      out.push(prism(f.x - 0.8, f.y - 0.8, 0, 1.6, 1.6, FOOT_Z, "concrete"), beam(f, FOOT_Z, P(0, n), hub, 0.5));
     }
-    out.push(beam(P(-braceU, n), 11.5, P(braceU, n), 11.5, 0.3, "steel"));
+    out.push(beam(P(-braceU, n), BRACE_Z, P(braceU, n), BRACE_Z, 0.3));
   }
-  out.push(beam(P(0, -2.9), hub, P(0, 2.9), hub, 0.6, "steel"));
+  out.push(beam(P(0, -2.9), hub, P(0, 2.9), hub, 0.6));
 
   // boarding platform, stairs towards −u (the wheel's walk) and a railing open at the front and at the stairs
   const c = P(0, 0);
