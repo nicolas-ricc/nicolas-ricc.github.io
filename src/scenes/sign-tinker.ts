@@ -199,13 +199,13 @@ const at3 = (at: Vec3, s: number, b: number, z: number): Vec3 => v3(at.x + U.x *
 const straddles = (x: number, y: number, halls: readonly Hall[]) => halls.some((h) => { const k = corners(x, y, POST).filter(([a, b]) => inPlan(a, b, h)).length; return k > 0 && k < 4; });
 
 const onAny = (x: number, y: number, keepOut: readonly Hall[]) => keepOut.some((k) => x < k.x1 && x + POST > k.x0 && y < k.y1 && y + POST > k.y0);
-const edgeShifts = (x: number, y: number, h: Hall) => [h.x0 - x - POST - EDGE, h.x0 - x + EDGE, h.x1 - x - POST - EDGE, h.x1 - x + EDGE].map((d) => ({ x: x + d, y })).concat([h.y0 - y - POST - EDGE, h.y0 - y + EDGE, h.y1 - y - POST - EDGE, h.y1 - y + EDGE].map((d) => ({ x, y: y + d })));
 
 /** Top-left corner of a foot of side POST centred near (cx, cy), nudged by the smallest shift in x or y that takes it off every hall edge: wholly in a plan or wholly out of all of them. */
 function footAt(cx: number, cy: number, halls: readonly Hall[]): { x: number; y: number } {
   const x = cx - POST / 2, y = cy - POST / 2;
   if (!straddles(x, y, halls)) return { x, y };
-  const best = halls.flatMap((h) => edgeShifts(x, y, h)).filter((p) => !straddles(p.x, p.y, halls)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+  const shifts = halls.flatMap((h) => [h.x0 - x - POST - EDGE, h.x0 - x + EDGE, h.x1 - x - POST - EDGE, h.x1 - x + EDGE].map((d) => ({ x: x + d, y })).concat([h.y0 - y - POST - EDGE, h.y0 - y + EDGE, h.y1 - y - POST - EDGE, h.y1 - y + EDGE].map((d) => ({ x, y: y + d }))));
+  const best = shifts.filter((p) => !straddles(p.x, p.y, halls)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
   if (!best) throw new Error("tinkerSign: no post position clear of the hall edges");
   return best;
 }
