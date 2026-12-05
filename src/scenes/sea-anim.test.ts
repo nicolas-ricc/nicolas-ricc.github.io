@@ -37,7 +37,7 @@ describe("route", () => {
     const end = LANE_OUT[LANE_OUT.length - 1]!;
     expect(inCoverQuad(end.x, end.y)).toBe(false);
     const L = laneLength("out");
-    expect(Math.abs(L - 563.1)).toBeLessThan(5); // #454: 560.7 → 563.1 with the two vertices moved 15 u east and the sea end re-solved; slack to move vertices up to 4 u
+    expect(Math.abs(L - 531.3)).toBeLessThan(0.5); // spec 2026-12-04 §4 (#511)
     for (let d = 0; d <= L; d += 1) {
       const p = laneAt("out", d);
       const t = inWorld(p.x, p.y) ? terrainAt(p.x, p.y) : bleedTerrainAt(p.x, p.y);
@@ -46,7 +46,7 @@ describe("route", () => {
       if (p.x >= 380) expect(worldZoneAt(p.x, p.y)).toBe("blog");
       expect(inCoverQuad(p.x, p.y)).toBe(L - d > FADE_U); // at full alpha always in view; the sea fade, never
     }
-    expect(laneAt("out", 0).heading).toBeCloseTo(Math.atan2(56, 36), 6); // leaves the harbor mouth toward the south-southeast
+    expect(laneAt("out", 0).heading).toBeCloseTo(Math.atan2(46, 238), 6); // leaves the harbor mouth toward the east-southeast
   });
 
   it("no point of the lane ends up behind a static solid that overlaps it on screen", () => {
@@ -81,12 +81,12 @@ const silhouette = (p: { x: number; y: number }, heading: number): Vec2[] => {
 
 describe("two lanes", () => {
   it("LANE_BACK starts outside the cover and ends at the harbor mouth (397, −39); water, depth ≥ 6, Blog for x ≥ 380; the sea fade falls in the bleed", () => {
-    expect(LANE_BACK[0]).toEqual({ x: 564, y: 467 });
-    expect(inCoverQuad(564, 467)).toBe(false);
+    expect(LANE_BACK[0]).toEqual({ x: 834.6, y: 205.4 });
+    expect(inCoverQuad(834.6, 205.4)).toBe(false);
     expect(LANE_BACK[LANE_BACK.length - 1]).toEqual({ x: 397, y: -39 });
     expect(inCoverQuad(397, -39)).toBe(true);
     const L = laneLength("back");
-    expect(Math.abs(L - 543.9)).toBeLessThan(5); // slack to move vertices up to 4 u
+    expect(Math.abs(L - 533.8)).toBeLessThan(0.5); // spec 2026-12-04 §4 (#511)
     for (let d = 0; d <= L; d += 1) {
       const p = laneAt("back", d);
       const t = inWorld(p.x, p.y) ? terrainAt(p.x, p.y) : bleedTerrainAt(p.x, p.y);
@@ -124,9 +124,9 @@ describe("two lanes", () => {
   });
 
   it("laneAt('back') interpolates the heading at the vertices and at the end arrives with the heading of the last leg", () => {
-    const Lb = laneLength("back"), last = Math.atan2(-39 - 18, 397 - 434);
+    const Lb = laneLength("back"), last = Math.atan2(-39 - -8, 397 - 640);
     expect(laneAt("back", Lb).heading).toBeCloseTo(last, 6);
-    expect(laneAt("back", 0).heading).toBeCloseTo(Math.atan2(330 - 467, 548 - 564), 6);
+    expect(laneAt("back", 0).heading).toBeCloseTo(Math.atan2(-8 - 205.4, 640 - 834.6), 6);
   });
 
   it("the lanes leave ≥ 14 u to the Writing boards at both sites and ≥ 14 u to the moved headland polygon (#423)", () => {
@@ -149,10 +149,16 @@ describe("two lanes", () => {
       expect(distToPolygon(p, MOVED_HEADLAND), `${lane} ${d} headland`).toBeGreaterThanOrEqual(14);
       samples[lane].push(p);
     }
-    const at = (lane: "out" | "back", y: number) => samples[lane].filter((p) => Math.abs(p.y - y) < 0.5);
-    for (const [lane, y, ok] of [["out", 290, (x: number) => x >= 440], ["out", 400, (x: number) => x >= 481], ["back", 125, (x: number) => x <= 500]] as const) {
-      expect(at(lane, y).length, `${lane} at y ${y}`).toBeGreaterThan(0);
-      for (const p of at(lane, y)) expect(ok(p.x), `${lane} x ${p.x} at y ${y}`).toBe(true);
+    // each lane turns at its middle vertex (#511): the samples, 1 u apart, pass within 0.5 u of it
+    for (const [lane, v] of [["out", { x: 600, y: 30 }], ["back", { x: 640, y: -8 }]] as const) {
+      expect(samples[lane].some((p) => Math.hypot(p.x - v.x, p.y - v.y) < 0.5), `${lane} through (${v.x}, ${v.y})`).toBe(true);
+    }
+    // both lanes pass north of the wide raft, which spans ±42 u about its site
+    const wide = PLATFORM_SITES.wide;
+    for (const lane of ["out", "back"] as const) {
+      const above = samples[lane].filter((p) => Math.abs(p.x - wide.x) < 0.5);
+      expect(above.length, `${lane} at x ${wide.x}`).toBeGreaterThan(0);
+      for (const p of above) expect(p.y, `${lane} y at x ${wide.x}`).toBeLessThan(wide.y - 42);
     }
   });
 
@@ -189,7 +195,7 @@ describe("two lanes", () => {
     a.tick(2);
     expect(a.state(0).lane).toBe("out");
     expect(a.state(0).dist).toBeLessThan(0.01);
-    expect(a.state(0).heading).toBeCloseTo(Math.atan2(56, 36), 6); // heading of the first leg of LANE_OUT
+    expect(a.state(0).heading).toBeCloseTo(Math.atan2(46, 238), 6); // heading of the first leg of LANE_OUT
     expect(a.ship(0).alpha).toBeLessThan(0.01);
   });
 
@@ -550,16 +556,13 @@ describe("zone signs and the lanes (#390, #394)", () => {
   }, 15_000);
 });
 
-describe("LANE_OUT shifted east for the raft (#454)", () => {
-  it("(486, 347) → (501, 347) and (500, 405) → (515, 405); the vertices before them unchanged", () => {
-    expect(LANE_OUT.slice(0, 8)).toEqual([{ x: 362, y: -16 }, { x: 398, y: 40 }, { x: 424, y: 86 }, { x: 437, y: 114 }, { x: 440, y: 142 }, { x: 434, y: 176 }, { x: 446, y: 232 }, { x: 456, y: 290 }]);
-    expect(LANE_OUT[8]).toEqual({ x: 501, y: 347 });
-    expect(LANE_OUT[9]).toEqual({ x: 515, y: 405 });
-    expect(LANE_OUT).toHaveLength(11);
+describe("lanes to the lower-right corner (#511)", () => {
+  it("LANE_OUT and LANE_BACK are the vertices of spec 2026-12-04 §4", () => {
+    expect(LANE_OUT).toEqual([{ x: 362, y: -16 }, { x: 600, y: 30 }, { x: 804.3, y: 234.3 }]);
+    expect(LANE_BACK).toEqual([{ x: 834.6, y: 205.4 }, { x: 640, y: -8 }, { x: 397, y: -39 }]);
   });
-  it("the sea end lies on the line (515, 405) → (523, 510), within 0.1 u", () => {
-    const e = LANE_OUT[10]!, dx = 523 - 515, dy = 510 - 405, len = Math.hypot(dx, dy);
-    expect(Math.abs(((e.x - 515) * dy - (e.y - 405) * dx) / len)).toBeLessThanOrEqual(0.1);
-    expect((e.x - 515) * dx + (e.y - 405) * dy).toBeGreaterThan(0);
+  it("the sea end of each lane is outside coverQuad(16/9) and its 2nd vertex inside", () => {
+    for (const end of [LANE_OUT[LANE_OUT.length - 1]!, LANE_BACK[0]!]) expect(inCoverQuad(end.x, end.y, 16 / 9), `(${end.x}, ${end.y})`).toBe(false);
+    for (const v of [LANE_OUT[1]!, LANE_BACK[1]!]) expect(inCoverQuad(v.x, v.y, 16 / 9), `(${v.x}, ${v.y})`).toBe(true);
   });
 });
