@@ -19,7 +19,7 @@
 - `inParcel` (city-plan), `southStreets()`, `waterfront`, `southParcels()`, `isSouthCore`, `blockParity`, `neighborhood-plaza.ts`, `neighborhood-fixtures.ts` (used by plaza, waterfront and neighborhood tests) stay.
 - Historical specs under `docs/superpowers/specs/` are never edited; the `docs.test.ts` needles that read them are not touched.
 - Budget caps: measured × 1.1 with the file's rounding and a comment dated 2026-12-05 naming «#540» and «#507»; never raise a cap without a measurement. The FPS comparison against `main` is #541's. CONTEXT.md, the Resume glossary and the ADR are #541's.
-- Known red between tasks: the budget tests (`city-budget.test.ts`, `tech.test.ts` «face and accent budget», `tech-budget.ts` consumers) are only rewritten in Task 4; the exhibit framing heights in Task 3. Each task leaves every other test green.
+- Known red between tasks: the stage-3 evals of a later task (the tech half of «no parcel unbuilt or double» and «one animator per window» until Task 2; the README/`tech.ts` needles of `docs.test.ts` and the deleted exhibit ids until Task 3); the budget tests (`city-budget.test.ts`, `tech.test.ts` «face and accent budget», `tech-budget.ts` consumers) until Task 4; the exhibit framing heights until Task 3; between Tasks 1 and 2 any test that sees both scenes build the same south parcels (overlap/world tests). Each task leaves every other test green. Only the PR head is gated (checks run on the PR).
 
 ## Review Focus
 
@@ -44,7 +44,7 @@
 - Produces (tech-zoning.ts): `export const TECH_CELLS: readonly { col: number; row: number }[]` = `[ARENA, AUDITORIUM, ...PLAZAS]`; `export const isTechCell = (p: Parcel): boolean` (cell match).
 - Produces (zoning.ts): `export function northParcels(west = -Infinity): Parcel[]` (exactly today's `builtParcels` body, memoized per `west`); `builtParcels(west)` = `[...northParcels(west), ...southParcels().filter((p) => p.c.x > west && !isTechCell(p))]`, memoized per `west`.
 
-- [ ] **Step 1:** The stage-3 tests in `src/scenes/south-to-city.test.ts` for this task are already committed and failing: «the north does not move» (fingerprint of `city()` solids with `bounds.min.y < COASTAL_CUT_Y`, recorded on the base branch), «no parcel unbuilt or double» (city half), «the south follows the rings», «no city car or post south of 378», «no city solid above 50 + PLINTH_H». Run `npx vitest run src/scenes/south-to-city.test.ts` → they fail (the city places no south parcel).
+- [ ] **Step 1:** The stage-3 tests in `src/scenes/south-to-city.test.ts` for this task are already committed and failing: «the north does not move» (`fingerprint` of the `city()` solids with `bounds.max.y < COASTAL_CUT_Y`, plus the `[cell, recipe, neighborhood, lot]` list of every placed parcel with `c.y < COASTAL_CUT_Y`, both recorded on `origin/feature/507-anillos-plaza` 6b4d5af; `fingerprint` rounds to 1e-6 and is order-sensitive, and south pieces never fall north of 378 since the first south row starts at 381), «no parcel unbuilt or double» (city half), «the south follows the rings», «no city car or post south of 378», «no city solid above 50 + PLINTH_H». Run `npx vitest run src/scenes/south-to-city.test.ts` → they fail (the city places no south parcel).
 - [ ] **Step 2:** Implement the interfaces above. `zoning.ts` already imports `isSouthCore` from `sprawl-grid`; import `southParcels` too and `isTechCell` from `tech-zoning` (check no import cycle: `tech-zoning` must not import `zoning`). `cars()` and `BAR_FRONTS` use `northParcels(west)` / `northParcels()`.
 - [ ] **Step 3:** Run the new test file → the city-side tests pass («no parcel unbuilt or double» still fails on the tech half until Task 2: tech still builds the south).
 - [ ] **Step 4:** Rewrite the coupled tests listed under Files so they state the new rule (e.g. layout-493: «the city builds every south parcel but the tech cells; nothing of the city lies on a tech cell»). `npm test` → green except the known-red budget/exhibit/tech-side tests listed in Global Constraints and the tech half of the acceptance test; `npm run typecheck` green.
@@ -94,3 +94,22 @@
 - [ ] **Step 2:** Rewrite each cap whose measured value changed to measured × 1.1 with the file's rounding and a dated `#540`/`#507` comment keeping the history line («before: N»). Caps of `tech` go down to measured × 1.1 too (the issue: «se reescriben a medido × 1.1»).
 - [ ] **Step 3:** `npm test`, `npm run typecheck`, `npm run build` all green.
 - [ ] **Step 4:** Commit `test(#540): budget caps rewritten to measured × 1.1`.
+
+## Assumptions
+
+Technical decisions taken from the code, not the issue (to list in the PR):
+
+1. Only `cars()` iterates `builtParcels` with a shared rng (`src/city/fixed.ts:176`); `assign` draws parcels from `parcelRng` only (`src/city/zoning.ts`, `assign` docstring) and `city()` seats parcels from `parcelRng(p, 1)` (`src/scenes/city.ts:56`). `lights()` (`lightsRng`) iterates every placed piece: the south windows enter its per-barrio quotas, so which north windows are on or animable may change. That is decision 1 («sus ventanas entran en `lights()` como las demás»), so the north check pins solids and placed parcels, not window states. Rejected: freezing north window states (it would need a second light pass).
+2. City lamp posts never reach the south: the city's street domain ends at `CITY_BOUNDS.y1` 348 (`src/city/streets.ts:71,99`), and only `BAR_FRONTS` reads `builtParcels` there. The test calls `cars([], rng, west)` and `streets(...)` directly and asserts every solid has `max.y ≤ 378`.
+3. Each of the four `TECH_CELLS` holds exactly one south parcel, and `tech()` gives each exactly one `poly` base on its polygon (measured on 6b4d5af with a probe). No south parcel reaches the waterfront (`rect.x + rect.w ≤ 184`, `WATERFRONT_RECT.x0` = 186). The jungle lives in `GREEN_BELT` (y 116..158), far north of the cut.
+4. `isTechCell` compares `Parcel.cell` (`{ col, row }`, `src/scenes/city-plan.ts`), the same unit as `ARENA`, `AUDITORIUM` and `PLAZAS` (`src/scenes/tech-zoning.ts`). `tech-zoning.ts` imports only `map/geo`, `map/seed` (type), `city-grid`, `sprawl-grid` (type) and `city-plan`, so `zoning → tech-zoning` makes no cycle; `zoning.ts` already imports from `../scenes/*`.
+5. Today `tech()` builds 10 plazas: the 2 `PLAZAS` plus 8 drawn by `zoneKinds` (`neighborhood-plaza.test.ts:176`). The 8 drawn ones go to the city (decision 2 keeps «las dos plazas (`PLAZAS`)»). `arena()` and `auditorium()` draw no rng (`src/scenes/tech.ts`), so the landmarks do not move; the plazas' contents, the waterfront and the jungle do (decision 2: «la firma `tech(rng)` se mantiene porque la selva y la costanera consumen rng»). The `tech-south.test.ts` snapshots are rewritten.
+6. The «auditorium and arena sit on parcels» test reads tech's own pieces (`tech()` minus `southStreets()`). City neighbors stay on their lots (`rect` minus `SIDEWALK`) across a street, as everywhere in the city; no new clearance rule.
+7. Intermediate commits may leave the later tasks' evals red; only the PR head is gated.
+8. «After» captures and FPS are #541's (parent #507, children list: «4. Cierre: FPS contra `main`, topes definitivos, capturas «después»»). The browser check of this issue's «Cómo probar» is the stage-3 agent-browser script.
+
+## Grilling
+
+- Rounds: 1 (the plan did not change substantially: no step added or removed).
+- Questions: 20. Sources: ISSUE 9 (decisions 1–4, 7, «Cómo probar», parent's children list), CODE 14 (zoning.ts, fixed.ts, streets.ts, city.ts, tech.ts, tech-zoning.ts, fingerprint.ts, neighborhood-plaza.test.ts, a probe on 6b4d5af), DOC 0. Several answers cite both.
+- NO SOURCE → technical assumptions 1, 6, 7 above (intermediate red commits; the arena clearance reads tech's own pieces; north window states may change under decision 1). Spec ambiguities: none. Out of scope: none, so no follow-up issues.
