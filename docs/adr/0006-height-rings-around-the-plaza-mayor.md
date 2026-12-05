@@ -25,7 +25,7 @@ The height follows concentric rings around the Plaza Mayor, and nothing else dec
 - Within `RING_BLEND` (18 u) of a border the weights interpolate linearly with the neighbouring ring's, up to 50/50 on the border (`ringWeights`).
 - The kind of a parcel is a deterministic draw from its own stream, `parcelRng(p, RING_SALT)`, so it does not depend on the order or on other parcels. `RING_SALT` is 8, chosen by simulating seed 7 against the table. The proportions are probabilities per parcel, not quotas.
 - The fixed pieces stay as they were: the plaza fronts (`PLAZA_FRONTS`: the two bars, `chamfer`, `mansard`, `balconyBlock`, the theatre and the civic palace), the other `FIXED_PARCELS` and the hotel lot keep their recipe and barrio.
-- The south of the cut goes to the city. Its parcels belong to `builtParcels` and follow the rings like the rest. Tech keeps only the arena, the auditorium, the two plazas and the waterfront (`TECH_CELLS` in `src/scenes/tech-zoning.ts`).
+- The south of the cut goes to the city. Its parcels belong to `builtParcels` and follow the rings like the rest. Tech keeps only the arena, the auditorium, the two plazas (`TECH_CELLS` in `src/scenes/tech-zoning.ts`) and the waterfront (`waterfront(ctx)` in `src/scenes/tech.ts`).
 - The low houses are `scatterHouses` (`src/kit/forms/lowrise.ts`), a kit recipe. The `houses()` of the old neighborhood-houses module was not a kit recipe and is deleted with it.
 - The caps that exist stay on top: `BARRIO_HEIGHTS` (a tower is 40 to 50), `trainCap`, `maxHeightFor` (nothing covers the RESUME sign) and the maximum of 50.
 
@@ -40,7 +40,7 @@ Considered and rejected:
 ## Consequences
 
 - The proportions measured on seed 7 stay within 15 points of the table in every ring. The largest deviation per ring is A1 12.3, A2 5.1, A3 11.7, A4 9.5 and A5 3.8 points (A1 has only 13 buildings). `src/city/ring-zoning.test.ts` holds the tolerance of 15.
-- The budget grows where the buildings moved. Raised solids: city 2 410 to 3 655, tech 1 622 to 362, world 7 209 to 7 194. Static accents of the world 4 209 to 5 836, static polygons 75 928 to 81 652, which is `GROWTH_507` (5 724 and 1 627) in `src/scenes/city-budget.test.ts`, subtracted in the two #427 tests. The caps were rewritten at the measured value times 1.1: city solids 4 000, lit windows 5 800, polygons 89 800 and accents 6 400.
+- The budget grows where the buildings moved. Raised solids: city 2 410 to 3 655, tech 1 622 to 362, world 7 209 to 7 194. Static accents of the world 4 209 to 5 836, static polygons 75 928 to 81 652, which is `GROWTH_507` (5 724 and 1 627) in `src/scenes/city-budget.test.ts`, subtracted in the two #427 tests. The caps were rewritten at the measured value times 1.1: city solids 4 000, city static accents 5 800, polygons 89 800 and accents 6 400.
 - The cost in time is nil: tick plus render of `lab/world.html` is 40.3 ms against 41.6 ms before (DPR 2, mean of three loads), and against `main` 40.0 ms for the branch and 40.9 ms for `main` at DPR 1, 0.9 ms below it, within the threshold of 2 ms.
 - All windows belong to `city/lights.ts`: the parcels that moved from tech to the city get the city's lights and `techAnimator` no longer animates them, so no window is left without an owner or has two.
 - The exhibits `monoblock`, `casas`, `escuela` and `club` are removed with their modules. The arena, the auditorium and the plazas keep theirs.
