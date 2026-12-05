@@ -12,25 +12,34 @@ import { DROP_CYCLE_MS, DROP_RISE_MS, DROP_STEP_MS, LOG_DROP_SPEED, LOG_LIFT_SPE
 const setup = (reducedMotion = false) => createFairAnim(fair(createRng(7)), { reducedMotion });
 
 describe("fair-anim", () => {
-  it("the wheel turns once in 40 s and redraws every 250 ms; four rim lights lit at once", () => {
+  it("the wheel turns once in 40 s and redraws every 250 ms; its lights run along both rims", () => {
     const a = setup();
     expect(a.angle()).toBe(0);
     expect(a.tick(WHEEL_STEP_MS).wheel).toBe(true); expect(a.tick(50).wheel).toBe(false);
     // The clock stays between 300 ms and 40 000 ms: it never completes the turn.
     for (let t = WHEEL_STEP_MS + 50; t + 500 < WHEEL_PERIOD_MS; t += 500) a.tick(500);
     expect(a.angle()).toBeGreaterThan(6.2); expect(a.angle()).toBeLessThan(2 * Math.PI);
-    expect(a.wheelLights()).toHaveLength(4);
+    expect(a.wheelLights().length).toBeLessThanOrEqual(40);
     // The lights run more often than the wheel (150 ms versus 250 ms): after a light step without a wheel
     // step, the wheel on screen is still the one drawn before (`drawn`), so the lights have to
-    // land on their gondolas, i.e. read the wheel's quantized angle and not the continuous clock.
+    // land on its rims, i.e. read the wheel's quantized angle and not the continuous clock.
     const drawn = a.wheel()[0]!;
     if (drawn.kind !== "wheel") throw new Error("the wheel is not kind wheel");
+    const before = a.wheelLights();
     expect(a.tick(WHEEL_LIGHT_STEP_MS).wheel).toBe(false);
-    const slots = Array.from({ length: WHEEL.sides }, (_, k) => wheelPoint(drawn.at, drawn.angle + (2 * Math.PI * (k + 0.5)) / WHEEL.sides, WHEEL.r - 0.6));
-    for (const l of a.wheelLights()) {
-      expect(l.kind).toBe("dot");
-      const at = l.kind === "dot" ? l.at : drawn.at;
-      expect(slots.some((s) => Math.hypot(s.x - at.x, s.y - at.y, s.z - at.z) < 1e-9)).toBe(true);
+    const lights = a.wheelLights();
+    const rim = (rho: number) => Array.from({ length: WHEEL.sides }, (_, k) => wheelPoint(drawn.at, drawn.angle + (2 * Math.PI * (k + 0.5)) / WHEEL.sides, rho));
+    const outer = rim(WHEEL.r - WHEEL.width / 2), inner = rim(WHEEL.innerRim - WHEEL.width / 2);
+    const slot = (l: Accent, pts: Vec3[]) => pts.findIndex((s) => l.kind === "dot" && Math.hypot(s.x - l.at.x, s.y - l.at.y, s.z - l.at.z) < 1e-9);
+    expect(lights).toHaveLength(40);
+    for (const l of lights) { expect(l.kind).toBe("dot"); expect(slot(l, outer) >= 0 || slot(l, inner) >= 0).toBe(true); }
+    for (const pts of [outer, inner]) {
+      const on = lights.filter((l) => slot(l, pts) >= 0);
+      expect(on).toHaveLength(WHEEL.sides); // one per section of the rim
+      const color = (k: number) => on.find((l) => slot(l, pts) === k)!.color;
+      for (let k = 0; k < WHEEL.sides; k++) expect(color(k)).not.toBe(color((k + 1) % WHEEL.sides)); // neighbouring sections alternate
+      const prev = (k: number) => before.find((l) => slot(l, pts) === k)!.color;
+      for (let k = 0; k < WHEEL.sides; k++) expect(prev(k)).toBe(color((k + 1) % WHEEL.sides)); // one light step moves the pattern one section
     }
   });
   it("the train never leaves the track, climbs slowly and descends fast", () => {
@@ -58,12 +67,12 @@ describe("fair-anim", () => {
     a.tick(DROP_CYCLE_MS - 7600); expect(a.dropZ()).toBeCloseTo(1, 1);
     expect(a.drop()).toHaveLength(9);
   });
-  it("the hall's signs alternate every 500 ms; with reduced-motion nothing changes and the wheel has its 4 fixed lights", () => {
+  it("the hall's signs alternate every 500 ms; with reduced-motion nothing changes and the wheel has its 40 fixed lights", () => {
     const a = setup();
     const s0 = a.signs()[0]!.color; a.tick(500); expect(a.signs()[0]!.color).not.toBe(s0);
     const r = setup(true);
     expect(r.tick(1000)).toEqual({ wheel: false, lights: false, train: false, drop: false, signs: false, neon: false, logs: false });
-    expect(r.wheelLights()).toHaveLength(4); expect(r.angle()).toBe(0);
+    expect(r.wheelLights()).toHaveLength(40); expect(r.angle()).toBe(0);
   });
 });
 
