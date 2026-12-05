@@ -251,10 +251,14 @@ describe("crossing plazas (#473)", () => {
     }
   });
 
-  it("the plaza lamp at (10, 175.7) is dark because the 60-high hotel block hides its bulb", () => {
+  it("the plaza lamp at (10, 175.7): the 11-floor hotel block (#506) no longer hides its bulb, and it is lit exactly when no solid hides it", () => {
     const c = polyCentroid(inside[0]!), lamp = lampPrisms.find((s) => Math.hypot(center(s).x - c.x, center(s).y - c.y) < 1e-6)!; // inside[0] is the one at (10, 175.7)
     expect(lamp).toBeDefined();
-    expect(occluded({ x: lamp.at.x + 0.3, y: lamp.at.y + 0.3, z: lamp.at.z + lamp.h }, { x: HOTEL_BLOCK.x0, y: HOTEL_BLOCK.y0, z: 0 }, { x: HOTEL_BLOCK.x1, y: HOTEL_BLOCK.y1, z: HOTEL_ROOF })).toBe(true);
+    const c0 = city(createRng(7), createRng(8), createRng(9)), bulb = { x: lamp.at.x + 0.3, y: lamp.at.y + 0.3 }, at = { ...bulb, z: lamp.at.z + lamp.h };
+    expect(occluded(at, { x: HOTEL_BLOCK.x0, y: HOTEL_BLOCK.y0, z: 0 }, { x: HOTEL_BLOCK.x1, y: HOTEL_BLOCK.y1, z: HOTEL_ROOF })).toBe(false);
+    const hidden = c0.solids.some((s) => { const b = bounds(s); return occluded(at, b.min, b.max); });
+    const lit = c0.accents.some((a) => a.kind === "dot" && a.color === "amber" && Math.hypot(a.at.x - bulb.x, a.at.y - bulb.y) < 1e-6);
+    expect(lit).toBe(!hidden);
   });
 });
 

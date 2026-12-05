@@ -494,11 +494,11 @@ describe("context exhibits (#376)", () => {
 });
 
 describe("cartel-torre-escena (#378, #474)", () => {
-  it("after cartel-torre, in the city, the hotel lot ± 3 at h 75, a crop of the world (no build), signed RESUME_SIGN", () => {
+  it("after cartel-torre, in the city, the hotel lot ± 3 at h 63, a crop of the world (no build), signed RESUME_SIGN", () => {
     const ids = EXHIBITS.map((e) => e.id);
     expect(ids.indexOf("cartel-torre-escena")).toBe(ids.indexOf("cartel-torre") + 1);
     const e = contexts.find((x) => x.id === "cartel-torre-escena")!;
-    expect(e).toMatchObject({ title: "Resume sign in its scene", zone: "cv", group: "city", kind: "context", h: 75, sign: RESUME_SIGN,
+    expect(e).toMatchObject({ title: "Resume sign in its scene", zone: "cv", group: "city", kind: "context", h: 63, sign: RESUME_SIGN,
       box: { x0: HOTEL_LOT.x - 3, y0: HOTEL_LOT.y - 3, x1: HOTEL_LOT.x + HOTEL_LOT.w + 3, y1: HOTEL_LOT.y + HOTEL_LOT.d + 3 } });
     expect("build" in e).toBe(false);
     const c: Solid[] = [], d: Accent[] = [], l: FixedLight[] = [], cs = contextScene(scene, e);
@@ -554,13 +554,13 @@ import { HOTEL_LOT, PLAZA_MAYOR } from "../scenes/city-plan";
 
 describe("city exhibits on the new layout (#472)", () => {
   const byId = (id: string) => regions.find((e) => e.id === id);
-  it("plaza frames PLAZA_MAYOR ± 3 at h 23", () => {
+  it("plaza frames PLAZA_MAYOR ± 3 at h 16", () => {
     expect(byId("plaza")!.box).toEqual({ x0: PLAZA_MAYOR.x - 3, y0: PLAZA_MAYOR.y - 3, x1: PLAZA_MAYOR.x + PLAZA_MAYOR.w + 3, y1: PLAZA_MAYOR.y + PLAZA_MAYOR.d + 3 });
-    expect(byId("plaza")!.h).toBe(23); // smallest integer that passes framing: accents 22.30 (the taller hotel block, #494)
+    expect(byId("plaza")!.h).toBe(16); // smallest integer that passes framing: cut neighbor 15.33, accents 13.49 (the 11-floor hotel block, #506)
   });
-  it("hotel (#474) frames HOTEL_LOT ± 3 at h 75, titled 'Hotel with the Resume sign'; torre is retired", () => {
-    // h 75: smallest integer that passes framing; inside 75 (lattice)
-    expect(byId("hotel")).toMatchObject({ title: "Hotel with the Resume sign", zone: "cv", group: "city", h: 75,
+  it("hotel (#474) frames HOTEL_LOT ± 3 at h 63, titled 'Hotel with the Resume sign'; torre is retired", () => {
+    // h 63: smallest integer that passes framing; inside 62.23 (lattice, #506)
+    expect(byId("hotel")).toMatchObject({ title: "Hotel with the Resume sign", zone: "cv", group: "city", h: 63,
       box: { x0: HOTEL_LOT.x - 3, y0: HOTEL_LOT.y - 3, x1: HOTEL_LOT.x + HOTEL_LOT.w + 3, y1: HOTEL_LOT.y + HOTEL_LOT.d + 3 } });
     expect(EXHIBITS.some((e) => e.id === "torre")).toBe(false);
   });
