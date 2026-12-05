@@ -77,7 +77,7 @@ describe("fair booths (#519): the builder", () => {
         expect(dots, `${t[k]} bulbs`).toHaveLength(3);
         if (t[k] !== "foodTruck" && t[k] !== "popcorn") expect(s.some((x) => x.kind === "prism" && BOOTH_TONES.includes(x.mat) && x.w === 3 && x.d === 4 && x.h === 2.6), `${t[k]} body`).toBe(true);
       });
-      expect(accents).toHaveLength(3 * boothSlots().length); // ≤ 3 accents per booth
+      expect(accents).toHaveLength(3 * boothSlots().length);
       expect(accents.every((a) => a.kind === "dot")).toBe(true);
     }
   });
