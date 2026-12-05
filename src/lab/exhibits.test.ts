@@ -32,7 +32,7 @@ const CATALOG: Record<GroupId, string[]> = {
   factory: ["planta", "chimeneas", "subestacion", "playa-camiones", "playa-vias", "excavadora"],
   shipyard: ["gradas", "darsena", "grua-portico", "calle-faroles", "naves", "punta-norte", "estacion", "paso-a-nivel", "dique-flotante", "patio-contenedores"],
   hinterland: ["central-termica", "tanques", "silos", "alta-tension", "playa-contenedores"],
-  fair: ["noria", "montana-rusa", "torre-caida", "carrusel", "arcade", "autitos-chocadores", "muelle", "tren-fantasma", "casa-espejos", "tobogan", "tronco-acuatico"],
+  fair: ["noria", "montana-rusa", "torre-caida", "carrusel", "arcade", "autitos-chocadores", "muelle", "tren-fantasma", "casa-espejos", "tobogan", "tronco-acuatico", "entrada-feria", "costanera-feria", "puestos"],
   city: ["plaza", "hotel", "puente", "malecon", "manzana-derrumbada", "manzana-casco", "manzana-transicion", "obra", "punta-sur", "galpones", "playa-carga", "mercado-pescado"],
   tech: ["mastil", "arena", "auditorio", "torres", "monoblock", "casas", "escuela", "club", "plaza-barrio", "costanera", "barrio"],
   sea: ["faro", "casa-farero", "boyas", "pecio"],
@@ -112,13 +112,24 @@ describe("exhibit catalog", () => {
   });
   it("the fair attractions of #327: four regions after muelle with the issue's boxes; the flume crops the logs layer", () => {
     const box = (id: string) => { const e = EXHIBITS.find((x) => x.id === id)!; return e.kind === "region" ? e.box : null; };
-    expect(box("tren-fantasma")).toEqual({ x0: 96, y0: -260, x1: 120, y1: -244 });
-    expect(box("casa-espejos")).toEqual({ x0: 122, y0: -260, x1: 142, y1: -244 });
-    expect(box("tobogan")).toEqual({ x0: 111, y0: -299, x1: 125, y1: -285 });
-    expect(box("tronco-acuatico")).toEqual({ x0: 158, y0: -300, x1: 226, y1: -290 });
+    expect(box("tren-fantasma")).toEqual({ x0: 112, y0: -134, x1: 136, y1: -118 });
+    expect(box("casa-espejos")).toEqual({ x0: 138, y0: -134, x1: 158, y1: -118 });
+    expect(box("tobogan")).toEqual({ x0: 127, y0: -173, x1: 141, y1: -159 });
+    expect(box("tronco-acuatico")).toEqual({ x0: 174, y0: -174, x1: 261, y1: -164 });
+    const pier = box("muelle")!;
+    expect(pier.x0).toBe(247 - 3);
+    expect(pier.x1).toBe(247 + 46 + 3);
     const fl = cropAnimators(animators, box("tronco-acuatico")!).find((a) => a.ids.includes("fair.logs"))!;
     const logs = fl.layer("fair.logs");
     expect(logs.kind === "solid" && logs.solids.length).toBe(2);
+  });
+  it("the fair ground of #514: entrance and waterfront regions with the issue's boxes and titles", () => {
+    const e = (id: string) => EXHIBITS.find((x) => x.id === id)!;
+    expect(e("entrada-feria")).toMatchObject({ title: "Fair entrance", zone: "portfolio", group: "fair", kind: "region", box: { x0: 102, y0: -52, x1: 200, y1: -16 } });
+    expect(e("costanera-feria")).toMatchObject({ title: "Fair waterfront", zone: "portfolio", group: "fair", kind: "region", box: { x0: 236, y0: -112, x1: 278, y1: -60 } });
+  });
+  it("the booths region of #519 with the issue's title, its box ending north of the Ferris wheel", () => {
+    expect(EXHIBITS.find((x) => x.id === "puestos")).toMatchObject({ title: "Game booths", zone: "portfolio", group: "fair", kind: "region", box: { x0: 228, y0: -172, x1: 262, y1: -95 } }); // y1 −95, not the issue's −80: the box must clear the Ferris wheel (y ≥ −92.1); −80 cuts its A-frame (z 23.3) and no h passes framing and neighbors
   });
   it("every box falls inside the world plus the bleed and is not inverted", () => {
     for (const { id, box } of regions) {

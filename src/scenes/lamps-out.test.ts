@@ -2,7 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Accent } from "../iso/accent";
 import type { Solid } from "../iso/solids";
 import { createRng } from "../map/seed";
-import { BUMPER, fair } from "./fair";
+import { fair } from "./fair";
+import { BUMPER_TRACK } from "./fair-bumper";
 import { hinterland, ROAD_Y, type HinterlandScene } from "./hinterland";
 import { isLampPost, unpairedLampParts } from "./lamp-fixtures";
 import { station } from "./station";
@@ -37,8 +38,8 @@ describe("lamps out (#401)", () => {
     it("no orphan", () => expect(unpairedLampParts(s.solids, s.accents)).toEqual([]));
   });
 
-  it("bumper cars: no dot over the floor", () => {
+  it("bumper cars: no dot over the track", () => {
     const s = fair(createRng(7));
-    expect(dots(s.accents).filter((d) => d.at.x >= BUMPER.x && d.at.x <= BUMPER.x + 14 && d.at.y >= BUMPER.y && d.at.y <= BUMPER.y + 10)).toEqual([]);
+    expect(dots(s.accents).filter((d) => d.at.x >= BUMPER_TRACK.x0 && d.at.x <= BUMPER_TRACK.x1 && d.at.y >= BUMPER_TRACK.y0 && d.at.y <= BUMPER_TRACK.y1)).toEqual([]);
   });
 });

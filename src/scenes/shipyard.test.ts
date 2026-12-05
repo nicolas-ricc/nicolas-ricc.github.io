@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { buildRenderList } from "../iso/render-list";
 import type { Accent } from "../iso/accent";
 import { bounds, isFlat, type Solid } from "../iso/solids";
-import { WORLD, inStationLand, northCoastY } from "../map/geo";
+import { BOTTOM, QUAY_W, QUAY_X, WORLD, inStationLand, northCoastY } from "../map/geo";
 import { allIsoColors } from "../map/palette-iso";
 import { createRng } from "../map/seed";
 import { unpairedLampParts } from "./lamp-fixtures";
 import { windowCandidates } from "./portfolio-lights";
-import { AREA_H, AREA_W, STREET_EDGE, shipyard, type Scene } from "./shipyard";
+import { AREA_H, AREA_W, QUAY_Y0, STREET_EDGE, shipyard, type Scene } from "./shipyard";
 import { YARD } from "./shipyard-east";
 import { TINKER_SITE, tinkerSign } from "./sign-tinker";
 import { BUFFER_X, ESPLANADE, STATION } from "./station";
@@ -23,6 +23,15 @@ const signKeys = new Set([...SIGN_SOLIDS, ...SIGN_ACCENTS].map((x) => JSON.strin
 const ofSign = (x: Solid | Accent): boolean => signKeys.has(JSON.stringify(x));
 
 describe("shipyard", () => {
+  it("the quay wall starts at QUAY_Y0, south of the fair fill (#512)", () => {
+    const band = scene().solids.map(bounds).filter((b) => b.min.x >= QUAY_X - 0.5 && b.max.x <= QUAY_X + QUAY_W + 0.5 && b.min.y < 0);
+    expect(QUAY_Y0).toBe(-40);
+    for (const b of band) expect(b.min.y).toBeGreaterThanOrEqual(-40.5);
+    expect(band.some((b) => b.min.y === QUAY_Y0 && b.max.y === BOTTOM)).toBe(true); // the wall
+    const bollards = scene().solids.filter((s) => s.kind === "cylinder" && s.mat === "steel" && s.at.x === QUAY_X + 2).map((s) => (s.kind === "cylinder" ? s.at.y : NaN));
+    expect(Math.min(...bollards)).toBe(-34);
+  });
+
   it("is deterministic by seed", () => {
     expect(JSON.stringify(shipyard(createRng(7)))).toBe(JSON.stringify(shipyard(createRng(7))));
     expect(JSON.stringify(shipyard(createRng(7)))).not.toBe(JSON.stringify(shipyard(createRng(8))));
@@ -32,7 +41,7 @@ describe("shipyard", () => {
     for (const s of all(scene())) {
       const b = bounds(s);
       expect(b.min.x).toBeGreaterThanOrEqual(WORLD.x0 - 1);
-      expect(b.min.y).toBeGreaterThanOrEqual(WORLD.y0 - 1);
+      expect(b.min.y).toBeGreaterThanOrEqual(-121); // #513: the material yard is at y −120..−94, north of the band that was y −61 (WORLD.y0 − 1)
       expect(b.max.x).toBeLessThanOrEqual(AREA_W + 1);
       expect(b.max.y).toBeLessThanOrEqual(AREA_H + 1);
     }
@@ -171,7 +180,7 @@ describe("shipyard without the new region (#242)", () => {
 
   it("no shipyard rail west of 96 and the station draws track 3 from 96 to the buffer; the street truck remains", () => {
     const s = scene();
-    for (const r of rails(s)) expect(Math.min(...r.path.map((p) => p.x))).toBeGreaterThanOrEqual(96);
+    for (const r of rails(s).filter((q) => q.path[0]!.y !== -119.5 && q.path[0]!.y !== -95.5)) expect(Math.min(...r.path.map((p) => p.x))).toBeGreaterThanOrEqual(96); // #513: except the yard gantry rails (x 0..88)
     for (const y of [131, 134]) {
       expect(rails(s).some((r) => r.path.length === 2 && r.path[0]!.x === 96 && r.path[0]!.y === y && r.path[1]!.x === BUFFER_X && r.path[1]!.y === y), `station y ${y}`).toBe(true);
     }
@@ -199,7 +208,7 @@ describe("shipyard in the north band (#247)", () => {
   const units = (s: Scene) => prisms(s).filter((x) => x.mat === "steel" && x.w === 2 && x.d === 2 && x.h === 1 && x.at.z === 7);
   const yard = (s: Scene): Solid[] => [
     ...prisms(s).filter((x) => (x.w === 10 && x.d === 2 && x.h === 0.5) || (x.w === 14 && x.d === 1 && x.h === 1) || (x.roof === "step" && x.w === 9 && x.d === 4 && x.h === 3)),
-    ...cylinders(s).filter((c) => (c.r === 1.5 && c.h === 1.5) || (c.mat === "concrete" && ((c.at.x === 174 && c.at.y === -54) || (c.at.x === 186 && c.at.y === -42)))),
+    ...cylinders(s).filter((c) => (c.r === 1.5 && c.h === 1.5) || (c.mat === "concrete" && ((c.at.x === 70 && c.at.y === -114) || (c.at.x === 82 && c.at.y === -102)))),
     ...s.fill.yard.flat().filter((x) => !isFlat(x)), // #324: stock groups and the yard gantry
   ];
   const band = (s: Scene) => s.solids.filter((x) => x.kind !== "cone" && bounds(x).max.y < 0 && bounds(x).min.x < 198);
@@ -216,28 +225,28 @@ describe("shipyard in the north band (#247)", () => {
   it("workshops with a stepped roof and equipment on the roof", () => {
     const s = scene();
     const ws = workshops(s);
-    expect(ws.map(at)).toEqual([[106, -33, 0], [134, -33, 0]]);
-    expect(units(s).map((x) => [x.at.x, x.at.y]).sort((a, b) => a[0]! - b[0]!)).toEqual([[109, -30], [124, -23], [137, -30], [152, -23]]);
+    expect(ws.map(at)).toEqual([[106, -17, 0], [134, -17, 0]]);
+    expect(units(s).map((x) => [x.at.x, x.at.y]).sort((a, b) => a[0]! - b[0]!)).toEqual([[109, -14], [124, -7], [137, -14], [152, -7]]);
   });
 
-  it("material yard: cylindrical tanks and stacked piles, moved (+94, −64)", () => {
+  it("material yard: cylindrical tanks and stacked piles, moved (−104, −60) for the fair (#513)", () => {
     const s = scene();
     expect(cylinders(s).filter((c) => c.r >= 4).length).toBeGreaterThanOrEqual(3); // two in the yard, one at the fitting-out quay
     expect(s.solids.filter((x) => x.kind === "prism" && x.at.z > 0 && x.at.z < 3 && x.h <= 1).length).toBeGreaterThanOrEqual(5); // stacked
     const plates = prisms(s).filter((x) => x.w === 10 && x.d === 2 && x.h === 0.5);
-    expect(plates.filter((x) => x.at.z === 0).map(at)).toEqual([[104, -58, 0], [118, -58, 0], [104, -50, 0], [118, -50, 0], [132, -56, 0]]);
+    expect(plates.filter((x) => x.at.z === 0).map(at)).toEqual([[0, -118, 0], [14, -118, 0], [0, -110, 0], [14, -110, 0], [28, -116, 0]]);
     const pipes = prisms(s).filter((x) => x.w === 14 && x.d === 1 && x.h === 1 && x.mat === "rust");
     expect(pipes).toHaveLength(12);
-    expect(pipes.filter((x) => x.at.y === -42 || x.at.y === -44).map((x) => [x.at.x, x.at.y])).toEqual([[104, -42], [122, -42], [140, -44]]);
+    expect(pipes.filter((x) => x.at.y === -102 || x.at.y === -104).map((x) => [x.at.x, x.at.y])).toEqual([[0, -102], [18, -102], [36, -104]]);
     const coils = cylinders(s).filter((c) => c.r === 1.5 && c.h === 1.5 && c.mat === "rust" && c.sides === 8);
-    expect(coils.map((c) => [c.at.x, c.at.y])).toEqual([[149, -57], [154, -57], [159, -57], [149, -52], [154, -52], [159, -52]]);
+    expect(coils.map((c) => [c.at.x, c.at.y])).toEqual([[45, -117], [50, -117], [55, -117], [45, -112], [50, -112], [55, -112]]);
     const sections = prisms(s).filter((x) => x.roof === "step" && x.w === 9 && x.d === 4 && x.h === 3 && x.mat === "steel");
-    expect(sections.map(at)).toEqual([[150, -46, 0], [162, -46, 0], [150, -40, 0], [162, -40, 0]]);
+    expect(sections.map(at)).toEqual([[46, -106, 0], [58, -106, 0], [46, -100, 0], [58, -100, 0]]);
     const tanks = cylinders(s).filter((c) => c.mat === "concrete" && c.at.y < 0).map((c) => [c.at.x, c.at.y, c.r, c.h]);
-    expect(tanks).toEqual([[174, -54, 5, 8], [186, -42, 4, 6]]);
+    expect(tanks).toEqual([[70, -114, 5, 8], [82, -102, 4, 6]]);
     const b = box(yard(s));
-    expect(b.x0).toBeGreaterThanOrEqual(104); expect(b.x1).toBeLessThanOrEqual(192);
-    expect(b.y0).toBeGreaterThanOrEqual(-60); expect(b.y1).toBeLessThanOrEqual(-35.5); // #324: the yard gantry legs stand on the rails at y −59.5 and −35.5
+    expect(b.x0).toBeGreaterThanOrEqual(0); expect(b.x1).toBeLessThanOrEqual(88);
+    expect(b.y0).toBeGreaterThanOrEqual(-120); expect(b.y1).toBeLessThanOrEqual(-95.5); // #324: the yard gantry legs stand on the rails at y −119.5 and −95.5 (#513: x 0..88, y −120..−95.5)
   });
 
   it("the rng (seed 7): no prefabricated sections, nothing of the parking lot or the scrap (#319)", () => {
@@ -276,15 +285,15 @@ describe("shipyard in the north band (#247)", () => {
     for (let i = 0; i < groups.length; i++) for (let j = i + 1; j < groups.length; j++) expect(apart(groups[i]!, groups[j]!), `${i} ↔ ${j}`).toBe(true);
   });
 
-  it("the north band: every solid with max.y < 0 (except quay, bollards and cones) falls in x 10..192, y −60..−13 and does not exceed z 22 (the tinker sign aside, #392)", () => {
+  it("the north band: every solid with max.y < 0 (except quay, bollards and cones) falls in x 0..192, y −120..−3 and does not exceed z 22 (the tinker sign aside, #392)", () => {
     const inBand = band(scene()), own = scene().solids.filter(ofSign); // #521: the sign is selected by identity, not by max.y (its P end reaches y > 0)
     expect(own).toHaveLength(SIGN_SOLIDS.length); // the exemption matches the sign and nothing else
     const bs = inBand.filter((x) => !ofSign(x)).map(bounds);
     expect(bs.length).toBeGreaterThanOrEqual(40); // halls, forklifts, workshops, equipment and yard: without this it would pass empty
     for (const b of bs) {
       const where = JSON.stringify(b);
-      expect(b.min.x, where).toBeGreaterThanOrEqual(10); expect(b.max.x, where).toBeLessThanOrEqual(192);
-      expect(b.min.y, where).toBeGreaterThanOrEqual(-60); expect(b.max.y, where).toBeLessThanOrEqual(-13); // −60: the yard gantry (#324)
+      expect(b.min.x, where).toBeGreaterThanOrEqual(0); expect(b.max.x, where).toBeLessThanOrEqual(192);
+      expect(b.min.y, where).toBeGreaterThanOrEqual(-120); expect(b.max.y, where).toBeLessThanOrEqual(-3); // #513: x 0 and y −120: the material yard (x 0..88.25, y −119.75..−95.25); −3: the workshops moved to y −17..−3
       expect(b.max.z, where).toBeLessThanOrEqual(22);
     }
   });

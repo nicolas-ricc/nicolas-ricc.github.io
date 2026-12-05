@@ -12,25 +12,34 @@ import { DROP_CYCLE_MS, DROP_RISE_MS, DROP_STEP_MS, LOG_DROP_SPEED, LOG_LIFT_SPE
 const setup = (reducedMotion = false) => createFairAnim(fair(createRng(7)), { reducedMotion });
 
 describe("fair-anim", () => {
-  it("the wheel turns once in 40 s and redraws every 250 ms; four rim lights lit at once", () => {
+  it("the wheel turns once in 40 s and redraws every 250 ms; its lights run along both rims", () => {
     const a = setup();
     expect(a.angle()).toBe(0);
     expect(a.tick(WHEEL_STEP_MS).wheel).toBe(true); expect(a.tick(50).wheel).toBe(false);
     // The clock stays between 300 ms and 40 000 ms: it never completes the turn.
     for (let t = WHEEL_STEP_MS + 50; t + 500 < WHEEL_PERIOD_MS; t += 500) a.tick(500);
     expect(a.angle()).toBeGreaterThan(6.2); expect(a.angle()).toBeLessThan(2 * Math.PI);
-    expect(a.wheelLights()).toHaveLength(4);
+    expect(a.wheelLights().length).toBeLessThanOrEqual(40);
     // The lights run more often than the wheel (150 ms versus 250 ms): after a light step without a wheel
     // step, the wheel on screen is still the one drawn before (`drawn`), so the lights have to
-    // land on their gondolas, i.e. read the wheel's quantized angle and not the continuous clock.
+    // land on its rims, i.e. read the wheel's quantized angle and not the continuous clock.
     const drawn = a.wheel()[0]!;
     if (drawn.kind !== "wheel") throw new Error("the wheel is not kind wheel");
+    const before = a.wheelLights();
     expect(a.tick(WHEEL_LIGHT_STEP_MS).wheel).toBe(false);
-    const slots = Array.from({ length: WHEEL.sides }, (_, k) => wheelPoint(drawn.at, drawn.angle + (2 * Math.PI * (k + 0.5)) / WHEEL.sides, WHEEL.r - 0.6));
-    for (const l of a.wheelLights()) {
-      expect(l.kind).toBe("dot");
-      const at = l.kind === "dot" ? l.at : drawn.at;
-      expect(slots.some((s) => Math.hypot(s.x - at.x, s.y - at.y, s.z - at.z) < 1e-9)).toBe(true);
+    const lights = a.wheelLights();
+    const rim = (rho: number) => Array.from({ length: WHEEL.sides }, (_, k) => wheelPoint(drawn.at, drawn.angle + (2 * Math.PI * k) / WHEEL.sides, rho));
+    const outer = rim(WHEEL.r - WHEEL.width / 2), inner = rim(WHEEL.innerRim - WHEEL.width / 2);
+    const slot = (l: Accent, pts: Vec3[]) => pts.findIndex((s) => l.kind === "dot" && Math.hypot(s.x - l.at.x, s.y - l.at.y, s.z - l.at.z) < 1e-9);
+    expect(lights).toHaveLength(40);
+    for (const l of lights) { expect(l.kind).toBe("dot"); expect(slot(l, outer) >= 0 || slot(l, inner) >= 0).toBe(true); }
+    for (const pts of [outer, inner]) {
+      const on = lights.filter((l) => slot(l, pts) >= 0);
+      expect(on).toHaveLength(WHEEL.sides); // one per section of the rim
+      const color = (k: number) => on.find((l) => slot(l, pts) === k)!.color;
+      for (let k = 0; k < WHEEL.sides; k++) expect(color(k)).not.toBe(color((k + 1) % WHEEL.sides)); // neighbouring sections alternate
+      const prev = (k: number) => before.find((l) => slot(l, pts) === k)!.color;
+      for (let k = 0; k < WHEEL.sides; k++) expect(prev(k)).toBe(color((k + 1) % WHEEL.sides)); // one light step moves the pattern one section
     }
   });
   it("the train never leaves the track, climbs slowly and descends fast", () => {
@@ -44,8 +53,8 @@ describe("fair-anim", () => {
       expect(moved).toBeGreaterThan(0); expect(moved).toBeLessThanOrEqual(9.01);
       if (prevSeg < 6 && p.seg < 6) expect(moved).toBeLessThanOrEqual(3.01); // the speed is decided at the start of the tick
       prevSeg = p.seg;
-      // The real profile reaches 4.16 (track + 1.45 of the seat) between the lead car and the tail car (5.2 behind) on the steepest descent: 3 is not enough.
-      for (const s of a.train()) { const b = bounds(s); expect(Math.abs((b.min.z + b.max.z) / 2 - p.z)).toBeLessThan(4.2); }
+      // each car's body rides its own track point (#515): plan centre within the bogie chord's offset (≤ 1.1 × sine of 11.25° ≈ 0.215 at a 22.5° helix vertex) of coasterAt(d − 2.6i); the exact midpoint is pinned in fair-coaster.test.ts
+      a.train().filter((_, k) => k % 3 === 0).forEach((s, i) => { const b = bounds(s), q = coasterAt(d - 2.6 * i); expect(Math.hypot((b.min.x + b.max.x) / 2 - q.x, (b.min.y + b.max.y) / 2 - q.y)).toBeLessThan(0.25); });
     }
   });
   it("the gondola rises for 6 s, waits 1 s, falls in 0.6 s and returns to the base at the end of the cycle", () => {
@@ -56,14 +65,14 @@ describe("fair-anim", () => {
     a.tick(1000); expect(a.dropZ()).toBeCloseTo(DROP.h - 3, 1);
     a.tick(600); expect(a.dropZ()).toBeCloseTo(1, 1);
     a.tick(DROP_CYCLE_MS - 7600); expect(a.dropZ()).toBeCloseTo(1, 1);
-    expect(a.drop()).toHaveLength(9);
+    expect(a.drop()).toHaveLength(17);
   });
-  it("the hall's signs alternate every 500 ms; with reduced-motion nothing changes and the wheel has its 4 fixed lights", () => {
+  it("the hall's signs alternate every 500 ms; with reduced-motion nothing changes and the wheel has its 40 fixed lights", () => {
     const a = setup();
     const s0 = a.signs()[0]!.color; a.tick(500); expect(a.signs()[0]!.color).not.toBe(s0);
     const r = setup(true);
     expect(r.tick(1000)).toEqual({ wheel: false, lights: false, train: false, drop: false, signs: false, neon: false, logs: false });
-    expect(r.wheelLights()).toHaveLength(4); expect(r.angle()).toBe(0);
+    expect(r.wheelLights()).toHaveLength(40); expect(r.angle()).toBe(0);
   });
 });
 
@@ -71,13 +80,14 @@ const dots = (a: Accent[]) => a.flatMap((x) => (x.kind === "dot" ? [x] : []));
 const on = (pts: Vec3[], a: Accent[]) => dots(a).filter((d) => pts.some((p) => p.x === d.at.x && p.y === d.at.y && p.z === d.at.z));
 
 describe("fair-anim neon", () => {
-  it("frame 0 and reduced motion: 4 marquee, 2 climb, the column at rest in magentaBleed (except the light inside the gondola); only cyan/magenta", () => {
+  it("frame 0 and reduced motion: 4 marquee, 2 climb, the whole column at rest in magentaBleed; only cyan/magenta", () => {
     const s = fair(createRng(7)), a = createFairAnim(s, { reducedMotion: false }), r = createFairAnim(s, { reducedMotion: true });
     const f0 = a.neon();
     expect(on(s.neon.marquee, f0)).toHaveLength(4);
     expect(on(s.neon.lift, f0)).toHaveLength(2);
-    // the lowest light (z 3) is inside the gondola at the base (z 1 to 3.2): hidden (#396)
-    expect(on(s.neon.column, f0).map((d) => [d.color, d.r])).toEqual(Array(5).fill(["magentaBleed", 0.25]));
+    // the lowest light (z 3) is above the gondola at the base (z 1, backrests top at 2.9) and on the mast's south face: no longer hidden
+    // measured #517: 6 lights at rest (5 with the old 1 × 1 mast, whose seats reached z 3.2 and hid the lowest one)
+    expect(on(s.neon.column, f0).map((d) => [d.color, d.r])).toEqual(Array(6).fill(["magentaBleed", 0.25]));
     for (const x of f0) expect(x.color).toMatch(/^(cyan|magenta)/);
     expect(r.neon()).toEqual(f0);
     expect(r.tick(1000).neon).toBe(false);
@@ -156,7 +166,8 @@ describe("fair-anim #327: logs", () => {
     expect([LOG_SPEED, LOG_LIFT_SPEED, LOG_DROP_SPEED]).toEqual([4, 2, 12]);
     const a = setup();
     let prev = a.logDist(), wrapped = false;
-    for (let t = 0; t < 200; t++) {
+    // 400 steps (200 before #513): the channel is longer on its new land (the shore is farther east), so a lap takes more than 20 s
+    for (let t = 0; t < 400; t++) {
       const seg = flumeAt(prev).seg;
       a.tick(100);
       const d = a.logDist(), moved = (((d - prev) % L) + L) % L;
@@ -216,15 +227,15 @@ function rayHits(at: Vec3, z: number): boolean {
 describe("fair-anim #396: the gondola hides the column lights", () => {
   it("over the whole cycle no column dot is emitted inside or behind the gondola silhouette, and the rest still are", () => {
     const s = fair(createRng(7)), a = createFairAnim(s, { reducedMotion: false });
-    for (const p of s.neon.column) { expect(p.x).toBe(DROP.x); expect(p.y).toBe(DROP.y + 0.8); }
+    for (const p of s.neon.column) { expect(p.x).toBe(DROP.x); expect(p.y).toBe(DROP.y + 1.25); }
     let projOnly = 0, any = 0;
     for (let t = 0; t < DROP_CYCLE_MS; t += DROP_STEP_MS) {
       const z = a.dropZ(), g = dropSolids(z), col = on(s.neon.column, a.neon());
       for (const d of col) expect(hidden(d.at, g)).toBe(false);
       expect(col).toEqual(s.neon.column.filter((p) => !hidden(p, g)).map((p) => (p.z <= z ? { kind: "dot", at: p, r: NEON_R, color: "magenta" } : { kind: "dot", at: p, r: NEON_OFF_R, color: "magentaBleed" })));
       if (s.neon.column.some((p) => hidden(p, g))) any++;
-      if (s.neon.column.some((p) => (p.z < z || p.z > z + 2.2) && byProjection(p, g))) projOnly++;
-      for (const p of s.neon.column) if (p.z < z || p.z > z + 2.2) expect(byProjection(p, g)).toBe(rayHits(p, z));
+      if (s.neon.column.some((p) => (p.z < z || p.z > z + 1.9) && byProjection(p, g))) projOnly++;
+      for (const p of s.neon.column) if (p.z < z || p.z > z + 1.9) expect(byProjection(p, g)).toBe(rayHits(p, z));
       a.tick(DROP_STEP_MS);
     }
     expect(any).toBeGreaterThan(0);
@@ -234,13 +245,14 @@ describe("fair-anim #396: the gondola hides the column lights", () => {
     const s = fair(createRng(7)), a = createFairAnim(s, { reducedMotion: false });
     for (let t = 0; t < 3000; t += 100) a.tick(100);
     expect(a.dropZ()).toBeCloseTo(11, 9);
+    // measured #517: same list with the new 2.4 mast, the column on its south face (DROP.y + 1.25) and the backrest ring; the 10.6 dot is still the only one behind the ring
     // ray from (150, −263.2, 10.6) toward the camera reaches z 11 at (0.56, 1.36) from the axis: 1.47 < 2.22, inside the ring
     const idx = on(s.neon.column, a.neon()).map((d) => [s.neon.column.findIndex((p) => p.z === d.at.z), d.color]);
     expect(idx).toEqual([[0, "magenta"], [1, "magenta"], [3, "magentaBleed"], [4, "magentaBleed"], [5, "magentaBleed"]]);
   });
-  it("reduced motion: same as today except the dot inside the gondola at the base", () => {
+  it("reduced motion: same as today, with no dot hidden at the base (measured #517)", () => {
     const s = fair(createRng(7)), a = createFairAnim(s, { reducedMotion: false }), r = createFairAnim(s, { reducedMotion: true });
-    expect(on(s.neon.column, r.neon())).toEqual(s.neon.column.slice(1).map((at) => ({ kind: "dot", at, r: NEON_OFF_R, color: "magentaBleed" })));
+    expect(on(s.neon.column, r.neon())).toEqual(s.neon.column.map((at) => ({ kind: "dot", at, r: NEON_OFF_R, color: "magentaBleed" })));
     const rest = (x: Accent[]) => x.filter((d) => !on(s.neon.column, [d]).length);
     expect(rest(r.neon())).toEqual(rest(a.neon()));
     expect(on(s.neon.marquee, r.neon())).toHaveLength(4); expect(on(s.neon.lift, r.neon())).toHaveLength(2);

@@ -21,7 +21,7 @@ const STEMS = new Set(("barrio barrios costanera escuela casa casas fila filas a
 /** Content JSON keys (decision 2a): the TS fields that mirror `content/*.json`. */
 const CONTENT_KEYS = /\b(titulo|subtitulo|descripcion|nombre|proyectos|articulos|secciones)\b/g;
 /** The ids of the storybook exhibits (the URL hash), as whole tokens; `tren.lights` is the id of the train animator's light layer. */
-const EXHIBIT_IDS = /(?<=["'`#])(planta|tanque-agua|chimeneas|subestacion|playa-camiones|playa-vias|excavadora|gradas|darsena|grua-portico|calle-faroles|naves|punta-norte|estacion|paso-a-nivel|dique-flotante|patio-contenedores|grua-muelle|grua-torre|farol|tren(\.lights)?|central-termica|tanques|silos|alta-tension|playa-contenedores|noria|montana-rusa|torre-caida|carrusel|arcade|autitos-chocadores|muelle|tren-fantasma|casa-espejos|tobogan|tronco-acuatico|plaza|hotel|puente|malecon|manzana-derrumbada|manzana-distrito|manzana-casco|manzana-transicion|obra|punta-sur|galpones|playa-carga|mercado-pescado|campus|selva|cartel-helipuerto(-b)?|grafiti|plataforma(-escena(-angosta)?)?|cartel-torre(-escena)?|cartel-taller(-escena)?|mastil|arena|auditorio|torres|monoblock|casas|escuela|club|plaza-barrio|costanera|barrio|faro|casa-farero|boyas|pecio|viga|carguero|remolcador|convoy|lancha)(?=["'`.\]),\s:])/g;
+const EXHIBIT_IDS = /(?<=["'`#])(planta|tanque-agua|chimeneas|subestacion|playa-camiones|playa-vias|excavadora|gradas|darsena|grua-portico|calle-faroles|naves|punta-norte|estacion|paso-a-nivel|dique-flotante|patio-contenedores|grua-muelle|grua-torre|farol|tren(\.lights)?|central-termica|tanques|silos|alta-tension|playa-contenedores|noria|montana-rusa|torre-caida|carrusel|arcade|autitos-chocadores|muelle|tren-fantasma|casa-espejos|tobogan|tronco-acuatico|entrada-feria|costanera-feria|puestos|plaza|hotel|puente|malecon|manzana-derrumbada|manzana-distrito|manzana-casco|manzana-transicion|obra|punta-sur|galpones|playa-carga|mercado-pescado|campus|selva|cartel-helipuerto(-b)?|grafiti|plataforma(-escena(-angosta)?)?|cartel-torre(-escena)?|cartel-taller(-escena)?|mastil|arena|auditorio|torres|monoblock|casas|escuela|club|plaza-barrio|costanera|barrio|faro|casa-farero|boyas|pecio|viga|carguero|remolcador|convoy|lancha)(?=["'`.\]),\s:])/g;
 /** Strings shown to the visitor or kept as data. */
 const ALLOW: Record<string, RegExp[]> = {
   "*": [/Nicolás Riccomini/g, /\[mapa\]/g],
@@ -147,6 +147,10 @@ const ALLOW: Record<string, RegExp[]> = {
     /#457 las regenera|balsa de tablones|\(Calcomanía\.\)/g,
     // the hotel sign closing (#475): the crown's sha256 digests (any 64-hex literal of this file), its §8.3 line, the storybook cell phrases and the #474 note it closes
     /\b[0-9a-f]{64}\b|Desde #471 el cartel es el del hotel|el cartel de Resume en la fachada del hotel|recorte del mundo|hasta #475/g,
+    // #511: the deviation note the old lane specs carry, and the Spanish phrasing of the old lanes the guard bans
+    /Desvío \(#509\): los carriles[^"]*/g, /entre los dos sitios/g,
+    // #520: the fair story's after-captures folder, the table headers and row labels of its mediciones.md, and the annotations its spec §6 and §8 carry
+    /\bdespues\b|\| Escena \| Sólidos elevados \| Acentos estáticos \||Polígonos estáticos \(city-budget\)|\| Carga \| first draw \(ms\) \| polígonos \||"Mundo"|no hecho:|cubierto por/g,
   ],
   "src/scenes/world-baseline.test.ts": [/"?[a-z-]+"?: "[0-9a-f]{8}\/[0-9a-f]{8}"/g],
 };

@@ -20,7 +20,8 @@ import { excavator, excavatorBox, excavatorWheel } from "../scenes/excavator";
 import { COOLING as FACTORY_COOLING, PLANT, RAIL_YARD_X, STACK_BASE_H, STACKS } from "../scenes/factory";
 import { waterTower } from "../scenes/maltings";
 import { PUFF_LIFT, PUFF_RANGE } from "../scenes/factory-anim";
-import { ARCADE, BUMPER, CAROUSEL, COASTER, DROP, PIER, WHEEL } from "../scenes/fair";
+import { ARCADE, CAROUSEL, DROP, FLUME_X1, PIER, WHEEL } from "../scenes/fair";
+import { LOTS } from "../scenes/fair-kit";
 import { jungle } from "../scenes/flora";
 import { CONTAINER_YARD, COOLING, POWER, PYLON_H, PYLON_N, PYLON_STEP, PYLON_X0, PYLON_Y, SILOS, STACKS_N, TANKS } from "../scenes/hinterland";
 import { towerCrane } from "../scenes/pieces";
@@ -37,6 +38,9 @@ import { ARENA, AUDITORIUM } from "../scenes/tech";
 import { CLUB, PLAZAS, SCHOOL } from "../scenes/tech-zoning";
 import { TELECOM_CELL } from "../city/zoning";
 import type { Box } from "../world/frame";
+
+const BUMPER_LOT = LOTS.find((l) => l.name === "bumper")!;
+const COASTER_LOT = LOTS.find((l) => l.name === "coaster")!;
 
 export type GroupId = "factory" | "shipyard" | "hinterland" | "fair" | "city" | "tech" | "sea";
 
@@ -122,7 +126,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "grua-portico", title: "Gantry crane", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 146, y0: 30, x1: 156, y1: 78 }, h: 28 },
   // transfer street x 100..108 with the lamps at 108.5; west of the slipways (x ≥ 110)
   { id: "calle-faroles", title: "Lamp street", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 99, y0: 8, x1: 111, y1: 128 }, h: 14 }, // #324: the counter-jib and counterweight of the y 31 tower crane (x 108..116, top z 13.8–14) reach into x ≤ 111
-  // the two assembly halls: x 10..100, rows y −52 and −32 of 16; y1 −14 leaves out the crane counterweight (y −13..−11, z 18.5..20) and x1 102 the yard (x ≥ 104)
+  // the two assembly halls: x 10..100, rows y −52 and −32 of 16; y1 −14 leaves out the crane counterweight (y −13..−11, z 18.5..20) and x1 102 the fair's fence and plaza (x ≥ 104, #513)
   // h 38: the tinker sign (#392, ×1.5 since #521) tops out at z ≈ 37.73 (its top beam, cut by the box); smallest integer that passes framing and neighbors
   { id: "naves", title: "Assembly halls", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 7, y0: -55, x1: 102, y1: -14 }, h: TINKER_CROP_H },
   // the island's north coast facing the sheds: x 270..350, y 0..60; h is the smallest integer that passes framing and neighbors (measured with the `measure` of exhibits.test.ts): 18 since #323, set by the mast of the quay crane at y 34 (z 17.5; the one at y 62 is outside) and the stacks it now crops (inside 18, accents 0 since #402)
@@ -167,34 +171,42 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "playa-contenedores", title: "Container yard", zone: "portfolio", group: "hinterland", kind: "region",
     box: { x0: CONTAINER_YARD.x0 - M, y0: CONTAINER_YARD.y0 - 4 - M, x1: CONTAINER_YARD.x1 + M, y1: CONTAINER_YARD.y0 + (CONTAINER_YARD.rows - 1) * CONTAINER_YARD.rowStep + 6 + M }, h: 13 },
   { id: "noria", title: "Ferris wheel", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: WHEEL.x - WHEEL.r - M, y0: WHEEL.y - WHEEL.r - M, x1: WHEEL.x + WHEEL.r + M, y1: WHEEL.y + WHEEL.r + M }, h: WHEEL.hub + WHEEL.r },
+    box: { x0: WHEEL.x - WHEEL.r - M, y0: WHEEL.y - WHEEL.r - M, x1: WHEEL.x + WHEEL.r + M, y1: WHEEL.y + WHEEL.r + M }, h: WHEEL.hub + WHEEL.r }, // measured #516: 43 is still the smallest integer that passes (the rim tops out at 43, the gondola roofs at 42.65)
   { id: "montana-rusa", title: "Roller coaster", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: COASTER.x0 - M, y0: COASTER.y0 - M, x1: COASTER.x1 + M, y1: COASTER.y1 + M }, h: 17 }, // profile up to 14
+    box: { x0: COASTER_LOT.x0, y0: COASTER_LOT.y0, x1: COASTER_LOT.x1, y1: COASTER_LOT.y1 }, h: 17 }, // measured #515: the lot (LOTS, fair-kit.ts); h 17 is the smallest integer that passes (16 fails): the tower tops and amber lights reach 16.65, the station roof ridge (8.8) is lower
   { id: "torre-caida", title: "Drop tower", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: DROP.x - 5, y0: DROP.y - 5, x1: DROP.x + 5, y1: DROP.y + 5 }, h: DROP.h + 3 },
+    box: { x0: DROP.x - 6, y0: DROP.y - 6, x1: DROP.x + 6, y1: DROP.y + 6 }, h: 29 }, // h 29: smallest integer that passes (28 fails): the red light on the antenna tip reaches 29.2; the box is the lot (the fence at ±5.5 would be cut by ±5) (#517)
   { id: "carrusel", title: "Carousel", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: CAROUSEL.x - 9, y0: CAROUSEL.y - 9, x1: CAROUSEL.x + 9, y1: CAROUSEL.y + 9 }, h: 11 }, // lights at r 6.5
-  // to the west flush with the eave (x − 1): the fair gate reaches x 94.75; to the north the roller coaster reaches y −193
+    box: { x0: CAROUSEL.x - 9, y0: CAROUSEL.y - 9, x1: CAROUSEL.x + 9, y1: CAROUSEL.y + 9 }, h: 11 }, // h 11: smallest integer that passes (10 fails): the pennant tops at 10, the mast at 10.1 (#517)
+  // to the west flush with the eave (x − 1), to the north half a unit above the eave; the boxes sit on the translated fair (#513: +16, +126)
   { id: "arcade", title: "Arcade", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: ARCADE.x - 1, y0: ARCADE.y - 0.5, x1: ARCADE.x + 24 + M, y1: ARCADE.y + 14 + M }, h: 10 },
-  // flush to the north: the roller coaster reaches y −193
+    box: { x0: ARCADE.x - 1, y0: ARCADE.y - 0.5, x1: ARCADE.x + 24 + M, y1: ARCADE.y + 14 + M }, h: 9 }, // h 9: smallest integer that passes; inside 8.4
+  // the lot (LOTS, fair-kit.ts, #518)
   { id: "autitos-chocadores", title: "Bumper cars", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: BUMPER.x - M, y0: BUMPER.y - 0.5, x1: BUMPER.x + 14 + M, y1: BUMPER.y + 10 + M }, h: 6 },
-  // the pier starts at x 227 (bayShoreX in fair.ts, private)
+    box: { x0: BUMPER_LOT.x0, y0: BUMPER_LOT.y0, x1: BUMPER_LOT.x1, y1: BUMPER_LOT.y1 }, h: 7 }, // h 7: smallest integer that passes (6 fails): inside 6.8 (the sign board top); accents 0.28 (the floodlight spots) (#518)
   { id: "muelle", title: "Fair pier", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: 227 - M, y0: PIER.y - M, x1: 227 + PIER.len + M, y1: PIER.y + PIER.d + 6 }, h: 10 },
+    box: { x0: PIER.x0 - M, y0: PIER.y - M, x1: PIER.x0 + PIER.len + M, y1: PIER.y + PIER.d + 6 }, h: 8 }, // h 8: smallest integer that passes; inside 7.3
   // the gothic tower and its cone reach z 18 (accents 0.7); nothing cut by the edge (0.05)
   { id: "tren-fantasma", title: "Ghost train", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: 96, y0: -260, x1: 120, y1: -244 }, h: 18 },
+    box: { x0: 112, y0: -134, x1: 136, y1: -118 }, h: 18 },
   // the pediment reaches z 7.5 (accents 2.1); nothing cut by the edge
   { id: "casa-espejos", title: "Mirror house", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: 122, y0: -260, x1: 142, y1: -244 }, h: 8 },
-  // the mast tops out at z 16.62; plan extent x 112.6…123.9, y −297.6…−286 (steps and mats included) plus 1 u, rounded out; nothing cut by the edge
+    box: { x0: 138, y0: -134, x1: 158, y1: -118 }, h: 8 },
+  // the mast tops out at z 16.62; plan extent x 128.6…139.9, y −171.6…−160 (steps and mats included, the #327 extent translated by (16, 126)) plus 1 u, rounded out; nothing cut by the edge
   { id: "tobogan", title: "Giant slide", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: 111, y0: -299, x1: 125, y1: -285 }, h: 16.7 },
-  // the trough top is z 6, the water prism 6.05 (logs 6.75 in the animator, neighbors up to 2.7); the 6 splash dots are inside the box
+    box: { x0: 127, y0: -173, x1: 141, y1: -159 }, h: 17 }, // h 17: smallest integer that passes; inside 16.62
+  // #513 asked for x1 242 assuming the flume ended near 248; its end is placed from fairShoreX at FLUME_X1 256, so the box covers the drop and the 6 splash dots to x 261 (FLUME_X1 + 5); the trough top is z 6, the water prism 6.05 (logs 6.75 in the animator, neighbors up to 2.7)
   { id: "tronco-acuatico", title: "Log flume", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: 158, y0: -300, x1: 226, y1: -290 }, h: 7 },
+    box: { x0: 174, y0: -174, x1: FLUME_X1 + 5, y1: -164 }, h: 7 },
+  // h 10: smallest integer that passes; inside 7, accents 0, cut neighbor 9.45
+  { id: "entrada-feria", title: "Fair entrance", zone: "portfolio", group: "fair", kind: "region",
+    box: { x0: 102, y0: -52, x1: 200, y1: -16 }, h: 10 },
+  // h 32: smallest integer that passes; inside 3.8, cut neighbor 1.6, accents 31.36 (the wheel's lights at x ≥ 236)
+  { id: "costanera-feria", title: "Fair waterfront", zone: "portfolio", group: "fair", kind: "region",
+    box: { x0: 236, y0: -112, x1: 278, y1: -60 }, h: 32 },
+  // the booth row (#519); h 7: smallest integer that passes (6 fails): inside 6.05 (the flume's water), animated 6.75 (its logs), cut neighbor 2.7. The issue's box is x 228..262, y −172..−80; y1 is −95 so the box clears the Ferris wheel (its solid reaches y −92.1): at −80 the edge cut the wheel's A-frame (z 23.3) and no h passed framing and neighbors, and at −90 the wheel showed whole, floating without its frame. The row's booths end at y −115
+  { id: "puestos", title: "Game booths", zone: "portfolio", group: "fair", kind: "region",
+    box: { x0: 228, y0: -172, x1: 262, y1: -95 }, h: 7 },
   // PLAZA_MAYOR ± 3; h 23 (#494): smallest integer that passes; accents 22.30, inside 5.2, cut neighbor 15.33 (the region frames the hotel block, z 60)
   { id: "plaza", title: "Plaza", zone: "cv", group: "city", kind: "region",
     box: { x0: PLAZA_MAYOR.x - M, y0: PLAZA_MAYOR.y - M, x1: PLAZA_MAYOR.x + PLAZA_MAYOR.w + M, y1: PLAZA_MAYOR.y + PLAZA_MAYOR.d + M }, h: 23 },
@@ -275,7 +287,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   // the house is 8 × 6 (private in sea.ts)
   { id: "casa-farero", title: "Keeper's house", zone: "blog", group: "sea", kind: "region",
     box: { x0: KEEPER.x - M, y0: KEEPER.y - M, x1: KEEPER.x + 8 + M, y1: KEEPER.y + 6 + M }, h: 13 }, // on the point, z ≈ 7
-  // the two buoys of the open sea off the east coast, west of the outbound lane and well north of the moved point (y ≈ 290), 50 u apart
+  // the two buoys of the open sea off the east coast, well north of the moved point (y ≈ 290), 50 u apart
   { id: "boyas", title: "Buoys", zone: "blog", group: "sea", kind: "region",
     box: { x0: Math.min(...buoysX) - 5, y0: Math.min(...buoysY) - 5, x1: Math.max(...buoysX) + 5, y1: Math.max(...buoysY) + 5 }, h: 1 }, // the tallest thing in the box is a buoy (top 0.5; accents reach no higher): h is the smallest integer above it. The Writing platform sign (top 23.21) left the box with #427: it is no longer in the world scene
   // the hull is 40 u long at 30°: it reaches (WRECK.x + 35, WRECK.y + 20); the wreck's buoy is inside

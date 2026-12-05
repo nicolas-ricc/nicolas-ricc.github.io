@@ -53,7 +53,8 @@ describe("Portfolio accents", () => {
     expect(ruleViolations([{ kind: "dot", at: v3(60, -24, 20), r: 1, color: "amberMid" }])).toEqual([]); // inside the sign's box
   });
 
-  it("rule 2: 31 cyan dots across the three scenes (#401, #402: no quay crane tips)", () => expect(portfolio.filter((a) => a.kind === "dot" && a.color === "cyan").length).toBe(31));
+  // measured #513: 27 = 29 − 3 hinterland lamps now on the fair ((130, −66), (100, −150), (190, −104)) − the truck lamp (60, −92) + 2 of the bulk pier back at (247, −224) (crane light and lamp)
+  it("rule 2: 27 cyan dots across the three scenes (#401, #402: no quay crane tips; #513: the fair moves)", () => expect(portfolio.filter((a) => a.kind === "dot" && a.color === "cyan").length).toBe(27));
 
   // #321: spark was only for the animated welding layer (gone in #403), never a static light
   it("rule 3: no static accent of the world is spark", () => expect(w.accents.filter((a) => a.color === "spark")).toEqual([]));

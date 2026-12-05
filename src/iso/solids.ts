@@ -23,7 +23,7 @@ export type Solid = (
   | { kind: "poly"; footprint: Vec2[]; z: number; h: number; mat: Material; facade?: Facade; plates?: Plate[] }
   | { kind: "ramp"; at: Vec3; w: number; d: number; h: number; mat: Material; dir: RampDir; plates?: Plate[] }
   | { kind: "cylinder"; at: Vec3; r: number; h: number; mat: Material; sides?: number; facade?: Facade; plates?: Plate[] }
-  | { kind: "cone"; at: Vec3; r: number; h: number; mat: Material; sides?: number }
+  | { kind: "cone"; at: Vec3; r: number; h: number; mat: Material; sides?: number; alt?: Material }
   | { kind: "dome"; at: Vec3; r: number; h: number; mat: Material; sides?: number; rings?: number; alt?: Material }
   | { kind: "vault"; at: Vec3; len: number; w: number; h: number; axis: "x" | "y"; mat: Material; segments?: number }
   | { kind: "beam"; from: Vec3; to: Vec3; w: number; h: number; mat: Material }
@@ -35,7 +35,7 @@ export type Solid = (
    * so a clockwise face is culled. Faces are emitted in list order, which is the painter's order inside the solid; a coplanar decal goes right after the face that receives it.
    */
   | { kind: "mesh"; faces: MeshFace[]; mat: Material }
-  | { kind: "wheel"; at: Vec3; r: number; width: number; mat: Material; sides: number; angle: number; gondolas?: { mat: Material; w: number; d: number; h: number }; hollow?: boolean; slots?: number; buckets?: { n: number; depth: number; teeth: number; mat: Material } }
+  | { kind: "wheel"; at: Vec3; r: number; width: number; mat: Material; sides: number; angle: number; gondolas?: { mat: Material; w: number; d: number; h: number; n?: number; mats?: Material[]; roof?: Material }; innerRim?: number; hollow?: boolean; slots?: number; buckets?: { n: number; depth: number; teeth: number; mat: Material } }
 ) & {
   tone?: number /* integer, −2..+2 */;
   /** Kit test metadata: two solids whose boxes interpenetrate on purpose pass the kit's interpenetration check only if both carry it; rendering ignores it. */
@@ -219,14 +219,15 @@ function ramp(at: Vec3, w: number, d: number, h: number, dir: RampDir, mat: Mate
   ];
 }
 
-function cone(at: Vec3, r: number, h: number, sides: number, mat: Material): Face[] {
+/** Cone: base face first, then one side per base edge. Odd sides take `alt` if given: gores (the base keeps `mat`). */
+function cone(at: Vec3, r: number, h: number, sides: number, mat: Material, alt: Material = mat): Face[] {
   const base = regular(at.x, at.y, r, sides);
   const apex = v3(at.x, at.y, at.z + h);
   const c = v3(at.x, at.y, at.z + h / 3);
   const out = [face(base.map((p) => v3(p.x, p.y, at.z)), mat, c)];
   for (let i = 0; i < sides; i++) {
     const a = base[i]!, b = base[(i + 1) % sides]!;
-    out.push(face([v3(a.x, a.y, at.z), v3(b.x, b.y, at.z), apex], mat, c));
+    out.push(face([v3(a.x, a.y, at.z), v3(b.x, b.y, at.z), apex], i % 2 ? alt : mat, c));
   }
   return out;
 }
@@ -356,6 +357,8 @@ export const WHEEL_NORMAL: Vec3 = { x: SQ, y: SQ, z: 0 };
 export const wheelPoint = (at: Vec3, a: number, rho: number): Vec3 => v3(at.x + WHEEL_U.x * rho * Math.cos(a), at.y + WHEEL_U.y * rho * Math.cos(a), at.z + rho * Math.sin(a));
 
 /** Wheel facing the camera: rim in sectors, spokes, hub (all in the plane, tone `top`) and gondolas as prisms hanging from the rim.
+ *  `innerRim` (spoked wheel only): second rim at `innerRim − width .. innerRim`; hub spokes stop at it and staggered spokes (half a side) join it to the outer rim.
+ *  `gondolas`: `n` prisms (default `sides`); gondola `k` takes `mats[k % mats.length]`, or `mat` when `mats` is empty; `roof` adds a slab 0.2 larger on each side, 0.25 thick, on top of each body.
  *  `hollow`: double rim (outer + inner at `r − 2.2·width .. r − 1.2·width`), no spokes or hub; `slots`: radial bars of width `width/3` joining the two rims (only with `hollow`).
  *  `buckets`: `n` trapezoidal buckets protruding `depth` from the outer rim, with an inner mesh (60 %, `toneOffset −2`) and `teeth` triangular teeth of side `depth/3`, evenly spaced on the edge of greater angle
  *  (the edge measures ≈ `depth`: with more than 3 teeth the bases overlap). */
@@ -376,7 +379,12 @@ function wheel(s: Solid & { kind: "wheel" }): Face[] {
   for (let k = 0; k < s.sides; k++) {
     const a0 = s.angle + (2 * Math.PI * k) / s.sides, a1 = s.angle + (2 * Math.PI * (k + 1)) / s.sides;
     out.push(sector(a0, a1, inner, s.r));
-    out.push(s.hollow ? sector(a0, a1, s.r - 2.2 * s.width, s.r - 1.2 * s.width) : bar(a0, hub, inner));
+    if (s.hollow) out.push(sector(a0, a1, s.r - 2.2 * s.width, s.r - 1.2 * s.width));
+    else if (s.innerRim !== undefined) {
+      out.push(bar(a0, hub, s.innerRim - s.width));
+      out.push(sector(a0, a1, s.innerRim - s.width, s.innerRim));
+      out.push(bar(a0 + Math.PI / s.sides, s.innerRim, inner));
+    } else out.push(bar(a0, hub, inner));
   }
   if (!s.hollow) out.push(flat(Array.from({ length: 8 }, (_, k) => wheelPoint(s.at, s.angle + (2 * Math.PI * k) / 8, hub))));
   else {
@@ -412,9 +420,11 @@ function wheel(s: Solid & { kind: "wheel" }): Face[] {
   }
   if (s.gondolas) {
     const g = s.gondolas;
-    for (let k = 0; k < s.sides; k++) {
-      const p = wheelPoint(s.at, s.angle + (2 * Math.PI * (k + 0.5)) / s.sides, s.r - s.width / 2);
-      out.push(...extrude(rect(p.x - g.w / 2, p.y - g.d / 2, g.w, g.d), p.z - g.h, g.h, g.mat));
+    const n = g.n ?? s.sides, mats = g.mats?.length ? g.mats : [g.mat];
+    for (let k = 0; k < n; k++) {
+      const p = wheelPoint(s.at, s.angle + (2 * Math.PI * (k + 0.5)) / n, s.r - s.width / 2);
+      out.push(...extrude(rect(p.x - g.w / 2, p.y - g.d / 2, g.w, g.d), p.z - g.h, g.h, mats[k % mats.length]!));
+      if (g.roof) out.push(...extrude(rect(p.x - g.w / 2 - 0.2, p.y - g.d / 2 - 0.2, g.w + 0.4, g.d + 0.4), p.z, 0.25, g.roof));
     }
   }
   return out;
@@ -434,7 +444,7 @@ function facesOf(s: Solid): Face[] {
     case "poly": return withPlates(extrude(s.footprint, s.z, s.h, s.mat), s.footprint, s, polyEdge(s.footprint));
     case "ramp": return withPlates(ramp(s.at, s.w, s.d, s.h, s.dir, s.mat), rect(s.at.x, s.at.y, s.w, s.d), { plates: s.plates }, (k) => RAMP_WALL_EDGE[k]!);
     case "cylinder": { const fp = regular(s.at.x, s.at.y, s.r, s.sides ?? 8); return withPlates(extrude(fp, s.at.z, s.h, s.mat), fp, s); }
-    case "cone": return cone(s.at, s.r, s.h, s.sides ?? 6, s.mat);
+    case "cone": return cone(s.at, s.r, s.h, s.sides ?? 6, s.mat, s.alt);
     case "dome": return dome(s.at, s.r, s.h, s.sides ?? 12, s.rings ?? 3, s.mat, s.alt);
     case "vault": return vault(s);
     case "beam": return beam(s);

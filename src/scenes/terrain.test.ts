@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLEED, MOUTH_Y, SHORE_W, distToHeadland, inHeadland, STATION_LAND, inStationLand, TIP_BOX, QUAY_X, RIVER_HALF, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y, riverCenter, worldZoneAt } from "../map/geo";
+import { BLEED, MOUTH_Y, SHORE_W, distToHeadland, inHeadland, STATION_LAND, inStationLand, TIP_BOX, QUAY_X, RIVER_HALF, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y, inFairFill, riverCenter, worldZoneAt } from "../map/geo";
 import { createRng } from "../map/seed";
 import type { Solid, Tri } from "../iso/solids";
 import { BLEED_WATER, clearOfWater, isWaterAt } from "./terrain-classify";
@@ -134,7 +134,7 @@ describe("classification", () => {
     expect(bleedTerrainAt(-100, 80)).toBe("industrial");    // west of Portfolio
     expect(bleedTerrainAt(-100, 200)).toBe("urban");        // west of Resume
     expect(bleedTerrainAt(100, 400)).toBe("urban");         // south of Resume
-    expect(bleedTerrainAt(100, -100)).toBe("industrial");   // north of the factory
+    expect(bleedTerrainAt(50, -100)).toBe("industrial");   // north of the factory
     expect(bleedTerrainAt(-100, -100)).toBe("industrial");  // NW corner
     expect(bleedTerrainAt(-100, 400)).toBe("urban");        // SW corner
     expect(bleedTerrainAt(-300, 100)).toBe("jungle");       // beyond the west reach
@@ -311,11 +311,31 @@ describe("buildTerrain", () => {
   });
 
   it("the fair is flat sand in the north bleed", () => {
-    expect(bleedTerrainAt(150, -264)).toBe("fair");
+    expect(bleedTerrainAt(150, -138)).toBe("fair");
     const m = buildTerrain(createRng(7));
     const sand = m.bleed.find((s) => s.kind === "ground" && s.mat === "sand");
     expect(sand && sand.kind === "ground" && sand.tris.length).toBeGreaterThan(50);
     for (const t of tris(sand!)) for (const p of t.pts) expect(Math.abs(p.z)).toBeLessThanOrEqual(0.1);
+  });
+
+  it("the fair's content strip is flat sand (#513)", () => {
+    expect(terrainAt(150, -50)).toBe("east");
+    expect(terrainAt(235, -50)).toBe("east");
+    const m = buildTerrain(createRng(7));
+    const strip = m.ground.filter((s) => s.kind === "ground" && s.mat === "sand").flatMap(tris).filter((t) => t.pts.every((p) => p.x >= 102 && p.x <= 192 && p.y > -60 && p.y <= -42));
+    expect(strip.length).toBeGreaterThan(20);
+    for (const t of strip) for (const p of t.pts) expect(Math.abs(p.z), `${p.x},${p.y}`).toBeLessThanOrEqual(0.1);
+  });
+
+  it("the fill is flat sand in the content and the bleed (#512)", () => {
+    const m = buildTerrain(createRng(7));
+    const onFill = (t: Tri) => inFairFill(t.pts.reduce((a, p) => a + p.x, 0) / 3, t.pts.reduce((a, p) => a + p.y, 0) / 3);
+    for (const [solids, min] of [[m.ground, 20], [m.bleed, 5]] as const) {
+      const fill = solids.filter((s) => s.kind === "ground" && s.mat === "sand").flatMap(tris).filter(onFill);
+      expect(fill.length).toBeGreaterThanOrEqual(min);
+      // the seam row keeps the content's base z, which both grids share
+      for (const t of fill) for (const p of t.pts) if (p.y !== WORLD.y0) expect(Math.abs(p.z), `${p.x},${p.y}`).toBeLessThanOrEqual(0.1);
+    }
   });
 });
 

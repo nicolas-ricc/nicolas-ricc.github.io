@@ -36,14 +36,15 @@ set on track 2 and a four-car EMU train (`train.ts`) that enters along the
 west track from the edge of the bleed, waits 30 s against the buffer stops and leaves
 again (`rail.train`, `rail-anim.ts`). The three ships (Damen Combi
 Freighter 3850, Damen ASD Tug 2810 and a river pusher with a Jumbo barge)
-appear at the river mouth and run along two lanes, nearly straight: `LANE_OUT` goes down
-toward the lower-left of the screen until it leaves
-the cover, east of the lighthouse headland and of Writing's tall site, and `LANE_BACK`
-comes back west of the wide site to the river mouth, where they fade out ("coming
-into port"). The lanes pass between Writing's two sites. The headland is on the
+appear at the river mouth and run along two lanes of two straight legs each: `LANE_OUT`
+leaves the river mouth along the island's east coast and goes down to the lower-right
+corner of the screen until it leaves the cover, north of Writing's wide site, and
+`LANE_BACK` comes back from near that corner to the river mouth, where they fade out
+("coming into port"). The headland is on the
 island's east coast, Blog's, with the lighthouse at its tip, (410, 290). The ships
-neither anchor nor turn in place. The fair's boat is a Tigre
-river bus and the wreck in the trench, a coaster split in two. The
+neither anchor nor turn in place. The fair's launch, a Tigre
+river bus, leaves the fair pier toward the lower-right edge of the cover, fades
+out as it crosses that edge, waits off camera and comes back; the wreck in the trench is a coaster split in two. The
 world has its origin at `(-60, -60)` and a terrain bleed around all
 the content, so that the *cover* camera never shows sky; on the
 bleed live the built margins, `hinterland.ts` (Portfolio's industry
@@ -52,8 +53,10 @@ to the north and west of the factory, with its power plant) and
 the estuary: monoblocks, houses with tile roofs, a school, a club, plazas and an
 illuminated waterfront on the pier; the city itself reaches the edge of the
 view, its west district built by `city.ts`, which a green belt separates from
-the hinterland); `fair.ts` is the beach fair on the
-bay, north of the factory; the estuary and the sea continue south until they
+the hinterland); `fair.ts` is the fair, in front of the factory
+by the river, between the tank farm and the shipyard's workshops, with
+its entrance plaza and gate facing the shipyard street, its waterfront won from
+the river (wall, railing and lamps) and its pier on the bay; the estuary and the sea continue south until they
 meet. The factory takes the place the shipyard sheds had,
 between the rail yard and the transfer street, in front of the siding, with the
 inclined belt going down to the truck yard (the long belt is gone); the
@@ -143,7 +146,8 @@ Specs in `docs/superpowers/specs/`
 `2026-11-16-storybook-luces-y-encuadre-design.md`,
 `2026-11-17-carteles-de-zona-integracion-design.md`,
 `2026-11-20-writing-balsa-tablones-design.md`,
-`2026-11-22-resume-centro-costero-design.md`).
+`2026-11-22-resume-centro-costero-design.md`,
+`2026-12-04-portfolio-feria-design.md`).
 
 `/lab/storybook.html` is the structures storybook: it shows one building or
 structure at a time, cropped from the world by its box (or built alone at the

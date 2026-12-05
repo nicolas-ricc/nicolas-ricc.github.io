@@ -10,10 +10,11 @@ import { bounds, hullRings, isFlat, type Bounds, type Solid } from "../iso/solid
 import { HEADLAND, WORLD, inCoverQuad, pointInPolygon, worldZoneAt } from "../map/geo";
 import type { SignSpec } from "../kit/legibility";
 import { signBox, SIGN_ORDER, zoneSigns } from "../world/signs";
-import { BEAM_INNER, BEAM_LEN, BEAM_PERIOD_MS, CYCLE_MS, FADE_U, FERRY_PAUSE_MS, FERRY_ROUTE, FERRY_SPEED, KEEPER_SIGN_MS, LANE_BACK, LANE_OUT, LANE_SPEED, NEON_STEP_MS, OFF_MS, PORT_MS, SHIPS, alphaAt, createSeaAnim, laneAt, laneLength, type ShipFrame } from "./sea-anim";
+import { BEAM_INNER, BEAM_LEN, BEAM_PERIOD_MS, CYCLE_MS, FADE_U, FERRY_CYCLE_MS, FERRY_OFF_MS, FERRY_PAUSE_MS, FERRY_ROUTE, FERRY_SPEED, KEEPER_SIGN_MS, LANE_BACK, LANE_OUT, LANE_SPEED, NEON_STEP_MS, OFF_MS, PORT_MS, SHIPS, alphaAt, createSeaAnim, ferryAt, laneAt, laneLength, type ShipFrame } from "./sea-anim";
 import { SHIP_SPECS, ship, shipAt } from "./ships";
 import { CYCLE_POSES, PLATFORM_DECK, PLATFORM_SITES, seaPlatformAt, signAt } from "./sign-platform";
 import { bleedTerrainAt, terrainAt } from "./terrain";
+import { isWaterAt } from "./terrain-classify";
 import { world } from "./world";
 
 const WATER = new Set(["water", "sea", "shore", "abyss"]);
@@ -37,7 +38,7 @@ describe("route", () => {
     const end = LANE_OUT[LANE_OUT.length - 1]!;
     expect(inCoverQuad(end.x, end.y)).toBe(false);
     const L = laneLength("out");
-    expect(Math.abs(L - 563.1)).toBeLessThan(5); // #454: 560.7 → 563.1 with the two vertices moved 15 u east and the sea end re-solved; slack to move vertices up to 4 u
+    expect(Math.abs(L - 531.3)).toBeLessThan(0.5); // spec 2026-12-04 §4 (#511)
     for (let d = 0; d <= L; d += 1) {
       const p = laneAt("out", d);
       const t = inWorld(p.x, p.y) ? terrainAt(p.x, p.y) : bleedTerrainAt(p.x, p.y);
@@ -46,7 +47,7 @@ describe("route", () => {
       if (p.x >= 380) expect(worldZoneAt(p.x, p.y)).toBe("blog");
       expect(inCoverQuad(p.x, p.y)).toBe(L - d > FADE_U); // at full alpha always in view; the sea fade, never
     }
-    expect(laneAt("out", 0).heading).toBeCloseTo(Math.atan2(56, 36), 6); // leaves the harbor mouth toward the south-southeast
+    expect(laneAt("out", 0).heading).toBeCloseTo(Math.atan2(46, 238), 6); // leaves the harbor mouth toward the east-southeast
   });
 
   it("no point of the lane ends up behind a static solid that overlaps it on screen", () => {
@@ -81,12 +82,12 @@ const silhouette = (p: { x: number; y: number }, heading: number): Vec2[] => {
 
 describe("two lanes", () => {
   it("LANE_BACK starts outside the cover and ends at the harbor mouth (397, −39); water, depth ≥ 6, Blog for x ≥ 380; the sea fade falls in the bleed", () => {
-    expect(LANE_BACK[0]).toEqual({ x: 564, y: 467 });
-    expect(inCoverQuad(564, 467)).toBe(false);
+    expect(LANE_BACK[0]).toEqual({ x: 834.6, y: 205.4 });
+    expect(inCoverQuad(834.6, 205.4)).toBe(false);
     expect(LANE_BACK[LANE_BACK.length - 1]).toEqual({ x: 397, y: -39 });
     expect(inCoverQuad(397, -39)).toBe(true);
     const L = laneLength("back");
-    expect(Math.abs(L - 543.9)).toBeLessThan(5); // slack to move vertices up to 4 u
+    expect(Math.abs(L - 533.8)).toBeLessThan(0.5); // spec 2026-12-04 §4 (#511)
     for (let d = 0; d <= L; d += 1) {
       const p = laneAt("back", d);
       const t = inWorld(p.x, p.y) ? terrainAt(p.x, p.y) : bleedTerrainAt(p.x, p.y);
@@ -124,9 +125,9 @@ describe("two lanes", () => {
   });
 
   it("laneAt('back') interpolates the heading at the vertices and at the end arrives with the heading of the last leg", () => {
-    const Lb = laneLength("back"), last = Math.atan2(-39 - 18, 397 - 434);
+    const Lb = laneLength("back"), last = Math.atan2(-39 - -8, 397 - 640);
     expect(laneAt("back", Lb).heading).toBeCloseTo(last, 6);
-    expect(laneAt("back", 0).heading).toBeCloseTo(Math.atan2(330 - 467, 548 - 564), 6);
+    expect(laneAt("back", 0).heading).toBeCloseTo(Math.atan2(-8 - 205.4, 640 - 834.6), 6);
   });
 
   it("the lanes leave ≥ 14 u to the Writing boards at both sites and ≥ 14 u to the moved headland polygon (#423)", () => {
@@ -149,10 +150,16 @@ describe("two lanes", () => {
       expect(distToPolygon(p, MOVED_HEADLAND), `${lane} ${d} headland`).toBeGreaterThanOrEqual(14);
       samples[lane].push(p);
     }
-    const at = (lane: "out" | "back", y: number) => samples[lane].filter((p) => Math.abs(p.y - y) < 0.5);
-    for (const [lane, y, ok] of [["out", 290, (x: number) => x >= 440], ["out", 400, (x: number) => x >= 481], ["back", 125, (x: number) => x <= 500]] as const) {
-      expect(at(lane, y).length, `${lane} at y ${y}`).toBeGreaterThan(0);
-      for (const p of at(lane, y)) expect(ok(p.x), `${lane} x ${p.x} at y ${y}`).toBe(true);
+    // each lane turns at its middle vertex (#511): the samples, 1 u apart, pass within 0.5 u of it
+    for (const [lane, v] of [["out", { x: 600, y: 30 }], ["back", { x: 640, y: -8 }]] as const) {
+      expect(samples[lane].some((p) => Math.hypot(p.x - v.x, p.y - v.y) < 0.5), `${lane} through (${v.x}, ${v.y})`).toBe(true);
+    }
+    // both lanes pass north of the wide raft, over its whole x span (±42 u about its site)
+    const wide = PLATFORM_SITES.wide;
+    for (const lane of ["out", "back"] as const) {
+      const above = samples[lane].filter((p) => Math.abs(p.x - wide.x) <= 42);
+      expect(above.length, `${lane} over x ${wide.x} ± 42`).toBeGreaterThan(0);
+      for (const p of above) expect(p.y, `${lane} y at x ${p.x}`).toBeLessThan(wide.y - 42);
     }
   });
 
@@ -189,7 +196,7 @@ describe("two lanes", () => {
     a.tick(2);
     expect(a.state(0).lane).toBe("out");
     expect(a.state(0).dist).toBeLessThan(0.01);
-    expect(a.state(0).heading).toBeCloseTo(Math.atan2(56, 36), 6); // heading of the first leg of LANE_OUT
+    expect(a.state(0).heading).toBeCloseTo(Math.atan2(46, 238), 6); // heading of the first leg of LANE_OUT
     expect(a.ship(0).alpha).toBeLessThan(0.01);
   });
 
@@ -257,31 +264,75 @@ describe("ships", () => {
   });
 });
 
-describe("fair launch", () => {
-  it("the launch goes from the fair pier to the bulk pier and back, stopping 4 s at each end, always over water and never behind a static solid", () => {
-    const { a: anim } = setup(false);
-    const fpts = FERRY_ROUTE, fa = fpts[0]!, fb = fpts[fpts.length - 1]!;
-    const L = fpts.slice(1).reduce((acc, b, i) => acc + Math.hypot(b.x - fpts[i]!.x, b.y - fpts[i]!.y), 0);
-    const f0 = anim.ferry();
-    expect(f0.alpha).toBe(1);
-    const hull0 = f0.solids.find((s) => s.kind === "hull")!;
-    expect(hull0.kind === "hull" && hull0.at).toMatchObject({ x: fa.x, y: fa.y });
-    anim.tick(FERRY_PAUSE_MS + 100); // starts
-    const seen: { x: number; y: number }[] = [];
-    for (let t = 0; t < (2 * L) / FERRY_SPEED + 10; t += 1) { anim.tick(1000); const h = anim.ferry().solids.find((s) => s.kind === "hull")!; if (h.kind === "hull") seen.push({ x: h.at.x, y: h.at.y }); }
-    expect(seen.some((p) => Math.hypot(p.x - fb.x, p.y - fb.y) < FERRY_SPEED)).toBe(true); // reached the other pier
-    expect(seen.some((p) => Math.hypot(p.x - fa.x, p.y - fa.y) < FERRY_SPEED)).toBe(true); // and came back
-    for (const p of seen) expect(depthAt(p.x, p.y)).toBeGreaterThanOrEqual(6);
-    const statics = world(7).solids.filter((s) => !isFlat(s));
-    for (let i = 0; i < fpts.length - 1; i++) {
-      const a = fpts[i]!, b = fpts[i + 1]!;
-      for (let t = 0; t <= 1; t += 0.05) {
-        const p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-        const box = bounds({ kind: "hull", at: v3(p.x, p.y, -1), len: SHIP_SPECS.ferry.len, beam: SHIP_SPECS.ferry.beam, h: SHIP_SPECS.ferry.h, mat: "hull" });
-        for (const s of statics) { const sb = bounds(s); if (overlaps(screenBounds(box), screenBounds(sb))) expect(isBehind(box, sb)).toBe(false); }
-      }
+describe("fair launch (#512)", () => {
+  const route = polyline(FERRY_ROUTE), L = route.length;
+  const PAUSE = FERRY_PAUSE_MS, LEG = (L / FERRY_SPEED) * 1000;
+  const turn = (a: number) => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const hullOf = (f: ShipFrame) => { const h = f.solids.find((s) => s.kind === "hull"); if (!h || h.kind !== "hull") throw new Error("expected a hull"); return h.at; };
+
+  it("leaves the fair toward the lower right: route exact, 353 u, moored in Portfolio water and ending outside the cover", () => {
+    expect(FERRY_ROUTE).toEqual([{ x: 298, y: -100 }, { x: 420, y: -64 }, { x: 644.1, y: -35.2 }]);
+    expect(Math.abs(L - 353)).toBeLessThanOrEqual(1);
+    expect(isWaterAt(298, -100)).toBe(true);
+    expect(depthAt(298, -100)).toBeGreaterThan(0);
+    expect(worldZoneAt(298, -100)).toBe("portfolio");
+    expect(inCoverQuad(644.1, -35.2)).toBe(false);
+  });
+
+  it("starts moored with alpha 1", () => {
+    expect(ferryAt(0)).toMatchObject({ leg: "pier", dist: 0, alpha: 1 });
+    const f = setup().a.ferry();
+    expect(f.alpha).toBe(1);
+    expect(hullOf(f)).toMatchObject({ x: 298, y: -100 });
+  });
+
+  it("halfway out it is between vertices 1 and 2, and it fades linearly over the last FADE_U", () => {
+    const mid = ferryAt(PAUSE + LEG / 2), p = route.at(mid.dist);
+    expect(mid.leg).toBe("out");
+    expect(mid.alpha).toBe(1);
+    expect(p.x).toBeGreaterThan(420);
+    expect(p.x).toBeLessThan(644.1);
+    expect(ferryAt(PAUSE + ((L - FADE_U / 2) / FERRY_SPEED) * 1000).alpha).toBeCloseTo(0.5, 6);
+    expect(ferryAt(PAUSE + LEG - 1).alpha).toBeLessThan(0.01);
+  });
+
+  it("waits FERRY_OFF_MS off camera with an empty frame", () => {
+    for (const t of [1, FERRY_OFF_MS / 2, FERRY_OFF_MS - 1]) expect(ferryAt(PAUSE + LEG + t)).toMatchObject({ leg: "offscreen", alpha: 0 });
+    const { a } = setup();
+    a.tick(PAUSE + LEG + FERRY_OFF_MS / 2);
+    expect(a.ferry()).toEqual({ solids: [], lights: [], wake: [], alpha: 0 });
+  });
+
+  it("comes back with the reversed heading on the same leg, fading in over the first FADE_U", () => {
+    const back0 = PAUSE + LEG + FERRY_OFF_MS;
+    for (const d of [10, 60, 120, 140, 250, 340]) {
+      const out = ferryAt(PAUSE + (d / FERRY_SPEED) * 1000), back = ferryAt(back0 + ((L - d) / FERRY_SPEED) * 1000);
+      expect(back.leg).toBe("back");
+      expect(back.dist).toBeCloseTo(d, 6);
+      expect(turn(back.heading - out.heading - Math.PI)).toBeCloseTo(0, 6);
     }
-  }, 15_000); // ~3 s alone since the freight yard of #325 adds solids to the world; the full parallel suite stretches it past the default 5 s
+    expect(ferryAt(back0).alpha).toBeCloseTo(0, 6);
+    expect(ferryAt(back0 + ((FADE_U / 2) / FERRY_SPEED) * 1000).alpha).toBeCloseTo(0.5, 6);
+  });
+
+  it("one pause per cycle, at the pier: the period is PAUSE + 2 legs + FERRY_OFF_MS", () => {
+    // the issue's 2·PAUSE assumed a pause at each end; this cycle pauses only at the pier, so one PAUSE (#512)
+    expect(FERRY_CYCLE_MS).toBeCloseTo(PAUSE + 2 * LEG + FERRY_OFF_MS, 6);
+    expect(Math.abs(FERRY_CYCLE_MS - (PAUSE + 2 * (353 / 3) * 1000 + FERRY_OFF_MS))).toBeLessThan(1000);
+    for (const t of [0, 1234, PAUSE + LEG / 3, PAUSE + LEG + 100, FERRY_CYCLE_MS - 1]) expect(ferryAt(t + FERRY_CYCLE_MS)).toEqual(ferryAt(t));
+    expect(ferryAt(FERRY_CYCLE_MS - 1).leg).toBe("back");
+    expect(ferryAt(FERRY_CYCLE_MS)).toMatchObject({ leg: "pier", dist: 0, alpha: 1 });
+  });
+
+  it("the whole route is water with depth ≥ 6 and never behind a static solid", () => {
+    for (let d = 0; d <= L; d += 2) { const p = route.at(d); expect(depthAt(p.x, p.y), `${d}`).toBeGreaterThanOrEqual(6); }
+    const statics = world(7).solids.filter((s) => !isFlat(s));
+    for (let d = 0; d <= L; d += L / 40) {
+      const p = route.at(d);
+      const box = bounds({ kind: "hull", at: v3(p.x, p.y, -1), len: SHIP_SPECS.ferry.len, beam: SHIP_SPECS.ferry.beam, h: SHIP_SPECS.ferry.h, mat: "hull" });
+      for (const s of statics) { const sb = bounds(s); if (overlaps(screenBounds(box), screenBounds(sb))) expect(isBehind(box, sb)).toBe(false); }
+    }
+  }, 60_000); // ~3 s alone (#325's freight yard adds solids to the world); the full parallel suite on a loaded host stretched it past 15 s (#512)
 });
 
 describe("sea, beam and buoys", () => {
@@ -424,25 +475,29 @@ describe("beam: own vertex (#149)", () => {
 describe("fair launch tick chunking", () => {
   const w = world(7);
   const fresh = () => createSeaAnim(w.sea!, { reducedMotion: false });
+  const L = polyline(FERRY_ROUTE).length, LEG = (L / FERRY_SPEED) * 1000;
+  const start = FERRY_ROUTE[0]!;
   const hullOf = (f: ShipFrame) => {
     const h = f.solids.find((s) => s.kind === "hull");
     if (!h || h.kind !== "hull") throw new Error("expected a hull");
     return { x: h.at.x, y: h.at.y, heading: h.heading! };
   };
-  const expectSameHull = (a: ReturnType<typeof hullOf>, b: ReturnType<typeof hullOf>) => {
-    expect(a.x).toBeCloseTo(b.x, 6);
-    expect(a.y).toBeCloseTo(b.y, 6);
-    expect(a.heading).toBeCloseTo(b.heading, 6);
+  const expectSameFrame = (a: ShipFrame, b: ShipFrame) => {
+    expect(a.solids.length === 0).toBe(b.solids.length === 0);
+    expect(a.alpha).toBeCloseTo(b.alpha, 6);
+    if (a.solids.length === 0) return;
+    const ha = hullOf(a), hb = hullOf(b);
+    expect(ha.x).toBeCloseTo(hb.x, 6);
+    expect(ha.y).toBeCloseTo(hb.y, 6);
+    expect(ha.heading).toBeCloseTo(hb.heading, 6);
   };
-  const L = polyline(FERRY_ROUTE).length;
-  const start = FERRY_ROUTE[0]!, end = FERRY_ROUTE[FERRY_ROUTE.length - 1]!;
 
-  it("position and heading after one tick match the 100 ms chunking", () => {
-    for (const T of [5000, 60000, 600000]) {
+  it("position, heading and alpha after one tick match the 100 ms chunking, across phases and cycles", () => {
+    for (const T of [5000, 60000, 130000, 600000]) {
       const one = fresh(), chunked = fresh();
       one.tick(T);
       for (let t = 0; t < T; t += 100) chunked.tick(100);
-      expectSameHull(hullOf(one.ferry()), hullOf(chunked.ferry()));
+      expectSameFrame(one.ferry(), chunked.ferry());
     }
   });
 
@@ -454,17 +509,15 @@ describe("fair launch tick chunking", () => {
     expect(Math.hypot(h.x - start.x, h.y - start.y)).toBeCloseTo(FERRY_SPEED, 6);
   });
 
-  it("the leftover at an end comes off the next pause", () => {
+  it("pause and offscreen ticks mark nothing; leaving port, going offscreen and coming back mark", () => {
     const a = fresh();
-    a.tick(FERRY_PAUSE_MS + (L / FERRY_SPEED) * 1000 + 500);
-    const atEnd = hullOf(a.ferry());
-    expect(atEnd.x).toBeCloseTo(end.x, 6);
-    expect(atEnd.y).toBeCloseTo(end.y, 6);
-    expect(a.tick(FERRY_PAUSE_MS - 501).ferry).toBe(false);
-    expectSameHull(hullOf(a.ferry()), atEnd);
-    a.tick(1001);
-    const back = hullOf(a.ferry());
-    expect(Math.hypot(back.x - end.x, back.y - end.y)).toBeCloseTo(FERRY_SPEED, 6);
+    a.tick(100); // the first advancing tick marks everything
+    expect(a.tick(1000).ferry).toBe(false); // moored
+    expect(a.tick(FERRY_PAUSE_MS).ferry).toBe(true); // sets out
+    a.tick(LEG - 1100 - 500);
+    expect(a.tick(1000).ferry).toBe(true); // out → offscreen
+    expect(a.tick(1000).ferry).toBe(false);
+    expect(a.tick(FERRY_OFF_MS).ferry).toBe(true); // offscreen → back
   });
 
   it("a non-finite first tick does not use up the first-tick marking", () => {
@@ -485,6 +538,14 @@ describe("fair launch tick chunking", () => {
     expect(a.tick(NaN)).toEqual(none);
     expect(a.tick(Infinity)).toEqual(none);
     expect(snap()).toBe(before);
+  });
+
+  it("with reduced motion the launch stays moored at alpha 1", () => {
+    const a = createSeaAnim(w.sea!, { reducedMotion: true });
+    expect(a.tick(60000).ferry).toBe(false);
+    const f = a.ferry();
+    expect(f.alpha).toBe(1);
+    expect(hullOf(f)).toMatchObject({ x: start.x, y: start.y });
   });
 });
 
@@ -550,16 +611,13 @@ describe("zone signs and the lanes (#390, #394)", () => {
   }, 15_000);
 });
 
-describe("LANE_OUT shifted east for the raft (#454)", () => {
-  it("(486, 347) → (501, 347) and (500, 405) → (515, 405); the vertices before them unchanged", () => {
-    expect(LANE_OUT.slice(0, 8)).toEqual([{ x: 362, y: -16 }, { x: 398, y: 40 }, { x: 424, y: 86 }, { x: 437, y: 114 }, { x: 440, y: 142 }, { x: 434, y: 176 }, { x: 446, y: 232 }, { x: 456, y: 290 }]);
-    expect(LANE_OUT[8]).toEqual({ x: 501, y: 347 });
-    expect(LANE_OUT[9]).toEqual({ x: 515, y: 405 });
-    expect(LANE_OUT).toHaveLength(11);
+describe("lanes to the lower-right corner (#511)", () => {
+  it("LANE_OUT and LANE_BACK are the vertices of spec 2026-12-04 §4", () => {
+    expect(LANE_OUT).toEqual([{ x: 362, y: -16 }, { x: 600, y: 30 }, { x: 804.3, y: 234.3 }]);
+    expect(LANE_BACK).toEqual([{ x: 834.6, y: 205.4 }, { x: 640, y: -8 }, { x: 397, y: -39 }]);
   });
-  it("the sea end lies on the line (515, 405) → (523, 510), within 0.1 u", () => {
-    const e = LANE_OUT[10]!, dx = 523 - 515, dy = 510 - 405, len = Math.hypot(dx, dy);
-    expect(Math.abs(((e.x - 515) * dy - (e.y - 405) * dx) / len)).toBeLessThanOrEqual(0.1);
-    expect((e.x - 515) * dx + (e.y - 405) * dy).toBeGreaterThan(0);
+  it("the sea end of each lane is outside coverQuad(16/9) and its 2nd vertex inside", () => {
+    for (const end of [LANE_OUT[LANE_OUT.length - 1]!, LANE_BACK[0]!]) expect(inCoverQuad(end.x, end.y, 16 / 9), `(${end.x}, ${end.y})`).toBe(false);
+    for (const v of [LANE_OUT[1]!, LANE_BACK[1]!]) expect(inCoverQuad(v.x, v.y, 16 / 9), `(${v.x}, ${v.y})`).toBe(true);
   });
 });

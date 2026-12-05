@@ -10,7 +10,6 @@ import { RAFT } from "../scenes/raft";
 import { ISO_TONES } from "../map/palette-iso";
 import { CHAINSAW_BAR } from "../kit/marquee";
 import { writingSite } from "../world/signs";
-import { LANE_BACK, LANE_OUT } from "../scenes/sea-anim";
 import { HEADLAND_SHIFT } from "../map/geo";
 import { COVER_FOCUS_U } from "../world/view";
 import { SHIPYARD_HALLS, TINKER_SITE } from "../scenes/sign-tinker";
@@ -30,12 +29,18 @@ const signEntries = (): string => {
 /** The common glossary and the three zone glossaries, concatenated: for the checks that hold over the whole vocabulary. */
 const allGlossaries = (): string => [readFileSync(`${ROOT}CONTEXT.md`, "utf8"), zoneGlossary("portfolio"), zoneGlossary("resume"), zoneGlossary("blog")].join("\n");
 const blogLab = readFileSync(`${ROOT}src/lab/blog.ts`, "utf8");
+/** The lanes before #511, as the specs of their time record them (`v` format: ASCII minus). */
+const OLD_LANE_OUT = ["(362, -16)", "(398, 40)", "(424, 86)", "(437, 114)", "(440, 142)", "(434, 176)", "(446, 232)", "(456, 290)", "(501, 347)", "(515, 405)", "(522.7, 506.4)"];
+const OLD_LANE_BACK = ["(564, 467)", "(548, 330)", "(546, 262)", "(512, 200)", "(480, 144)", "(477, 102)", "(461, 66)", "(434, 18)", "(397, -39)"];
+const LANES_NOTE = "Desvío (#509): los carriles bajan hoy a la esquina inferior derecha; los vértices de esta sección son los de su época";
+/** How the docs described the lanes before #511: down to the lower-left, between the two Writing sites. */
+const OLD_LANE_PROSE = /lower-left|between (Writing's|the) two (Writing )?sites|entre los dos sitios/;
 
 describe("fleet documentation (#65, #83)", () => {
-  it("README describes the river mouth, the two lanes and the exit toward the lower-left (#87)", () => {
+  it("README describes the river mouth, the two lanes and the exit toward the lower-right (#87, #511)", () => {
     expect(readme).toMatch(/river mouth/);
     expect(readme).toMatch(/two lanes/);
-    expect(readme).toMatch(/lower-left/);
+    expect(readme).toMatch(/lower-right/);
   });
   it("README lists the ships reference document among the specs", () => {
     expect(readme).toContain("2026-10-16-barcos-referencia.md");
@@ -49,7 +54,7 @@ describe("fleet documentation (#65, #83)", () => {
   });
   it("the Blog lab comment describes the river mouth and the lanes", () => {
     expect(blogLab).toMatch(/river mouth/);
-    expect(blogLab).toMatch(/lower-left/);
+    expect(blogLab).toMatch(/lower-right/);
   });
 });
 
@@ -996,7 +1001,8 @@ describe("#423 closing (#429)", () => {
       "HEADLAND_SHIFT", `(+${HEADLAND_SHIFT.x}, +${HEADLAND_SHIFT.y})`,
       "PLATFORM_SITES", v(PLATFORM_SITES.wide), v(PLATFORM_SITES.tall),
       "COVER_FOCUS_U", String(COVER_FOCUS_U).replace(".", ","),
-      "LANE_OUT", "LANE_BACK", ...LANE_OUT.map(v), ...LANE_BACK.map(v),
+      // literals since #511: the spec records the lanes of its time, and carries the note that says so
+      "LANE_OUT", "LANE_BACK", ...OLD_LANE_OUT, ...OLD_LANE_BACK, LANES_NOTE,
       threshold(), "900×1440", "1440×900", "46 481", "2 409",
     ];
     for (const s of needles) expect(dev, s).toContain(s);
@@ -1016,9 +1022,10 @@ describe("#423 closing (#429)", () => {
     const runtime = (readme.split(/\n\s*\n/).find((p) => p.includes("coverView(host)")) ?? "").replace(/\s+/g, " ");
     expect(runtime).toContain("`COVER_FOCUS_U` (0.3925");
   });
-  it("README describes the headland on the island's east coast as Blog, and the lanes between the two Writing sites", () => {
+  it("README describes the headland on the island's east coast as Blog, and the lanes to the lower-right corner, north of the wide site (#511)", () => {
     const world = (readme.split(/\n\s*\n/).find((p) => p.includes("`LANE_OUT`")) ?? "").replace(/\s+/g, " ");
-    for (const s of ["east coast", "Blog", "tall site", "wide site"]) expect(world, s).toContain(s);
+    for (const s of ["east coast", "Blog", "lower-right", "wide site"]) expect(world, s).toContain(s);
+    expect(world).not.toMatch(OLD_LANE_PROSE);
   });
 });
 
@@ -1142,7 +1149,7 @@ describe("WRITING on a plank raft (#451)", () => {
     expect(staticContrast(BLOG_SIGNS.tall).toFixed(2)).toBe(contrast);
     for (const s of [
       `\`WRITING_CAP\` ${WRITING_CAP}`, `\`CHAINSAW_BAR\` ${CHAINSAW_BAR}`, "`timber`", "`navy`", hex(ISO_TONES.timber.top), hex(ISO_TONES.navy.top), "`staticContrast`", contrast,
-      `\`GROUND_ASPECT\` ${GROUND_ASPECT}`, threshold(), "`LANE_OUT`", ...LANE_OUT.slice(-3).map((p) => `(${p.x}, ${p.y})`), `\`zoneFrame\``, "450", "`platform.lights`", "caja alta 17.25",
+      `\`GROUND_ASPECT\` ${GROUND_ASPECT}`, threshold(), "`LANE_OUT`", ...OLD_LANE_OUT.slice(-3), LANES_NOTE, `\`zoneFrame\``, "450", "`platform.lights`", "caja alta 17.25",
       "`PITCH`", `${PITCH.periodMs} ms`, "`ROLL`", `${ROLL.periodMs} ms`, `\`plankW\` ${RAFT.plankW}`,
     ]) expect(entry451, s).toContain(s);
     // the entry says the layer is gone, it does not list it as live
@@ -1390,4 +1397,110 @@ describe("glossary for the coastal cut (#493)", () => {
       expect(entryOf(name), name).not.toMatch(/\b318\b/);
     });
   }
+});
+
+describe("no doc describes the old lanes (#511)", () => {
+  const live: [string, string][] = ["README.md", "CONTEXT.md", "docs/context/blog.md", "src/lab/blog.ts", "src/scenes/sea-anim.ts"].map((f) => [f, readFileSync(`${ROOT}${f}`, "utf8")]);
+  it("README, the glossaries, the Blog lab and sea-anim.ts say neither lower-left nor between the two Writing sites", () => {
+    for (const [f, txt] of live) expect(txt, f).not.toMatch(OLD_LANE_PROSE);
+  });
+  it("sea-anim.ts comments carry no vertex of the old lanes", () => {
+    const sea = readFileSync(`${ROOT}src/scenes/sea-anim.ts`, "utf8");
+    for (const s of ["522.7", "564, 467", "515, 405", "501, 347"]) expect(sea, s).not.toContain(s);
+  });
+  it("the Blog glossary's Lanes entry gives both sea ends and the lower-right corner", () => {
+    const entry = zoneGlossary("blog").split(/\n(?=### )/).find((b) => b.startsWith("### Lanes")) ?? "";
+    for (const s of ["(804.3, 234.3)", "(834.6, 205.4)", "(600, 30)", "(640, −8)", "lower-right", "#511"]) expect(entry, s).toContain(s);
+  });
+  it("the lanes capture exists: carriles.png in the fair story's assets", () => {
+    const png = readFileSync(`${ROOT}docs/superpowers/specs/assets/2026-12-04-portfolio-feria/carriles.png`);
+    expect([...png.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  });
+});
+
+describe("fair story closing (#520)", () => {
+  const FAIR_ASSETS = "docs/superpowers/specs/assets/2026-12-04-portfolio-feria";
+  const SPEC_FILE = "docs/superpowers/specs/2026-12-04-portfolio-feria-design.md";
+  const text = (f: string) => readFileSync(`${ROOT}${f}`, "utf8");
+  /** The body of the `## <n>.` section of the fair spec, up to the next `## ` heading. */
+  const specSection = (n: number): string => {
+    const spec = text(SPEC_FILE), at = spec.search(new RegExp(`^## ${n}\\. `, "m"));
+    if (at < 0) return "";
+    const rest = spec.slice(at + 3), next = rest.search(/^## /m);
+    return next < 0 ? rest : rest.slice(0, next);
+  };
+  const FAIR_EXHIBITS = ["noria", "montana-rusa", "torre-caida", "carrusel", "arcade", "autitos-chocadores", "muelle", "tren-fantasma", "casa-espejos", "tobogan", "tronco-acuatico", "entrada-feria", "costanera-feria", "puestos"];
+
+  it("no #509 provisional cap is left: fair caps 1 300 / 200, CAPS.fair 1300, static polygons 83 700", () => {
+    const files = ["src/scenes/fair.test.ts", "src/scenes/fair-moves.test.ts", "src/scenes/city-budget.test.ts"].map((f) => [f, text(f)] as const);
+    for (const [f, src] of files) {
+      expect(src, f).not.toMatch(/toBeLessThanOrEqual\(1500\)|fair: 1500/);
+      expect(src, f).not.toMatch(/it\(["`][^"`]*1500/);
+      expect(src, f).toMatch(/2026-12-05[^\n]*#509|#509[^\n]*2026-12-05/);
+    }
+    const [fairTest, movesTest, budget] = files.map(([, s]) => s);
+    for (const src of [fairTest!, movesTest!]) { expect(src).toContain("toBeLessThanOrEqual(1300)"); expect(src).toContain("toBeLessThanOrEqual(200)"); }
+    expect(budget).toMatch(/fair: 1300/);
+    expect(budget).toContain("toBeLessThanOrEqual(83700)");
+  });
+
+  it("the after folder has the cover, Portfolio and the 14 fair exhibits: 3200 × 1800 PNG ≥ 100 KB, pairwise different", () => {
+    expect(EXHIBITS.filter((e) => e.group === "fair").map((e) => e.id).sort()).toEqual([...FAIR_EXHIBITS].sort());
+    const names = ["portada", "portfolio", ...FAIR_EXHIBITS.map((id) => `storybook-${id}`)];
+    const digests = new Set<string>();
+    for (const n of names) {
+      const f = `${ROOT}${FAIR_ASSETS}/despues/${n}.png`;
+      expect(existsSync(f), n).toBe(true);
+      const png = readFileSync(f);
+      expect([...png.subarray(0, 8)], n).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], n).toEqual([3200, 1800]);
+      expect(png.length, n).toBeGreaterThanOrEqual(100_000);
+      digests.add(createHash("sha256").update(png).digest("hex"));
+    }
+    expect(digests.size).toBe(names.length);
+  });
+
+  it("despues/mediciones.md has the tables of antes/mediciones.md, the measured commit and the tool version", () => {
+    const f = `${FAIR_ASSETS}/despues/mediciones.md`;
+    expect(existsSync(`${ROOT}${f}`)).toBe(true);
+    const after = existsSync(`${ROOT}${f}`) ? text(f) : "";
+    for (const h of ["| Escena | Sólidos elevados | Acentos estáticos |", "| Polígonos estáticos (city-budget) |", "| Carga | first draw (ms) | polígonos | tick (ms) | render (ms) | tick + render (ms) |"]) expect(after, h).toContain(h);
+    for (const row of ["fair", "Portfolio", "Mundo", "1", "2", "3", "Media"]) expect(after, row).toMatch(new RegExp(`^\\| ${row} \\|`, "m"));
+    expect(after).toMatch(/\b[0-9a-f]{40}\b/);
+    expect(after).toMatch(/agent-browser 0\.\d+\.\d+/);
+  });
+
+  it("the fair spec is implemented: status, §6 all ticked with an after capture, §8 annotated, §9 filled", () => {
+    expect(text(SPEC_FILE)).toMatch(/^\*\*Estado:\*\* implementada \(#509\)/m);
+    const items = specSection(6).split("\n").filter((l) => /^- \[[ x]\]/.test(l));
+    expect(items.length).toBeGreaterThan(20);
+    for (const l of items) {
+      expect(l.startsWith("- [x]"), l).toBe(true);
+      expect(/\]\(assets\/[\w-]+\/despues\/[\w-]+\.png\)|no hecho:/.test(l), l).toBe(true);
+    }
+    const checks = specSection(8).split("\n").filter((l) => l.startsWith("- "));
+    expect(checks.length).toBeGreaterThanOrEqual(4);
+    for (const l of checks) expect(/cubierto por|despues\//.test(l), l).toBe(true);
+    const rows = specSection(9).split("\n").filter((l) => l.startsWith("| ") && !l.startsWith("| Medida") && !l.startsWith("| ---"));
+    expect(rows.length).toBeGreaterThanOrEqual(9);
+    for (const r of rows) {
+      const cells = r.split("|").slice(1, -1).map((c) => c.trim());
+      expect(cells.length, r).toBe(3);
+      expect(cells[2], r).not.toBe("—");
+      expect(cells[2], r).toMatch(/\d/);
+    }
+    expect(specSection(9)).toContain("despues/portada.png");
+    expect(specSection(9)).toContain("despues/portfolio.png");
+  });
+
+  it("every PNG link of the fair spec resolves", () => {
+    const links = [...text(SPEC_FILE).matchAll(/\]\((assets\/[^)]+\.png)\)/g)].map((m) => m[1]!);
+    expect(links.length).toBeGreaterThan(0);
+    for (const l of links) expect(existsSync(`${ROOT}docs/superpowers/specs/${l}`), l).toBe(true);
+  });
+
+  it("README describes the moved fair: in front of the factory by the river, the waterfront, the launch to the bay and back, the ships to the lower-right (#520)", () => {
+    for (const s of ["in front of the factory", "waterfront won from", "the river (wall, railing and lamps)", "leaves the fair pier toward the lower-right edge", "2026-12-04-portfolio-feria-design.md"]) expect(readme.replace(/\s+/g, " "), s).toContain(s);
+    expect(readme).not.toContain("beach fair on the bay, north of the factory");
+  });
 });

@@ -30,7 +30,7 @@ describe("world", () => {
       const b = bounds(s);
       // the city's west (#479) reaches the edge of the view, over the bleed; every other piece stays inside the world
       expect(b.min.x).toBeGreaterThanOrEqual(w.city!.solids.includes(s) ? WORLD.x0 - BLEED.x : WORLD.x0 - 2); expect(b.max.x).toBeLessThanOrEqual(WORLD.x1 + 1); // the district grows up to the west edge of the world
-      expect(b.min.y).toBeGreaterThanOrEqual(WORLD.y0 - 1); expect(b.max.y).toBeLessThanOrEqual(w.city!.solids.includes(s) ? COASTAL_CUT_Y + 1 : WORLD.y1 + 1); // #493: the city builds the 348..378 row, over the bleed
+      expect(b.min.y).toBeGreaterThanOrEqual(w.shipyard!.solids.includes(s) ? -121 : WORLD.y0 - 1); expect(b.max.y).toBeLessThanOrEqual(w.city!.solids.includes(s) ? COASTAL_CUT_Y + 1 : WORLD.y1 + 1); // #493: the city builds the 348..378 row, over the bleed
     }
     for (const s of w.solids) { // the built margins live on the bleed
       const b = bounds(s);
@@ -139,7 +139,7 @@ describe("world", () => {
     expect(band.length).toBeGreaterThanOrEqual(40);
     for (const s of band) {
       const b = bounds(s), where = JSON.stringify(s).slice(0, 90);
-      expect(b.min.y, where).toBeGreaterThanOrEqual(-60);
+      expect(b.min.y, where).toBeGreaterThanOrEqual(-120); // #513: the material yard (y −120..−94) is north of the old band
       for (const o of [...siding, ...pieces]) {
         expect(b.max.x <= o.min.x + 1e-9 || o.max.x <= b.min.x + 1e-9 || b.max.y <= o.min.y + 1e-9 || o.max.y <= b.min.y + 1e-9, where).toBe(true);
       }

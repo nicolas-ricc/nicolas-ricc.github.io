@@ -5,19 +5,19 @@ exports[`seed isolation (#479) > Portfolio and Writing solids snapshot unchanged
   "factory": {
     "accents": 11,
     "ground": 10,
-    "sha256": "bf0988b874d9c48b1e76da4cb0dfba738d011c311ec6c99147b71c35b3f228fe",
+    "sha256": "40c2aad086d32df506728883140a263610fefc1896642db75f2a6d2ffe061fcc",
     "solids": 770,
   },
   "fair": {
-    "accents": 137,
+    "accents": 164,
     "ground": 0,
-    "sha256": "cb2a039e3bc89752583b83e8be8683ec01ac66074c3d9722951b05f1575a9b80",
-    "solids": 567,
+    "sha256": "cc095580934759b67186799d53d64abbb433e404b1dd9ff46981ff818c355d77",
+    "solids": 1180,
   },
   "hinterland": {
-    "accents": 19,
+    "accents": 15,
     "ground": 19,
-    "sha256": "0ffe72a1cc2eac81ea58fe9c9314f267b997a7273da82f839d51230968585160",
+    "sha256": "36b3dc779d508fec5e0e93ffdbd0fb44bb2b8a4d25f48215ff482c9b1c42a449",
     "solids": 453,
   },
   "sea": {
@@ -27,10 +27,10 @@ exports[`seed isolation (#479) > Portfolio and Writing solids snapshot unchanged
     "solids": 97,
   },
   "shipyard": {
-    "accents": 243,
+    "accents": 242,
     "ground": 19,
-    "sha256": "f225ce60288bd0159a399ed9b3d19a073dcc21f893ba28b9708b9e4c2d037e35",
-    "solids": 688,
+    "sha256": "e1afec9782c00af7cd4921f39590944f436eb38e0100173472b4f0c63fa9108d",
+    "solids": 686,
   },
 }
 `;

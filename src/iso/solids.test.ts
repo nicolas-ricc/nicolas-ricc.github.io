@@ -367,6 +367,70 @@ describe("hollow wheel, slots and buckets (#211)", () => {
   });
 });
 
+describe("wheel gondola colours, roofs and inner rim (#516)", () => {
+  type Wheel = Extract<Solid, { kind: "wheel" }>;
+  const W: Wheel = { kind: "wheel", at: v3(100, 50, 17), r: 14, width: 1.2, mat: "steel", sides: 16, angle: 0.2 };
+  const G = { mat: "rust" as const, w: 1.6, d: 1.2, h: 1.4 };
+  const MATS = ["signal", "safety", "livery"] as const;
+  const radius = (p: Vec3) => Math.hypot((p.x - W.at.x) * WHEEL_U.x + (p.y - W.at.y) * WHEEL_U.y, p.z - W.at.z);
+  /** Non-`steel` faces in chunks of `per` (one chunk per gondola, in emission order). */
+  const groups = (s: Solid, per: number) => { const f = tessellateAll(s).filter((x) => x.mat !== "steel"); return Array.from({ length: f.length / per }, (_, k) => f.slice(k * per, (k + 1) * per)); };
+
+  it("gondolas.n sets the count and mats cycle: gondolas i and i + 3 share a material", () => {
+    const gs = groups({ ...W, gondolas: { ...G, n: 12, mats: [...MATS] } }, 6);
+    expect(gs).toHaveLength(12);
+    const mat = (i: number) => { const m = new Set(gs[i]!.map((f) => f.mat)); expect(m.size).toBe(1); return [...m][0]; };
+    for (let i = 0; i < 12; i++) expect(mat(i)).toBe(MATS[i % 3]);
+    for (let i = 0; i + 3 < 12; i++) expect(mat(i)).toBe(mat(i + 3));
+    expect(tessellateAll({ ...W, gondolas: { ...G, n: 12, mats: [...MATS] } }).some((f) => f.mat === "rust")).toBe(false);
+  });
+
+  it("roof: one slab per gondola, 0.2 larger on each side, on top of the body", () => {
+    const gs = groups({ ...W, gondolas: { ...G, n: 12, mats: [...MATS], roof: "whitewash" } }, 12);
+    expect(gs).toHaveLength(12);
+    for (const g of gs) {
+      const body = g.slice(0, 6), slab = g.slice(6);
+      expect(new Set(slab.map((f) => f.mat))).toEqual(new Set(["whitewash"]));
+      const box = (fs: Face[]) => { const ps = fs.flatMap((f) => f.pts); const r = (k: "x" | "y" | "z") => [Math.min(...ps.map((p) => p[k])), Math.max(...ps.map((p) => p[k]))]; return { x: r("x"), y: r("y"), z: r("z") }; };
+      const b = box(body), r = box(slab);
+      expect(r.z[0]).toBeCloseTo(b.z[1]!, 9); expect(r.z[1]).toBeCloseTo(b.z[1]! + 0.25, 9);
+      expect(r.x[0]).toBeCloseTo(b.x[0]! - 0.2, 9); expect(r.x[1]).toBeCloseTo(b.x[1]! + 0.2, 9);
+      expect(r.y[0]).toBeCloseTo(b.y[0]! - 0.2, 9); expect(r.y[1]).toBeCloseTo(b.y[1]! + 0.2, 9);
+    }
+  });
+
+  it("empty mats fall back to mat", () => {
+    expect(tessellateAll({ ...W, gondolas: { ...G, mats: [] } })).toEqual(tessellateAll({ ...W, gondolas: G }));
+  });
+
+  it("innerRim: two rims and the spokes reach both", () => {
+    const ri = 10, half = W.width / 6, hub = W.r * 0.12;
+    const steel = tessellateAll({ ...W, innerRim: ri }).filter((f) => f.mat === "steel");
+    expect(steel).toHaveLength(4 * 16 + 1);
+    for (const f of steel) for (const p of f.pts) expect(p.x + p.y).toBeCloseTo(150, 6);
+    const span = (f: Face) => { const rs = f.pts.map(radius); return [Math.min(...rs), Math.max(...rs)] as const; };
+    for (let k = 0; k < 16; k++) {
+      const [outer, spoke, inner, between] = [0, 1, 2, 3].map((j) => span(steel[4 * k + j]!));
+      expect(outer![0]).toBeCloseTo(W.r - W.width, 6); expect(outer![1]).toBeCloseTo(W.r, 6);
+      expect(inner![0]).toBeCloseTo(ri - W.width, 6); expect(inner![1]).toBeCloseTo(ri, 6);
+      expect(spoke![0]).toBeGreaterThanOrEqual(hub - 1e-6); expect(spoke![0]).toBeLessThanOrEqual(Math.hypot(hub, half) + 1e-6); // the hub spoke starts at the hub…
+      expect(spoke![1]).toBeGreaterThanOrEqual(ri - W.width - 1e-6); expect(spoke![1]).toBeLessThanOrEqual(Math.hypot(ri - W.width, half) + 1e-6); // …and reaches the inner rim
+      expect(between![0]).toBeGreaterThanOrEqual(ri - 1e-6); expect(between![0]).toBeLessThanOrEqual(Math.hypot(ri, half) + 1e-6); // between the rims: inner rim…
+      expect(between![1]).toBeGreaterThanOrEqual(W.r - W.width - 1e-6); expect(between![1]).toBeLessThanOrEqual(Math.hypot(W.r - W.width, half) + 1e-6); // …to the outer one
+    }
+  });
+
+  it("innerRim is ignored on a hollow wheel", () => {
+    const hollow: Wheel = { kind: "wheel", at: v3(-14, 60, 9.2), r: 5.5, width: 0.5, mat: "rust", sides: 28, angle: 0, hollow: true, slots: 28 };
+    expect(tessellateAll({ ...hollow, innerRim: 3 })).toEqual(tessellateAll(hollow));
+  });
+
+  it("without the new options nothing changes: n = sides is the default count", () => {
+    expect(tessellateAll({ ...W, gondolas: { ...G, n: 16 } })).toEqual(tessellateAll({ ...W, gondolas: G }));
+    expect(groups({ ...W, gondolas: G }, 6)).toHaveLength(16);
+  });
+});
+
 describe("beam", () => {
   const beam = (from: Vec3, to: Vec3, w: number, h: number): Solid => ({ kind: "beam", from, to, w, h, mat: "steel" });
   const corners = (s: Solid) => tessellateAll(s).flatMap((f) => f.pts);
@@ -1740,5 +1804,27 @@ describe("mesh", () => {
 
   it("isFlat is false for a mesh", () => {
     expect(isFlat(box())).toBe(false);
+  });
+});
+
+describe("cone alternating gores (#517)", () => {
+  const C: Solid = { kind: "cone", at: v3(10, 20, 3), r: 4, h: 2, mat: "signal", sides: 6 };
+  it("cone without alt keeps today's faces", () => {
+    const lines = tessellateAll(C).map((f) => `${f.mat} ${f.pts.map((p) => `${p.x.toFixed(3)},${p.y.toFixed(3)},${p.z.toFixed(3)}`).join(" ")}`);
+    expect(lines.join("\n")).toMatchInlineSnapshot(`
+      "signal 13.464,22.000,3.000 10.000,24.000,3.000 6.536,22.000,3.000 6.536,18.000,3.000 10.000,16.000,3.000 13.464,18.000,3.000
+      signal 13.464,22.000,3.000 10.000,24.000,3.000 10.000,20.000,5.000
+      signal 10.000,24.000,3.000 6.536,22.000,3.000 10.000,20.000,5.000
+      signal 6.536,22.000,3.000 6.536,18.000,3.000 10.000,20.000,5.000
+      signal 6.536,18.000,3.000 10.000,16.000,3.000 10.000,20.000,5.000
+      signal 10.000,16.000,3.000 13.464,18.000,3.000 10.000,20.000,5.000
+      signal 13.464,18.000,3.000 13.464,22.000,3.000 10.000,20.000,5.000"
+    `);
+  });
+  it("with alt the odd sides take alt; the base and the even sides keep mat", () => {
+    const f = tessellateAll({ kind: "cone", at: v3(0, 0, 0), r: 7, h: 3, mat: "signal", sides: 12, alt: "whitewash" });
+    expect(f).toHaveLength(13);
+    expect(f[0]!.mat).toBe("signal");
+    for (let i = 0; i < 12; i++) expect(f[i + 1]!.mat, `side ${i}`).toBe(i % 2 ? "whitewash" : "signal");
   });
 });

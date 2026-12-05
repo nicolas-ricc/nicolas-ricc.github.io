@@ -1,10 +1,10 @@
 import { v3 } from "../iso/geometry";
 import type { Solid, Tri } from "../iso/solids";
-import { BLEED, CELL, CELL_BLEED, DOCK, HEADLAND_SHIFT, TIP_BOX, WORLD, abyssX, worldZoneAt, type WorldZone } from "../map/geo";
+import { BLEED, CELL, CELL_BLEED, DOCK, HEADLAND_SHIFT, TIP_BOX, WORLD, abyssX, inFairFill, worldZoneAt, type WorldZone } from "../map/geo";
 import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
 import { depthAt } from "./depth-map";
-import { bayShoreX, beyondBuilt, inFairBox } from "./sprawl-grid";
+import { bayShoreX, beyondBuilt, inFairBox, inFairStrip } from "./sprawl-grid";
 import { BLEED_WATER, WATER_TERRAIN, bleedTerrainAt, terrainAt, type BleedTerrain, type Terrain } from "./terrain-classify";
 
 /**
@@ -66,6 +66,9 @@ const MAT: Record<GroundTerrain, Material> = { slab: "slab", east: "sand", jungl
 const BLEED_MAT: Record<Exclude<BleedTerrain, "sea" | "shore" | "abyss" | "river">, Material> = { jungle: "leafDark", industrial: "slab", urban: "asphalt", fair: "sand" };
 const BLEED_BUILT = new Set<BleedTerrain>(["industrial", "urban", "fair"]);
 
+/** A vertex of the waterfront fill (#512, spec §3, A5): any of the four cells around it has its center in the fill, so the sand there never slopes toward the water. */
+const fillVertex = (x: number, y: number, cell: number): boolean =>
+  inFairFill(x - cell / 2, y - cell / 2) || inFairFill(x + cell / 2, y - cell / 2) || inFairFill(x - cell / 2, y + cell / 2) || inFairFill(x + cell / 2, y + cell / 2);
 const onSeam = (x: number, y: number): boolean => x === WORLD.x0 || x === WORLD.x1 || y === WORLD.y0 || y === WORLD.y1;
 /** Base z of the content at a point (no jitter); at the seam both grids use this. */
 const contentBaseZ = (x: number, y: number): number => {
@@ -166,7 +169,7 @@ function buildBleed(rng: Rng, w: WaterTris, foam: Tri[]): Solid[] {
       // so the sand does not slope toward the water (the neighboring water cell does not read this array).
       // The row of vertices on the fair's south edge too: the sand cell above reads them, and
       // on the bay side they would be water at −1 (the sand would sink toward the south).
-      if (inFairBox(x, y) || inFairBox(x, y - CELL_BLEED)) { z[j]!.push(r * JITTER.asphalt); continue; }
+      if (inFairBox(x, y) || inFairBox(x, y - CELL_BLEED) || fillVertex(x, y, CELL_BLEED)) { z[j]!.push(r * JITTER.asphalt); continue; }
       const t = bleedTerrainAt(x, y);
       if (BLEED_WATER.has(t)) { z[j]!.push(WATER_Z); continue; }
       if (BLEED_BUILT.has(t)) { z[j]!.push(r * JITTER.asphalt); continue; } // built land: flat like the content's asphalt
@@ -218,7 +221,9 @@ export function buildTerrain(rng: Rng, zones?: readonly WorldZone[]): TerrainMes
       const x = WORLD.x0 + i * CELL, y = WORLD.y0 + j * CELL;
       const t = terrainAt(Math.min(x, WORLD.x1 - 1), Math.min(y, WORLD.y1 - 1));
       const jitter = onSeam(x, y) ? 0 : JITTER[t]; // the seam with the bleed carries no jitter: the two grids coincide there
-      z[j]!.push(contentBaseZ(x, y) + (rng.next() * 2 - 1) * jitter);
+      const r = rng.next() * 2 - 1; // one draw per vertex, so the rng stream does not change
+      if (!onSeam(x, y) && (fillVertex(x, y, CELL) || inFairStrip(x, y))) { z[j]!.push(r * JITTER.asphalt); continue; } // flat fill sand (#512) and fair strip (#513)
+      z[j]!.push(contentBaseZ(x, y) + r * jitter);
     }
   }
   const tris = {} as Record<Terrain, Tri[]>;
