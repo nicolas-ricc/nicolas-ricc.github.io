@@ -12,6 +12,8 @@ import { world, zoneRng } from "./world";
 const GROWTH_495 = { polygons: 7694, accents: 643 } as const;
 // What #496 (the strip of the pan reach) added on top, by measurement against main 1188e7d: polygons 52 442 → 72 746, accents 2 796 → 4 043.
 const GROWTH_496 = { polygons: 20304, accents: 1247 } as const;
+// What #515 (the steel roller coaster) added on top, by measurement against d0f7954 (the fair before it): polygons 73 925 → 75 128, accents 4 128 → 4 135. Interim: the station (Task 3) is not in yet.
+const GROWTH_515 = { polygons: 1203, accents: 7 } as const;
 const resume = () => city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3));
 
 describe("Resume level 2 budget", () => {
@@ -41,7 +43,7 @@ describe("Resume level 2 budget", () => {
   it("the Writing platform left the static world (#427): static polygons drop below the 46 518 of feature/423 before it, plus the strip of #496", () => {
     const w = assembleWorld(undefined, { reducedMotion: true }).scene;
     // #495 grew the city's static polygons on purpose, by measurement: 44 748 → 52 442 (+7 694), and #496 again (+20 304); the assertion keeps the platform's drop net of that growth
-    expect(buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length - GROWTH_495.polygons - GROWTH_496.polygons).toBeLessThan(46518);
+    expect(buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length - GROWTH_495.polygons - GROWTH_496.polygons - GROWTH_515.polygons).toBeLessThan(46518);
   });
 });
 
@@ -54,7 +56,7 @@ describe("world accents (#394)", () => {
   });
   it("the platform's lights left the static world (#427): fewer than the 2 409 of feature/423 before it", () => {
     // #495 grew the world's static accents on purpose, by measurement: 2 153 → 2 796 (+643), and #496 again (+1 247); the assertion keeps the platform's drop net of that growth
-    expect(assembleWorld(undefined, { reducedMotion: true }).scene.accents.length - GROWTH_495.accents - GROWTH_496.accents).toBeLessThan(2409);
+    expect(assembleWorld(undefined, { reducedMotion: true }).scene.accents.length - GROWTH_495.accents - GROWTH_496.accents - GROWTH_515.accents).toBeLessThan(2409);
   });
 });
 

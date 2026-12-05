@@ -2,7 +2,7 @@ import type { Accent } from "../iso/accent";
 import { polyline, v3, type PolyPoint, type Vec3 } from "../iso/geometry";
 import type { Solid } from "../iso/solids";
 import type { Material } from "../map/palette-iso";
-import { rotBox } from "./fair-kit";
+import { dot, prism, rotBox } from "./fair-kit";
 
 /**
  * Roller coaster of the fair (#515): the closed circuit, the five-car train and (Tasks 2-3) the static structure.
@@ -30,11 +30,11 @@ arc(STATION_X - 7, LIFT_Y, 7, 0, -135, 9, Z_CREST, Z_CREST);
 const crestEnd = pts[pts.length - 1]!;
 // diagonal drop (heading south-west) to the start S of a 45 degree curve whose end is the helix's north point
 const HELIX_R = 6, HELIX_CY = -78.5, HELIX_NORTH = HELIX_CY - HELIX_R, Z_HELIX_TOP = 10, Z_HELIX_BOTTOM = 4;
-const curveCy = HELIX_NORTH - 7 + 7 * Math.sin(45 * RAD);
-const startX = crestEnd.x - (curveCy - crestEnd.y);
+const startY = HELIX_NORTH - 7 + 7 * Math.sin(45 * RAD);
+const startX = crestEnd.x - (startY - crestEnd.y);
 const endX = startX - 7 * Math.cos(45 * RAD);
-const dropLen = Math.hypot(startX - crestEnd.x, curveCy - crestEnd.y);
-const alongDrop = (d: number, z: number): void => push(crestEnd.x + ((startX - crestEnd.x) * d) / dropLen, crestEnd.y + ((curveCy - crestEnd.y) * d) / dropLen, z);
+const dropLen = Math.hypot(startX - crestEnd.x, startY - crestEnd.y);
+const alongDrop = (d: number, z: number): void => push(crestEnd.x + ((startX - crestEnd.x) * d) / dropLen, crestEnd.y + ((startY - crestEnd.y) * d) / dropLen, z);
 alongDrop(8, 11.5); alongDrop(18, 4.5); alongDrop(dropLen, Z_HELIX_TOP);
 arc(endX, HELIX_NORTH - 7, 7, 45, 90, 3, Z_HELIX_TOP, Z_HELIX_TOP);
 // 1 u lead-in heading west: the curve's last half-step and the helix's first one must not cancel at a shared vertex
@@ -82,7 +82,141 @@ export function trainSolids(dist: number): Solid[] {
   });
 }
 
-/** Static structure: track, towers, lift walkway and station (Tasks 2-3 of #515). */
-export function coasterSolids(_out: Solid[], _accents: Accent[]): void {}
-/** Plan arc distances of the emitted towers, sorted (Task 2). */
-export const towerSites = (): readonly number[] => [];
+const P = COASTER_PATH, N = P.length;
+const GAUGE = 0.7, BANK = 0.4, SLEEPER_STEP = 4, TOWER_GAP = 10, BAY = 4, FOOT = 1.6;
+
+const beam = (from: Vec3, to: Vec3, w: number, h: number, mat: Material): Solid => ({ kind: "beam", from, to, w, h, mat });
+const wrapAngle = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const at = (i: number): Vec3 => P[((i % N) + N) % N]!;
+/** Heading of the segment that leaves vertex `i`. */
+const heading = (i: number): number => { const a = at(i), b = at(i + 1); return Math.atan2(b.y - a.y, b.x - a.x); };
+/** Signed turn at vertex `i` (positive = towards +y in plan). */
+const turn = (i: number): number => wrapAngle(heading(i) - heading(i - 1));
+const slope = (i: number): number => { const a = at(i), b = at(i + 1); return (b.z - a.z) / Math.hypot(b.x - a.x, b.y - a.y); };
+
+/** Plan arc distance of each vertex, and the closing total. */
+const CUM: number[] = [0];
+for (let i = 0; i < N; i++) CUM.push(CUM[i]! + Math.hypot(at(i + 1).x - at(i).x, at(i + 1).y - at(i).y));
+
+/** Closest point of the circuit to (x, y) among the parts lower than `zMax`: the lowest z within `reach` in plan, or Infinity. */
+function lowerTrackZ(x: number, y: number, zMax: number, reach: number): number {
+  let lowest = Infinity;
+  for (let j = 0; j < N; j++) {
+    const a = at(j), b = at(j + 1), dx = b.x - a.x, dy = b.y - a.y;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy)));
+    const z = a.z + (b.z - a.z) * t;
+    if (z < zMax && Math.hypot(a.x + dx * t - x, a.y + dy * t - y) < reach) lowest = Math.min(lowest, z);
+  }
+  return lowest;
+}
+
+interface Tower {
+  /** Plan arc distance of the site. */
+  d: number;
+  /** Track point at the site. */
+  q: PolyPoint;
+  /** Half the leg spacing: 0.65 under the rails, 1.15 when it straddles a lower pass. */
+  off: number;
+  /** Z of the leg tops. */
+  top: number;
+  /** Lowest z of the track passing underneath, or Infinity. */
+  below: number;
+}
+
+/**
+ * Tower sites: the even vertices plus equally spaced extra sites so no gap between consecutive ones exceeds 10 u.
+ * A site over a lower pass of the track straddles it (legs at 1.15, a cap under the track); when a leg would land on that lower track the site gets no tower.
+ */
+function planTowers(): Tower[] {
+  const anchors = [...Array(N).keys()].filter((i) => i % 2 === 0).map((i) => CUM[i]!);
+  anchors.push(CUM[N]!);
+  const towers: Tower[] = [];
+  for (let k = 0; k + 1 < anchors.length; k++) {
+    const a = anchors[k]!, b = anchors[k + 1]!, parts = Math.ceil((b - a) / TOWER_GAP - 1e-9);
+    for (let j = 0; j < parts; j++) {
+      const d = a + ((b - a) * j) / parts, q = coasterAt(d);
+      const below = lowerTrackZ(q.x, q.y, q.z - 1.5, 2.5), straddle = below < Infinity, off = straddle ? 1.15 : GAUGE - 0.05;
+      const m = { x: -Math.sin(q.heading), y: Math.cos(q.heading) };
+      if (straddle && [-1, 1].some((s) => lowerTrackZ(q.x + m.x * off * s, q.y + m.y * off * s, q.z - 1.5, 0.95) < Infinity)) continue;
+      towers.push({ d, q, off, top: straddle ? q.z - 0.75 : q.z, below });
+    }
+  }
+  return towers;
+}
+const TOWERS = planTowers();
+
+/** Plan arc distances of the emitted towers, sorted. */
+export const towerSites = (): readonly number[] => TOWERS.map((t) => t.d);
+
+/** Rails, spine and sleepers. Rails sit at the miter offset of each vertex; the outer rail of a turn is raised 0.4 (bank). */
+function track(out: Solid[]): void {
+  const miter = P.map((_, i) => {
+    const h0 = heading(i - 1), half = turn(i) / 2, hm = h0 + half;
+    return { x: -Math.sin(hm) / Math.cos(half), y: Math.cos(hm) / Math.cos(half) };
+  });
+  // the outer rail is on the side opposite to the turn
+  const outer = P.map((_, i) => (Math.abs(turn(i)) > 1e-6 ? -Math.sign(turn(i)) : 0));
+  const rail = (i: number, side: number): Vec3 => {
+    const p = P[i]!;
+    return v3(p.x + miter[i]!.x * GAUGE * side, p.y + miter[i]!.y * GAUGE * side, p.z + (outer[i] === side ? BANK : 0) + 0.125);
+  };
+  // consecutive segments with the same heading and slope and no turn between them make one run
+  const runs: [number, number][] = [];
+  let first = 0;
+  for (let i = 1; i <= N; i++) {
+    if (i < N && Math.abs(turn(i)) < 1e-9 && Math.abs(slope(i) - slope(i - 1)) < 1e-9) continue;
+    runs.push([first, i % N]);
+    first = i;
+  }
+  for (const [a, b] of runs) {
+    for (const side of [-1, 1]) out.push(beam(rail(a, side), rail(b, side), 0.2, 0.25, "steel"));
+    out.push(beam(v3(at(a).x, at(a).y, at(a).z - 0.35), v3(at(b).x, at(b).y, at(b).z - 0.35), 0.35, 0.4, "steel"));
+  }
+  for (let d = SLEEPER_STEP / 2; d < CUM[N]!; d += SLEEPER_STEP) {
+    let i = 0;
+    while (CUM[i + 1]! < d) i++;
+    const a = at(i), b = at(i + 1), t = (d - CUM[i]!) / (CUM[i + 1]! - CUM[i]!);
+    out.push(rotBox(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 0.3, 1.8, heading(i), a.z + (b.z - a.z) * t - 0.25, 0.15, "rust"));
+  }
+}
+
+/** Lattice towers: two legs, a footing (one per leg when straddling, with a cap under the track) and X braces every 4 u of height. */
+function towers(out: Solid[]): void {
+  const feet: { x: number; y: number }[] = [];
+  // a footing that would overlap an emitted one is skipped: on the stacked helix the leg stands on the existing one
+  const footing = (x: number, y: number): void => {
+    if (feet.some((f) => Math.abs(f.x - x) < FOOT && Math.abs(f.y - y) < FOOT)) return;
+    feet.push({ x, y });
+    out.push(prism(x - FOOT / 2, y - FOOT / 2, 0, FOOT, FOOT, 0.4, "concrete"));
+  };
+  for (const { q, off, top, below } of TOWERS) {
+    const m = { x: -Math.sin(q.heading), y: Math.cos(q.heading) }, straddle = below < Infinity;
+    for (const s of [-1, 1]) {
+      const lx = q.x + m.x * off * s, ly = q.y + m.y * off * s;
+      out.push(prism(lx - 0.15, ly - 0.15, 0.4, 0.3, 0.3, top - 0.4, "steel"));
+      if (straddle) footing(lx, ly);
+    }
+    if (straddle) out.push(rotBox(q.x, q.y, 0.3, 2 * off + 0.3, q.heading, top, 0.2, "steel"));
+    else footing(q.x, q.y);
+    // the car stack above a lower pass is 1.6 tall: braces start 3 above it
+    const z0 = straddle ? below + 3 : 0.4, bays = Math.floor((top - z0) / BAY + 1e-9);
+    for (let k = 0; k < bays; k++) {
+      const z = z0 + k * BAY;
+      for (const s of [-1, 1]) out.push(beam(v3(q.x - m.x * off * s, q.y - m.y * off * s, z), v3(q.x + m.x * off * s, q.y + m.y * off * s, z + BAY), 0.15, 0.15, "steel"));
+    }
+  }
+}
+
+/** Static structure: track, towers, amber tower lights, lift walkway and chain (the station is Task 3 of #515). */
+export function coasterSolids(out: Solid[], accents: Accent[]): void {
+  track(out);
+  towers(out);
+  // amber lights outside the rail, on the first ten towers that reach z 11.5
+  for (const { q } of TOWERS.filter((t) => t.q.z >= 11.5).slice(0, 10)) {
+    accents.push(dot(q.x - Math.sin(q.heading) * 1.05, q.y + Math.cos(q.heading) * 1.05, q.z + 0.2, 0.3, "amber"));
+  }
+  // lift: service walkway beside it (1.6 east, clear of the station) and the chain on the axis
+  const foot = P[0]!, crest = P[LIFT_SEGMENTS]!;
+  out.push(beam(v3(foot.x + 1.6, foot.y, foot.z - 0.3), v3(crest.x + 1.6, crest.y, crest.z - 0.3), 0.8, 0.15, "deck"));
+  out.push(beam(v3(foot.x, foot.y, foot.z + 0.15), v3(crest.x, crest.y, crest.z + 0.15), 0.12, 0.12, "rust"));
+}

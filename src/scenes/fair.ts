@@ -5,7 +5,7 @@ import { bounds, type Bounds, type Plate, type Solid } from "../iso/solids";
 import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
-import { COASTER_PATH, LIFT_SEGMENTS } from "./fair-coaster";
+import { COASTER_PATH, LIFT_SEGMENTS, coasterSolids } from "./fair-coaster";
 import { fairGround } from "./fair-ground";
 import { WATER_Z, WHEEL, cone, cyl, dot, onFair, inFront, onSand, prism, rotBox, sign, standsInFront, touch } from "./fair-kit";
 export { FAIR_MATS, WHEEL, wheelSolid } from "./fair-kit";
@@ -14,7 +14,7 @@ export { COASTER_PATH, LIFT_SEGMENTS, coasterAt, coasterLength, coasterPath, tra
 /**
  * The beach fair, between the factory and the river (#513: it moved by (16, 126) onto the strip x 100..296, y −186..−42, its east shore the waterfront fill; Coney Island
  * look): boardwalk with street lamps, pier with pavilion, Ferris
- * wheel, wooden roller coaster, carousel, drop tower, arcade hall,
+ * wheel, steel roller coaster (#515), carousel, drop tower, arcade hall,
  * ghost train, mirror house, giant slide, log flume (animated logs),
  * varied booth row, food court, bumper cars, umbrellas, gate. It is the only place with
  * accents of all three colors. The moving pieces (wheel, train, tower
@@ -400,6 +400,7 @@ export function fair(rng: Rng, opts: { legacyOnly?: boolean } = {}): FairScene {
   boardwalk(solids, accents);
   pier(solids, accents);
   wheelSupport(solids, accents);
+  coasterSolids(solids, accents);
   carousel(solids, accents);
   dropTower(solids, accents);
   const arcadeSigns = arcade(solids);
