@@ -1,18 +1,19 @@
 import type { Accent } from "../iso/accent";
-import { chair, foodTruck, garland, place, table } from "../kit/props";
+import { garland } from "../kit/props";
 import { polyline, v3, type PolyPoint, type Vec2, type Vec3 } from "../iso/geometry";
 import { bounds, type Bounds, type Plate, type Solid } from "../iso/solids";
-import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
 import { COASTER_PATH, LIFT_SEGMENTS, coasterSolids } from "./fair-coaster";
 import { bumperCars } from "./fair-bumper";
+import { boothRow, foodCourt } from "./fair-booths";
 import { carousel } from "./fair-carousel";
 import { DROP, dropTower } from "./fair-drop";
 import { fairGround } from "./fair-ground";
 import { WATER_Z, cone, cyl, dot, onFair, inFront, onSand, prism, rotBox, sign, touch } from "./fair-kit";
 import { WHEEL, standsInFront, wheelSupport } from "./fair-wheel";
 export { FAIR_MATS } from "./fair-kit";
+export { BOOTH_TYPES, FOOD_COURT, boothRow, boothTypes, foodCourt, type BoothType } from "./fair-booths";
 export { CAROUSEL, carousel } from "./fair-carousel";
 export { DROP, dropSolids, dropTower } from "./fair-drop";
 export { WHEEL, wheelSolid, wheelSupport } from "./fair-wheel";
@@ -52,9 +53,6 @@ export const FLUME_X1: number = Math.min(...Array.from({ length: 7 }, (_, k) => 
 export const FLUME_DROP_X0: number = FLUME_X1 - 6;
 const FLUME_LIFT_X1 = 188;
 export const FLUME_PATH: readonly Vec3[] = [v3(FLUME.x0, FLUME_AXIS, 2.5), v3(FLUME_LIFT_X1, FLUME_AXIS, 6), v3(FLUME_DROP_X0, FLUME_AXIS, 6), v3(FLUME_X1, FLUME_AXIS, 0.2)];
-/** Food-truck court at the entrance, south of the arcade: poles at the corners and the middle are centers, 0.65 u outside the box. */
-export const FOOD_COURT = { x0: 116, x1: 176, y0: -50, y1: -44 } as const;
-
 // ---------------------------------------------------------------- builders for the animator
 
 const FLUME_LINE = polyline(FLUME_PATH);
@@ -216,18 +214,6 @@ export function flume(out: Solid[], accents: Accent[]): void {
   for (let k = 0; k < 6; k++) { const py = y + 0.5 + (k % 3); accents.push(dot(Math.max(FLUME_X1 + 1.5 + k * 0.5, fairShoreX(py) + 0.5), py, 0.3 + (k % 2) * 0.7, 0.3, "windowCool")); } // over the water, east of the drop
 }
 
-/** Food-truck court: five trucks facing south, 8 tables with 2 chairs each, three poles with a bulb garland at z 3. */
-export function foodCourt(out: Solid[], accents: Accent[]): void {
-  TRUCK_TONES.forEach((mat, k) => place(out, accents, foodTruck(v3(118 + 12 * k, -50, 0), mat, "s")));
-  for (let k = 0; k < 8; k++) {
-    const x = 119 + 7.5 * k;
-    out.push(...table(v3(x, -46.5, 0)), ...chair(v3(x - 0.7, -46.25, 0)), ...chair(v3(x + 1.2, -46.25, 0)));
-  }
-  const poles = [v3(116, -50.5, 3), v3(146, -44.5, 3), v3(176, -50.5, 3)];
-  for (const p of poles) out.push(prism(p.x - 0.15, p.y - 0.15, 0, 0.3, 0.3, 3, "steel"));
-  accents.push(...garland(poles));
-}
-
 function arcade(out: Solid[]): [Accent, Accent] {
   const { x, y } = ARCADE;
   out.push(prism(x, y, 0, 24, 12, 6, "whitewash", { facade: { floors: 1, cols: 5, base: "glass" } }));
@@ -237,84 +223,18 @@ function arcade(out: Solid[]): [Accent, Accent] {
 }
 
 export const BOOTH_ROW = { y0: -168, y1: -84, step: 6 } as const;
-export type BoothType = "food" | "foodTruck" | "shooting" | "cottonCandy" | "fortune" | "tickets" | "rings";
-export const BOOTH_TYPES: readonly BoothType[] = ["food", "foodTruck", "shooting", "cottonCandy", "fortune", "tickets", "rings"];
-const BOOTH_WEIGHTS: Readonly<Record<BoothType, number>> = { food: 30, foodTruck: 20, shooting: 15, cottonCandy: 10, fortune: 10, tickets: 10, rings: 5 };
-const BOOTH_TONES: readonly Material[] = ["whitewash", "rust", "copper"];
-const TRUCK_TONES: readonly Material[] = ["signal", "copper", "whitewash", "rust", "livery"];
-
-/** West corners of the booth row's slots (each one owns the box `x..x+4, y−1..y+5`): none under the flume channel, and shifted west when the boardwalk is in the way. */
+/** North-west corners of the booth row's slots (each one owns the box `x..x+4, y..y+5`, in the band `fairShoreX − 22 .. − 18`): none under the flume channel, none touching the boardwalk (a slot that does moves west in 0.5 steps until it clears it, and goes if that leaves the band), all on the fair and off the wheel's front. */
 export function boothSlots(): Vec2[] {
   const slots: Vec2[] = [];
   for (let y: number = BOOTH_ROW.y0; y <= BOOTH_ROW.y1; y += BOOTH_ROW.step) {
-    if (y + 5 > FLUME.y && y - 1 < FLUME.y + FLUME.w && fairShoreX(y + 1.5) - 22 + 4 > FLUME.x0) continue; // under the channel
+    if (y + 5 > FLUME.y && y < FLUME.y + FLUME.w && fairShoreX(y + 1.5) - 22 + 4 > FLUME.x0) continue; // under the channel
     let x = fairShoreX(y + 1.5) - 22, k = 0;
-    const onWalk = (): boolean => walkStretches.some((w) => x < w.x + BOARDWALK_W && w.x < x + 4 && y - 1 < w.y + 18 && w.y < y + 5);
-    while (onWalk() && k++ < 20) x -= 0.5;
-    if (!onWalk() && onFair(x, y - 1, 4, 6) && !inFront(x, y - 1, x + 4, y + 5)) slots.push({ x, y });
+    const onWalk = (): boolean => walkStretches.some((w) => x < w.x + BOARDWALK_W && w.x < x + 4 && y < w.y + 18 && w.y < y + 5);
+    while (onWalk() && k++ < 20) x -= 0.5; // a west step clears the plank stretch; the band's slack over the span (the shore bends) absorbs it
+    const lo = Math.min(...Array.from({ length: 11 }, (_, i) => fairShoreX(y + i * 0.5))) - 22; // the band's west edge over the span, as the lot reads it
+    if (!onWalk() && x >= lo && onFair(x, y, 4, 5) && !inFront(x, y, x + 4, y + 5)) slots.push({ x, y });
   }
   return slots;
-}
-
-/** One type per slot: weighted draw; a repeat of the previous one is redrawn up to 5 times, then the next in the catalog. */
-export function boothTypes(rng: Rng, n: number = boothSlots().length): BoothType[] {
-  const total = BOOTH_TYPES.reduce((a, t) => a + BOOTH_WEIGHTS[t], 0);
-  const draw = (): BoothType => { let r = rng.next() * total; for (const t of BOOTH_TYPES) { r -= BOOTH_WEIGHTS[t]; if (r < 0) return t; } return BOOTH_TYPES[BOOTH_TYPES.length - 1]!; };
-  const out: BoothType[] = [];
-  for (let i = 0; i < n; i++) {
-    let t = draw();
-    for (let tries = 0; tries < 5 && t === out[i - 1]; tries++) t = draw();
-    if (t === out[i - 1]) t = BOOTH_TYPES[(BOOTH_TYPES.indexOf(t) + 1) % BOOTH_TYPES.length]!;
-    out.push(t);
-  }
-  return out;
-}
-
-/** Row of varied booths along the shore. `types` (one per slot) replaces the draw; the tones always come from `rng`. */
-export function boothRow(out: Solid[], accents: Accent[], rng: Rng, types: BoothType[] = boothTypes(rng)): void {
-  const slots = boothSlots();
-  if (types.length !== slots.length) throw new Error(`boothRow: ${types.length} types for ${slots.length} slots`);
-  slots.forEach(({ x, y }, k) => {
-    const type = types[k]!, cx = x + 2, cy = y + 1.5;
-    // south face where the sign hangs, its half width and height band
-    let face = y + 3, signX = cx, half = 1.2, z0 = 1.2, z1 = 2;
-    switch (type) {
-      case "food": {
-        out.push(prism(x, y, 0, 4, 3, 2.8, rng.pick(BOOTH_TONES), { roof: "gable" }));
-        const first = rng.chance(0.5);
-        for (let i = 0; i < 2; i++) out.push({ kind: "ramp", at: v3(x + i * 2, y + 3, 1.8), w: 2, d: 0.8, h: 0.4, mat: (i === 0) === first ? "signal" : "whitewash", dir: "s" });
-        z0 = 1; z1 = 1.7; // under the awning (z 1.8)
-        break;
-      }
-      case "foodTruck": {
-        const t = foodTruck(v3(x + 1, y - 1, 0), rng.pick(TRUCK_TONES), "e");
-        out.push(...t.solids); accents.push(...t.accents); face = y + 4; signX = x + 2.1; half = 1;
-        break;
-      }
-      case "shooting": // rust stall 4×3×2.6 open to the east: back (west) wall, north and south walls, roof; prizes hanging under the roof
-        out.push(prism(x, y, 0, 4, 0.3, 2.6, "rust"), prism(x, y + 2.7, 0, 4, 0.3, 2.6, "rust"), prism(x, y + 0.3, 0, 0.3, 2.4, 2.6, "rust"), prism(x, y, 2.6, 4, 3, 0.2, "rust"));
-        for (let i = 0; i < 4; i++) out.push(prism(x + 0.9 + i * 0.75, y + 1.3, 2.2, 0.4, 0.4, 0.4, i % 2 === 0 ? "safety" : "whitewash"));
-        break;
-      case "cottonCandy":
-        out.push(cyl(cx, cy, 0, 1.5, 2.5, "whitewash"), cone(cx, cy, 2.5, 1.8, 1, "signal"));
-        break;
-      case "fortune":
-        out.push(cyl(cx, cy, 0, 2, 1.5, "copper"), cone(cx, cy, 1.5, 2, 3.5, "copper")); face = cy + 2; z0 = 0.4; z1 = 1.2; // sign on the drum
-        accents.push(dot(cx, cy, 5.2, 0.4, "magenta")); // the tent's tip
-        break;
-      case "tickets":
-        out.push(prism(x + 1, y + 0.5, 0, 2, 2, 2.8, rng.pick(BOOTH_TONES), { roof: "gable" })); face = y + 2.5; half = 0.8;
-        break;
-      case "rings":
-        out.push(prism(x, y, 0, 4, 3, 0.8, "deck"));
-        for (let i = 0; i < 6; i++) out.push(cyl(x + 0.5 + i * 0.6, y + 0.8, 0.8, 0.15, 0.8, "steel"));
-        for (let i = 0; i < 3; i++) out.push(cyl(x + 0.8 + i * 1.2, y + 1.9, 0.8, 0.5, 0.3, "rust"));
-        z0 = 0.1; z1 = 0.7; // on the table's south face
-        break;
-    }
-    accents.push(sign(signX - half, signX + half, face + 0.02, z0, z1, "amber"));
-    accents.push(dot(signX, face + 0.2, z1 + 0.9, 0.4, k % 3 === 2 ? "magenta" : "cyan"));
-  });
 }
 
 /**
@@ -374,7 +294,7 @@ export function fair(rng: Rng, opts: { legacyOnly?: boolean } = {}): FairScene {
   const arcadeSigns = arcade(solids);
   if (!opts.legacyOnly) { ghostTrain(solids, accents); mirrorHouse(solids, accents); slide(solids, accents); flume(solids, accents); foodCourt(solids, accents); }
   beach(solids, rng, groundBounds); // after the static solids: the boats look for free space among them
-  if (!opts.legacyOnly) boothRow(solids, accents, rng); // after the beach: its rng sequence (and the pinned boats) do not move
+  if (!opts.legacyOnly) boothRow(solids, accents, rng, boothSlots()); // after the beach: its rng sequence (and the pinned boats) do not move
   bumperCars(solids, accents, rng); // last rng consumer, outside legacyOnly: the old bumper cars were too; nothing else moves
   gate(solids, accents);
   const drop = { at: v3(DROP.x, DROP.y, 1), h: DROP.h };

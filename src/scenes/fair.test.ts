@@ -60,7 +60,7 @@ describe("fair", () => {
     expect(s.solids.filter((x) => x.kind === "cone" && x.r === 1.6).length).toBeGreaterThanOrEqual(10); // umbrellas
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "stone" && x.h === 6 && x.w === 1.5)).toHaveLength(2); // gate
     expect(s.solids.filter((x) => x.kind === "hull").length).toBeGreaterThanOrEqual(2); // stranded boats; measured #514: 2 for seed 7 (#513: 3)
-    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(140); // measured #517: 140 (the drop tower's cyan top dot went, its red light is a spot poly; the carousel's 12 amber lights became 24 skirt bulbs); #516: 129 (the hub dot went); #515: 130 for seed 7 (123 of #514 + 7 amber tower lights; #514: 104 from #513, +6 waterfront lamps, +1 from the booth row, +12 walk lamps)
+    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(139); // measured #519: 139 (one booth fewer, 8 slots); #517: 140 (the drop tower's cyan top dot went, its red light is a spot poly; the carousel's 12 amber lights became 24 skirt bulbs); #516: 129 (the hub dot went); #515: 130 for seed 7 (123 of #514 + 7 amber tower lights; #514: 104 from #513, +6 waterfront lamps, +1 from the booth row, +12 walk lamps)
     expect(new Set(s.accents.map((a) => a.color)).size).toBeGreaterThanOrEqual(3); // amber, cyan and magenta
   });
 
@@ -385,32 +385,32 @@ describe("log flume (#327)", () => {
 });
 
 describe("booth row (#327)", () => {
-  it("9 slots on the sand, every 6 from y −168, none under the channel", () => {
+  it("8 slots on the sand, every 6 from y −168, none under the channel", () => {
     expect(BOOTH_ROW).toEqual({ y0: -168, y1: -84, step: 6 });
     const slots = boothSlots();
-    // measured #513: 9 (12..16 before: the slots in the wheel's front, y −108..−84, are not emitted)
-    expect(slots).toHaveLength(9);
+    // measured #519: 8 (9 before: no west shift any more, so y −114 goes; 12..16 before #513)
+    expect(slots).toHaveLength(8);
     for (const p of slots) { expect((p.y - BOOTH_ROW.y0) % 6).toBe(0); expect(p.y + 5 <= FLUME.y || p.y - 1 >= FLUME.y + FLUME.w).toBe(true); }
   });
   it("no booth slot box and no emitted booth solid touches WHEEL_FRONT", () => {
     const front: Bounds = { min: { x: WHEEL_FRONT.x0, y: WHEEL_FRONT.y0, z: 0 }, max: { x: WHEEL_FRONT.x1, y: WHEEL_FRONT.y1, z: 0 } };
     for (const p of boothSlots()) expect(touch2({ min: { x: p.x, y: p.y - 1, z: 0 }, max: { x: p.x + 4, y: p.y + 5, z: 0 } }, front), `slot (${p.x}, ${p.y})`).toBe(false);
-    for (const r of seeds()) { const solids: Solid[] = []; boothRow(solids, [], r); for (const x of solids) expect(touch2(bounds(x), front)).toBe(false); }
+    for (const r of seeds()) { const solids: Solid[] = []; boothRow(solids, [], r, boothSlots()); for (const x of solids) expect(touch2(bounds(x), front)).toBe(false); }
   });
   it("boothTypes: only catalog types and no two neighbours repeat, for 50 seeds", () => {
-    expect(BOOTH_TYPES).toEqual(["food", "foodTruck", "shooting", "cottonCandy", "fortune", "tickets", "rings"]);
+    expect(BOOTH_TYPES).toEqual(["food", "foodTruck", "shooting", "cottonCandy", "fortune", "tickets", "rings", "popcorn"]);
     const seen = new Set<string>();
     for (let i = 0; i < 50; i++) {
-      const t = boothTypes(createRng(i));
+      const t = boothTypes(createRng(i), boothSlots().length);
       expect(t).toHaveLength(boothSlots().length);
       t.forEach((x, k) => { expect(BOOTH_TYPES).toContain(x); seen.add(x); if (k > 0) expect(x).not.toBe(t[k - 1]); });
     }
-    expect(seen.size).toBe(7);
+    expect(seen.size).toBe(8);
   });
   it("each booth type has its signature solid", () => {
     const types = boothSlots().map((_, k) => BOOTH_TYPES[k % BOOTH_TYPES.length]!);
     const solids: Solid[] = [], accents: Accent[] = [];
-    boothRow(solids, accents, createRng(7), types);
+    boothRow(solids, accents, createRng(7), boothSlots(), types);
     const has = (p: (x: Solid) => boolean) => expect(solids.some(p)).toBe(true);
     has((x) => x.kind === "prism" && x.roof === "gable" && x.w === 4 && x.d === 3 && x.h === 2.8); // food
     expect(solids.filter((x) => x.kind === "ramp" && (x.mat === "signal" || x.mat === "whitewash")).length).toBeGreaterThanOrEqual(2); // food awning
@@ -429,12 +429,12 @@ describe("booth row (#327)", () => {
     has((x) => x.kind === "prism" && x.mat === "deck" && x.w === 4 && x.d === 3 && x.h === 0.8); // rings
     expect(solids.filter((x) => x.kind === "cylinder" && x.mat === "steel" && x.r === 0.15 && x.h === 0.8).length).toBeGreaterThanOrEqual(6);
     expect(solids.filter((x) => x.kind === "cylinder" && x.mat === "rust" && x.r === 0.5 && x.h === 0.3).length).toBeGreaterThanOrEqual(3);
-    expect(() => boothRow([], [], createRng(7), types.slice(1))).toThrow();
+    expect(() => boothRow([], [], createRng(7), boothSlots(), types.slice(1))).toThrow();
   });
   it("every booth keeps an amber sign and a cyan or magenta dot; no booth touches another or the boardwalk", () => {
     for (const r of seeds()) {
       const solids: Solid[] = [], accents: Accent[] = [];
-      boothRow(solids, accents, r);
+      boothRow(solids, accents, r, boothSlots());
       const n = boothSlots().length;
       expect(accents.filter((a) => a.kind === "poly" && a.color === "amber" && a.alpha === undefined)).toHaveLength(n);
       expect(accents.filter((a) => a.kind === "dot" && (a.color === "cyan" || a.color === "magenta")).length).toBeGreaterThanOrEqual(n);
@@ -462,7 +462,7 @@ describe("food court (#327)", () => {
 describe("footprints of the new pieces (#327)", () => {
   const pieces = (): [string, Solid[]][] => [
     ["ghost", build(ghostTrain).solids], ["mirrors", build(mirrorHouse).solids], ["slide", build(slide).solids],
-    ["flume", build(flume).solids], ["booths", build((o, a) => boothRow(o, a, createRng(7))).solids], ["food", build(foodCourt).solids],
+    ["flume", build(flume).solids], ["booths", build((o, a) => boothRow(o, a, createRng(7), boothSlots())).solids], ["food", build(foodCourt).solids],
   ];
   it("legacyOnly builds the fair without the new pieces", () => {
     const old = fair(createRng(7), { legacyOnly: true });
