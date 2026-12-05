@@ -189,7 +189,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   // the mast tops out at z 16.62; plan extent x 128.6…139.9, y −171.6…−160 (steps and mats included, the #327 extent translated by (16, 126)) plus 1 u, rounded out; nothing cut by the edge
   { id: "tobogan", title: "Giant slide", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: 127, y0: -173, x1: 141, y1: -159 }, h: 17 }, // h 17: smallest integer that passes; inside 16.62
-  // #513 asked for x1 242 assuming the flume ended near 248; its end is placed from fairShoreX at FLUME_X1 256, so the box covers the drop and the 6 splash dots to x 261 (FLUME_X1 + 5); the trough top is z 6, the water prism 6.05 (logs 6.75 in the animator, neighbors up to 2.7); the 6 splash dots are inside the box
+  // #513 asked for x1 242 assuming the flume ended near 248; its end is placed from fairShoreX at FLUME_X1 256, so the box covers the drop and the 6 splash dots to x 261 (FLUME_X1 + 5); the trough top is z 6, the water prism 6.05 (logs 6.75 in the animator, neighbors up to 2.7)
   { id: "tronco-acuatico", title: "Log flume", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: 174, y0: -174, x1: FLUME_X1 + 5, y1: -164 }, h: 7 },
   // PLAZA_MAYOR ± 3; h 23 (#494): smallest integer that passes; accents 22.30, inside 5.2, cut neighbor 15.33 (the region frames the hotel block, z 60)

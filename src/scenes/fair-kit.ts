@@ -1,3 +1,4 @@
+/** Pure helpers shared by the fair builders (solids, accents, footprint tests). */
 import type { Accent } from "../iso/accent";
 import type { Facade } from "../iso/facade";
 import { v3, type Vec2 } from "../iso/geometry";
@@ -5,7 +6,6 @@ import type { Bounds, Plate, Solid } from "../iso/solids";
 import type { AccentColor, Material } from "../map/palette-iso";
 import { fairAt } from "./sprawl-grid";
 
-/** Pure helpers shared by the fair builders (solids, accents, footprint tests). */
 export const FAIR_MATS: readonly Material[] = ["shallow", "deck", "whitewash", "rust", "steel", "copper", "stone", "concrete", "plaza", "paving", "sand", "rail", "glass", "hull", "leaf", "leafDark", "signal", "livery", "safety", "awning"];
 export const WATER_Z = -1;
 /** East-shore ground in front of the wheel (on screen): no plank stretch, booth, umbrella or boat goes there (#513). */

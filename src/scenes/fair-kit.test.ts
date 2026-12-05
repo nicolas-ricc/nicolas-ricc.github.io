@@ -8,8 +8,6 @@ describe("fair-kit", () => {
     expect(prism(1, 2, 3, 4, 5, 6, "deck")).toEqual({ kind: "prism", at: v3(1, 2, 3), w: 4, d: 5, h: 6, mat: "deck" });
     const s = rotBox(0, 0, 2, 1, 0, 0, 1, "rail");
     if (s.kind !== "poly") throw new Error("poly expected");
-    const corners = s.footprint.map((p) => [Math.abs(p.x), Math.abs(p.y)]);
-    expect(corners).toEqual([[1, 0.5], [1, 0.5], [1, 0.5], [1, 0.5]]);
     expect(s.footprint.map((p) => `${p.x},${p.y}`).sort()).toEqual(["-1,-0.5", "-1,0.5", "1,-0.5", "1,0.5"]);
   });
   it("touch is strict: a shared edge is not an overlap", () => {
