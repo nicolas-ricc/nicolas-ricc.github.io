@@ -28,8 +28,8 @@ export function dropTower(out: Solid[], accents: Accent[]): void {
 
   // perimeter fence, gate on the east side between two posts
   const x0 = x - FENCE, x1 = x + FENCE, y0 = y - FENCE, y1 = y + FENCE, t = 0.15;
-  const along = (xa: number, xb: number, ya: number): void => { out.push(prism(xa, ya, 0, xb - xa, t, 1, "steel")); }; // piece along x
-  const down = (xa: number, ya: number, yb: number): void => { out.push(prism(xa, ya, 0, t, yb - ya, 1, "steel")); }; // piece along y
+  const along = (xa: number, xb: number, ya: number): void => { out.push(prism(xa, ya, 0, xb - xa, t, 1, "steel")); };
+  const down = (xa: number, ya: number, yb: number): void => { out.push(prism(xa, ya, 0, t, yb - ya, 1, "steel")); };
   along(x0, x, y0); along(x, x1, y0); // north
   along(x0, x, y1 - t); along(x, x1, y1 - t); // south
   down(x0, y0, y); down(x0, y, y1); // west
