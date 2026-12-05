@@ -6,8 +6,8 @@ import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
 import { isBehind, overlaps, screenBounds } from "../iso/depth";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
-import { WATER_Z, cone, cyl, dot, onFair, inFront, onSand, prism, rotBox, sign, touch } from "./fair-kit";
-export { FAIR_MATS } from "./fair-kit";
+import { WATER_Z, WHEEL, cone, cyl, dot, onFair, inFront, onSand, prism, rotBox, sign, touch, wheelSolid } from "./fair-kit";
+export { FAIR_MATS, WHEEL, wheelSolid } from "./fair-kit";
 
 /**
  * The beach fair, between the factory and the river (#513: it moved by (16, 126) onto the strip x 100..296, y −186..−42, its east shore the waterfront fill; Coney Island
@@ -22,8 +22,6 @@ export { FAIR_MATS } from "./fair-kit";
  */
 export interface FairScene { ground: Solid[]; solids: Solid[]; accents: Accent[]; wheelAxis: Vec3; drop: { at: Vec3; h: number }; neon: { marquee: Vec3[]; lift: Vec3[]; column: Vec3[]; ghost: Vec3[]; mirror: Vec3[] }; arcadeSigns: [Accent, Accent] }
 
-/** On the southeast beach, between the carousel and the boardwalk: 20 u radius so it reads from the cover. Position chosen so nothing static ends up in front of it on screen (the test's rule). */
-export const WHEEL = { x: 232, y: -78, r: 20, hub: 23, sides: 20 } as const;
 export const COASTER = { x0: 110, x1: 172, y0: -100, y1: -70 } as const;
 export const COASTER_PROFILE: readonly number[] = [4, 6, 8, 10, 12, 14, 13, 9, 5, 4, 6, 9, 12, 10, 6, 4, 5, 8, 11, 8, 5, 4, 4, 4];
 /** Circuit segments that are the train's (slow) climb: used by the lift lights and the animator. */
@@ -56,10 +54,6 @@ export const FLUME_PATH: readonly Vec3[] = [v3(FLUME.x0, FLUME_AXIS, 2.5), v3(FL
 export const FOOD_COURT = { x0: 116, x1: 176, y0: -50, y1: -44 } as const;
 
 // ---------------------------------------------------------------- builders for the animator
-
-export function wheelSolid(angle: number): Solid {
-  return { kind: "wheel", at: v3(WHEEL.x, WHEEL.y, WHEEL.hub), r: WHEEL.r, width: 1.2, mat: "steel", sides: WHEEL.sides, angle, gondolas: { mat: "rust", w: 1.6, d: 1.2, h: 1.4 } };
-}
 
 /** Rectangular circuit of 24 points (clockwise from the SW corner, along the south side toward the east) with the z of `COASTER_PROFILE`. */
 export function coasterPath(): Vec3[] {
