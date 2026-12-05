@@ -168,7 +168,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "playa-contenedores", title: "Container yard", zone: "portfolio", group: "hinterland", kind: "region",
     box: { x0: CONTAINER_YARD.x0 - M, y0: CONTAINER_YARD.y0 - 4 - M, x1: CONTAINER_YARD.x1 + M, y1: CONTAINER_YARD.y0 + (CONTAINER_YARD.rows - 1) * CONTAINER_YARD.rowStep + 6 + M }, h: 13 },
   { id: "noria", title: "Ferris wheel", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: WHEEL.x - WHEEL.r - M, y0: WHEEL.y - WHEEL.r - M, x1: WHEEL.x + WHEEL.r + M, y1: WHEEL.y + WHEEL.r + M }, h: WHEEL.hub + WHEEL.r },
+    box: { x0: WHEEL.x - WHEEL.r - M, y0: WHEEL.y - WHEEL.r - M, x1: WHEEL.x + WHEEL.r + M, y1: WHEEL.y + WHEEL.r + M }, h: WHEEL.hub + WHEEL.r }, // measured #516: 43 is still the smallest integer that passes (the rim tops out at 43, the gondola roofs at 42.65)
   { id: "montana-rusa", title: "Roller coaster", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: COASTER_LOT.x0, y0: COASTER_LOT.y0, x1: COASTER_LOT.x1, y1: COASTER_LOT.y1 }, h: 17 }, // measured #515: the lot (LOTS, fair-kit.ts); h 17 is the smallest integer that passes (16 fails): the tower tops and amber lights reach 16.65, the station roof ridge (8.8) is lower
   { id: "torre-caida", title: "Drop tower", zone: "portfolio", group: "fair", kind: "region",

@@ -28,7 +28,7 @@ describe("fair-anim", () => {
     const before = a.wheelLights();
     expect(a.tick(WHEEL_LIGHT_STEP_MS).wheel).toBe(false);
     const lights = a.wheelLights();
-    const rim = (rho: number) => Array.from({ length: WHEEL.sides }, (_, k) => wheelPoint(drawn.at, drawn.angle + (2 * Math.PI * (k + 0.5)) / WHEEL.sides, rho));
+    const rim = (rho: number) => Array.from({ length: WHEEL.sides }, (_, k) => wheelPoint(drawn.at, drawn.angle + (2 * Math.PI * k) / WHEEL.sides, rho));
     const outer = rim(WHEEL.r - WHEEL.width / 2), inner = rim(WHEEL.innerRim - WHEEL.width / 2);
     const slot = (l: Accent, pts: Vec3[]) => pts.findIndex((s) => l.kind === "dot" && Math.hypot(s.x - l.at.x, s.y - l.at.y, s.z - l.at.z) < 1e-9);
     expect(lights).toHaveLength(40);

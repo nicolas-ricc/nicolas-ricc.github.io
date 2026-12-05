@@ -1,9 +1,8 @@
 /** The fair's Ferris wheel (#516): its animated solid and its static support (A-frames, boarding platform, ticket booth, motor box, hub sign). */
 import type { Accent } from "../iso/accent";
-import { v3 } from "../iso/geometry";
+import { v3, type Vec3 } from "../iso/geometry";
 import { isBehind, overlaps, screenBounds } from "../iso/depth";
 import { bounds, isFlat, wheelPoint, type Solid } from "../iso/solids";
-import type { Vec3 } from "../iso/geometry";
 import type { AccentColor } from "../map/palette-iso";
 import { prism, rotBox, sign } from "./fair-kit";
 
@@ -16,10 +15,10 @@ export function wheelSolid(angle: number): Solid {
   };
 }
 
-/** 40 rim lights (20 per rim, one per section) on the drawn wheel; each light step swaps the colours of neighbouring sections, so the marquee chases along both rims. */
+/** 40 rim lights (20 per rim, one per section, at the section joints so none lands on a gondola's hang point) on the drawn wheel; each light step swaps the colours of neighbouring sections, so the marquee chases along both rims. */
 export function wheelLightPoints(axis: Vec3, angle: number, step: number): Accent[] {
   const lights = (radius: number, even: AccentColor, odd: AccentColor): Accent[] =>
-    Array.from({ length: WHEEL.sides }, (_, k) => ({ kind: "dot" as const, at: wheelPoint(axis, angle + (2 * Math.PI * (k + 0.5)) / WHEEL.sides, radius), r: 0.35, color: (k + step) % 2 === 0 ? even : odd }));
+    Array.from({ length: WHEEL.sides }, (_, k) => ({ kind: "dot" as const, at: wheelPoint(axis, angle + (2 * Math.PI * k) / WHEEL.sides, radius), r: 0.35, color: (k + step) % 2 === 0 ? even : odd }));
   return [...lights(WHEEL.r - WHEEL.width / 2, "magenta", "cyan"), ...lights(WHEEL.innerRim - WHEEL.width / 2, "amber", "magenta")];
 }
 

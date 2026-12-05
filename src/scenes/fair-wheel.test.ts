@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Accent } from "../iso/accent";
 import { v3, type Vec3 } from "../iso/geometry";
-import { bounds, isFlat, tessellate, tessellateAll, type Bounds, type Solid } from "../iso/solids";
+import { bounds, isFlat, tessellate, tessellateAll, wheelPoint, type Bounds, type Solid } from "../iso/solids";
 import * as fairModule from "./fair";
 import * as kit from "./fair-kit";
 import { LOTS } from "./fair-kit";
-import { WHEEL, standsInFront, wheelSolid, wheelSupport } from "./fair-wheel";
+import { WHEEL, standsInFront, wheelLightPoints, wheelSolid, wheelSupport } from "./fair-wheel";
 
 type V = { x: number; y: number };
 const LOT = LOTS.find((l) => l.name === "wheel")!;
@@ -85,6 +85,21 @@ describe("fair-wheel (#516): the support", () => {
 
   it("no support solid stands in front of the wheel", () => {
     for (const s of build().out) expect(standsInFront(s), `${s.kind}/${s.mat}`).toBe(false);
+  });
+
+  it("the static pieces on the camera side of the wheel's plane are the declared ones (plan A16): the front frame, its footings and one rail post", () => {
+    // These are painted under the animated wheel (static solids go below animated ones); the AABB rule lets them through
+    // because they sit inside the wheel's box. Anything new on this side has to be added here on purpose.
+    const centreN = (s: Solid) => { const b = bounds(s); return S * ((b.min.x + b.max.x) / 2 - WHEEL.x + (b.min.y + b.max.y) / 2 - WHEEL.y); };
+    const front = build().out.filter((s) => centreN(s) > 0.5);
+    expect(front.map((s) => `${s.kind}/${s.mat}/${centreN(s).toFixed(1)}`).sort()).toEqual(["beam/steel/2.4", "beam/steel/2.4", "beam/steel/2.4", "poly/steel/1.9", "prism/concrete/2.4", "prism/concrete/2.4"]);
+  });
+
+  it("no rim light lands on a gondola's hang point", () => {
+    const w = wheelSolid(0.37);
+    if (w.kind !== "wheel" || !w.gondolas?.n) throw new Error("wheel with gondolas expected");
+    const n = w.gondolas.n, hangs = Array.from({ length: n }, (_, k) => wheelPoint(w.at, w.angle + (2 * Math.PI * (k + 0.5)) / n, w.r - w.width / 2));
+    for (const l of wheelLightPoints(w.at, w.angle, 0)) if (l.kind === "dot") for (const h of hangs) expect(Math.hypot(l.at.x - h.x, l.at.y - h.y, l.at.z - h.z)).toBeGreaterThan(1); // beyond the roof's half width (0.8 + 0.2); measured #516: the closest is 1.02
   });
 
   it("an A-frame on each side: two sloping steel legs from footings to the axle, a brace at mid height", () => {
