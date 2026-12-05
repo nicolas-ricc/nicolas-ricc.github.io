@@ -188,7 +188,7 @@ contra capturas del storybook.
 
 **Suelo y equipamiento** (hoy: arena y una pasarela de madera)
 - [x] veredas pavimentadas entre atracciones, con canteros — #514: veredas `paving` (vía principal x 177..181, y −120..−42, y 4 ramales), 6 canteros con árbol ([después](assets/2026-12-04-portfolio-feria/despues/storybook-costanera-feria.png)) ([entrada](assets/2026-12-04-portfolio-feria/despues/storybook-entrada-feria.png)) ([Portfolio](assets/2026-12-04-portfolio-feria/despues/portfolio.png))
-- [x] faroles, bancos, tachos y árboles a lo largo de los caminos — #514: 11 bancos, 5 tachos, 8 árboles, 12 faroles en las veredas y 6 en la costanera ([después](assets/2026-12-04-portfolio-feria/despues/storybook-costanera-feria.png))
+- [x] faroles, bancos, tachos y árboles a lo largo de los caminos — #514: 11 bancos, 5 tachos, 8 árboles, 12 faroles en las veredas y 6 en la costanera ([costanera](assets/2026-12-04-portfolio-feria/despues/storybook-costanera-feria.png), [bancos y árboles entre las atracciones](assets/2026-12-04-portfolio-feria/despues/portfolio.png))
 - [x] vallas bajas alrededor de cada atracción — #514: 71 piezas alrededor de montaña rusa, autitos, carrusel, torre y noria; huecos de 3 u en los ramales del carrusel y la noria ([después](assets/2026-12-04-portfolio-feria/despues/portfolio.png)) ([storybook](assets/2026-12-04-portfolio-feria/despues/storybook-montana-rusa.png))
 - [x] borde de la costanera ganada con baranda (§3) — #514: muro en 25 tramos de ≤ 6 u, 42 postes y 25 barandas siguiendo el borde del relleno ([después](assets/2026-12-04-portfolio-feria/despues/storybook-costanera-feria.png))
 
@@ -206,8 +206,8 @@ patio de comidas, arcade) se mueven con la feria y se quedan como están; sus ca
 
 ## 8. Verificación
 
-- `npm test` y `npm run typecheck` en verde — cubierto por: `npm run typecheck` y los
-  tests de coordenadas fijas reescritos a los valores de esta spec en
+- `npm test` y `npm run typecheck` en verde — cubierto por: la corrida de ambos en el
+  cierre (#520); los tests de coordenadas fijas reescritos a los valores de esta spec en
   `src/scenes/sea-anim.test.ts` (`describe` «route», «two lanes», «fair launch (#512)» y
   «lanes to the lower-right corner (#511)»).
 - Un test nuevo de agua y solapes — cubierto por: `src/scenes/fair-moves.test.ts`
