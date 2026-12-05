@@ -112,10 +112,13 @@ describe("exhibit catalog", () => {
   });
   it("the fair attractions of #327: four regions after muelle with the issue's boxes; the flume crops the logs layer", () => {
     const box = (id: string) => { const e = EXHIBITS.find((x) => x.id === id)!; return e.kind === "region" ? e.box : null; };
-    expect(box("tren-fantasma")).toEqual({ x0: 96, y0: -260, x1: 120, y1: -244 });
-    expect(box("casa-espejos")).toEqual({ x0: 122, y0: -260, x1: 142, y1: -244 });
-    expect(box("tobogan")).toEqual({ x0: 111, y0: -299, x1: 125, y1: -285 });
-    expect(box("tronco-acuatico")).toEqual({ x0: 158, y0: -300, x1: 226, y1: -290 });
+    expect(box("tren-fantasma")).toEqual({ x0: 112, y0: -134, x1: 136, y1: -118 });
+    expect(box("casa-espejos")).toEqual({ x0: 138, y0: -134, x1: 158, y1: -118 });
+    expect(box("tobogan")).toEqual({ x0: 127, y0: -173, x1: 141, y1: -159 });
+    expect(box("tronco-acuatico")).toEqual({ x0: 174, y0: -174, x1: 261, y1: -164 });
+    const pier = box("muelle")!;
+    expect(pier.x0).toBe(247 - 3);
+    expect(pier.x1).toBe(247 + 46 + 3);
     const fl = cropAnimators(animators, box("tronco-acuatico")!).find((a) => a.ids.includes("fair.logs"))!;
     const logs = fl.layer("fair.logs");
     expect(logs.kind === "solid" && logs.solids.length).toBe(2);

@@ -10,7 +10,7 @@ import { towerCrane } from "./pieces";
 /** Fill of the shipyard: one list of pieces per function; the pieces are the same objects pushed to `out` (rails go to the ground). */
 export interface Fill { yard: Solid[][]; dock: Solid[][]; service: Solid[][] }
 
-export const YARD = { x0: 104, y0: -59, x1: 192, y1: -36 };
+export const YARD = { x0: 0, y0: -119, x1: 88, y1: -96 };
 export const SERVICE = { x0: 112, y0: 76.5, x1: 196, y1: 79.5, skip: [147, 156] as [number, number] };
 
 const prism = (x: number, y: number, z: number, w: number, d: number, h: number, mat: Solid["mat"]): Solid => ({ kind: "prism", at: v3(x, y, z), w, d, h, mat });
@@ -34,14 +34,14 @@ function place(taken: Plan[], area: Plan, fw: number, fd: number, rng: Rng, ok: 
   return null;
 }
 
-/** Gantry over the yard, at x 149 because the old hull sections start at x 150. */
+/** Gantry over the yard, at x 45 because the hull sections of the material yard start at x 46. */
 function yardGantry(out: Solid[]): Solid[] {
   const rail = (y: number): Solid => ({ kind: "strip", path: [{ x: YARD.x0, y }, { x: YARD.x1, y }], width: 0.5, z: 0.05, mat: "rail" });
   const piece = [
-    rail(-59.5), rail(-35.5),
-    prism(149, -59.5, 0, 1, 1, 9, "steel"), prism(149, -36.5, 0, 1, 1, 9, "steel"),
-    prism(149, -59.5, 9, 1, 24, 1, "steel"),
-    prism(148.5, -48.5, 8, 2, 2, 1, "rust"),
+    rail(-119.5), rail(-95.5),
+    prism(45, -119.5, 0, 1, 1, 9, "steel"), prism(45, -96.5, 0, 1, 1, 9, "steel"),
+    prism(45, -119.5, 9, 1, 24, 1, "steel"),
+    prism(44.5, -108.5, 8, 2, 2, 1, "rust"),
   ];
   out.push(...piece);
   return piece;

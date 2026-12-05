@@ -135,7 +135,7 @@ describe("Portfolio south of y 90 (#319)", () => {
   it("the shipyard draws no west track west of 96; station track 3 runs from 96 to the buffer", () => {
     expect(TRACK_X0).toEqual([134, 121, 96]);
     const rails = sy.ground.filter((g) => g.kind === "strip" && g.mat === "rail" && g.path.length === 2 && Math.abs(g.path[0]!.y - g.path[1]!.y) < 1e-9);
-    for (const g of rails) if (g.kind === "strip") expect(Math.min(...g.path.map((p) => p.x))).toBeGreaterThanOrEqual(96);
+    for (const g of rails.filter((q) => q.kind === "strip" && q.path[0]!.y !== -119.5 && q.path[0]!.y !== -95.5)) if (g.kind === "strip") expect(Math.min(...g.path.map((p) => p.x))).toBeGreaterThanOrEqual(96); // #513: except the yard gantry rails (x 0..88)
     for (const y of RAIL_Y) expect(rails.some((g) => g.kind === "strip" && g.path[0]!.y === y && g.path[0]!.x === 96 && g.path[1]!.x === BUFFER_X), `rail y ${y}`).toBe(true);
     expect(prisms(sy.solids).some((p) => p.at.x === 105 && p.at.y === 88)).toBe(true); // the street truck stays
   });

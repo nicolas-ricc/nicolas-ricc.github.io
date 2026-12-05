@@ -156,7 +156,8 @@ describe("fair-anim #327: logs", () => {
     expect([LOG_SPEED, LOG_LIFT_SPEED, LOG_DROP_SPEED]).toEqual([4, 2, 12]);
     const a = setup();
     let prev = a.logDist(), wrapped = false;
-    for (let t = 0; t < 200; t++) {
+    // 400 steps (200 before #513): the channel is longer on its new land (the shore is farther east), so a lap takes more than 20 s
+    for (let t = 0; t < 400; t++) {
       const seg = flumeAt(prev).seg;
       a.tick(100);
       const d = a.logDist(), moved = (((d - prev) % L) + L) % L;

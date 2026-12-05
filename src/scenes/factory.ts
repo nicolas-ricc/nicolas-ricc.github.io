@@ -95,7 +95,7 @@ function coolingTower(out: Solid[]): void {
 }
 
 function siding(out: Solid[]): void {
-  for (const dy of [-0.8, 0.8]) out.push(strip([{ x: WORLD.x0, y: SIDING_Y + dy }, { x: 110, y: SIDING_Y + dy }], 0.4, 0.1, "steel"));
+  for (const dy of [-0.8, 0.8]) out.push(strip([{ x: WORLD.x0, y: SIDING_Y + dy }, { x: 100, y: SIDING_Y + dy }], 0.4, 0.1, "steel"));
   for (let i = 0; i < 6; i++) out.push(prism(-50 + i * 9, SIDING_Y - 1.2, 0, 8, 2.4, 3, i % 2 === 0 ? "rust" : "steel")); // wagons with a 1 u gap
   out.push(prism(6, SIDING_Y - 1.3, 0, 9, 2.6, 3.6, "steel"), prism(12, SIDING_Y - 1.3, 3.6, 3, 2.6, 1, "steel"));      // locomotive and cab
 }

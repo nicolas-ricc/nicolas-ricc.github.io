@@ -20,9 +20,9 @@ import { COVER_MARGIN, builtAt } from "./sprawl-grid";
 export interface HinterlandScene { ground: Solid[]; solids: Solid[]; accents: Accent[]; stacks: Vec3[] }
 
 export const YARD_TRACKS_Y = [-72, -76, -80, -84, -88] as const;
-export const YARD_X = { x0: -200, x1: 140 } as const;
+export const YARD_X = { x0: -200, x1: 96 } as const;
 export const WEST_TRACKS_X = [-70, -78] as const;
-export const TANKS: readonly Vec2[] = [{ x: 118, y: -140 }, { x: 144, y: -140 }, { x: 170, y: -140 }, { x: 118, y: -112 }, { x: 144, y: -112 }, { x: 170, y: -112 }];
+export const TANKS: readonly Vec2[] = [{ x: 118, y: -264 }, { x: 144, y: -264 }, { x: 170, y: -264 }, { x: 118, y: -236 }, { x: 144, y: -236 }, { x: 170, y: -236 }];
 export const SILOS = { x0: 36, y0: -176, cols: 3, rows: 2, step: 7, r: 3, h: 16 } as const;
 export const PYLON_Y = -196, PYLON_X0 = -190, PYLON_STEP = 48, PYLON_N = 8, PYLON_H = 14;
 export const CONTAINER_YARD = { x0: -198, x1: -104, y0: -46, rows: 6, rowStep: 12 } as const;
@@ -55,9 +55,9 @@ function marshallingYard(out: Solid[], rng: Rng): void {
 /** Two gable sheds north of the yard, with a forklift at each gate. */
 function halls(out: Solid[]): void {
   for (const x of [-50, 24]) {
-    if (!onIndustrial(x, -130, 60, 14)) continue;
-    out.push(prism(x, -130, 0, 60, 14, 8, "concrete", "gable"));
-    out.push(prism(x + 60 - 8, -128, 0, 2, 3, 2, "rust"));
+    if (!onIndustrial(x, -134, 60, 14)) continue; // y −134: the material yard's sheet stacks start at y −118 (#513)
+    out.push(prism(x, -134, 0, 60, 14, 8, "concrete", "gable"));
+    out.push(prism(x + 60 - 8, -132, 0, 2, 3, 2, "rust"));
   }
 }
 
@@ -67,7 +67,7 @@ function tankFarm(out: Solid[], rng: Rng): void {
     if (!onIndustrial(t.x - 9, t.y - 9, 18, 18)) return;
     out.push({ kind: "cylinder", at: v3(t.x, t.y, 0), r: rng.int(7, 9), h: rng.int(5, 8), mat: i % 3 === 1 ? "rust" : "steel", sides: 12 });
   });
-  out.push(strip([{ x: 106, y: -152 }, { x: 184, y: -152 }, { x: 184, y: -100 }, { x: 106, y: -100 }, { x: 106, y: -152 }], 0.6, 0.15, "concrete"));
+  out.push(strip([{ x: 106, y: -276 }, { x: 184, y: -276 }, { x: 184, y: -224 }, { x: 106, y: -224 }, { x: 106, y: -276 }], 0.6, 0.15, "concrete"));
 }
 
 /** Silo battery: 3×2 slender concrete cylinders joined by a gallery on top. */
@@ -102,13 +102,13 @@ function stockpiles(out: Solid[], rng: Rng): void {
 
 /** Trucks waiting in front of the sheds and cyan lamps. */
 function trucks(out: Solid[], accents: Accent[]): void {
-  for (const [x, y] of [[-30, -104], [-16, -104], [40, -104], [54, -104], [70, -104]] as const) { out.push(prism(x, y, 0, 6, 2.4, 2.8, "rust")); out.push(prism(x + 6, y, 0, 2, 2.4, 2.2, "steel")); }
-  for (const [x, y] of [[-190, -66], [-120, -66], [-40, -92], [60, -92], [130, -66], [100, -150], [190, -104], [-120, -150], [30, -150]] as const) if (onIndustrial(x, y, 1, 1)) place(out, accents, industrialLamp(v3(x, y, 0)));
+  for (const [x, y] of [[-30, -104], [-16, -104]] as const) { out.push(prism(x, y, 0, 6, 2.4, 2.8, "rust")); out.push(prism(x + 6, y, 0, 2, 2.4, 2.2, "steel")); }
+  for (const [x, y] of [[-190, -66], [-120, -66], [-40, -92], [-120, -150], [30, -150]] as const) if (onIndustrial(x, y, 1, 1)) place(out, accents, industrialLamp(v3(x, y, 0)));
 }
 
 /** Bulk pier over the bay, north of the shipyard: concrete platform, bollards, tower crane and containers. */
 function pier(out: Solid[], accents: Accent[]): void {
-  const x = 190, y = -100, w = 18, d = 34;
+  const x = 247, y = -224, w = 18, d = 34;
   if (!onIndustrial(x, y, w - 4, d)) return;
   out.push(prism(x, y, WATER_Z, w, d, 1.5 - WATER_Z, "concrete"));
   for (let py = y + 4; py < y + d; py += 8) out.push({ kind: "cylinder", at: v3(x + w - 1.5, py, 1.5), r: 0.7, h: 1, mat: "steel", sides: 6 });
@@ -183,13 +183,13 @@ function powerPlant(out: Solid[], accents: Accent[], stacks: Vec3[], rng: Rng): 
 
 /** Street from the power plant to the fair, waiting trucks and the fair's parking lot on the industrial side. */
 function fairRoad(out: Solid[], accents: Accent[], rng: Rng): void {
-  if (ok(0, ROAD_Y - 4, 83.9, 7)) { // the street and its lamps, as a single footprint (83.9: the edge x=84 is already the fair)
-    out.push(strip([{ x: 0, y: ROAD_Y }, { x: 84, y: ROAD_Y }], 6, 0.1, "road"));
+  if (ok(0, ROAD_Y - 4, 99.9, 7)) { // the street and its lamps, as a single footprint (99.9: the edge x=100 is already the fair)
+    out.push(strip([{ x: 0, y: ROAD_Y }, { x: 100, y: ROAD_Y }], 6, 0.1, "road"));
     for (const x of [4, 60]) place(out, accents, industrialLamp(v3(x, ROAD_Y - 4, 0)));
   }
   for (const x of [8, 18, 28]) if (ok(x, ROAD_Y + 3.5, 8, 2.4)) { out.push(prism(x, ROAD_Y + 3.5, 0, 6, 2.4, 2.8, "rust")); out.push(prism(x + 6, ROAD_Y + 3.5, 0, 2, 2.4, 2.2, "steel")); }
   const { x, y, w, d } = PARKING;
-  if (ok(x, y, w - 0.1, d)) { // the slab and its cars, as a single footprint (w-0.1: the edge x=84 is already the fair)
+  if (ok(x, y, w - 0.1, d)) { // the slab and its cars, as a single footprint (w-0.1: a margin kept from when the fair began at x 84)
     out.push(prism(x, y, 0, w, d, 0.3, "paving"));
     for (let i = 0; i < 12; i++) { const px = x + 2 + (i % 6) * 5, py = y + 3 + Math.floor(i / 6) * 10; out.push(prism(px, py, 0.3, 2.2, 1.4, 1.2, rng.chance(0.5) ? "steel" : "rust")); }
   }
