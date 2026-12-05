@@ -192,6 +192,12 @@ export const EXHIBITS: readonly Exhibit[] = [
   // #513 asked for x1 242 assuming the flume ended near 248; its end is placed from fairShoreX at FLUME_X1 256, so the box covers the drop and the 6 splash dots to x 261 (FLUME_X1 + 5); the trough top is z 6, the water prism 6.05 (logs 6.75 in the animator, neighbors up to 2.7)
   { id: "tronco-acuatico", title: "Log flume", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: 174, y0: -174, x1: FLUME_X1 + 5, y1: -164 }, h: 7 },
+  // h 10: smallest integer that passes; inside 7, accents 0, cut neighbor 9.45
+  { id: "entrada-feria", title: "Fair entrance", zone: "portfolio", group: "fair", kind: "region",
+    box: { x0: 102, y0: -52, x1: 200, y1: -16 }, h: 10 },
+  // h 32: smallest integer that passes; inside 3.8, cut neighbor 1.6, accents 31.36 (the lamp halos)
+  { id: "costanera-feria", title: "Fair waterfront", zone: "portfolio", group: "fair", kind: "region",
+    box: { x0: 236, y0: -112, x1: 278, y1: -60 }, h: 32 },
   // PLAZA_MAYOR ± 3; h 23 (#494): smallest integer that passes; accents 22.30, inside 5.2, cut neighbor 15.33 (the region frames the hotel block, z 60)
   { id: "plaza", title: "Plaza", zone: "cv", group: "city", kind: "region",
     box: { x0: PLAZA_MAYOR.x - M, y0: PLAZA_MAYOR.y - M, x1: PLAZA_MAYOR.x + PLAZA_MAYOR.w + M, y1: PLAZA_MAYOR.y + PLAZA_MAYOR.d + M }, h: 23 },
