@@ -314,7 +314,7 @@ describe("glossary split by zone (#504)", () => {
   const common = read("CONTEXT.md");
   const headings = (text: string): string[] => [...text.matchAll(/^### (.+)$/gm)].map((m) => m[1]!);
   const ZONES = [
-    { zone: "portfolio", name: "Portfolio", file: ZONE_FILES.portfolio, terms: ["Tinker sign"], names: ["ZONE_SPLIT_X", "ZONE_SPLIT_Y", "STATION_LAND"] },
+    { zone: "portfolio", name: "Portfolio", file: ZONE_FILES.portfolio, terms: ["Tinker sign", "Fair", "Waterfront", "Fair entrance", "Launch", "Booths"], names: ["ZONE_SPLIT_X", "ZONE_SPLIT_Y", "STATION_LAND"] },
     { zone: "resume", name: "Resume", file: ZONE_FILES.resume, terms: ["Rail lands", "Hotel sign"], names: ["ZONE_SPLIT_X", "ZONE_SPLIT_Y", "STATION_LAND"] },
     { zone: "blog", name: "Blog", file: ZONE_FILES.blog, terms: ["Boom", "Stay", "Lanes", "Raft", "Decal", "Writing platform", "Writing site"], names: ["ZONE_SPLIT_X"] },
   ] as const;
