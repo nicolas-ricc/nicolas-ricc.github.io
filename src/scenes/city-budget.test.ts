@@ -12,8 +12,8 @@ import { world, zoneRng } from "./world";
 const GROWTH_495 = { polygons: 7694, accents: 643 } as const;
 // What #496 (the strip of the pan reach) added on top, by measurement against main 1188e7d: polygons 52 442 → 72 746, accents 2 796 → 4 043.
 const GROWTH_496 = { polygons: 20304, accents: 1247 } as const;
-// What #515 (the steel roller coaster) added on top, by measurement against d0f7954 (the fair before it): polygons 73 925 → 75 205, accents 4 128 → 4 135.
-const GROWTH_515 = { polygons: 1280, accents: 7 } as const;
+// What #515 (the steel roller coaster) added on top, by measurement against d0f7954 (the fair before it): polygons 73 925 → 75 208, accents 4 128 → 4 135.
+const GROWTH_515 = { polygons: 1283, accents: 7 } as const;
 const resume = () => city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3));
 
 describe("Resume level 2 budget", () => {

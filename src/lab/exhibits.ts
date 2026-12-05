@@ -170,7 +170,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "noria", title: "Ferris wheel", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: WHEEL.x - WHEEL.r - M, y0: WHEEL.y - WHEEL.r - M, x1: WHEEL.x + WHEEL.r + M, y1: WHEEL.y + WHEEL.r + M }, h: WHEEL.hub + WHEEL.r },
   { id: "montana-rusa", title: "Roller coaster", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: COASTER_LOT.x0, y0: COASTER_LOT.y0, x1: COASTER_LOT.x1, y1: COASTER_LOT.y1 }, h: 17 }, // measured #515: the lot (LOTS, fair-kit.ts); h 17 is the smallest integer that passes (16 fails): the tower tops and amber lights reach 16.65, the station roof (about 10) is lower
+    box: { x0: COASTER_LOT.x0, y0: COASTER_LOT.y0, x1: COASTER_LOT.x1, y1: COASTER_LOT.y1 }, h: 17 }, // measured #515: the lot (LOTS, fair-kit.ts); h 17 is the smallest integer that passes (16 fails): the tower tops and amber lights reach 16.65, the station roof ridge (8.8) is lower
   { id: "torre-caida", title: "Drop tower", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: DROP.x - 5, y0: DROP.y - 5, x1: DROP.x + 5, y1: DROP.y + 5 }, h: DROP.h + 3 },
   { id: "carrusel", title: "Carousel", zone: "portfolio", group: "fair", kind: "region",

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Accent } from "../iso/accent";
+import { occluded } from "../iso/project";
 import { bounds, type Bounds, type Solid } from "../iso/solids";
 import { COASTER_PATH, LIFT_SEGMENTS, coasterAt, coasterLength, coasterSolids, towerSites, trainSolids } from "./fair-coaster";
 import { FAIR_MATS, LOTS } from "./fair-kit";
@@ -151,12 +152,20 @@ describe("roller coaster structure (#515)", () => {
     expect(Math.hypot(lift[0]!.from.x - lift[1]!.from.x, lift[0]!.from.y - lift[1]!.from.y)).toBeCloseTo(1.4, 9);
   });
 
-  it("banked curves raise the outer rail by 0.4", () => {
-    const rails = beams.filter((s) => s.mat === "steel" && s.h === 0.25), v = P[10]!;
-    const at10 = rails.filter((s) => Math.hypot(s.from.x - v.x, s.from.y - v.y) < 1);
-    expect(at10).toHaveLength(2);
-    const [near, far] = [...at10].sort((a, b) => Math.hypot(a.from.x - 157, a.from.y + 109) - Math.hypot(b.from.x - 157, b.from.y + 109));
-    expect(far!.from.z - near!.from.z).toBeCloseTo(0.4, 9);
+  it("banked curves raise the outer rail by 0.4, on both turn directions; the helix lead-in is not banked", () => {
+    const rails = beams.filter((s) => s.mat === "steel" && s.h === 0.25);
+    const at = (i: number) => rails.filter((s) => Math.hypot(s.from.x - P[i]!.x, s.from.y - P[i]!.y) < 1 && Math.abs(s.from.z - P[i]!.z) < 1);
+    const raised = (i: number, cx: number, cy: number) => {
+      const [near, far] = [...at(i)].sort((a, b) => Math.hypot(a.from.x - cx, a.from.y - cy) - Math.hypot(b.from.x - cx, b.from.y - cy));
+      return far!.from.z - near!.from.z;
+    };
+    expect(at(10)).toHaveLength(2);
+    expect(raised(10, 157, -109)).toBeCloseTo(0.4, 9); // crest
+    expect(raised(51, 158, -78.5)).toBeCloseTo(0.4, 9); // station curve
+    const helix = curves().find((c) => c.sum >= 540 * DEG - EPS)!, mid = helix.idx[8]!, a = P[helix.idx[7]!]!, b = P[mid]!, c = P[helix.idx[9]!]!;
+    const d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y)), ux = ((a.x ** 2 + a.y ** 2) * (b.y - c.y) + (b.x ** 2 + b.y ** 2) * (c.y - a.y) + (c.x ** 2 + c.y ** 2) * (a.y - b.y)) / d, uy = ((a.x ** 2 + a.y ** 2) * (c.x - b.x) + (b.x ** 2 + b.y ** 2) * (a.x - c.x) + (c.x ** 2 + c.y ** 2) * (b.x - a.x)) / d;
+    expect(raised(mid, ux, uy)).toBeCloseTo(0.4, 9); // helix, turning the other way from the 45° curve
+    for (const i of [helix.idx[0]! - 1, helix.idx[0]!]) { const [r0, r1] = at(i); expect(r0!.from.z).toBeCloseTo(r1!.from.z, 9); } // lead-in: the bank does not flip within 1 u
   });
 
   it("at least six lattice towers whose legs stand on concrete footings, X braces in 4 u bays", () => {
@@ -213,26 +222,43 @@ describe("roller coaster structure (#515)", () => {
     }
   });
 
-  it("station: deck platform 10 × 4 under a copper gable roof on four posts, railings, zigzag queue and a cabin with a window", () => {
+  it("station: deck platform 10 × 4 west of the track under a pitched copper roof on four posts, railings, zigzag queue and a cabin with a visible window", () => {
     const prisms = out.filter((s): s is Solid & { kind: "prism" } => s.kind === "prism");
     const deck = prisms.filter((s) => s.mat === "deck" && s.w === 4 && s.d === 10);
     expect(deck).toHaveLength(1);
-    const roof = prisms.filter((s) => s.mat === "copper" && s.roof === "gable");
-    expect(roof).toHaveLength(1);
-    const r = roof[0]!, dk = deck[0]!;
-    expect(r.at.x).toBeLessThanOrEqual(dk.at.x + EPS); expect(r.at.x + r.w).toBeGreaterThanOrEqual(dk.at.x + dk.w - EPS);
-    expect(r.at.y).toBeLessThanOrEqual(dk.at.y + EPS); expect(r.at.y + r.d).toBeGreaterThanOrEqual(dk.at.y + dk.d - EPS);
-    const posts = prisms.filter((s) => s.mat === "steel" && s.w === 0.3 && s.d === 0.3 && s.at.z === 0 && Math.abs(s.h - r.at.z) < EPS);
+    const dk = deck[0]!;
+    expect(dk.at.x + dk.w).toBeLessThanOrEqual(P[0]!.x - 0.85); // west of the station straight: the camera looks from +x, +y, so the train stays in front of it
+    const roof = out.filter((s): s is Solid & { kind: "ramp" } => s.kind === "ramp" && s.mat === "copper");
+    expect(roof.map((r) => r.dir).sort()).toEqual(["e", "w"]); // two slopes meeting at a ridge along y
+    const west = roof.find((r) => r.dir === "w")!, east = roof.find((r) => r.dir === "e")!;
+    expect(west.at.x + west.w).toBeCloseTo(east.at.x, 9);
+    expect(west.h).toBeGreaterThanOrEqual(1); expect(east.h).toBeCloseTo(west.h, 9); expect(east.at.z).toBeCloseTo(west.at.z, 9);
+    expect(west.at.x).toBeLessThanOrEqual(dk.at.x + EPS); expect(east.at.x + east.w).toBeGreaterThanOrEqual(dk.at.x + dk.w - EPS);
+    for (const r of roof) { expect(r.at.y).toBeLessThanOrEqual(dk.at.y + EPS); expect(r.at.y + r.d).toBeGreaterThanOrEqual(dk.at.y + dk.d - EPS); }
+    const posts = prisms.filter((s) => s.mat === "steel" && s.w === 0.3 && s.d === 0.3 && s.at.z === 0 && Math.abs(s.h - west.at.z) < EPS);
     expect(posts).toHaveLength(4);
     expect(prisms.filter((s) => s.mat === "steel" && s.h === 1 && Math.abs(s.at.z - (dk.at.z + dk.h)) < EPS)).toHaveLength(2);
-    const queue = prisms.filter((s) => s.mat === "steel" && s.d === 0.2 && s.h === 1 && s.at.z === 0);
+    const queue = prisms.filter((s) => s.mat === "steel" && s.d === 0.2 && s.h === 1 && s.at.z === 0).sort((a, b) => a.at.y - b.at.y);
     expect(queue).toHaveLength(4);
-    expect(new Set(queue.map((q) => q.at.x)).size).toBe(2);
+    for (let k = 1; k < queue.length; k++) expect(queue[k]!.at.x).not.toBe(queue[k - 1]!.at.x); // zigzag
     const cabin = prisms.filter((s) => s.mat === "whitewash" && s.w === 2 && s.d === 2 && s.h === 2.5);
     expect(cabin).toHaveLength(1);
     const c = cabin[0]!, glass = prisms.filter((s) => s.mat === "glass");
     expect(glass).toHaveLength(1);
-    expect(glass[0]!.at.x + glass[0]!.w).toBeCloseTo(c.at.x, 9);
+    const g = glass[0]!; // on the south face, which the camera sees
+    expect(g.at.y).toBeCloseTo(c.at.y + c.d, 9);
+    expect(g.at.x).toBeGreaterThanOrEqual(c.at.x); expect(g.at.x + g.w).toBeLessThanOrEqual(c.at.x + c.w);
+    expect(g.at.z).toBeGreaterThanOrEqual(c.at.z); expect(g.at.z + g.h).toBeLessThanOrEqual(c.at.z + c.h);
+  });
+
+  it("at rest the train is not hidden by any static coaster solid", () => {
+    // beams are left out: a long sloped beam's box (the lift's spine and chain) contains the cars it carries, and beams are thin track members under the train
+    const fixed = out.filter((s) => s.kind !== "beam").map(bounds);
+    const t = trainSolids(0);
+    for (let i = 0; i < 5; i++) {
+      const body = bounds(t[3 * i]!), top = { x: (body.min.x + body.max.x) / 2, y: (body.min.y + body.max.y) / 2, z: body.max.z };
+      for (const b of fixed) expect(occluded(top, b.min, b.max), `car ${i}`).toBe(false);
+    }
   });
 
   it("everything inside the lot and clear of the ghost train and the mirror house, at most 400 raised, fair materials, tops at 18.5 or lower", () => {
@@ -258,5 +284,5 @@ describe("roller coaster structure (#515)", () => {
       }
     }
     expect(hits).toEqual([]);
-  }, 60000);
+  });
 });

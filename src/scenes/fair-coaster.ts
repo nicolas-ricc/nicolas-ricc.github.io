@@ -5,7 +5,7 @@ import type { Material } from "../map/palette-iso";
 import { dot, prism, rotBox } from "./fair-kit";
 
 /**
- * Roller coaster of the fair (#515): the closed circuit, the five-car train and (Tasks 2-3) the static structure.
+ * Roller coaster of the fair (#515): the closed circuit, the five-car train and the static structure (track, towers, lights, station).
  * The circuit is a list of world literals inside the `coaster` lot (`LOTS`, fair-kit.ts); distances are plan arc length.
  */
 
@@ -158,8 +158,9 @@ function track(out: Solid[]): void {
     const h0 = heading(i - 1), half = turn(i) / 2, hm = h0 + half;
     return { x: -Math.sin(hm) / Math.cos(half), y: Math.cos(hm) / Math.cos(half) };
   });
-  // the outer rail is on the side opposite to the turn
-  const outer = P.map((_, i) => (Math.abs(turn(i)) > 1e-6 ? -Math.sign(turn(i)) : 0));
+  // the outer rail is on the side opposite to the turn; no bank next to a reversal (the 1 u helix lead-in), where it would flip sides within 1 u
+  const sign = (i: number): number => (Math.abs(turn(i)) > 1e-6 ? Math.sign(turn(i)) : 0);
+  const outer = P.map((_, i) => (sign(i) !== 0 && sign(i - 1) !== -sign(i) && sign(i + 1) !== -sign(i) ? -sign(i) : 0));
   const rail = (i: number, side: number): Vec3 => {
     const p = P[i]!;
     return v3(p.x + miter[i]!.x * GAUGE * side, p.y + miter[i]!.y * GAUGE * side, p.z + (outer[i] === side ? BANK : 0) + 0.125);
@@ -212,17 +213,19 @@ function towers(out: Solid[]): void {
 }
 
 /**
- * Station east of the station straight (x 164, y -87.5..-78.5): platform, four posts, gable roof over the platform only
- * (the animated train is drawn over the static layer, so it is never under the roof), railings, zigzag queue and control cabin.
+ * Station west of the station straight (x 164, y -87.5..-78.5): the camera looks from +x, +y, so the train, drawn over the
+ * static layer, stays in front of everything here. Platform, four posts, a two-slope copper roof over the platform (ridge
+ * along y, 1.2 above the eaves), railings on the west edge and the north end, zigzag queue south-east on the ground and a
+ * control cabin with its window on the south face, the one the camera sees.
  */
 function station(out: Solid[]): void {
-  out.push(prism(164.9, -87.5, 0, 4, 10, 3.5, "concrete"), prism(164.9, -87.5, 3.5, 4, 10, 0.4, "deck"));
-  for (const [x, y] of [[164.9, -87.8], [169.2, -87.8], [164.9, -77.6], [169.2, -77.6]] as const) out.push(prism(x, y, 0, 0.3, 0.3, 7.6, "steel"));
-  out.push(prism(164.7, -88.1, 7.6, 5, 10.9, 0.4, "copper", { roof: "gable" }));
-  // east edge and north end; the platform stays open towards the walkway
-  out.push(prism(168.75, -87.5, 3.9, 0.15, 10, 1, "steel"), prism(166.1, -87.5, 3.9, 2.8, 0.15, 1, "steel"));
+  out.push(prism(159.1, -88.5, 0, 4, 10, 3.5, "concrete"), prism(159.1, -88.5, 3.5, 4, 10, 0.4, "deck"));
+  for (const [x, y] of [[158.8, -88.8], [162.8, -88.8], [158.8, -78.5], [162.8, -78.5]] as const) out.push(prism(x, y, 0, 0.3, 0.3, 7.6, "steel"));
+  out.push({ kind: "ramp", at: v3(158.6, -88.9, 7.6), w: 2.25, d: 10.8, h: 1.2, mat: "copper", dir: "w" }, { kind: "ramp", at: v3(160.85, -88.9, 7.6), w: 2.25, d: 10.8, h: 1.2, mat: "copper", dir: "e" });
+  // west edge and north end; the platform stays open towards the track
+  out.push(prism(159.1, -88.5, 3.9, 0.15, 10, 1, "steel"), prism(159.25, -88.5, 3.9, 3.85, 0.15, 1, "steel"));
   for (let k = 0; k < 4; k++) out.push(prism(k % 2 ? 167.2 : 166.4, -76.4 + 1.4 * k, 0, 4.4, 0.2, 1, "steel"));
-  out.push(prism(166.4, -79.5, 3.9, 2, 2, 2.5, "whitewash"), prism(166.34, -79.1, 5, 0.06, 1.2, 0.9, "glass"));
+  out.push(prism(159.4, -80.6, 3.9, 2, 2, 2.5, "whitewash"), prism(159.8, -78.6, 5, 1.2, 0.06, 0.9, "glass"));
 }
 
 /** Static structure: track, towers, amber tower lights, lift walkway and chain, station. */
