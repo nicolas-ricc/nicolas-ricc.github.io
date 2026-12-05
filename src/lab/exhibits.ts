@@ -67,7 +67,7 @@ export type ContextExhibit = Extract<Exhibit, { kind: "context" }>;
 const M = 3; // margin: sidewalks, street lamps and short shadows
 /** Box of the south parcel of a city-plan cell, with the margin. */
 const cellBox = (c: { col: number; row: number }) => { const { x, y, w, d } = southParcels().find((p) => p.cell.col === c.col && p.cell.row === c.row)!.rect; return { x0: x - M, y0: y - M, x1: x + w + M, y1: y + d + M }; };
-/** Plan parcel (−77, 201): a rectangular parcel (`d` 227) whose lot the piece below borrows to build a `glassTower` alone. */
+/** Plan parcel (−77, 201): a rectangular parcel (24 × 24, 227 from the plaza by `plazaDistance`) whose lot the piece below borrows to build a `glassTower` alone. */
 const TOWER_PARCEL = parcels(PLAN_BOUNDS).find((q) => q.cell.col === -77 && q.cell.row === 201)!.rect;
 
 /** Rect ± M of the largest city parcel of a grid cell, for the region exhibits that frame one parcel. */
@@ -225,7 +225,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   // #539: clasico parcel (−197, 261), 24 × 24, rectangular, not fixed, ring A4 (e 317), recipe `portalBase` (the eval pins both); h 15 stays: smallest integer that passes, measured inside 14.3, accents 1.13, cut neighbor 0.02
   { id: "manzana-casco", title: "Classic block", zone: "cv", group: "city", kind: "region", box: parcelBox(-197, 261), h: 15 },
   // #539: transicion parcel (43, 291), 24 × 24, rectangular, not fixed, ring A1 (e 77), recipe `courtyardO` (city() with zoneRng(SEED, "cv"), (…, 1), (…, 3); the eval pins both). h 25: smallest integer that passes; measured inside 24.7, accents 16.21, cut neighbor 0.02 (before: 30, parcel (13, 201))
-  { id: "manzana-transicion", title: "Transition block", zone: "cv", group: "city", kind: "region", box: parcelBox(43, 291), h: 30 },
+  { id: "manzana-transicion", title: "Transition block", zone: "cv", group: "city", kind: "region", box: parcelBox(43, 291), h: 25 },
   // FIXED parcel (43, 261) ± 3: the construction site with its crane and fence. h 23 (#539, before: 22 (A9)): smallest integer that passes; measured inside 22.3 (crane, redrawn by the ring zoning), accents 15.02, cut neighbor 0.02
   { id: "obra", title: "Construction site", zone: "cv", group: "city", kind: "region", box: parcelBox(43, 261), h: 23 },
   // the south point: x 270..380, y 300..400; it needs the world with no zone filter (the storybook builds it with `assembleWorld(undefined, …)`); h is the smallest integer that passes framing and neighbors (measured with the `measure` of exhibits.test.ts)

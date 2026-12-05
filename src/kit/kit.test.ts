@@ -304,7 +304,7 @@ describe("kit: modern family", () => {
       const bodies = p.solids.filter((s) => s.kind === "prism" && s.mat === "curtain");
       expect(bodies.length, `seed ${seed}`).toBeGreaterThan(0);
       for (const s of p.solids) {
-        const b = bounds(s), m = bodies.includes(s) ? 1e-6 : 0.3 + 1e-6;
+        const b = bounds(s), cap = s.kind === "prism" && s.h === 0.3 && s.mat !== "curtain", m = cap ? 0.3 + 1e-6 : 1e-6;
         expect(b.min.x, `seed ${seed}`).toBeGreaterThanOrEqual(lot.x - m);
         expect(b.max.x, `seed ${seed}`).toBeLessThanOrEqual(lot.x + lot.w + m);
         expect(b.min.y, `seed ${seed}`).toBeGreaterThanOrEqual(lot.y - m);
