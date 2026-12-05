@@ -81,3 +81,51 @@ console.log(JSON.stringify({
   assembled: { raised: raised(a), accents: a.accents.length, staticPolygons: buildRenderList([...a.terrain.ground, ...a.ground, ...a.solids]).length },
 }));
 ```
+
+## Capturas
+
+| Archivo | URL | Tecla | Viewport | Bloom |
+|---|---|---|---|---|
+| `inicio-1920x1080.png` | `http://localhost:5173/` | — | 1920 × 1080 @2x | fallback (46,4 ms, tick 31,4 + render 15,0) |
+| `inicio-390x750.png` | `http://localhost:5173/` | — | 390 × 750 @2x | fallback (44,3 ms, tick 29,7 + render 14,6) |
+| `zona-resume-1920x1080.png` | `http://localhost:5173/lab/world.html?speed=0` | 2 | 1920 × 1080 @2x | on (3,3 ms, tick 0,1 + render 3,2) |
+| `portada.png` | `http://localhost:5173/lab/world.html?speed=0` | 4 | 1600 × 900 @2x | on (3,1 ms, tick 0,1 + render 3,0) |
+
+Las capturas del sitio corren con el reloj real (D5), por lo que no son reproducibles byte a byte; las del lab usan `?speed=0`.
+
+## Script de capturas
+
+Script no versionado (`.scratch/cap-538.sh`), una carga fresca por archivo y con la extensión PixiJS DevTools para leer el encuadre. Uso: `cap-538.sh <archivo> <url> <tecla|-> <ancho> <alto>`, por ejemplo `cap-538.sh portada.png 'http://localhost:5173/lab/world.html?speed=0' 4 1600 900` y `cap-538.sh inicio-390x750.png http://localhost:5173/ - 390 750`. El cierre (#541) lo puede reusar tal cual cambiando la carpeta de salida (`O`).
+
+```bash
+#!/bin/bash
+# usage: cap-538.sh <file> <url> <key|-> <w> <h>
+export AGENT_BROWSER_SESSION=m538
+O=/work/docs/superpowers/specs/assets/2026-12-03-resume-anillos/antes
+L=/work/.scratch/captures-538.log
+f=$1; url=$2; key=$3; w=$4; h=$5
+R="(() => { const c = window.__PIXI_DEVTOOLS_WRAPPER__.stage.children[0]; return JSON.stringify({ x: c.position.x, y: c.position.y, s: c.scale.x }); })()"
+agent-browser close >/dev/null 2>&1
+agent-browser set viewport $w $h 2 >/dev/null 2>&1
+agent-browser --extension ~/.agent-browser/extensions/pixijs-devtools/ext --args "--headless=new" open "$url" >/dev/null 2>&1
+ok=0
+for i in $(seq 40); do
+  c=$(agent-browser console 2>&1)
+  if echo "$c" | grep -q '\] first draw:' && echo "$c" | grep -q '\] bloom: '; then ok=1; break; fi
+  sleep 5
+done
+[ $ok = 1 ] || { echo "TIMEOUT $f"; exit 1; }
+if [ "$key" != "-" ]; then
+  b=$(agent-browser eval "$R" | sed 's/^"//;s/"$//;s/\\"/"/g')
+  agent-browser press $key >/dev/null 2>&1; sleep 3
+  a=$(agent-browser eval "$R" | sed 's/^"//;s/"$//;s/\\"/"/g')
+else sleep 3; fi
+agent-browser screenshot $O/$f >/dev/null 2>&1
+bl=$(echo "$c" | grep '\] bloom: ' | head -1 | sed 's/^.*\(\[[a-z]*\] bloom: \)/\1/;s/^\[[a-z]*\] //')
+fd=$(echo "$c" | grep '\] first draw:' | head -1 | sed 's/^.*\(\[[a-z]*\] first draw:\)/\1/;s/^\[[a-z]*\] //')
+{ echo "== $f"
+  if [ "$key" != "-" ]; then echo "before: $b"; echo "after: $a"; fi
+  echo "$bl"; echo "$fd"
+  echo "sha256: $(sha256sum $O/$f | cut -d' ' -f1)"; } >> $L
+tail -6 $L
+```
