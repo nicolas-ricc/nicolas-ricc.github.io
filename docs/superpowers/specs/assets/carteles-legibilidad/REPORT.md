@@ -2,7 +2,7 @@
 
 Generado por `npm run legibility`; no se edita a mano.
 
-Fecha: 2026-11-23
+Fecha: 2026-12-05
 
 Viewport: 1600×900 @2
 
@@ -12,8 +12,8 @@ Preproceso del OCR, igual para todos los carteles: luminancia relativa (WCAG) po
 
 | Métrica | Valor | Umbral | ✓/✗ |
 | --- | --- | --- | --- |
-| contraste | 6.60:1 | ≥ 4.5:1 | ✓ |
-| halo | 0.08 | ≤ 0.5 | ✓ |
+| contraste | 9.04:1 | ≥ 4.5:1 | ✓ |
+| halo | 0.11 | ≤ 0.5 | ✓ |
 | OCR | `PORTFOLIO` | = `PORTFOLIO` | ✓ |
 
 ![cartel-taller-escena 1.17](cartel-taller-escena-117.png) ![OCR](cartel-taller-escena-117-ocr.png)
@@ -22,8 +22,8 @@ Preproceso del OCR, igual para todos los carteles: luminancia relativa (WCAG) po
 
 | Métrica | Valor | Umbral | ✓/✗ |
 | --- | --- | --- | --- |
-| contraste | 5.75:1 | ≥ 3:1 | ✓ |
-| halo | 0.08 | ≤ 0.5 | ✓ |
+| contraste | 8.58:1 | ≥ 3:1 | ✓ |
+| halo | 0.10 | ≤ 0.5 | ✓ |
 | OCR | `PORTFOLIO` | ≈ `PORTFOLIO` (sin mayúsculas) | ✓ |
 
 ![cartel-taller-escena 0.83](cartel-taller-escena-083.png) ![OCR](cartel-taller-escena-083-ocr.png)
