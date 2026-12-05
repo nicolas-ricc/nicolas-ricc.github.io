@@ -22,8 +22,10 @@ export const WATERFRONT_RECT: Box = { x0: 186, y0: 324, x1: 198.5, y1: 714 }; //
 // measured 2026-11-23 (#480) with tech(zoneRng(SEED, "cv", 2)): solids + ground, facesIn. before: 5 245 and 1 444 (#479)
 // The district and region checks count the whole scene, street furniture included.
 // measured 2026-11-27 (#496, the strip west and south of the cover, on main 1188e7d: 3 788): the whole district 9 314 (region 1 527, unchanged cap). before: 5 245
-export const TECH_FACES_BEFORE = 9314; // the whole district
-export const REGION_FACES_BEFORE = 1444; // NEIGHBORHOOD_REGION
+// measured 2026-12-05 (#539, #507: every south parcel draws its neighborhood from the rings and its recipe from its own stream): the whole district 10 799; the test adds the +10 % (11 878). before: 9 314
+export const TECH_FACES_BEFORE = 10799; // the whole district
+// measured 2026-12-05 (#539, #507): NEIGHBORHOOD_REGION 2 062 (the ring zoning redraws the south parcels); the test adds the +25 % (2 577). before: 1 444
+export const REGION_FACES_BEFORE = 2062; // NEIGHBORHOOD_REGION
 
 // measured 2026-11-23 (#480), max facesIn(withoutFurniture, blockRect(b)) per kind over the world's tech blocks, × 1.1 rounded to the nearest ten (up if below the figure):
 // low 98 → 107.8 → 110; houses 61 → 67.1 → 70 (neighborhood-houses.test.ts asserts it with the furniture in: 62 → 68.2 → 70, same cap); plaza 58 → 63.8 → 60; school 86 → 94.6 → 90; club 80 → 88 → 90; waterfront (facesIn WATERFRONT_RECT) 331 → 364.1 → 360;

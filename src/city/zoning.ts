@@ -97,7 +97,7 @@ export function pick(rng: Rng, recipes: readonly { name: string; weight: number 
 const BLOCK_D = 18; // depth of the strip and east blocks (city-grid keeps it private)
 const adjacent = (a: Block, b: Block): boolean => Math.abs(a.x - b.x) <= BLOCK_W + STREET && Math.abs(a.y - b.y) <= BLOCK_D + STREET;
 /** Two rects are adjacent when the gap between them is at most one street on both axes. */
-const rectsAdjacent = (a: Rect, b: Rect): boolean => Math.max(a.x - (b.x + b.w), b.x - (a.x + a.w), 0) <= STREET && Math.max(a.y - (b.y + b.d), b.y - (a.y + a.d), 0) <= STREET;
+export const rectsAdjacent = (a: Rect, b: Rect): boolean => Math.max(a.x - (b.x + b.w), b.x - (a.x + a.w), 0) <= STREET && Math.max(a.y - (b.y + b.d), b.y - (a.y + a.d), 0) <= STREET;
 
 /** The four ring kinds of the west bank (`rings.ts`). */
 export type CityBarrio = RingKind;

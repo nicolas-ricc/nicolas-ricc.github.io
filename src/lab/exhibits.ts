@@ -67,7 +67,7 @@ export type ContextExhibit = Extract<Exhibit, { kind: "context" }>;
 const M = 3; // margin: sidewalks, street lamps and short shadows
 /** Box of the south parcel of a city-plan cell, with the margin. */
 const cellBox = (c: { col: number; row: number }) => { const { x, y, w, d } = southParcels().find((p) => p.cell.col === c.col && p.cell.row === c.row)!.rect; return { x0: x - M, y0: y - M, x1: x + w + M, y1: y + d + M }; };
-/** Plan parcel (−77, 201): a `moderno` parcel of the west, rectangular (`d` 227); the piece below rebuilds its tower alone on the lot. */
+/** Plan parcel (−77, 201): a rectangular parcel (`d` 227) whose lot the piece below borrows to build a `glassTower` alone. */
 const TOWER_PARCEL = parcels(PLAN_BOUNDS).find((q) => q.cell.col === -77 && q.cell.row === 201)!.rect;
 
 /** Rect ± M of the largest city parcel of a grid cell, for the region exhibits that frame one parcel. */
@@ -222,12 +222,12 @@ export const EXHIBITS: readonly Exhibit[] = [
   // the fallen slab reaches x − 16; flush to the south, the jungle; h 8: the neighbour measured 7.4 once the singular pieces sat on their named parcels (#477)
   { id: "manzana-derrumbada", title: "Collapsed block", zone: "cv", group: "city", kind: "region",
     box: { x0: COLLAPSED.x - 16 - M, y0: COLLAPSED.y - M, x1: COLLAPSED.x + COLLAPSED.w + M, y1: COLLAPSED.y + COLLAPSED.d + 1 }, h: 8 },
-  // clasico parcel (133, 351), rect y 353, 24 × 20, whole and rectangular, in the 348..378 row (#493: (43, 231) became transicion when the plaza centre moved, so the exhibit moved here); its world-seed recipe is `portalBase` since #495 (the re-zone moved parcels to the district stream and shifted the draws; was `cornerCupola`) (city() with zoneRng(SEED, "cv"), (…, 1), (…, 3)); the eval pins it. h 15 (#495): smallest integer that passes; the clasico band lifts it to 14.3 (was 9 with the 8.5 cap)
-  { id: "manzana-casco", title: "Classic block", zone: "cv", group: "city", kind: "region", box: parcelBox(133, 351), h: 15 },
-  // transicion parcel (13, 201): rectangular and not fixed, whose world-seed recipe is `chamfer` since #493 (was `balconyBlock`), the barrio's own; the eval pins the barrio. h 16 (A9): smallest integer that passes; measured inside 15.9, no cut neighbor above it. #495 Task 3: h 30, smallest integer that passes; the band lifts it to 29.3
-  { id: "manzana-transicion", title: "Transition block", zone: "cv", group: "city", kind: "region", box: parcelBox(13, 201), h: 30 },
-  // FIXED parcel (43, 261) ± 3: the construction site with its crane and fence. h 22 (A9): smallest integer that passes; measured inside 21.3 (crane), accents 14.02, cut neighbor 0.02
-  { id: "obra", title: "Construction site", zone: "cv", group: "city", kind: "region", box: parcelBox(43, 261), h: 22 },
+  // #539: clasico parcel (−197, 261), 24 × 24, rectangular, not fixed, ring A4 (e 317), recipe `portalBase` (the eval pins both); h 15 stays: smallest integer that passes, measured inside 14.3, accents 1.13, cut neighbor 0.02
+  { id: "manzana-casco", title: "Classic block", zone: "cv", group: "city", kind: "region", box: parcelBox(-197, 261), h: 15 },
+  // #539: transicion parcel (43, 291), 24 × 24, rectangular, not fixed, ring A1 (e 77), recipe `courtyardO` (city() with zoneRng(SEED, "cv"), (…, 1), (…, 3); the eval pins both). h 25: smallest integer that passes; measured inside 24.7, accents 16.21, cut neighbor 0.02 (before: 30, parcel (13, 201))
+  { id: "manzana-transicion", title: "Transition block", zone: "cv", group: "city", kind: "region", box: parcelBox(43, 291), h: 30 },
+  // FIXED parcel (43, 261) ± 3: the construction site with its crane and fence. h 23 (#539, before: 22 (A9)): smallest integer that passes; measured inside 22.3 (crane, redrawn by the ring zoning), accents 15.02, cut neighbor 0.02
+  { id: "obra", title: "Construction site", zone: "cv", group: "city", kind: "region", box: parcelBox(43, 261), h: 23 },
   // the south point: x 270..380, y 300..400; it needs the world with no zone filter (the storybook builds it with `assembleWorld(undefined, …)`); h is the smallest integer that passes framing and neighbors (measured with the `measure` of exhibits.test.ts)
   { id: "punta-sur", title: "South point of the island", zone: "cv", group: "city", kind: "region", box: { x0: 270, y0: 300, x1: 380, y1: 400 }, h: 10 },
   // the warehouse strip and the freight railyard: x -54..98, west of the station; h is the smallest integer that passes framing and neighbors (measured with the `measure` of exhibits.test.ts); galpones (#325, warehouses and freight lots): h 12; playa-carga (#325, freight yard): the lamps top out at 5, so h 5
@@ -235,7 +235,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "playa-carga", title: "Freight railyard", zone: "cv", group: "city", kind: "region", box: { x0: -54, y0: 126, x1: 98, y1: 160 }, h: 5 },
   // the dock inlet of #326 (x 276..306, east bank): measured the same way, inside 7.3, accents 0, cut neighbor 9.4 since #474 (belt trees: the Plaza Mayor draws fewer tiles without the tower island, so the city rng re-rolls greenery and cars downstream; 1.2 before), so h 10
   { id: "mercado-pescado", title: "Fish market and dock inlet", zone: "cv", group: "city", kind: "region", box: { x0: 276, y0: 92, x1: 306, y1: 160 }, h: 10 },
-  // `glassTower` (a landmark, so the kit cap RECIPE_MAX_H does not apply) in the moderno style on the lot (rect − SIDEWALK) of plan parcel (−77, 201), centred at the origin; maxH 50 is the tower zone's
+  // `glassTower` (a landmark, so the kit cap RECIPE_MAX_H does not apply) in the moderno style on the lot (rect − SIDEWALK) of plan parcel (−77, 201), centred at the origin; maxH 50 is the moderno ring's cap (`BARRIO_HEIGHTS.moderno.hi`)
   { id: "manzana-distrito", title: "Modern block with a tower", zone: "cv", group: "city", kind: "piece",
     build: (out, accents) => {
       const w = TOWER_PARCEL.w - 2 * SIDEWALK, d = TOWER_PARCEL.d - 2 * SIDEWALK;
@@ -263,9 +263,9 @@ export const EXHIBITS: readonly Exhibit[] = [
     box: cellBox(ARENA), h: 15 },
   { id: "auditorio", title: "Auditorium", zone: "cv", group: "tech", kind: "region",
     box: cellBox(AUDITORIUM), h: 14 },
-  // the parcels of cells (−107, 171) and (−77, 171), built by the city (#479); south of the train track they are capped at ≈ 26.9 (A2: y_min − 1.4·z_max ≥ 134.5), so h 19: the smallest integer that passes exhibits.test.ts (structure measured 18.3). #495 Task 3: h 28, the band takes them to the 27.2 of that cap (smallest integer that passes)
+  // #539: two adjacent `moderno` parcels, (−47, 261) `glassTower` and (−77, 261) `podiumTower` (ring A2, e 167 and 197; the eval pins the pair); before: (−107, 171) and (−77, 171), h 28. h 49: smallest integer that passes; measured inside 48.2, accents 28.73, cut neighbor 8.2
   { id: "torres", title: "Tech district towers", zone: "cv", group: "tech", kind: "region",
-    box: union(parcelBox(-107, 171), parcelBox(-77, 171)), h: 28 },
+    box: union(parcelBox(-47, 261), parcelBox(-77, 261)), h: 49 },
   { id: "monoblock", title: "Monoblock", zone: "cv", group: "tech", kind: "region",
     box: cellBox({ col: 133, row: 441 }), h: 14.7 }, // the monoblock parcel of cell (133, 441), 24 × 24; #493: h 14.7 (was 23.6, measured 14.6 inside): the south rng draws shifted, the parcel redrew a lower slab
   { id: "casas", title: "Houses with tile roofs", zone: "cv", group: "tech", kind: "region",
@@ -279,7 +279,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "costanera", title: "Waterfront", zone: "cv", group: "tech", kind: "region",
     box: { x0: 184, y0: 480, x1: 199, y1: 568 }, h: 8 },
   { id: "barrio", title: "Coastal neighborhood", zone: "cv", group: "tech", kind: "region",
-    box: { x0: 40, y0: 438, x1: 199, y1: 623 }, h: 18 }, // h 18: tallest solid inside measures 17.6 (smallest integer that frames it); NEIGHBORHOOD_REGION (43..186 × 441..620) plus the margin and the costanera
+    box: { x0: 40, y0: 438, x1: 199, y1: 623 }, h: 20 }, // h 20 (#539, before: 18): tallest solid inside measures 19.5 (smallest integer that frames it); NEIGHBORHOOD_REGION (43..186 × 441..620) plus the margin and the costanera
   // the beam starts at the lantern and rotates: pointing north its tip rises BEAM_LEN/√2 on screen, and the box's north vertex is already DRUM_R0 + M above the lighthouse
   { id: "faro", title: "Lighthouse", zone: "blog", group: "sea", kind: "region",
     box: { x0: LIGHTHOUSE.x - DRUM_R0 - M, y0: LIGHTHOUSE.y - DRUM_R0 - M, x1: LIGHTHOUSE.x + DRUM_R0 + M, y1: LIGHTHOUSE.y + DRUM_R0 + M },

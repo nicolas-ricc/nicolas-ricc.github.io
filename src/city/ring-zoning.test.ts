@@ -9,7 +9,7 @@ import { southParcels } from "../scenes/sprawl-grid";
 import { ARENA, AUDITORIUM, PLAZAS } from "../scenes/tech-zoning";
 import { zoneRng } from "../scenes/world";
 import { RINGS, RING_KINDS, plazaDistance, ringIndex, type RingKind } from "./rings";
-import { FIXED_PARCELS, PLAZA_FRONTS, assign, builtParcels, fixedParcel, isBarsParcel, isHotelLot, isStrip, neighborhoodOfParcel, plazaFront, type Placed } from "./zoning";
+import { FIXED_PARCELS, PLAZA_FRONTS, assign, builtParcels, fixedParcel, isBarsParcel, isHotelLot, isStrip, neighborhoodOfParcel, plazaFront, rectsAdjacent, type Placed } from "./zoning";
 
 const cellKey = (p: Parcel): string => `${p.cell.col},${p.cell.row}`;
 const TECH_CELLS = [ARENA, AUDITORIUM, ...PLAZAS];
@@ -109,5 +109,12 @@ describe("ring zoning is per parcel (#539)", () => {
   it("the strip does not change the neighborhood of any core parcel", () => {
     const placed = byParcel(assign(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1)));
     for (const p of builtParcels().filter((q) => !isStrip(q))) expect(placed.get(p)!.neighborhood, cellKey(p)).toBe(neighborhoodOfParcel(p));
+  });
+  it("the clasico/transicion retry leaves no adjacent common parcels with the same recipe (seed 7)", () => {
+    const common = assign(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1)).filter((q) => q.parcel && !fixedParcel(q.parcel) && !plazaFront(q.parcel) && (q.neighborhood === "clasico" || q.neighborhood === "transicion"));
+    let repeats = 0;
+    for (let i = 0; i < common.length; i++) for (let j = i + 1; j < common.length; j++) if (rectsAdjacent(common[i]!.parcel!.rect, common[j]!.parcel!.rect) && common[i]!.recipe === common[j]!.recipe) repeats++;
+    // measured with seed 7 (#539): 0 repeated pairs with the retry; 17 with it disabled (`k < 0` in `assign`)
+    expect(repeats).toBe(0);
   });
 });

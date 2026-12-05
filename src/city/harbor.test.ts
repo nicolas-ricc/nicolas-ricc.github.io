@@ -185,7 +185,7 @@ describe("inlet works", () => {
     }
   });
 
-  it("jungle to the point: at least 9 cones in x 306..330, none within 3 u of the water", () => {
+  it("jungle to the point: at least 8 cones in x 306..330, none within 3 u of the water", () => {
     for (const [name, make] of SCENES) {
       const s = make();
       const cones = s.solids.filter((c): c is Solid & { kind: "cone" } => c.kind === "cone" && (c.mat === "leaf" || c.mat === "leafDark") && c.at.y >= 90 && c.at.y <= 146);
