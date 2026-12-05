@@ -195,6 +195,24 @@ describe("roller coaster structure (#515)", () => {
     for (const a of amber) { expect(a.at.z).toBeGreaterThanOrEqual(11.7); expect(toLine(a.at.x, a.at.y)).toBeCloseTo(1.05, 1); }
   });
 
+  it("every straddle cap has another part of the track, 6 u or more away along the circuit, passing beneath it", () => {
+    const caps = out.filter((s): s is Solid & { kind: "poly" } => s.kind === "poly" && s.mat === "steel");
+    expect(caps.length).toBeGreaterThan(0);
+    const cum = [0]; for (let i = 0; i < n; i++) cum.push(cum[i]! + segLen(i));
+    for (const cap of caps) {
+      const b = bounds(cap), cx = (b.min.x + b.max.x) / 2, cy = (b.min.y + b.max.y) / 2;
+      const site = towerSites().find((d) => Math.hypot(coasterAt(d).x - cx, coasterAt(d).y - cy) < 1e-6);
+      expect(site).toBeDefined();
+      let found = false;
+      for (let j = 0; j < n && !found; j++) {
+        const a = P[j]!, e = P[(j + 1) % n]!, dx = e.x - a.x, dy = e.y - a.y, t = Math.max(0, Math.min(1, ((cx - a.x) * dx + (cy - a.y) * dy) / (dx * dx + dy * dy)));
+        const arc = cum[j]! + t * segLen(j), gap = Math.abs(arc - site!), z = a.z + (e.z - a.z) * t;
+        if (Math.min(gap, L - gap) >= 6 && Math.hypot(a.x + dx * t - cx, a.y + dy * t - cy) <= 2.5 && z <= b.min.z - 1.5 + EPS) found = true;
+      }
+      expect(found).toBe(true);
+    }
+  });
+
   it("station: deck platform 10 × 4 under a copper gable roof on four posts, railings, zigzag queue and a cabin with a window", () => {
     const prisms = out.filter((s): s is Solid & { kind: "prism" } => s.kind === "prism");
     const deck = prisms.filter((s) => s.mat === "deck" && s.w === 4 && s.d === 10);

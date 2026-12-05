@@ -98,14 +98,18 @@ const slope = (i: number): number => { const a = at(i), b = at(i + 1); return (b
 const CUM: number[] = [0];
 for (let i = 0; i < N; i++) CUM.push(CUM[i]! + Math.hypot(at(i + 1).x - at(i).x, at(i + 1).y - at(i).y));
 
-/** Closest point of the circuit to (x, y) among the parts lower than `zMax`: the lowest z within `reach` in plan, or Infinity. */
-function lowerTrackZ(x: number, y: number, zMax: number, reach: number): number {
+/** Arc distance below which a part of the circuit is the site's own track, not a pass beneath it. */
+const OWN_TRACK = 6;
+
+/** Among the parts lower than `zMax` and at least OWN_TRACK along the circuit from arc distance `site`: the lowest z within `reach` of (x, y) in plan, or Infinity. */
+function lowerTrackZ(x: number, y: number, zMax: number, reach: number, site: number): number {
   let lowest = Infinity;
   for (let j = 0; j < N; j++) {
     const a = at(j), b = at(j + 1), dx = b.x - a.x, dy = b.y - a.y;
     const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy)));
     const z = a.z + (b.z - a.z) * t;
-    if (z < zMax && Math.hypot(a.x + dx * t - x, a.y + dy * t - y) < reach) lowest = Math.min(lowest, z);
+    const gap = Math.abs(CUM[j]! + t * Math.sqrt(dx * dx + dy * dy) - site);
+    if (z < zMax && Math.min(gap, CUM[N]! - gap) >= OWN_TRACK && Math.hypot(a.x + dx * t - x, a.y + dy * t - y) < reach) lowest = Math.min(lowest, z);
   }
   return lowest;
 }
@@ -135,9 +139,9 @@ function planTowers(): Tower[] {
     const a = anchors[k]!, b = anchors[k + 1]!, parts = Math.ceil((b - a) / TOWER_GAP - 1e-9);
     for (let j = 0; j < parts; j++) {
       const d = a + ((b - a) * j) / parts, q = coasterAt(d);
-      const below = lowerTrackZ(q.x, q.y, q.z - 1.5, 2.5), straddle = below < Infinity, off = straddle ? 1.15 : GAUGE - 0.05;
+      const below = lowerTrackZ(q.x, q.y, q.z - 1.5, 2.5, d), straddle = below < Infinity, off = straddle ? 1.15 : GAUGE - 0.05;
       const m = { x: -Math.sin(q.heading), y: Math.cos(q.heading) };
-      if (straddle && [-1, 1].some((s) => lowerTrackZ(q.x + m.x * off * s, q.y + m.y * off * s, q.z - 1.5, 0.95) < Infinity)) continue;
+      if (straddle && [-1, 1].some((s) => lowerTrackZ(q.x + m.x * off * s, q.y + m.y * off * s, q.z - 1.5, 0.95, d) < Infinity)) continue;
       towers.push({ d, q, off, top: straddle ? q.z - 0.75 : q.z, below });
     }
   }
@@ -207,7 +211,21 @@ function towers(out: Solid[]): void {
   }
 }
 
-/** Static structure: track, towers, amber tower lights, lift walkway and chain (the station is Task 3 of #515). */
+/**
+ * Station east of the station straight (x 164, y -87.5..-78.5): platform, four posts, gable roof over the platform only
+ * (the animated train is drawn over the static layer, so it is never under the roof), railings, zigzag queue and control cabin.
+ */
+function station(out: Solid[]): void {
+  out.push(prism(164.9, -87.5, 0, 4, 10, 3.5, "concrete"), prism(164.9, -87.5, 3.5, 4, 10, 0.4, "deck"));
+  for (const [x, y] of [[164.9, -87.8], [169.2, -87.8], [164.9, -77.6], [169.2, -77.6]] as const) out.push(prism(x, y, 0, 0.3, 0.3, 7.6, "steel"));
+  out.push(prism(164.7, -88.1, 7.6, 5, 10.9, 0.4, "copper", { roof: "gable" }));
+  // east edge and north end; the platform stays open towards the walkway
+  out.push(prism(168.75, -87.5, 3.9, 0.15, 10, 1, "steel"), prism(166.1, -87.5, 3.9, 2.8, 0.15, 1, "steel"));
+  for (let k = 0; k < 4; k++) out.push(prism(k % 2 ? 167.2 : 166.4, -76.4 + 1.4 * k, 0, 4.4, 0.2, 1, "steel"));
+  out.push(prism(166.4, -79.5, 3.9, 2, 2, 2.5, "whitewash"), prism(166.34, -79.1, 5, 0.06, 1.2, 0.9, "glass"));
+}
+
+/** Static structure: track, towers, amber tower lights, lift walkway and chain, station. */
 export function coasterSolids(out: Solid[], accents: Accent[]): void {
   track(out);
   towers(out);
@@ -219,4 +237,5 @@ export function coasterSolids(out: Solid[], accents: Accent[]): void {
   const foot = P[0]!, crest = P[LIFT_SEGMENTS]!;
   out.push(beam(v3(foot.x + 1.6, foot.y, foot.z - 0.3), v3(crest.x + 1.6, crest.y, crest.z - 0.3), 0.8, 0.15, "deck"));
   out.push(beam(v3(foot.x, foot.y, foot.z + 0.15), v3(crest.x, crest.y, crest.z + 0.15), 0.12, 0.12, "rust"));
+  station(out);
 }
