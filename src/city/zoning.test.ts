@@ -300,9 +300,9 @@ describe("barrios (#477)", () => {
   const scene = city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3));
   const onParcels = scene.placed.filter((q) => q.placed.parcel);
   const cellKey = (p: Parcel) => `${p.cell.col},${p.cell.row}`;
-  const square = (x: number, y: number, barrio: Parcel["barrio"], c?: { x: number; y: number }, d = 150): Parcel => {
+  const square = (x: number, y: number, c?: { x: number; y: number }): Parcel => {
     const poly = [{ x, y }, { x: x + 24, y }, { x: x + 24, y: y + 24 }, { x, y: y + 24 }];
-    return { poly, c: c ?? { x: x + 12, y: y + 12 }, area: 576, d, barrio, cell: { col: x, row: y }, rect: { x, y, w: 24, d: 24 } };
+    return { poly, c: c ?? { x: x + 12, y: y + 12 }, area: 576, cell: { col: x, row: y }, rect: { x, y, w: 24, d: 24 } };
   };
   const isFixed = (p: Parcel) => fixedParcel(p) !== undefined;
 
@@ -330,7 +330,7 @@ describe("barrios (#477)", () => {
   });
 
   it("maxHFor is the cap of the kind (the table), LANDMARK_MAX_H for a fixed parcel", () => {
-    const p = square(-100, 230, "moderno", { x: -88, y: 250 });
+    const p = square(-100, 230, { x: -88, y: 250 });
     for (const n of ["moderno", "transicion", "clasico", "bajo"] as const) expect(maxHFor(n, p)).toBe(BARRIO_HEIGHTS[n].hi);
     expect(maxHFor("bars", p)).toBe(MAX_BUILDING_H);
     const telecom = onParcels.map((q) => q.placed.parcel!).find((q) => fixedParcel(q)?.recipe === "telecom")!;
@@ -338,8 +338,8 @@ describe("barrios (#477)", () => {
   });
 
   it("polygonDistance measures convex parcel polygons: 6 across a common street, 0 when they touch", () => {
-    expect(polygonDistance(square(0, 0, "clasico").poly, square(30, 0, "clasico").poly)).toBeCloseTo(6, 9);
-    expect(polygonDistance(square(0, 0, "clasico").poly, square(24, 0, "clasico").poly)).toBe(0);
+    expect(polygonDistance(square(0, 0).poly, square(30, 0).poly)).toBeCloseTo(6, 9);
+    expect(polygonDistance(square(0, 0).poly, square(24, 0).poly)).toBe(0);
   });
 
   it("bars front the costanera north of the bridge", () => {
@@ -394,12 +394,12 @@ describe("barrios (#477)", () => {
   });
 
   it("parcelLot: inset polygon on oblique parcels, ochava in clasico and transicion, rect fallback", () => {
-    const rect = square(0, 0, "transicion");
+    const rect = square(0, 0);
     const t = parcelLot(rect, "transicion", "courtyardO", false, [], 16);
     expect(t).toMatchObject({ x: SIDEWALK, y: SIDEWALK, w: 24 - 2 * SIDEWALK, d: 24 - 2 * SIDEWALK, maxH: 16 });
     expect(t.poly).toEqual(ochava([{ x: 1.5, y: 1.5 }, { x: 22.5, y: 1.5 }, { x: 22.5, y: 22.5 }, { x: 1.5, y: 22.5 }], 2));
     expect(t.poly).toHaveLength(8);
-    expect(parcelLot(square(0, 0, "moderno"), "moderno", "glassTower", false, [], 50).poly).toBeUndefined();
+    expect(parcelLot(square(0, 0), "moderno", "glassTower", false, [], 50).poly).toBeUndefined();
     expect(OCHAVA).toEqual({ clasico: 2.4, transicion: 2 });
     expect(ochava([{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 6.5 }, { x: 0, y: 6.5 }], 2.4)).toEqual(chamferPoly(chamferPoly([{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 6.5 }, { x: 0, y: 6.5 }], 2.4), 2));
 
@@ -418,7 +418,7 @@ describe("barrios (#477)", () => {
     const plain = parcelLot(w, "bajo", "rowHouses", false, [], 6);
     expect(plain.poly).toEqual(inset);
 
-    const sliver: Parcel = { poly: [{ x: 0, y: 0 }, { x: 40, y: 10 }, { x: 40, y: 12.8 }, { x: 0, y: 2.8 }], c: { x: 20, y: 6.4 }, area: 112, d: 150, barrio: "bajo", cell: { col: 0, row: 0 }, rect: { x: 0, y: 2.8, w: 10, d: 2.5 } };
+    const sliver: Parcel = { poly: [{ x: 0, y: 0 }, { x: 40, y: 10 }, { x: 40, y: 12.8 }, { x: 0, y: 2.8 }], c: { x: 20, y: 6.4 }, area: 112, cell: { col: 0, row: 0 }, rect: { x: 0, y: 2.8, w: 10, d: 2.5 } };
     expect(insetPoly(sliver.poly, SIDEWALK)).toBeNull();
     const fb = parcelLot(sliver, "bajo", "rowHouses", false, [], 6);
     expect(fb.poly).toBeUndefined();

@@ -51,13 +51,12 @@ describe("zoneKinds", () => {
     blocks.forEach((a) => blocks.forEach((b) => { if (neighbors(a, b)) expect(blockParity(a), `${a.x},${a.y} → ${b.x},${b.y}`).not.toBe(blockParity(b)); }));
   });
 
-  it("bajo parcels are low; residencial ones are houses, monoblock, plaza or low", () => {
+  it("every non-fixed south parcel is houses, monoblock, plaza or low", () => {
     const kinds = world();
     blocks.forEach((b, i) => {
       const p = b.parcel;
       if (!p || CELLS.some((c) => isCell(b, c))) return;
-      if (p.barrio === "bajo") expect(kinds[i], `${p.cell.col},${p.cell.row}`).toBe("low");
-      else expect(["houses", "monoblock", "plaza", "low"]).toContain(kinds[i]);
+      expect(["houses", "monoblock", "plaza", "low"]).toContain(kinds[i]);
       if (kinds[i] === "monoblock") expect(p.area).toBeGreaterThanOrEqual(450);
     });
   });

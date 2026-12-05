@@ -11,7 +11,7 @@ import { BARRIO_HEIGHTS, MAX_BUILDING_H, maxHFor } from "./zoning";
 // #495, spec 2026-11-26 §7: office city. Ranges are totals above the lot; the top is the cap.
 const parcel = (c: { x: number; y: number }, rectY = 230): Parcel => {
   const poly = [{ x: c.x - 12, y: rectY }, { x: c.x + 12, y: rectY }, { x: c.x + 12, y: rectY + 24 }, { x: c.x - 12, y: rectY + 24 }];
-  return { poly, c, area: 576, d: 260, barrio: "moderno", cell: { col: 9999, row: 9999 }, rect: { x: c.x - 12, y: rectY, w: 24, d: 24 } };
+  return { poly, c, area: 576, cell: { col: 9999, row: 9999 }, rect: { x: c.x - 12, y: rectY, w: 24, d: 24 } };
 };
 
 describe("caps", () => {

@@ -208,23 +208,9 @@ export function crossingPlazas(): Vec2[][] {
 export const inCrossingPlaza = (x: number, y: number): boolean => crossingPlazas().some((p) => pointInPoly(x, y, p));
 export const inPlazaMayor = (x: number, y: number): boolean => inRect(PLAZA_MAYOR, x, y);
 
-// ---------------------------------------------------------------- barrios
-
-export type Barrio = "clasico" | "transicion" | "moderno" | "bajo" | "residencial";
-/** Barrio by distance to the Plaza Mayor (clasico under 80, transicion under 150, moderno beyond; #495), then by the south bands; moderno south of y 320 is transicion. */
-export function barrioAt(c: Vec2): Barrio {
-  const d = Math.hypot(c.x - PLAZA_CENTER.x, c.y - PLAZA_CENTER.y);
-  let b: Barrio = d < 80 ? "clasico" : d < 150 ? "transicion" : "moderno";
-  if (c.y > CITY_BOUNDS.y1) b = "clasico"; // #493: the 348..378 row is city, clasico barrio
-  if (c.y > COASTAL_CUT_Y) b = "bajo";
-  if (c.y > 380) b = "residencial";
-  if (b === "moderno" && c.y > 320) b = "transicion";
-  return b;
-}
-
 // ---------------------------------------------------------------- parcels
 
-export interface Parcel { poly: Vec2[]; c: Vec2; area: number; d: number; barrio: Barrio; cell: { col: number; row: number }; rect: Rect }
+export interface Parcel { poly: Vec2[]; c: Vec2; area: number; cell: { col: number; row: number }; rect: Rect }
 
 /** Largest axis-aligned rectangle (1 u lattice of the box, plus its exact edges) whose corners and edge midpoints lie in `poly`. */
 export function inscribedRect(poly: readonly Vec2[]): Rect {
@@ -282,11 +268,11 @@ export function parcels(bounds: Bounds2): Parcel[] {
         if (!hotel) {
           hotel = true;
           const hc = { x: HOTEL_LOT.x + HOTEL_LOT.w / 2, y: HOTEL_LOT.y + HOTEL_LOT.d / 2 };
-          out.push({ poly: rectPoly(HOTEL_LOT), c: hc, area: HOTEL_LOT.w * HOTEL_LOT.d, d: Math.hypot(hc.x - PLAZA_CENTER.x, hc.y - PLAZA_CENTER.y), barrio: barrioAt(hc), cell: { col: 73, row: 231 }, rect: { ...HOTEL_LOT } });
+          out.push({ poly: rectPoly(HOTEL_LOT), c: hc, area: HOTEL_LOT.w * HOTEL_LOT.d, cell: { col: 73, row: 231 }, rect: { ...HOTEL_LOT } });
         }
         continue;
       }
-      out.push({ poly, c, area, d: Math.hypot(c.x - PLAZA_CENTER.x, c.y - PLAZA_CENTER.y), barrio: barrioAt(c), cell: { col, row }, rect: inscribedRect(poly) });
+      out.push({ poly, c, area, cell: { col, row }, rect: inscribedRect(poly) });
     }
   }
   out.sort((a, b) => a.cell.row - b.cell.row || a.cell.col - b.cell.col);
