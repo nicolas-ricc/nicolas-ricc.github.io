@@ -1806,3 +1806,25 @@ describe("mesh", () => {
     expect(isFlat(box())).toBe(false);
   });
 });
+
+describe("cone alternating gores (#517)", () => {
+  const C: Solid = { kind: "cone", at: v3(10, 20, 3), r: 4, h: 2, mat: "signal", sides: 6 };
+  it("cone without alt keeps today's faces", () => {
+    const lines = tessellateAll(C).map((f) => `${f.mat} ${f.pts.map((p) => `${p.x.toFixed(3)},${p.y.toFixed(3)},${p.z.toFixed(3)}`).join(" ")}`);
+    expect(lines.join("\n")).toMatchInlineSnapshot(`
+      "signal 13.464,22.000,3.000 10.000,24.000,3.000 6.536,22.000,3.000 6.536,18.000,3.000 10.000,16.000,3.000 13.464,18.000,3.000
+      signal 13.464,22.000,3.000 10.000,24.000,3.000 10.000,20.000,5.000
+      signal 10.000,24.000,3.000 6.536,22.000,3.000 10.000,20.000,5.000
+      signal 6.536,22.000,3.000 6.536,18.000,3.000 10.000,20.000,5.000
+      signal 6.536,18.000,3.000 10.000,16.000,3.000 10.000,20.000,5.000
+      signal 10.000,16.000,3.000 13.464,18.000,3.000 10.000,20.000,5.000
+      signal 13.464,18.000,3.000 13.464,22.000,3.000 10.000,20.000,5.000"
+    `);
+  });
+  it("with alt the odd sides take alt; the base and the even sides keep mat", () => {
+    const f = tessellateAll({ kind: "cone", at: v3(0, 0, 0), r: 7, h: 3, mat: "signal", sides: 12, alt: "whitewash" });
+    expect(f).toHaveLength(13);
+    expect(f[0]!.mat).toBe("signal");
+    for (let i = 0; i < 12; i++) expect(f[i + 1]!.mat, `side ${i}`).toBe(i % 2 ? "whitewash" : "signal");
+  });
+});

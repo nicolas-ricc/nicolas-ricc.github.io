@@ -65,7 +65,7 @@ describe("fair-anim", () => {
     a.tick(1000); expect(a.dropZ()).toBeCloseTo(DROP.h - 3, 1);
     a.tick(600); expect(a.dropZ()).toBeCloseTo(1, 1);
     a.tick(DROP_CYCLE_MS - 7600); expect(a.dropZ()).toBeCloseTo(1, 1);
-    expect(a.drop()).toHaveLength(9);
+    expect(a.drop()).toHaveLength(17);
   });
   it("the hall's signs alternate every 500 ms; with reduced-motion nothing changes and the wheel has its 40 fixed lights", () => {
     const a = setup();
@@ -80,13 +80,14 @@ const dots = (a: Accent[]) => a.flatMap((x) => (x.kind === "dot" ? [x] : []));
 const on = (pts: Vec3[], a: Accent[]) => dots(a).filter((d) => pts.some((p) => p.x === d.at.x && p.y === d.at.y && p.z === d.at.z));
 
 describe("fair-anim neon", () => {
-  it("frame 0 and reduced motion: 4 marquee, 2 climb, the column at rest in magentaBleed (except the light inside the gondola); only cyan/magenta", () => {
+  it("frame 0 and reduced motion: 4 marquee, 2 climb, the whole column at rest in magentaBleed; only cyan/magenta", () => {
     const s = fair(createRng(7)), a = createFairAnim(s, { reducedMotion: false }), r = createFairAnim(s, { reducedMotion: true });
     const f0 = a.neon();
     expect(on(s.neon.marquee, f0)).toHaveLength(4);
     expect(on(s.neon.lift, f0)).toHaveLength(2);
-    // the lowest light (z 3) is inside the gondola at the base (z 1 to 3.2): hidden (#396)
-    expect(on(s.neon.column, f0).map((d) => [d.color, d.r])).toEqual(Array(5).fill(["magentaBleed", 0.25]));
+    // the lowest light (z 3) is above the gondola at the base (z 1, backrests top at 2.9) and on the mast's south face: no longer hidden
+    // measured #517: 6 lights at rest (5 with the old 1 × 1 mast, whose seats reached z 3.2 and hid the lowest one)
+    expect(on(s.neon.column, f0).map((d) => [d.color, d.r])).toEqual(Array(6).fill(["magentaBleed", 0.25]));
     for (const x of f0) expect(x.color).toMatch(/^(cyan|magenta)/);
     expect(r.neon()).toEqual(f0);
     expect(r.tick(1000).neon).toBe(false);
@@ -226,15 +227,15 @@ function rayHits(at: Vec3, z: number): boolean {
 describe("fair-anim #396: the gondola hides the column lights", () => {
   it("over the whole cycle no column dot is emitted inside or behind the gondola silhouette, and the rest still are", () => {
     const s = fair(createRng(7)), a = createFairAnim(s, { reducedMotion: false });
-    for (const p of s.neon.column) { expect(p.x).toBe(DROP.x); expect(p.y).toBe(DROP.y + 0.8); }
+    for (const p of s.neon.column) { expect(p.x).toBe(DROP.x); expect(p.y).toBe(DROP.y + 1.25); }
     let projOnly = 0, any = 0;
     for (let t = 0; t < DROP_CYCLE_MS; t += DROP_STEP_MS) {
       const z = a.dropZ(), g = dropSolids(z), col = on(s.neon.column, a.neon());
       for (const d of col) expect(hidden(d.at, g)).toBe(false);
       expect(col).toEqual(s.neon.column.filter((p) => !hidden(p, g)).map((p) => (p.z <= z ? { kind: "dot", at: p, r: NEON_R, color: "magenta" } : { kind: "dot", at: p, r: NEON_OFF_R, color: "magentaBleed" })));
       if (s.neon.column.some((p) => hidden(p, g))) any++;
-      if (s.neon.column.some((p) => (p.z < z || p.z > z + 2.2) && byProjection(p, g))) projOnly++;
-      for (const p of s.neon.column) if (p.z < z || p.z > z + 2.2) expect(byProjection(p, g)).toBe(rayHits(p, z));
+      if (s.neon.column.some((p) => (p.z < z || p.z > z + 1.9) && byProjection(p, g))) projOnly++;
+      for (const p of s.neon.column) if (p.z < z || p.z > z + 1.9) expect(byProjection(p, g)).toBe(rayHits(p, z));
       a.tick(DROP_STEP_MS);
     }
     expect(any).toBeGreaterThan(0);
@@ -244,13 +245,14 @@ describe("fair-anim #396: the gondola hides the column lights", () => {
     const s = fair(createRng(7)), a = createFairAnim(s, { reducedMotion: false });
     for (let t = 0; t < 3000; t += 100) a.tick(100);
     expect(a.dropZ()).toBeCloseTo(11, 9);
+    // measured #517: same list with the new 2.4 mast, the column on its south face (DROP.y + 1.25) and the backrest ring; the 10.6 dot is still the only one behind the ring
     // ray from (150, −263.2, 10.6) toward the camera reaches z 11 at (0.56, 1.36) from the axis: 1.47 < 2.22, inside the ring
     const idx = on(s.neon.column, a.neon()).map((d) => [s.neon.column.findIndex((p) => p.z === d.at.z), d.color]);
     expect(idx).toEqual([[0, "magenta"], [1, "magenta"], [3, "magentaBleed"], [4, "magentaBleed"], [5, "magentaBleed"]]);
   });
-  it("reduced motion: same as today except the dot inside the gondola at the base", () => {
+  it("reduced motion: same as today, with no dot hidden at the base (measured #517)", () => {
     const s = fair(createRng(7)), a = createFairAnim(s, { reducedMotion: false }), r = createFairAnim(s, { reducedMotion: true });
-    expect(on(s.neon.column, r.neon())).toEqual(s.neon.column.slice(1).map((at) => ({ kind: "dot", at, r: NEON_OFF_R, color: "magentaBleed" })));
+    expect(on(s.neon.column, r.neon())).toEqual(s.neon.column.map((at) => ({ kind: "dot", at, r: NEON_OFF_R, color: "magentaBleed" })));
     const rest = (x: Accent[]) => x.filter((d) => !on(s.neon.column, [d]).length);
     expect(rest(r.neon())).toEqual(rest(a.neon()));
     expect(on(s.neon.marquee, r.neon())).toHaveLength(4); expect(on(s.neon.lift, r.neon())).toHaveLength(2);

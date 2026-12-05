@@ -8,19 +8,19 @@ import { createRng, SEED } from "../map/seed";
 import type { Accent } from "../iso/accent";
 import { BOOTH_ROW, BOOTH_TYPES, CHUTE, DROP, FAIR_MATS, FLUME, FLUME_DROP_X0, FLUME_PATH, FLUME_X1, FOOD_COURT, GHOST, LIFT_SEGMENTS, MIRRORS, PIER, SLIDE, WHEEL, boothRow, boothSlots, boothTypes, coasterPath, dropSolids, fair, flume, foodCourt, ghostTrain, logSolids, mirrorHouse, slide, wheelSolid } from "./fair";
 import { WHEEL_FRONT } from "./fair-kit";
+import { slender } from "./fair-fixtures";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
 import { bleedTerrainAt } from "./terrain";
 import { zoneRng } from "./world";
 
 const scene = () => fair(createRng(7));
-const slender = (s: Solid) => (s.kind === "cylinder" && s.r <= 3) || (s.kind === "prism" && ((s.w <= 3 && s.d <= 3) || s.h <= 1)) || (s.kind === "poly" && s.h <= 1) || (s.kind === "beam" && s.w <= 1 && s.h <= 1);
 
 describe("fair", () => {
   it("is deterministic, lands in Portfolio on the fair strip with its materials and within budget", () => {
     expect(JSON.stringify(scene())).toBe(JSON.stringify(scene()));
     const s = scene();
     const raised = s.solids.filter((x) => !isFlat(x));
-    expect(raised.length).toBeGreaterThan(250); expect(raised.length).toBeLessThanOrEqual(1500); // measured #516: 1014 raised (seed 7; the wheel module adds 24, the old support had 5); #515: 995 raised (seed 7; the coaster adds 382); #514: 738 raised (seed 7); #513: 525 raised (seed 7), 535 in world(SEED); the cap is #509's provisional 1500
+    expect(raised.length).toBeGreaterThan(250); expect(raised.length).toBeLessThanOrEqual(1500); // measured #517: 1071 raised (seed 7; +20 from the drop tower, now 22 static raised, 2 before), 1051 after the carousel (+37, now 52 raised); #516: 1014 raised (seed 7; the wheel module adds 24, the old support had 5); #515: 995 raised (seed 7; the coaster adds 382); #514: 738 raised (seed 7); #513: 525 raised (seed 7), 535 in world(SEED); the cap is #509's provisional 1500
     expect(s.accents.length).toBeLessThanOrEqual(400); // measured #514: 140 (seed 7); #513: 123 (seed 7), 122 in world(SEED)
     for (const x of s.solids) {
       const b = bounds(x);
@@ -52,12 +52,12 @@ describe("fair", () => {
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "deck" && x.d === 18 && x.h === 0.6)).toHaveLength(4); // measured #513: 4 stretches (y −174..−120); the ones at −102, −84 touch WHEEL_FRONT and −66 would stand in front of the wheel (A1)
     expect(s.solids.some((x) => x.kind === "prism" && x.mat === "deck" && x.at.z === -1 && x.w === 46)).toBe(true);
     expect(s.solids.some((x) => x.kind === "cylinder" && x.mat === "whitewash" && x.r === 5 && x.sides === 8)).toBe(true);
-    expect(s.solids.some((x) => x.kind === "cone" && x.mat === "whitewash" && x.r === 7)).toBe(true); // carousel
+    expect(s.solids.some((x) => x.kind === "cone" && x.mat === "signal" && x.alt === "whitewash" && x.r === 7)).toBe(true); // carousel, striped roof (#517)
     expect(s.solids.some((x) => x.kind === "prism" && x.mat === "whitewash" && x.w === 24 && x.facade)).toBe(true); // arcade
     expect(s.solids.filter((x) => x.kind === "cone" && x.r === 1.6).length).toBeGreaterThanOrEqual(10); // umbrellas
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "stone" && x.h === 6 && x.w === 1.5)).toHaveLength(2); // gate
     expect(s.solids.filter((x) => x.kind === "hull").length).toBeGreaterThanOrEqual(2); // stranded boats; measured #514: 2 for seed 7 (#513: 3)
-    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(129); // measured #516: 129 (the hub dot went); #515: 130 for seed 7 (123 of #514 + 7 amber tower lights; #514: 104 from #513, +6 waterfront lamps, +1 from the booth row, +12 walk lamps)
+    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(140); // measured #517: 140 (the drop tower's cyan top dot went, its red light is a spot poly; the carousel's 12 amber lights became 24 skirt bulbs); #516: 129 (the hub dot went); #515: 130 for seed 7 (123 of #514 + 7 amber tower lights; #514: 104 from #513, +6 waterfront lamps, +1 from the booth row, +12 walk lamps)
     expect(new Set(s.accents.map((a) => a.color)).size).toBeGreaterThanOrEqual(3); // amber, cyan and magenta
   });
 
@@ -73,7 +73,7 @@ describe("fair", () => {
   });
 
   it("drop tower: the gondola can be built at any height", () => {
-    expect(dropSolids(1)).toHaveLength(9);
+    expect(dropSolids(1)).toHaveLength(17); // #517: ring, 8 seats, 8 backrests
     expect(bounds(dropSolids(DROP.h - 3)[0]!).max.z).toBeLessThanOrEqual(DROP.h + 1);
   });
 
@@ -93,7 +93,7 @@ describe("fair", () => {
     expect(s.neon.column[5]!.z).toBeCloseTo(s.drop.h - 2, 9);
     const steps = s.neon.column.slice(1).map((p, k) => p.z - s.neon.column[k]!.z);
     for (const d of steps) expect(d).toBeCloseTo(steps[0]!, 9);
-    for (const p of s.neon.column) { expect(p.x).toBe(DROP.x); expect(p.y).toBe(DROP.y + 0.8); }
+    for (const p of s.neon.column) { expect(p.x).toBe(DROP.x); expect(p.y).toBe(DROP.y + 1.25); } // #517: on the striped mast's south face
   });
 });
 

@@ -6,10 +6,14 @@ import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
 import { FAIR, bayWater, fairAt, fairShoreX } from "./sprawl-grid";
 import { COASTER_PATH, LIFT_SEGMENTS, coasterSolids } from "./fair-coaster";
+import { carousel } from "./fair-carousel";
+import { DROP, dropTower } from "./fair-drop";
 import { fairGround } from "./fair-ground";
 import { WATER_Z, cone, cyl, dot, onFair, inFront, onSand, prism, rotBox, sign, touch } from "./fair-kit";
 import { WHEEL, standsInFront, wheelSupport } from "./fair-wheel";
 export { FAIR_MATS } from "./fair-kit";
+export { CAROUSEL, carousel } from "./fair-carousel";
+export { DROP, dropSolids, dropTower } from "./fair-drop";
 export { WHEEL, wheelSolid, wheelSupport } from "./fair-wheel";
 export { COASTER_PATH, LIFT_SEGMENTS, coasterAt, coasterLength, coasterPath, trainSolids } from "./fair-coaster";
 
@@ -26,10 +30,8 @@ export { COASTER_PATH, LIFT_SEGMENTS, coasterAt, coasterLength, coasterPath, tra
  */
 export interface FairScene { ground: Solid[]; solids: Solid[]; accents: Accent[]; wheelAxis: Vec3; drop: { at: Vec3; h: number }; neon: { marquee: Vec3[]; lift: Vec3[]; column: Vec3[]; ghost: Vec3[]; mirror: Vec3[] }; arcadeSigns: [Accent, Accent] }
 
-export const DROP = { x: 166, y: -138, h: 24 } as const;
 export const PIER = { x0: 247, y: -120, d: 10, len: 46 } as const;
 export const BOARDWALK_W = 8;
-export const CAROUSEL = { x: 194, y: -86 } as const;
 export const ARCADE = { x: 112, y: -66 } as const;
 export const BUMPER = { x: 146, y: -68 } as const;
 /** Amber sign of the gate (south face): the neon marquee lines up with it. */
@@ -54,13 +56,6 @@ export const FLUME_PATH: readonly Vec3[] = [v3(FLUME.x0, FLUME_AXIS, 2.5), v3(FL
 export const FOOD_COURT = { x0: 116, x1: 176, y0: -50, y1: -44 } as const;
 
 // ---------------------------------------------------------------- builders for the animator
-
-/** Gondola of the drop tower at height `z`: `rust` ring with eight seats. */
-export function dropSolids(z: number): Solid[] {
-  const out: Solid[] = [cyl(DROP.x, DROP.y, z, 2.4, 1.4, "rust")];
-  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; out.push(prism(DROP.x + 2.6 * Math.cos(a) - 0.3, DROP.y + 2.6 * Math.sin(a) - 0.3, z + 1.4, 0.6, 0.6, 0.8, "steel")); }
-  return out;
-}
 
 const FLUME_LINE = polyline(FLUME_PATH);
 const FLUME_LENGTH = FLUME_LINE.length;
@@ -118,19 +113,12 @@ function pier(out: Solid[], accents: Accent[]): void {
   accents.push(dot(cx, cy, 7.5, 1, "magenta"));
 }
 
-function carousel(out: Solid[], accents: Accent[]): void {
-  const { x, y } = CAROUSEL;
-  out.push(cyl(x, y, 0, 6, 0.6, "stone", 12));
-  for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; out.push(cyl(x + 4.5 * Math.cos(a), y + 4.5 * Math.sin(a), 0.6, 0.25, 3, "steel", 6)); accents.push(dot(x + 6.5 * Math.cos(a), y + 6.5 * Math.sin(a), 3.4, 0.3, "amber")); }
-  out.push(cone(x, y, 3.6, 7, 3, "whitewash", 12), cone(x, y, 6.6, 1.2, 1.5, "copper", 8));
-}
-
 function neon(drop: { at: Vec3; h: number }): FairScene["neon"] {
   const z0 = drop.at.z + 2, z1 = drop.h - 2;
   return {
     marquee: Array.from({ length: 8 }, (_, k) => v3(GATE_SIGN.x0 + (k * (GATE_SIGN.x1 - GATE_SIGN.x0)) / 7, GATE_SIGN.y + 0.02, 7.6)),
     lift: COASTER_PATH.slice(0, LIFT_SEGMENTS + 1).map((p) => v3(p.x, p.y, p.z + 0.8)),
-    column: Array.from({ length: 6 }, (_, k) => v3(DROP.x, DROP.y + 0.8, z0 + (k * (z1 - z0)) / 5)),
+    column: Array.from({ length: 6 }, (_, k) => v3(DROP.x, DROP.y + 1.25, z0 + (k * (z1 - z0)) / 5)),
     ghost: Array.from({ length: 8 }, (_, k) => v3(GHOST.x + 0.5 + (k * 19) / 7, GHOST.y + GHOST.d + 1.48, 6.6)),
     mirror: Array.from({ length: 6 }, (_, k) => v3(MIRRORS.x + 1.5 + (k * 13) / 5, MIRRORS.y + MIRRORS.d + 0.02, 7.8)),
   };
@@ -238,11 +226,6 @@ export function foodCourt(out: Solid[], accents: Accent[]): void {
   const poles = [v3(116, -50.5, 3), v3(146, -44.5, 3), v3(176, -50.5, 3)];
   for (const p of poles) out.push(prism(p.x - 0.15, p.y - 0.15, 0, 0.3, 0.3, 3, "steel"));
   accents.push(...garland(poles));
-}
-
-function dropTower(out: Solid[], accents: Accent[]): void {
-  out.push(prism(DROP.x - 2, DROP.y - 2, 0, 4, 4, 0.6, "concrete"), prism(DROP.x - 0.5, DROP.y - 0.5, 0.6, 1, 1, DROP.h, "steel"));
-  accents.push(dot(DROP.x, DROP.y, DROP.h + 0.8, 0.8, "cyan"));
 }
 
 function arcade(out: Solid[]): [Accent, Accent] {

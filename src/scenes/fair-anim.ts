@@ -47,7 +47,7 @@ function gondolaShape(z: number): GondolaShape {
   return { lo: Math.min(...parts.map((p) => p.b.min.z)), hi: Math.max(...parts.map((p) => p.b.max.z)), parts };
 }
 
-/** Hides a column light inside the gondola height band, or covered by a solid's silhouette while behind it (`isBehind`). Plan position is not checked: the column sits 0.8 from the axis, inside the octagon. In practice only the ring covers it: no seat silhouette reaches the column. */
+/** Hides a column light inside the gondola height band, or covered by a solid's silhouette while behind it (`isBehind`). Plan position is not checked: the column sits 1.25 from the axis (on the mast's south face), inside the octagon. In practice only the ring covers it: no seat silhouette reaches the column. */
 function gondolaHides(at: Vec3, g: GondolaShape): boolean {
   if (at.z >= g.lo && at.z <= g.hi) return true;
   const p = project(at);

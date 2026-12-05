@@ -58,12 +58,13 @@ describe("no round haloed lights in the 11 exhibits (#403)", () => {
     const found = spots(scene.accents).map((s) => `${s.color} ${Math.round(s.r * 1e6) / 1e6}`);
     expect(found.filter((k) => k === "magenta 0.35")).toHaveLength(3); // the station buffers
     expect(found.filter((k) => k === "magentaMid 1")).toHaveLength(1); // the wreck buoy
+    expect(found.filter((k) => k === "magenta 0.5")).toHaveLength(1); // the drop tower's red light (#517)
     // the tinker sign's marquee bulbs: the world builds the sign at TINKER_SITE since #392
     const sign: Accent[] = [];
     tinkerSign([], sign, TINKER_SITE);
     const bulbs = spots(sign).map((s) => `${s.color} ${Math.round(s.r * 1e6) / 1e6}`);
     expect(bulbs.length).toBeGreaterThan(0);
-    expect(found.filter((k) => !["magenta 0.35", "magentaMid 1"].includes(k)).sort()).toEqual(bulbs.sort());
+    expect(found.filter((k) => !["magenta 0.35", "magentaMid 1", "magenta 0.5"].includes(k)).sort()).toEqual(bulbs.sort());
   });
 
   it("the rest of the world keeps its dots", () => {
