@@ -172,27 +172,26 @@ export const EXHIBITS: readonly Exhibit[] = [
     box: { x0: DROP.x - 5, y0: DROP.y - 5, x1: DROP.x + 5, y1: DROP.y + 5 }, h: DROP.h + 3 },
   { id: "carrusel", title: "Carousel", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: CAROUSEL.x - 9, y0: CAROUSEL.y - 9, x1: CAROUSEL.x + 9, y1: CAROUSEL.y + 9 }, h: 11 }, // lights at r 6.5
-  // to the west flush with the eave (x − 1): the fair gate reaches x 94.75; to the north the roller coaster reaches y −193
+  // to the west flush with the eave (x − 1), to the north half a unit above the eave; the boxes sit on the translated fair (#513: +16, +126)
   { id: "arcade", title: "Arcade", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: ARCADE.x - 1, y0: ARCADE.y - 0.5, x1: ARCADE.x + 24 + M, y1: ARCADE.y + 14 + M }, h: 10 },
-  // flush to the north: the roller coaster reaches y −193
+  // flush to the north (half a unit above the bumper hall); the fair moved (+16, +126, #513)
   { id: "autitos-chocadores", title: "Bumper cars", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: BUMPER.x - M, y0: BUMPER.y - 0.5, x1: BUMPER.x + 14 + M, y1: BUMPER.y + 10 + M }, h: 6 },
-  // the pier starts at x 227 (bayShoreX in fair.ts, private)
   { id: "muelle", title: "Fair pier", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: 227 - M, y0: PIER.y - M, x1: 227 + PIER.len + M, y1: PIER.y + PIER.d + 6 }, h: 10 },
+    box: { x0: PIER.x0 - M, y0: PIER.y - M, x1: PIER.x0 + PIER.len + M, y1: PIER.y + PIER.d + 6 }, h: 10 },
   // the gothic tower and its cone reach z 18 (accents 0.7); nothing cut by the edge (0.05)
   { id: "tren-fantasma", title: "Ghost train", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: 96, y0: -260, x1: 120, y1: -244 }, h: 18 },
+    box: { x0: 112, y0: -134, x1: 136, y1: -118 }, h: 18 },
   // the pediment reaches z 7.5 (accents 2.1); nothing cut by the edge
   { id: "casa-espejos", title: "Mirror house", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: 122, y0: -260, x1: 142, y1: -244 }, h: 8 },
-  // the mast tops out at z 16.62; plan extent x 112.6…123.9, y −297.6…−286 (steps and mats included) plus 1 u, rounded out; nothing cut by the edge
+    box: { x0: 138, y0: -134, x1: 158, y1: -118 }, h: 8 },
+  // the mast tops out at z 16.62; plan extent x 128.6…139.9, y −171.6…−160 (steps and mats included, the #327 extent translated by (16, 126)) plus 1 u, rounded out; nothing cut by the edge
   { id: "tobogan", title: "Giant slide", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: 111, y0: -299, x1: 125, y1: -285 }, h: 16.7 },
-  // the trough top is z 6, the water prism 6.05 (logs 6.75 in the animator, neighbors up to 2.7); the 6 splash dots are inside the box
+    box: { x0: 127, y0: -173, x1: 141, y1: -159 }, h: 16.7 },
+  // the box reaches x 250 (not the +16 of the others): the channel ends at the bay shore, bayShoreX is not translated, so the second log waits at x ≈ 248; the trough top is z 6, the water prism 6.05 (logs 6.75 in the animator, neighbors up to 2.7); the 6 splash dots are inside the box
   { id: "tronco-acuatico", title: "Log flume", zone: "portfolio", group: "fair", kind: "region",
-    box: { x0: 158, y0: -300, x1: 226, y1: -290 }, h: 7 },
+    box: { x0: 174, y0: -174, x1: 250, y1: -164 }, h: 7 },
   // PLAZA_MAYOR ± 3; h 23 (#494): smallest integer that passes; accents 22.30, inside 5.2, cut neighbor 15.33 (the region frames the hotel block, z 60)
   { id: "plaza", title: "Plaza", zone: "cv", group: "city", kind: "region",
     box: { x0: PLAZA_MAYOR.x - M, y0: PLAZA_MAYOR.y - M, x1: PLAZA_MAYOR.x + PLAZA_MAYOR.w + M, y1: PLAZA_MAYOR.y + PLAZA_MAYOR.d + M }, h: 23 },
