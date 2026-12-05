@@ -27,6 +27,7 @@ const isFill = (s: Solid) => s.kind === "prism" && (s.mat === "leaf" || s.mat ==
 const walkStrips = (ss: Solid[]) => ss.filter((s): s is Solid & { kind: "strip" } => s.kind === "strip" && s.mat === "paving");
 /** Longest side of a poly footprint. */
 const longest = (s: Solid) => { if (s.kind !== "poly") throw new Error("poly"); const f = s.footprint; return Math.max(...f.map((p, k) => { const q = f[(k + 1) % f.length]!; return Math.hypot(q.x - p.x, q.y - p.y); })); };
+const longestSide = (s: Solid) => (s.kind === "prism" ? Math.max(s.w, s.d) : 0);
 const lampPosts = g.solids.filter(isLampPost);
 
 describe("fair ground (#514): waterfront edge", () => {
@@ -127,6 +128,11 @@ describe("fair ground (#514): fences", () => {
     for (const f of fences) expect(touch(bounds(f), FRONT)).toBe(false);
     const w = lotBox("wheel");
     expect(fences.filter((f) => { const b = bounds(f); return b.min.x >= w.x1 && b.max.x <= w.x1 + 1 && b.min.y >= w.y0 - 1 && b.max.y <= w.y1 + 1; })).toEqual([]);
+  });
+
+  it("fence piece count is pinned", () => {
+    expect(fences).toHaveLength(69); // measured #514: coaster 26, bumper 8-10, carousel 13, drop 10-12, wheel 12 (counts within 1 u of a lot also see a neighbour's pieces)
+    for (const f of fences) expect(longestSide(f)).toBeLessThanOrEqual(6 + 1e-9);
   });
 
   it("a 3 u gap where the carousel and wheel branches arrive", () => {

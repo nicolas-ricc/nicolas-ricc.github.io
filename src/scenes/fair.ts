@@ -434,12 +434,12 @@ function beach(out: Solid[], rng: Rng, ground: readonly Bounds[]): void { // `gr
   for (let k = 0; k < 4; k++) { const hull = boatAt(-158 + k * 28, rng.next() * Math.PI, taken); if (hull) { out.push(hull); taken.push(bounds(hull)); } }
 }
 
-/** Entrance: paving plaza south of the gate, pillars with the copper lintel (sign and marquee on its south face) and the steel fence along the south edge; the fence along `FAIR.x0` leaves the gap where `fairRoad` arrives. */
+/** Entrance: paving plaza south of the gate, pillars with the copper lintel (sign and marquee on its south face) and the steel fence along the south edge; the fence leaves the main walk's 4 u gap (x 177..181, #514); the fence along `FAIR.x0` leaves the gap where `fairRoad` arrives. */
 function gate(out: Solid[], accents: Accent[]): void {
   out.push(prism(104, -42, 0, 94, 24, 0.3, "paving"), prism(160, -18, 0, 38, 16, 0.3, "paving"));
   for (const x of [147, 154]) out.push(prism(x, -43.5, 0, 1.5, 1.5, 6, "stone"));
   out.push(prism(146.75, -43.5, 6, 9, 1.5, 1, "copper"));
-  for (const [x0, x1] of [[104, 146], [155, 200]] as const) out.push(prism(x0, -42.3, 0, x1 - x0, 0.3, 1.2, "steel"));
+  for (const [x0, x1] of [[104, 146], [155, 177], [181, 200]] as const) out.push(prism(x0, -42.3, 0, x1 - x0, 0.3, 1.2, "steel"));
   accents.push(sign(GATE_SIGN.x0, GATE_SIGN.x1, GATE_SIGN.y, GATE_SIGN.z0, GATE_SIGN.z1, "amber"));
   for (const [y0, y1] of [[FAIR.y0 + 8, -182], [-172, FAIR.y1]] as const) if (y1 > y0) out.push(prism(FAIR.x0, y0, 0, 0.3, y1 - y0, 1.2, "steel"));
 }
