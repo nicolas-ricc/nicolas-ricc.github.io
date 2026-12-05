@@ -1,4 +1,4 @@
-/** Ground furniture of the fair (#514): waterfront wall, railing and lamps. Deterministic, no rng; `fair()` calls it first so the beach sees its pieces. */
+/** Ground of the fair (#514): waterfront wall, railing and lamps, walks, low fences, planters, trees, benches, bins and walk lamps. Deterministic, no rng; `fair()` calls it first so the beach sees its pieces. */
 import type { Accent } from "../iso/accent";
 import { polyline, v3 } from "../iso/geometry";
 import { bounds, isFlat, type Bounds, type Solid } from "../iso/solids";
@@ -93,14 +93,16 @@ function walks(out: Solid[]): void {
   }
 }
 
+/** Lot each fence piece surrounds (test seam: counts pinned per lot, A19). */
+export const FENCE_LOT = new WeakMap<Solid, string>();
 /** Fences (A9, A19): 0.2 thick, 1 high, 0.5 u outside five lots; cut where a walk reaches the line, pieces <= 6 u, none in a lot, on WHEEL_FRONT or in front of the wheel. The wheel lot has no east side. */
 function fences(out: Solid[]): void {
   const O = 0.5, T = 0.2;
   for (const name of ["coaster", "bumper", "carousel", "drop", "wheel"] as const) {
     const l = LOTS.find((x) => x.name === name)!;
     // where a neighbour lot blocks a horizontal side, the vertical sides pull back 0.5 u: that lot's columns may straddle the shared edge
-    const pull = (y: number) => (inLot(flatBox(l.x0 - O - T, y, l.x1 + O + T, y + T)) ? 0.5 : 0);
-    const aN = l.y0 + pull(l.y0 - O - T), bS = l.y1 - pull(l.y1 + O);
+    const blocked = (y: number) => inLot(flatBox(l.x0 - O - T, y, l.x1 + O + T, y + T));
+    const aN = blocked(l.y0 - O - T) ? l.y0 + 0.5 : l.y0 - O - T, bS = blocked(l.y1 + O) ? l.y1 - 0.5 : l.y1 + O + T; // verticals reach the horizontals' outer faces, closing the corners
     const sides = [
       { h: true, a: l.x0 - O - T, b: l.x1 + O + T, at: l.y0 - O - T }, { h: true, a: l.x0 - O - T, b: l.x1 + O + T, at: l.y1 + O },
       { h: false, a: aN, b: bS, at: l.x0 - O - T }, ...(name === "wheel" ? [] : [{ h: false, a: aN, b: bS, at: l.x1 + O }]),
@@ -116,7 +118,7 @@ function fences(out: Solid[]): void {
         for (let k = 0; k < n; k++) {
           const a = r0 + k * step, f = sd.h ? prism(a, sd.at, 0, step, T, 1, "steel") : prism(sd.at, a, 0, T, step, 1, "steel");
           const b = bounds(f);
-          if (!inLot(b) && !touch(b, FRONT) && !standsInFront(f)) out.push(f);
+          if (!inLot(b) && !touch(b, FRONT) && !standsInFront(f)) { out.push(f); FENCE_LOT.set(f, name); }
         }
       }
     }

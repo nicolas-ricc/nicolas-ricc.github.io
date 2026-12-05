@@ -5,7 +5,7 @@ import { createRng, SEED } from "../map/seed";
 import { fair } from "./fair";
 import { BUMPER } from "./fair";
 import { LOTS, WHEEL_FRONT, inLot, standsInFront, touch } from "./fair-kit";
-import { PLANTERS, SHORE_CHAIN, WALKS, fairGround } from "./fair-ground";
+import { FENCE_LOT, PLANTERS, SHORE_CHAIN, WALKS, fairGround } from "./fair-ground";
 import { isLampPost, unpairedLampParts } from "./lamp-fixtures";
 import { fairAt } from "./sprawl-grid";
 import { zoneRng } from "./world";
@@ -28,6 +28,7 @@ const walkStrips = (ss: Solid[]) => ss.filter((s): s is Solid & { kind: "strip" 
 /** Longest side of a poly footprint. */
 const longest = (s: Solid) => { if (s.kind !== "poly") throw new Error("poly"); const f = s.footprint; return Math.max(...f.map((p, k) => { const q = f[(k + 1) % f.length]!; return Math.hypot(q.x - p.x, q.y - p.y); })); };
 const longestSide = (s: Solid) => (s.kind === "prism" ? Math.max(s.w, s.d) : 0);
+const PER_LOT = { coaster: 24, bumper: 10, carousel: 13, drop: 12, wheel: 12 }; // measured #514
 const lampPosts = g.solids.filter(isLampPost);
 
 describe("fair ground (#514): waterfront edge", () => {
@@ -131,7 +132,10 @@ describe("fair ground (#514): fences", () => {
   });
 
   it("fence piece count is pinned", () => {
-    expect(fences).toHaveLength(69); // measured #514: coaster 26, bumper 8-10, carousel 13, drop 10-12, wheel 12 (counts within 1 u of a lot also see a neighbour's pieces)
+    const per: Record<string, number> = {};
+    for (const f of fences) per[FENCE_LOT.get(f)!] = (per[FENCE_LOT.get(f)!] ?? 0) + 1;
+    expect(per).toEqual(PER_LOT);
+    expect(fences).toHaveLength(71);
     for (const f of fences) expect(longestSide(f)).toBeLessThanOrEqual(6 + 1e-9);
   });
 

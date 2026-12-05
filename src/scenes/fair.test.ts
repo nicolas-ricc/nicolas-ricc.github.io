@@ -57,7 +57,7 @@ describe("fair", () => {
     expect(s.solids.filter((x) => x.kind === "cone" && x.r === 1.6).length).toBeGreaterThanOrEqual(10); // umbrellas
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "stone" && x.h === 6 && x.w === 1.5)).toHaveLength(2); // gate
     expect(s.solids.filter((x) => x.kind === "hull").length).toBeGreaterThanOrEqual(2); // stranded boats; measured #514: 2 for seed 7 (#513: 3)
-    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(123); // measured #514: 123 for seed 7 (111 after the waterfront; +12 walk lamps; 111 = 104 + the 6 waterfront lamps + 1 from the booth row, whose rng draws shift when umbrella spots are rejected); 120 before #401, minus the 6 bumper car dots and the slide's lamp (#398); measured #513: 104 for seed 7 (113 before the move: fewer plank stretches and booths keep their lamps and signs off the wheel's front)
+    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(123); // measured #514: 123 for seed 7 (104 from #513, +6 waterfront lamps, +1 from the booth row, +12 walk lamps)
     expect(new Set(s.accents.map((a) => a.color)).size).toBeGreaterThanOrEqual(3); // amber, cyan and magenta
   });
 
