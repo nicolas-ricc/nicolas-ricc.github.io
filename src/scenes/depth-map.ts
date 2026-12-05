@@ -31,7 +31,7 @@ function build(): Float32Array {
 
 /** Distance to land in world units (0 on land or outside the bleed). */
 export function depthAt(x: number, y: number): number {
-  if (inFairFill(x, y)) return 0; // the fill is land even where the CELL grid classifies the cell by a center outside it (#512, spec §3)
+  if (inFairFill(x, y)) return 0; // the fill is land, even where the CELL grid classifies the cell by a center outside it (#512)
   grid ??= build();
   const i = Math.floor((x - X0) / CELL), j = Math.floor((y - Y0) / CELL);
   if (i < 0 || j < 0 || i >= COLS || j >= ROWS) return 0;

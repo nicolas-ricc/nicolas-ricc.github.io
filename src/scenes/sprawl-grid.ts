@@ -53,7 +53,7 @@ export function southAxisCorridor(x: number): boolean {
 }
 
 /**
- * Built land at a point outside the content (and on the fair fill, `inFairFill`, which crosses into the content: #512), or null if it is jungle, hill
+ * Built land at a point outside the content or on the fair fill (`inFairFill`, #512, which crosses into the content), or null if it is jungle, hill
  * or water. Industrial to the north and west of Portfolio (`y < ZONE_SPLIT_Y`, 90),
  * urban to the west and south of Resume (`y ≥ 90`, except the green belt). At the corners the reach of the side
  * that corresponds to each axis rules: the NW corner is industrial, the SW

@@ -36,4 +36,4 @@ Sources: `src/world/veil.ts` (`accentsByZone`, `accentZone`), `src/world/stage.t
 
 ## Note (2026-12, #512)
 
-The river bus now leaves the spot where the fair's pier will stand (#513 moves the pier there; meanwhile it moors off the fill) toward the lower-right edge of the cover, and most of its route (about 300 of its 353 u) is Blog water. It keeps declaring `"portfolio"`: a ship keeps one zone for its whole cycle, and the launch is the fair's boat. Its lights therefore stay under the Portfolio veil even while it sails over Blog ground.
+The river bus now sails from the spot where the fair's pier will stand toward the lower-right edge of the cover. It moors off the fill until #513 moves the pier there. Most of its route (about 300 of its 353 u) is Blog water. It keeps declaring `"portfolio"`: a ship keeps one zone for its whole cycle, and the launch is the fair's boat. Its lights therefore stay under the Portfolio veil even while it sails over Blog ground.

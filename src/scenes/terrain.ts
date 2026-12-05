@@ -221,7 +221,7 @@ export function buildTerrain(rng: Rng, zones?: readonly WorldZone[]): TerrainMes
       const x = WORLD.x0 + i * CELL, y = WORLD.y0 + j * CELL;
       const t = terrainAt(Math.min(x, WORLD.x1 - 1), Math.min(y, WORLD.y1 - 1));
       const jitter = onSeam(x, y) ? 0 : JITTER[t]; // the seam with the bleed carries no jitter: the two grids coincide there
-      const r = rng.next() * 2 - 1; // one draw per vertex, as ever: the stream does not change
+      const r = rng.next() * 2 - 1; // one draw per vertex, so the rng stream does not change
       if (!onSeam(x, y) && fillVertex(x, y, CELL)) { z[j]!.push(r * JITTER.asphalt); continue; } // flat fill sand (#512)
       z[j]!.push(contentBaseZ(x, y) + r * jitter);
     }
