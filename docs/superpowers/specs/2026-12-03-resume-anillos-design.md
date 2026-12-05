@@ -216,7 +216,9 @@ artefacto que lo cubre.
    `src/city/ring-zoning.test.ts`, `describe("ring proportions with the world seed (#539)")` /
    «every ring has ≥ 10 drawn parcels and each kind lies within ±15 points of the table»; las
    cifras están en §7.
-3. **Frentes y `FIXED_PARCELS` conservan receta y barrio; arena y auditorio en pie:**
+3. **Frentes y `FIXED_PARCELS` conservan receta y barrio; arena y auditorio en pie** (los frentes,
+   los bares y las piezas cívicas conservan receta y barrio; las demás `FIXED_PARCELS` conservan la
+   receta y toman el tipo de su anillo, decisión de #539):
    `src/city/ring-zoning.test.ts`, «the plaza fronts, the bars and the civic pieces keep their
    recipe and neighborhood» y «every FIXED_PARCELS entry keeps its recipe and the hotel lot
    stays plinth only»; `src/scenes/tech-south.test.ts`, «the tech parcels are the arena, the

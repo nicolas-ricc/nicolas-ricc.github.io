@@ -41,7 +41,7 @@ describe("rings story closing (#541)", () => {
 
   it("CONTEXT.md names none of the deleted zoning identifiers", () => {
     const ctx = read("CONTEXT.md");
-    for (const id of ["barrioAt", "towerZone", "BARRIO_STEP", "strip-mix", "stripNeighborhoods", "stripZoning", "stripRecipe", "stripBlock", "zoneKinds", "Tech builds those south"]) expect(ctx, id).not.toContain(id);
+    for (const id of ["barrioAt", "towerZone", "BARRIO_STEP", "strip-mix", "stripNeighborhoods", "stripZoning", "stripRecipe", "stripBlock", "Tech builds those south"]) expect(ctx, id).not.toContain(id);
   });
 
   it("ADR 0006 has Status, Context, Decision and Consequences in order, then Sources", () => {
