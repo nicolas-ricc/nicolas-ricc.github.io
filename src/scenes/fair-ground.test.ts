@@ -28,7 +28,7 @@ const walkStrips = (ss: Solid[]) => ss.filter((s): s is Solid & { kind: "strip" 
 /** Longest side of a poly footprint. */
 const longest = (s: Solid) => { if (s.kind !== "poly") throw new Error("poly"); const f = s.footprint; return Math.max(...f.map((p, k) => { const q = f[(k + 1) % f.length]!; return Math.hypot(q.x - p.x, q.y - p.y); })); };
 const longestSide = (s: Solid) => (s.kind === "prism" ? Math.max(s.w, s.d) : 0);
-const PER_LOT = { coaster: 24, bumper: 8, carousel: 13, drop: 12, wheel: 12 }; // measured #514; bumper −2 for its walk (#531)
+const PER_LOT = { coaster: 24, bumper: 8, carousel: 13, drop: 12, wheel: 12 }; // measured #514; bumper has 2 fewer fences for its walk (#531)
 const lampPosts = g.solids.filter(isLampPost);
 
 describe("fair ground (#514): waterfront edge", () => {

@@ -8,7 +8,7 @@ import { LOTS, WHEEL_FRONT, inLot, prism, rotBox, touch } from "./fair-kit";
 import { standsInFront } from "./fair-wheel";
 
 export interface Walk { name: "main" | "carousel" | "wheel" | "pier" | "booths" | "bumper"; x0: number; y0: number; x1: number; y1: number }
-/** Walk rectangles (A1, A2): main 4 wide, branches 3 wide, all clear of the lots; the bumper branch runs along that lot's south side (#531). */
+/** Walk rectangles (A1, A2): main 4 wide, branches 3 wide, all clear of the lots. The bumper branch (#531) runs along that lot's south side. */
 export const WALKS: readonly Walk[] = [
   { name: "main", x0: 177, y0: -120, x1: 181, y1: -42 },
   { name: "carousel", x0: 181, y0: -87.5, x1: 186, y1: -84.5 },
