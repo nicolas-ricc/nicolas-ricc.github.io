@@ -1,4 +1,4 @@
-/** The fair's Ferris wheel (#516): its animated solid and its static support (A-frames, boarding platform, ticket booth, motor box, hub sign). */
+/** The fair's Ferris wheel (#516): its animated solid and its static support: A-frames, boarding platform, ticket booth, motor box and hub sign. */
 import type { Accent } from "../iso/accent";
 import { v3, type Vec3 } from "../iso/geometry";
 import { isBehind, overlaps, screenBounds } from "../iso/depth";
@@ -56,7 +56,7 @@ export function wheelSupport(out: Solid[], accents: Accent[]): void {
   out.push(rotBox(back.x, back.y, 8, 0.12, ALONG_U, 2, 0.12, "steel"), rotBox(end.x, end.y, 0.12, 4, ALONG_U, 2, 0.12, "steel"));
   for (const [u, n] of [[-3.9, -1.9], [0, -1.9], [3.9, -1.9], [3.9, 0], [3.9, 1.9]] as const) { const p = P(u, n); out.push(rotBox(p.x, p.y, 0.12, 0.12, ALONG_U, 1.2, 0.8, "steel")); }
 
-  out.push(prism(217.5, -68.5, 0, 2, 2, 2.4, "whitewash")); // ticket booth, wholly behind the wheel's plane
+  out.push(prism(217.5, -68.5, 0, 2, 2, 2.4, "whitewash")); // ticket booth, behind the wheel's plane
   accents.push(sign(217.8, 219.2, -66.48, 1.4, 2.1, "amber"));
   out.push(prism(236.6, -90.4, 0, 1.6, 1.2, 1, "rust")); // motor box beside the back frame's +u foot
   accents.push(sign(231.6, 234.4, -77, 22.2, 23.8, "magenta")); // hub sign, 1.4 in front of the plane

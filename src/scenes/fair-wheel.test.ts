@@ -15,7 +15,7 @@ const P = (u: number, n: number): V => ({ x: WHEEL.x + S * (u + n), y: WHEEL.y +
 const inLot = (b: Bounds) => b.min.x >= LOT.x0 - EPS && b.max.x <= LOT.x1 + EPS && b.min.y >= LOT.y0 - EPS && b.max.y <= LOT.y1 + EPS;
 const build = () => { const out: Solid[] = [], accents: Accent[] = []; wheelSupport(out, accents); return { out, accents }; };
 const near = (a: V, b: V, tol = 1e-6) => Math.hypot(a.x - b.x, a.y - b.y) <= tol;
-/** Distance from `p` to the segment a–b in 3D. */
+/** Distance from `p` to the segment from a to b in 3D. */
 const toSegment = (p: Vec3, a: Vec3, b: Vec3) => {
   const d = v3(b.x - a.x, b.y - a.y, b.z - a.z), l2 = d.x * d.x + d.y * d.y + d.z * d.z;
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * d.x + (p.y - a.y) * d.y + (p.z - a.z) * d.z) / l2));

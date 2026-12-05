@@ -357,7 +357,7 @@ export const wheelPoint = (at: Vec3, a: number, rho: number): Vec3 => v3(at.x + 
 
 /** Wheel facing the camera: rim in sectors, spokes, hub (all in the plane, tone `top`) and gondolas as prisms hanging from the rim.
  *  `innerRim` (spoked wheel only): second rim at `innerRim − width .. innerRim`; hub spokes stop at it and staggered spokes (half a side) join it to the outer rim.
- *  `gondolas`: `n` (default `sides`) prisms; gondola `k` takes `mats[k % mats.length]` (or `mat`); `roof` adds a slab 0.2 larger on each side, 0.25 thick, on top of each body.
+ *  `gondolas`: `n` prisms (default `sides`); gondola `k` takes `mats[k % mats.length]`, or `mat` when `mats` is empty; `roof` adds a slab 0.2 larger on each side, 0.25 thick, on top of each body.
  *  `hollow`: double rim (outer + inner at `r − 2.2·width .. r − 1.2·width`), no spokes or hub; `slots`: radial bars of width `width/3` joining the two rims (only with `hollow`).
  *  `buckets`: `n` trapezoidal buckets protruding `depth` from the outer rim, with an inner mesh (60 %, `toneOffset −2`) and `teeth` triangular teeth of side `depth/3`, evenly spaced on the edge of greater angle
  *  (the edge measures ≈ `depth`: with more than 3 teeth the bases overlap). */
