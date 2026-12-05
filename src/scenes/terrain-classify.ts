@@ -1,4 +1,4 @@
-import { BOTTOM, CELL, DOCK, QUAY_X, SHORE_W, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y, ESTUARY_Y0, abyssX, distToHeadland, eastBank, inHeadland, inMouth, inStationLand, islandEastX, islandWestX, shoreWidth } from "../map/geo";
+import { BOTTOM, CELL, DOCK, QUAY_X, SHORE_W, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y, ESTUARY_Y0, abyssX, distToHeadland, eastBank, inFairFill, inHeadland, inMouth, inStationLand, islandEastX, islandWestX, shoreWidth } from "../map/geo";
 import { CITY_EDGE, DARSENA, DISTRICT_BANK_Y, EAST_RING, PROMENADE_STREET_X, inCrater } from "./city-grid";
 import { bayWater, builtAt, estuaryWater } from "./sprawl-grid";
 
@@ -25,6 +25,7 @@ export function shipyardTerrainAt(x: number, y: number): Terrain {
   if (x < 0) return y < 110 ? "slab" : "jungle"; // west column: rail yard and piles, jungle to the south
   if (x >= DOCK.x && x < DOCK.x + DOCK.w && y >= DOCK.y && y < DOCK.y + DOCK.d) return "dock";
   if (x < QUAY_X) return x < 42 && y > 100 ? "jungle" : y >= BOTTOM ? "jungle" : "slab"; // the north band (y < 0) is factory slab
+  if (inFairFill(x, y)) return "east"; // the waterfront fill is sand over the channel (#512, spec §3)
   if (x <= eastBank(y) || inMouth(x, y)) return "water";
   return x > 330 || y > 124 ? "jungle" : "east";
 }

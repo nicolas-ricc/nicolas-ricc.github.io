@@ -1,4 +1,4 @@
-import { BLEED, CELL_BLEED, QUAY_X, RIVER_HALF, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y, inBuildRegion, inCore, inPanReach, islandEastX, islandWestX, riverCenter } from "../map/geo";
+import { BLEED, CELL_BLEED, QUAY_X, RIVER_HALF, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y, inBuildRegion, inCore, inFairFill, inPanReach, islandEastX, islandWestX, riverCenter } from "../map/geo";
 import { CITY_EDGE, type Rect } from "./city-grid";
 import { AXES, COASTAL_CUT_Y, LAND, axisBand, parcels, type Parcel } from "./city-plan";
 
@@ -34,7 +34,7 @@ const westDist = (x: number): number => WORLD.x0 - x;
 const northDist = (y: number): number => WORLD.y0 - y;
 
 /** The bay continues to the north, east of the west shore of the river. */
-export const bayWater = (x: number, y: number): boolean => y < WORLD.y0 && x >= bayShoreX(y);
+export const bayWater = (x: number, y: number): boolean => y < WORLD.y0 && x >= bayShoreX(y) && !inFairFill(x, y); // the fill is land (#512, spec §3)
 /** South of the content the estuary continues until it joins the sea, wrapping around the south tip of the island (it rounds off and ends at y ≈ 380; after that it is all water). */
 export const estuaryWater = (x: number, y: number): boolean => y > WORLD.y1 && x >= QUAY_X && x < ZONE_SPLIT_X && (x <= islandWestX(y) || x >= islandEastX(y));
 
@@ -62,6 +62,7 @@ export function southAxisCorridor(x: number): boolean {
  * (#496: COVER_MARGIN 30 + a block's half-diagonal 17 = 47 ≤ 54, so no parcel built in the build region stands on jungle), whatever `reachAt` says.
  */
 export function builtAt(x: number, y: number): Built | null {
+  if (inFairFill(x, y)) return "fair"; // the waterfront fill is fair sand (#512, spec §3)
   if (bayWater(x, y) || estuaryWater(x, y) || x > WORLD.x1) return null;
   if (y > WORLD.y1 && x >= QUAY_X) return null; // to the south, from the quay eastward: estuary, the tongue of jungle between it and the sea, and the sea
   if (x < WORLD.x0 && y >= GREEN_BELT.y0 && y < GREEN_BELT.y1) return null; // the green belt between the factory and the city continues to the west

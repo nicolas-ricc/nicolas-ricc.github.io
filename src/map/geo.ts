@@ -154,6 +154,14 @@ export function pointInPolygon(x: number, y: number, polygon: number[]): boolean
   return inside;
 }
 
+/** The waterfront fill (#512, spec 2026-12-04 §3): land won from the river and the bay, flat fair sand for the south half of the fair. */
+export const FAIR_FILL: readonly Readonly<{ x: number; y: number }>[] = [
+  { x: 196, y: -120 }, { x: 250, y: -120 }, { x: 262, y: -110 }, { x: 272, y: -98 }, { x: 274, y: -84 }, { x: 272, y: -66 }, { x: 262, y: -54 }, { x: 240, y: -44 }, { x: 196, y: -40 },
+];
+const FAIR_FILL_FLAT = FAIR_FILL.flatMap((p) => [p.x, p.y]);
+/** True inside the fill (#512, spec §3). Dry land whatever the river or the bay were there. */
+export const inFairFill = (x: number, y: number): boolean => pointInPolygon(x, y, FAIR_FILL_FLAT);
+
 // ---------------------------------------------------------------- shipyard (shared by the terrain)
 
 /** Side of the terrain grid. It lives here so city-grid.ts and terrain.ts share it without importing each other. */
