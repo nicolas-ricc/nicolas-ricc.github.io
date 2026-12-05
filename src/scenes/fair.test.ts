@@ -21,8 +21,8 @@ describe("fair", () => {
     expect(JSON.stringify(scene())).toBe(JSON.stringify(scene()));
     const s = scene();
     const raised = s.solids.filter((x) => !isFlat(x));
-    expect(raised.length).toBeGreaterThan(250); expect(raised.length).toBeLessThanOrEqual(1500); // measured #518: 1122 raised (seed 7; the bumper module adds 68, the old floor had 17); #517: 1071 raised (seed 7; +20 from the drop tower, now 22 static raised, 2 before), 1051 after the carousel (+37, now 52 raised); #516: 1014 raised (seed 7; the wheel module adds 24, the old support had 5); #515: 995 raised (seed 7; the coaster adds 382); #514: 738 raised (seed 7); #513: 525 raised (seed 7), 535 in world(SEED); the cap is #509's provisional 1500
-    expect(s.accents.length).toBeLessThanOrEqual(400); // measured #518: +2 (the bumper floodlight spots); #514: 140 (seed 7); #513: 123 (seed 7), 122 in world(SEED)
+    expect(raised.length).toBeGreaterThan(250); expect(raised.length).toBeLessThanOrEqual(1500); // measured #519: 1193 raised (seed 7; the booth row 35 → 94 with counters, awnings, signs and accessories); #518: 1122 raised (seed 7; the bumper module adds 68, the old floor had 17); #517: 1071 raised (seed 7; +20 from the drop tower, now 22 static raised, 2 before), 1051 after the carousel (+37, now 52 raised); #516: 1014 raised (seed 7; the wheel module adds 24, the old support had 5); #515: 995 raised (seed 7; the coaster adds 382); #514: 738 raised (seed 7); #513: 525 raised (seed 7), 535 in world(SEED); the cap is #509's provisional 1500
+    expect(s.accents.length).toBeLessThanOrEqual(400); // measured #519: 167 (seed 7; the booth row 3 bulbs each, no polys: 18 → 24); #518: +2 (the bumper floodlight spots); #514: 140 (seed 7); #513: 123 (seed 7), 122 in world(SEED)
     for (const x of s.solids) {
       const b = bounds(x);
       expect(FAIR_MATS).toContain(x.mat);
@@ -60,7 +60,7 @@ describe("fair", () => {
     expect(s.solids.filter((x) => x.kind === "cone" && x.r === 1.6).length).toBeGreaterThanOrEqual(10); // umbrellas
     expect(s.solids.filter((x) => x.kind === "prism" && x.mat === "stone" && x.h === 6 && x.w === 1.5)).toHaveLength(2); // gate
     expect(s.solids.filter((x) => x.kind === "hull").length).toBeGreaterThanOrEqual(2); // stranded boats; measured #514: 2 for seed 7 (#513: 3)
-    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(140); // measured #517: 140 (the drop tower's cyan top dot went, its red light is a spot poly; the carousel's 12 amber lights became 24 skirt bulbs); #516: 129 (the hub dot went); #515: 130 for seed 7 (123 of #514 + 7 amber tower lights; #514: 104 from #513, +6 waterfront lamps, +1 from the booth row, +12 walk lamps)
+    expect(s.accents.filter((a) => a.kind === "dot")).toHaveLength(154); // measured #519: 154 (3 bulbs per booth, 8 booths; the old row had 1 dot each and the foodTruck hatches stay in the food court); before it 139 (one booth fewer, 8 slots); #517: 140 (the drop tower's cyan top dot went, its red light is a spot poly; the carousel's 12 amber lights became 24 skirt bulbs); #516: 129 (the hub dot went); #515: 130 for seed 7 (123 of #514 + 7 amber tower lights; #514: 104 from #513, +6 waterfront lamps, +1 from the booth row, +12 walk lamps)
     expect(new Set(s.accents.map((a) => a.color)).size).toBeGreaterThanOrEqual(3); // amber, cyan and magenta
   });
 
@@ -385,84 +385,37 @@ describe("log flume (#327)", () => {
 });
 
 describe("booth row (#327)", () => {
-  it("9 slots on the sand, every 6 from y −168, none under the channel", () => {
+  it("8 slots on the sand, every 6 from y −168, none under the channel", () => {
     expect(BOOTH_ROW).toEqual({ y0: -168, y1: -84, step: 6 });
     const slots = boothSlots();
-    // measured #513: 9 (12..16 before: the slots in the wheel's front, y −108..−84, are not emitted)
-    expect(slots).toHaveLength(9);
+    // measured #519: 8 (9 before: y −114 goes: the west shift off the boardwalk leaves the band; 12..16 before #513)
+    expect(slots).toHaveLength(8);
     for (const p of slots) { expect((p.y - BOOTH_ROW.y0) % 6).toBe(0); expect(p.y + 5 <= FLUME.y || p.y - 1 >= FLUME.y + FLUME.w).toBe(true); }
   });
-  it("no booth slot box and no emitted booth solid touches WHEEL_FRONT", () => {
-    const front: Bounds = { min: { x: WHEEL_FRONT.x0, y: WHEEL_FRONT.y0, z: 0 }, max: { x: WHEEL_FRONT.x1, y: WHEEL_FRONT.y1, z: 0 } };
-    for (const p of boothSlots()) expect(touch2({ min: { x: p.x, y: p.y - 1, z: 0 }, max: { x: p.x + 4, y: p.y + 5, z: 0 } }, front), `slot (${p.x}, ${p.y})`).toBe(false);
-    for (const r of seeds()) { const solids: Solid[] = []; boothRow(solids, [], r); for (const x of solids) expect(touch2(bounds(x), front)).toBe(false); }
-  });
   it("boothTypes: only catalog types and no two neighbours repeat, for 50 seeds", () => {
-    expect(BOOTH_TYPES).toEqual(["food", "foodTruck", "shooting", "cottonCandy", "fortune", "tickets", "rings"]);
+    expect(BOOTH_TYPES).toEqual(["food", "foodTruck", "shooting", "cottonCandy", "fortune", "tickets", "rings", "popcorn"]);
     const seen = new Set<string>();
     for (let i = 0; i < 50; i++) {
-      const t = boothTypes(createRng(i));
+      const t = boothTypes(createRng(i), boothSlots().length);
       expect(t).toHaveLength(boothSlots().length);
       t.forEach((x, k) => { expect(BOOTH_TYPES).toContain(x); seen.add(x); if (k > 0) expect(x).not.toBe(t[k - 1]); });
     }
-    expect(seen.size).toBe(7);
-  });
-  it("each booth type has its signature solid", () => {
-    const types = boothSlots().map((_, k) => BOOTH_TYPES[k % BOOTH_TYPES.length]!);
-    const solids: Solid[] = [], accents: Accent[] = [];
-    boothRow(solids, accents, createRng(7), types);
-    const has = (p: (x: Solid) => boolean) => expect(solids.some(p)).toBe(true);
-    has((x) => x.kind === "prism" && x.roof === "gable" && x.w === 4 && x.d === 3 && x.h === 2.8); // food
-    expect(solids.filter((x) => x.kind === "ramp" && (x.mat === "signal" || x.mat === "whitewash")).length).toBeGreaterThanOrEqual(2); // food awning
-    expect(accents.filter((a) => a.kind === "poly" && a.color === "amber" && a.alpha === 0.9).length).toBeGreaterThanOrEqual(1); // foodTruck hatch
-    has((x) => x.kind === "prism" && x.mat === "rust" && x.w === 4 && x.d === 3 && x.at.z === 2.6); // shooting: roof over a stall open to the east
-    expect(solids.some((x) => x.kind === "prism" && x.mat === "rust" && x.w === 4 && x.d === 3 && x.h === 2.6)).toBe(false); // not a closed box
-    const prizes = solids.filter((x) => x.kind === "prism" && x.w === 0.4 && x.d === 0.4 && x.h === 0.4);
-    expect(prizes.length).toBeGreaterThanOrEqual(4);
-    for (const p of prizes) { expect(p.kind === "prism" && p.at.z).toBe(2.2); expect(["safety", "whitewash"]).toContain(p.mat); }
-    has((x) => x.kind === "cylinder" && x.mat === "whitewash" && x.r === 1.5 && x.h === 2.5); // cottonCandy
-    has((x) => x.kind === "cone" && x.mat === "signal" && x.r === 1.8 && x.h === 1);
-    has((x) => x.kind === "cone" && x.mat === "copper" && x.r === 2 && x.h === 3.5 && x.at.z === 1.5); // fortune: tent on its drum
-    has((x) => x.kind === "cylinder" && x.mat === "copper" && x.r === 2 && x.h === 1.5);
-    expect(accents.some((a) => a.kind === "dot" && a.color === "magenta")).toBe(true);
-    has((x) => x.kind === "prism" && x.roof === "gable" && x.w === 2 && x.d === 2 && x.h === 2.8); // tickets
-    has((x) => x.kind === "prism" && x.mat === "deck" && x.w === 4 && x.d === 3 && x.h === 0.8); // rings
-    expect(solids.filter((x) => x.kind === "cylinder" && x.mat === "steel" && x.r === 0.15 && x.h === 0.8).length).toBeGreaterThanOrEqual(6);
-    expect(solids.filter((x) => x.kind === "cylinder" && x.mat === "rust" && x.r === 0.5 && x.h === 0.3).length).toBeGreaterThanOrEqual(3);
-    expect(() => boothRow([], [], createRng(7), types.slice(1))).toThrow();
-  });
-  it("every booth keeps an amber sign and a cyan or magenta dot; no booth touches another or the boardwalk", () => {
-    for (const r of seeds()) {
-      const solids: Solid[] = [], accents: Accent[] = [];
-      boothRow(solids, accents, r);
-      const n = boothSlots().length;
-      expect(accents.filter((a) => a.kind === "poly" && a.color === "amber" && a.alpha === undefined)).toHaveLength(n);
-      expect(accents.filter((a) => a.kind === "dot" && (a.color === "cyan" || a.color === "magenta")).length).toBeGreaterThanOrEqual(n);
-      const bw = boardwalkOf(A().solids).map(bounds);
-      for (const x of solids) { expect(FAIR_MATS).toContain(x.mat); for (const b of bw) expect(touch2(bounds(x), b)).toBe(false); }
-    }
+    expect(seen.size).toBe(8);
   });
 });
 
 describe("food court (#327)", () => {
-  it("five trucks, 8 tables, 16 chairs and a garland, all inside FOOD_COURT", () => {
+  it("keeps its box; the fair builds it (composition: fair-booths.test.ts, #519)", () => {
     expect(FOOD_COURT).toEqual({ x0: 116, x1: 176, y0: -50, y1: -44 });
-    const { solids, accents } = build(foodCourt);
-    const hatches = accents.filter((a) => a.kind === "poly" && a.color === "amber" && a.alpha === 0.9);
-    expect(hatches).toHaveLength(5);
-    for (const h of hatches) if (h.kind === "poly") for (const p of h.pts) { expect(p.y).toBeGreaterThanOrEqual(-50); expect(p.y).toBeLessThanOrEqual(-44); }
-    expect(solids.filter((x) => x.kind === "prism" && x.mat === "paving" && x.w === 1 && x.d === 1 && x.h === 0.7)).toHaveLength(8);
-    expect(solids.filter((x) => x.kind === "prism" && x.mat === "paving" && x.w === 0.5 && x.d === 0.5 && x.h === 0.5)).toHaveLength(16);
-    expect(solids.filter((x) => x.kind === "prism" && x.mat === "steel" && x.w === 0.3 && x.d === 0.3 && x.h === 3)).toHaveLength(3);
-    expect(accents.filter((a) => a.kind === "dot" && a.color === "amber").length).toBeGreaterThan(20);
-    for (const x of solids) { const b = bounds(x); expect(b.min.x).toBeGreaterThanOrEqual(FOOD_COURT.x0 - 0.7); expect(b.max.x).toBeLessThanOrEqual(FOOD_COURT.x1 + 0.7); expect(b.min.y).toBeGreaterThanOrEqual(FOOD_COURT.y0 - 0.7); expect(b.max.y).toBeLessThanOrEqual(FOOD_COURT.y1 + 0.7); expect(FAIR_MATS).toContain(x.mat); }
+    const inCourt = (a: Accent) => a.kind === "poly" && a.color === "amber" && a.alpha === 0.9 && a.pts.every((p) => p.x >= FOOD_COURT.x0 && p.x <= FOOD_COURT.x1 && p.y >= FOOD_COURT.y0 && p.y <= FOOD_COURT.y1);
+    expect(A().accents.filter(inCourt)).toHaveLength(2); // the two trucks' hatches
   });
 });
 
 describe("footprints of the new pieces (#327)", () => {
   const pieces = (): [string, Solid[]][] => [
     ["ghost", build(ghostTrain).solids], ["mirrors", build(mirrorHouse).solids], ["slide", build(slide).solids],
-    ["flume", build(flume).solids], ["booths", build((o, a) => boothRow(o, a, createRng(7))).solids], ["food", build(foodCourt).solids],
+    ["flume", build(flume).solids], ["booths", build((o, a) => boothRow(o, a, createRng(7), boothSlots())).solids], ["food", build(foodCourt).solids],
   ];
   it("legacyOnly builds the fair without the new pieces", () => {
     const old = fair(createRng(7), { legacyOnly: true });

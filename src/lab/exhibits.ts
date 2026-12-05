@@ -202,6 +202,9 @@ export const EXHIBITS: readonly Exhibit[] = [
   // h 32: smallest integer that passes; inside 3.8, cut neighbor 1.6, accents 31.36 (the wheel's lights at x ≥ 236)
   { id: "costanera-feria", title: "Fair waterfront", zone: "portfolio", group: "fair", kind: "region",
     box: { x0: 236, y0: -112, x1: 278, y1: -60 }, h: 32 },
+  // the booth row (#519); h 7: smallest integer that passes (6 fails): inside 6.05 (the flume's water), animated 6.75 (its logs), cut neighbor 2.7. The issue's box is x 228..262, y −172..−80; y1 is −95 so the box clears the Ferris wheel (its solid reaches y −92.1): at −80 the edge cut the wheel's A-frame (z 23.3) and no h passed framing and neighbors, and at −90 the wheel showed whole, floating without its frame. The row's booths end at y −115
+  { id: "puestos", title: "Game booths", zone: "portfolio", group: "fair", kind: "region",
+    box: { x0: 228, y0: -172, x1: 262, y1: -95 }, h: 7 },
   // PLAZA_MAYOR ± 3; h 23 (#494): smallest integer that passes; accents 22.30, inside 5.2, cut neighbor 15.33 (the region frames the hotel block, z 60)
   { id: "plaza", title: "Plaza", zone: "cv", group: "city", kind: "region",
     box: { x0: PLAZA_MAYOR.x - M, y0: PLAZA_MAYOR.y - M, x1: PLAZA_MAYOR.x + PLAZA_MAYOR.w + M, y1: PLAZA_MAYOR.y + PLAZA_MAYOR.d + M }, h: 23 },
