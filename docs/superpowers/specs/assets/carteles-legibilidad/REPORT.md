@@ -4,6 +4,8 @@ Generado por `npm run legibility`; no se edita a mano.
 
 Fecha: 2026-12-05
 
+Nota (#521): la corrida de esta fecha remidió `cartel-taller-escena` y la plataforma; la sección de `cartel-torre-escena` y sus recortes son los de la corrida del 2026-11-23 (#475). Al 2026-12-05 la misma corrida falla también en `origin/main` para `cartel-torre-escena` (contraste 3.53:1 y OCR `ast` a 1.17; OCR `st` a 0.83), sin relación con #521.
+
 Viewport: 1600×900 @2
 
 Preproceso del OCR, igual para todos los carteles: luminancia relativa (WCAG) por píxel, escalado ×3 por vecino más cercano y umbral binario en el punto medio entre la mediana del núcleo y la del anillo; la tinta (el lado del núcleo) queda negra sobre blanco. tesseract.js con datos `eng` 4.0.0_best_int locales, modo de página palabra única (PSM 8) y lista blanca A–Z a–z. En un cartel de suelo (`ground`) el OCR solo ve lo que el oráculo garantiza respaldado: los píxeles fuera de la caja de tinta de cada letra más el margen de respaldo (`backingW` · ancho, en su plano) quedan blancos, así el borde de la balsa no entra como un marco.

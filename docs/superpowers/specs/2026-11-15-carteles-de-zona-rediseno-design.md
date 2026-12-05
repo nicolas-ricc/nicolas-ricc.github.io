@@ -346,7 +346,7 @@ Desde #442 las filas de WRITING miden la tabla flotante en Chainsaw Carnage, con
   La fuente es pesada (cara 0.175 cajas altas: proporción 5.7 y contraformas
   de 0.99 w), así que el generador la afina 0.0075 cajas altas por lado
   (cara 0.159) para entrar en las reglas de §4.1 sin aflojarlas. Caja alta
-  `TINKER_CAP` 9.2 y `TINKER_TRACKING` 0.08. Cada letra conserva su técnica:
+  `TINKER_CAP` 9.2 (13.8 desde #521) y `TINKER_TRACKING` 0.08. Cada letra conserva su técnica:
   la cara llena para el recorte y la pintura; la marquesina, el tubo de neón
   (0.45 de ancho) y el bastidor soldado siguen los contornos de la letra (el
   bastidor, achicado a 0.75 sobre el centro para no tocar los paneles
@@ -599,7 +599,7 @@ Ancho de la palabra y del anfitrión en pantalla a 1.17 (extensión en x de la
 proyección por 1.17). Dato para la integración: el cartel de Resume es más del
 doble de ancho que su torre (`CROWN_SITE`); el de Writing cabe en su
 cubierta, que desde la segunda vuelta se estira a lo largo del cartel
-(`PLATFORM_SITE`); el de Portfolio cabe en el galpón (`TINKER_SITE`).
+(`PLATFORM_SITE`); el de Portfolio cabe en el galpón (`TINKER_SITE`) en u; en pantalla lo supera desde #521.
 
 | Cartel | Palabra (u) | Palabra (px a 1.17) | Anfitrión | Anfitrión (px a 1.17) |
 | --- | --- | --- | --- | --- |

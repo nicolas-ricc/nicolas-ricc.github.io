@@ -362,6 +362,7 @@ flotante y el OCR lee `WRITING` en `plataforma-escena*` (spec 2026-11-15 §8.2);
 las filas de la plataforma se remidieron en #445 y el nivel 3 no excusa ninguna.
 Desde #451 el cartel es la balsa de tablones (`WRITING` en `navy` sobre `timber`, spec 2026-11-20): las filas de `plataforma-escena*` son las de `REPORT.md` de #457, con caja alta 17.25 y el OCR dentro del área respaldada; el OCR lee `WRITING` y las poses de balanceo medidas con `--tick` (t 7919 y t 15838) dan lo mismo.
 Desde #471 el cartel es el del hotel (cap 12): las filas de `cartel-torre-escena` son las de `REPORT.md` de #475.
+Desde #521 (caja alta 13.8) las filas de `cartel-taller-escena` son las de `REPORT.md` de #521.
 
 | Contexto | Escala | Contraste | Halo | OCR |
 |---|---|---|---|---|
