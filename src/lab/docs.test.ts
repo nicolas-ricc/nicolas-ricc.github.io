@@ -1500,7 +1500,7 @@ describe("fair story closing (#520)", () => {
   });
 
   it("README describes the moved fair: in front of the factory by the river, the waterfront, the launch to the bay and back, the ships to the lower-right (#520)", () => {
-    for (const s of ["in front of the factory", "waterfront", "launch", "lower-right", "2026-12-04-portfolio-feria-design.md"]) expect(readme, s).toContain(s);
+    for (const s of ["in front of the factory", "waterfront won from", "the river (wall, railing and lamps)", "leaves the fair pier toward the lower-right edge", "2026-12-04-portfolio-feria-design.md"]) expect(readme.replace(/\s+/g, " "), s).toContain(s);
     expect(readme).not.toContain("beach fair on the bay, north of the factory");
   });
 });

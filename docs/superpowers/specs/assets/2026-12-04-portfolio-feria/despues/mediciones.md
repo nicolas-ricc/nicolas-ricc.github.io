@@ -30,6 +30,8 @@ Diferencias con «antes»: ninguna en el método. Las tres cargas registradas di
 
 El `first draw` del navegador informó también 76 089 polígonos estáticos en las tres cargas (y en la de calentamiento).
 
+Fuera de la feria cambiaron también los acentos del hinterland (19 → 15) y del astillero (243 → 242), y los sólidos elevados del astillero (686 → 684). En la historia, los únicos hijos que tocaron esas escenas fueron #512 (relleno) y #513 (movimientos de zonas: tanques, nave, camiones, muelle de graneles, playa de materiales y talleres); por eso los acentos de Portfolio suben 22 y no los 27 de la feria.
+
 ## Cargas de `lab/world.html`
 
 | Carga | first draw (ms) | polígonos | tick (ms) | render (ms) | tick + render (ms) |

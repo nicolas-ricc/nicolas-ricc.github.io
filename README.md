@@ -44,7 +44,7 @@ corner of the screen until it leaves the cover, north of Writing's wide site, an
 island's east coast, Blog's, with the lighthouse at its tip, (410, 290). The ships
 neither anchor nor turn in place. The fair's launch, a Tigre
 river bus, leaves the fair pier toward the lower-right edge of the cover, fades
-out off camera, waits and comes back; the wreck in the trench is a coaster split in two. The
+out as it crosses that edge, waits off camera and comes back; the wreck in the trench is a coaster split in two. The
 world has its origin at `(-60, -60)` and a terrain bleed around all
 the content, so that the *cover* camera never shows sky; on the
 bleed live the built margins, `hinterland.ts` (Portfolio's industry
