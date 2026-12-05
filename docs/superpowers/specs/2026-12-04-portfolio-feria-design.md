@@ -1,0 +1,215 @@
+# Portfolio: la feria baja hacia el centro, rutas de barcos a la esquina y feria con más detalle (diseño)
+
+**Fecha:** 2026-12-04
+**Estado:** diseño aprobado, sin implementar
+**Antecede:** `2026-10-15-costura-90-portfolio-denso-galpones-feria-design.md` (feria
+y subzonas de Portfolio), `2026-09-15-mundo-3-tecnologico-feria-agua-barcos-design.md`
+(feria, lancha, carriles), `2026-11-16-tobogan-helter-skelter-design.md` (tobogán).
+**Plano de estudio:** `assets/2026-12-04-portfolio-feria/plano.html`. Se abre en el
+navegador. Tiene las vistas Hoy / Propuesta, las zonas con sus movimientos, la tabla
+de nivel de detalle y el plano de las rutas de barcos. Todo lo dibujado sale de
+`world(7)` en `main`: terreno en celdas de 6 u y la huella de cada sólido.
+
+## 1. Intención
+
+La feria es hoy una península de arena en el sangrado norte (`FAIR`, `x 84..bahía,
+y −312..−168`), arriba a la derecha de la portada y lejos del astillero. La
+queremos **más cerca del centro** de Portfolio, **entera y sin achicarla**, y con
+atracciones al nivel de detalle de las referencias (§6). Para hacerle lugar se
+corren cuatro zonas vecinas, la feria gana una costanera angosta sobre el río, y
+los barcos y la lancha salen hacia la **esquina inferior derecha** de la pantalla
+con rutas más simples.
+
+## 2. Movimientos de zonas
+
+Coordenadas en u del mundo. Un movimiento traslada **todas** las piezas de la zona
+con el mismo `(dx, dy)`; no se rediseña nada salvo lo que dice cada punto.
+
+| Zona | Hoy | Propuesta | `(dx, dy)` | Código |
+|---|---|---|---|---|
+| Feria | `x 84..280, y −312..−168` | `x 100..296, y −186..−42` | `(16, 126)` | `src/scenes/fair.ts` (todas las constantes de posición), `FAIR` en `sprawl-grid.ts` |
+| Playa de tanques y maniobras | `x 84..256, y −168..−62` | `x 84..256, y −292..−186` | `(0, −124)` | `tankFarm`, `halls`, `stockpiles`, `pier`, `trucks` de `hinterland.ts` (la parte al este de x 84) |
+| Playa de materiales | `x 104..198, y −60..−34` | `x 0..94, y −120..−94` | `(−104, −60)` | `YARD` en `shipyard-fill.ts` y sus rieles |
+| Talleres del dique | `x 104..160, y −34..−18` | `x 104..160, y −18..−2` | `(0, 16)` | `workshops()` en `shipyard.ts` |
+
+- **Feria.** Su borde norte toca los tanques (`y −186`); el sur queda a 24 u de los
+  talleres. `dx` no puede bajar de 16: más al oeste pisa las naves de montaje
+  (`HALL_X..HALL_X + HALL_W`, `x 10..100`). La arena (`b:fair`, `inFairBox`) sigue a
+  la feria. La parte de la feria al sur de `y −60` cae dentro del contenido: es
+  Portfolio por `worldZoneAt` como el resto, sin cambio de zonas.
+- **Tanques.** Suben al lugar viejo de la feria y limitan directo con ella, sin
+  franja vacía. Su muelle (`pier`, hoy en `(192, −96)`) se recoloca sobre la orilla de
+  la bahía a la misma altura (la orilla está en `x ≈ 262..268` en `y −220`).
+- **Materiales.** Va al oeste, justo al norte de las vías de la playa de maniobras
+  (`YARD_TRACKS_Y`, `y −88..−72`). Ahí pisa tres camiones del hinterland en `y −104`
+  (se quitan) y los 4 u del sur de la nave de `x 24..84, y −130..−116` (la nave se
+  corre 4 u al norte, a `y −134..−120`).
+- **Talleres.** Bajan 16 u y quedan pegados a la grúa pórtico, que empieza en `y 4`.
+  Nada más del dique seco se mueve (dique, grúa, carro, hito `(150, 50)`).
+  `portfolio-lights.ts` encuentra sus ventanas por estas medidas: se actualiza.
+- **Lo que queda libre** entre la feria y el dique, `x 104..198, y −42..−18`, más el
+  rincón `x 160..198, y −18..−2`: es la **entrada de la feria**. La portada (`gate`,
+  con su cartel de bombitas) va ahí, con una plaza pavimentada que da a la calle del
+  astillero.
+- **Playa de maniobras.** Sus vías (`YARD_X.x1` = 140) se cortan en `x 96`, antes de
+  la feria.
+- **Calle de la usina a la feria** (`fairRoad`, `y −176`, hoy de `x 0` a `x 84`): se
+  alarga hasta el borde oeste de la feria, `x 100`. El estacionamiento
+  (`PARKING`) se queda donde está.
+
+## 3. Costanera ganada sobre el río
+
+La mitad sur de la feria pide tierra donde hoy hay río o bahía. Se gana con un
+relleno **angosto y ahusado**, sólo en `y −120..−40`, que sale como mucho a `x 274`
+(en `y −84`). Polígono (mundo):
+
+`(196, −120) (250, −120) (262, −110) (272, −98) (274, −84) (272, −66) (262, −54) (240, −44) (196, −40)`
+
+- Terreno: arena de feria dentro del polígono (lo clasifica igual que `inFairBox`:
+  que `terrainAt` / `bleedTerrainAt` lo den como tierra y `isWaterAt` como seco).
+- Borde: muro de muelle como `QUAY_X` con baranda y faroles de feria a lo largo.
+- Con este relleno caen al agua 11 sólidos de la feria, los del borde este de su
+  mitad sur. **Se reacomodan dentro del relleno** como parte del rediseño de §6. No
+  se agranda el relleno para ellos. El muelle de la feria queda sobre la bahía
+  natural, sin dársena.
+- El canal entre el relleno y la orilla del mar (`x ≈ 346`) mide unos 72 u en lo más
+  angosto.
+
+## 4. Rutas de los barcos
+
+Las dos rutas dejan de bajar al sur esquivando el faro: salen hacia la **esquina
+inferior derecha** de la portada en dos tramos rectos y vuelven por el mismo lado.
+
+```ts
+LANE_OUT  = [{ x: 362, y: -16 }, { x: 600, y: 30 }, { x: 804.3, y: 234.3 }]      // 531.3 u
+LANE_BACK = [{ x: 834.6, y: 205.4 }, { x: 640, y: -8 }, { x: 397, y: -39 }]      // 533.8 u
+```
+
+- Pasan al norte de la balsa ancha de Writing y salen por el borde de abajo, cerca
+  de la esquina: la vuelta a 22 u de la esquina, la ida unas 42 u más a la izquierda
+  en pantalla. Apuntar justo a la esquina no sirve: la vuelta corre pegada al borde
+  derecho y entra y sale de cuadro.
+- **Validadas** en un worktree con `sea-anim.test.ts`: pasan las 36 pruebas de fondo
+  (agua y profundidad ≥ 6, zona Blog para x ≥ 380, el fundido cae fuera de la
+  portada, ningún sólido estático tapa al barco, dos cargueros nunca se tocan en
+  pantalla, la lancha a más de 20 u, ≥ 14 u a las balsas de Writing en los dos sitios
+  y al faro, ninguna pieza cruza las letras de los carteles, cobertura del ciclo).
+  Fallan sólo las que fijan las coordenadas viejas y se reescriben: los largos
+  563.1 / 543.9, el rumbo de salida `atan2(56, 36)`, `LANE_BACK[0]` = (564, 467),
+  los controles de x en `y 290 / 400 / 125`, el test de rumbo de `laneAt('back')` y el
+  `describe` de #454. Los comentarios de `sea-anim.ts` sobre los vértices viejos se
+  reescriben.
+
+## 5. Lancha de la feria
+
+`FERRY_ROUTE` deja de ir y venir entre el muelle viejo de la feria y el muelle de
+graneles. Sale del muelle nuevo de la feria y se va hacia abajo a la derecha como
+los barcos:
+
+```ts
+FERRY_ROUTE = [{ x: 298, y: -100 }, { x: 420, y: -64 }, { x: 644.1, y: -35.2 }]   // 353 u
+```
+
+- El primer punto es el amarre junto a la punta del muelle de la feria en su lugar
+  nuevo. Si el muelle termina en otro lado tras el reacomodo de §3, el amarre lo
+  sigue y se revalida.
+- Va por el lado de afuera de la vuelta de los barcos, sin cruzarlos, a 27.5 u de
+  los carriles. Sale por el borde derecho a unos dos tercios de la altura: no puede
+  llegar a la misma esquina sin cruzar los carriles. Agua en todo el recorrido
+  (profundidad mínima 55) y el fundido cae fuera de la portada (el extremo se fijó
+  a 29.5 u del borde).
+- **Comportamiento nuevo:** como los barcos, espera `FERRY_PAUSE_MS` en el muelle,
+  sale, se desvanece (`FADE_U`) fuera de cuadro, espera fuera de cámara y vuelve
+  apareciendo desde el borde. Ya no espera en el otro extremo.
+- El test «the launch goes from the fair pier to the bulk pier…» se reescribe para
+  esto. Se mantiene «nunca detrás de un sólido estático», validado con la feria ya
+  movida.
+
+## 6. Nivel de detalle de la feria
+
+El usuario dio tres imágenes isométricas de stock como **vara de calidad y detalle,
+no de paleta**. Son de stock con marca de agua y no se suben al repo; sus rasgos
+quedan acá. Los colores siguen siendo los materiales del mapa (`FAIR_MATS` y la
+paleta), de noche y con sus luces.
+
+- **Montaña rusa con estación.** Vía de dos rieles con durmientes, torres de celosía
+  con cruces en X sobre zapatas, curvas peraltadas y una hélice, subida con cadena,
+  estación con techo, fila de espera con barandas y cabina, tren de 5 coches con
+  asientos, faroles, bancos y canteros.
+- **Parque en una losa.** Loop vertical con anillo de celosía, montaña rusa
+  invertida colgada de pórticos, vía curva alrededor de un cantero, quiosco con
+  toldo, árboles redondos y cónicos, suelo con espesor y borde.
+- **Atracciones sueltas.** Cada una se lee por su silueta: techos a gajos rayados,
+  vuelta al mundo con góndolas de colores y caballete en A, torre de caída con anillo
+  de asientos, pista de chocadores con borde de goma, carrito de pochoclo, tiro al
+  blanco con diana.
+
+Inventario por atracción (hoy → objetivo). Cada punto es un ítem a tildar en el PR
+contra capturas del storybook.
+
+**Montaña rusa** (hoy: circuito rectangular de 24 tramos rectos, una columna
+0.5 × 0.5 por punto, estación de 4 postes y losa, tren de 3 coches)
+- [ ] trazado con curvas peraltadas y una hélice o loop
+- [ ] vía de dos rieles con durmientes y espina central
+- [ ] torres de celosía con cruces en X sobre zapatas de hormigón
+- [ ] subida con cadena y pasarela de servicio
+- [ ] estación con techo a dos aguas, andén, barandas, fila de espera y cabina
+- [ ] tren de 5 coches con asientos y barras de seguridad
+
+**Vuelta al mundo** (hoy: rueda r 20 de 20 lados, dos columnas y un eje, boletería)
+- [ ] rayos y aro doble visibles
+- [ ] caballete en A a cada lado con riostras
+- [ ] góndolas con techito, alternando dos o tres colores del mapa
+- [ ] andén de embarque con escalera y baranda
+
+**Calesita** (hoy: plataforma, 12 postes, cono `whitewash` con remate `copper`)
+- [ ] techo a gajos con rayas alternadas y faldón festoneado
+- [ ] banderín en el remate
+- [ ] caballitos y bancos sobre la plataforma
+- [ ] escalón de acceso y baranda
+
+**Torre de caída** (hoy: mástil 1 × 1 × 24 sobre losa, anillo animado)
+- [ ] mástil con franjas o celosía
+- [ ] anillo de asientos con respaldos
+- [ ] base con vallado y cabina de operador
+- [ ] remate con motor y antena
+
+**Autitos chocadores** (hoy: piso 14 × 10, 8 postes, techo plano, 6 autitos)
+- [ ] borde de goma alrededor de la pista
+- [ ] techo con red o malla y cartel
+- [ ] autitos con antena de pértiga, de varios colores
+- [ ] barandas de espera y escalones
+
+**Puestos** (hoy: 7 tipos en hilera)
+- [ ] toldos rayados
+- [ ] carrito de pochoclo con ruedas y toldo
+- [ ] tiro al blanco con diana y premios colgados
+- [ ] mostrador, letrero y bombitas en cada uno
+
+**Suelo y equipamiento** (hoy: arena y una pasarela de madera)
+- [ ] veredas pavimentadas entre atracciones, con canteros
+- [ ] faroles, bancos, tachos y árboles a lo largo de los caminos
+- [ ] vallas bajas alrededor de cada atracción
+- [ ] borde de la costanera ganada con baranda (§3)
+
+Las demás atracciones (tren fantasma, casa de espejos, tobogán, tronco acuático,
+patio de comidas, arcade) se mueven con la feria y se quedan como están.
+
+## 7. Lo que no cambia
+
+- Las demás zonas de Portfolio: naves de montaje y cartel PORTFOLIO, fábrica,
+  dique seco y grúa (salvo los talleres), gradas, estación, dique flotante, ribera
+  este, usina, silos y el hinterland oeste.
+- La costura `y 90`, `ZONE_SPLIT_X`, el hito de Portfolio `(150, 50)` y el encuadre.
+- Los sitios de la balsa de Writing.
+
+## 8. Verificación
+
+- `npm test` y `npm run typecheck` en verde, con los tests de coordenadas fijas
+  reescritos a los valores de esta spec.
+- Un test nuevo: ningún sólido de la feria cae en agua salvo su muelle (y el tronco
+  acuático si sale a la bahía), y la feria no pisa sólidos de otras zonas.
+- Captura de la portada (`lab/world.html`, tecla `4`) y de Portfolio (tecla `1`)
+  antes y después. Capturas del storybook de cada atracción del inventario de §6.
+- El presupuesto de sólidos y de tiempo de cuadro de Portfolio se mide antes y
+  después: la feria pasa a estar dentro de la portada principal y crece en detalle.
