@@ -315,7 +315,7 @@ describe("glossary split by zone (#504)", () => {
   const headings = (text: string): string[] => [...text.matchAll(/^### (.+)$/gm)].map((m) => m[1]!);
   const ZONES = [
     { zone: "portfolio", name: "Portfolio", file: ZONE_FILES.portfolio, terms: ["Tinker sign", "Fair", "Waterfront", "Fair entrance", "Launch", "Booths"], names: ["ZONE_SPLIT_X", "ZONE_SPLIT_Y", "STATION_LAND"] },
-    { zone: "resume", name: "Resume", file: ZONE_FILES.resume, terms: ["Rail lands", "Hotel sign"], names: ["ZONE_SPLIT_X", "ZONE_SPLIT_Y", "STATION_LAND"] },
+    { zone: "resume", name: "Resume", file: ZONE_FILES.resume, terms: ["Rail lands", "Hotel sign", "Ring"], names: ["ZONE_SPLIT_X", "ZONE_SPLIT_Y", "STATION_LAND"] },
     { zone: "blog", name: "Blog", file: ZONE_FILES.blog, terms: ["Boom", "Stay", "Lanes", "Raft", "Decal", "Writing platform", "Writing site"], names: ["ZONE_SPLIT_X"] },
   ] as const;
   const COMMON = ["Veil", "Zone", "Accent", "Animator", "Hull", "Deck piece", "Side piece", "Hull rule", "Frame", "Exhibit", "Landmark", "Bleed", "Cover frame", "Pan",
@@ -408,6 +408,23 @@ describe("Portfolio glossary of the moved fair (#520)", () => {
       expect(sec, term).not.toBe("");
       refsHoldIn(sec);
       for (const s of needles) expect(sec, s).toContain(s);
+    });
+  }
+});
+
+describe("height rings vocabulary (#541)", () => {
+  it("docs/context/resume.md defines Ring with a Code: line naming the rings, the zoning and the cells tech keeps", () => {
+    const ring = section(zoneDoc("resume"), "Ring");
+    expect(ring.trimStart().startsWith("(Anillo.)")).toBe(true);
+    const refs = Object.fromEntries(codeRefs(ring).map((r) => [r.file, r.idents]));
+    expect(refs["src/city/rings.ts"]).toEqual(expect.arrayContaining(["plazaDistance", "RINGS", "RING_BLEND", "ringWeights", "ringKind", "RING_SALT"]));
+    expect(refs["src/city/zoning.ts"]).toEqual(expect.arrayContaining(["neighborhoodOfParcel", "PLAZA_FRONTS", "builtParcels"]));
+    expect(refs["src/scenes/tech-zoning.ts"]).toEqual(expect.arrayContaining(["ARENA", "AUDITORIUM", "PLAZAS"]));
+    refsHoldIn(ring);
+  });
+  for (const term of ["Parcel", "Strip", "Axis"]) {
+    it(`CONTEXT.md ${term}: every Code: file exists and names identifiers it holds`, () => {
+      refsHoldIn(section(read("CONTEXT.md"), term));
     });
   }
 });

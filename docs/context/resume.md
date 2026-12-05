@@ -9,3 +9,17 @@ Code: `src/city/rail-lands.ts`, `src/scenes/station.ts` (the train rule, `TRAIN_
 ### Hotel sign
 (Cartel del hotel.) The Resume sign is the hotel's (`hotel`, in `src/scenes/sign-hotel.ts`, built by `city()`): the hotel is one block (`HOTEL_BLOCK`, in `src/scenes/hotel-plan.ts`, x 74.5..125.5, y 235.5..313.5, up to `HOTEL_ROOF` z ≈ 47.23 = 0.4 + `HOTEL_FLOORS` = 11 floors of 59.6/14, #506) and RESUME stands on its roof, on the `facade` plane at x 123 stretched by `SIGN_STRETCH` (1.17), cap height `HOTEL_CAP` = 12, built at `SIGN_SITE`, the center of its baseline (z ≈ 48.83 = `HOTEL_ROOF` + 1.6), extruded, over a thin `navy` plate (`SIGN_BACKING`) and a steel lattice with a walkway in front, audited through `RESUME_SIGN`; the oracle measures the aspect of a `facade` sign on its projected sides, like the ground ones (limit unchanged); `hotelStandIn` is the block alone, for the `piece` exhibit `cartel-torre`; `cartel-torre-escena` is a crop of the world, with no `build`.
 Code: `src/scenes/sign-hotel.ts` (`hotel`, `hotelStandIn`, `hotelSign`, `RESUME_SIGN`, `SIGN_SITE`, `SIGN_STRETCH`, `SIGN_BACKING`, `HOTEL_CAP`; re-exports `HOTEL_BLOCK`, `HOTEL_FLOORS`, `HOTEL_ROOF`, `HOTEL_CENTER`).
+
+### Ring
+(Anillo.) One of the five bands of distance around the Plaza Mayor that zone the west bank's parcels (#507, #541). `e` is the distance from the parcel's centroid to the `PLAZA_MAYOR` rectangle (132..186 × 206..320), 0 inside it. Each ring weighs the four kinds a parcel can take, in percent:
+
+| Ring | e (u) | moderno | transicion | clasico | bajo |
+|------|-------|---------|------------|---------|------|
+| A1 | 0 to 80 | 0 | 20 | 80 | 0 |
+| A2 | 80 to 200 | 70 | 25 | 5 | 0 |
+| A3 | 200 to 300 | 5 | 50 | 45 | 0 |
+| A4 | 300 to 350 | 0 | 0 | 20 | 80 |
+| A5 | ≥ 350 | 0 | 0 | 15 | 85 |
+
+Across each border the weights blend over `RING_BLEND` (18 u) on either side: they interpolate toward the nearer neighbour ring, up to 50/50 on the border itself, and a border belongs to the outer ring (`ringWeights`). Each parcel draws its kind from its own stream, `parcelRng(p, RING_SALT)` (`RING_SALT` is 8), through `ringKind`; the proportions are probabilities, not quotas. Some parcels skip the draw: the bars north of the plaza, the civic ones of `FIXED_PARCELS` (palace, theatre, library) and the three fixed fronts of `PLAZA_FRONTS` (103,171 chamfer, transicion; 103,201 mansard, clasico; 103,321 balconyBlock, transicion). The city builds every parcel on both sides of the coastal cut (the hotel lot gets its plinth only), except the four landmark cells tech keeps: `ARENA`, `AUDITORIUM` and the two `PLAZAS`.
+Code: `src/city/rings.ts` (`plazaDistance`, `RINGS`, `RING_BLEND`, `ringWeights`, `ringKind`, `RING_SALT`), `src/city/zoning.ts` (`neighborhoodOfParcel`, `PLAZA_FRONTS`, `builtParcels`), `src/scenes/tech-zoning.ts` (`ARENA`, `AUDITORIUM`, `PLAZAS`).
