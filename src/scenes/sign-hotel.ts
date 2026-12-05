@@ -12,9 +12,9 @@ import { MARQUEE_RESUME } from "../kit/marquee-resume";
 import { interlock } from "../kit/piece";
 import { lamp } from "../kit/props";
 import { prism } from "./city-pieces";
-import { BLOCK_CHAMFER, HOTEL_BLOCK, HOTEL_CAP, HOTEL_CENTER, HOTEL_ROOF, HOTEL_TRACKING, LETTER_DEPTH, SIGN_BACKING, SIGN_FRONT_X, SIGN_INK_S, SIGN_STRETCH, SIGN_TOP, SIGN_Z0, blockFootprint } from "./hotel-plan";
+import { BLOCK_CHAMFER, HOTEL_BLOCK, HOTEL_CAP, HOTEL_CENTER, HOTEL_FLOORS, HOTEL_ROOF, HOTEL_TRACKING, LETTER_DEPTH, SIGN_BACKING, SIGN_FRONT_X, SIGN_INK_S, SIGN_STRETCH, SIGN_TOP, SIGN_Z0, blockFootprint } from "./hotel-plan";
 
-export { HOTEL_BLOCK, HOTEL_CAP, HOTEL_CENTER, HOTEL_ROOF, HOTEL_TRACKING, LETTER_DEPTH, SIGN_BACKING, SIGN_FRONT_X, SIGN_INK_S, SIGN_STRETCH, SIGN_TOP, SIGN_Z0, blockFootprint } from "./hotel-plan";
+export { HOTEL_BLOCK, HOTEL_CAP, HOTEL_CENTER, HOTEL_FLOORS, HOTEL_ROOF, HOTEL_TRACKING, LETTER_DEPTH, SIGN_BACKING, SIGN_FRONT_X, SIGN_INK_S, SIGN_STRETCH, SIGN_TOP, SIGN_Z0, blockFootprint } from "./hotel-plan";
 
 const BULB_R = 0.35, BULB_X = 0.05;
 const LAYOUT = marqueeLayout(HOTEL_CAP, HOTEL_TRACKING), INK_X0 = LAYOUT[0]!.box.x0, W = LAYOUT.at(-1)!.box.x1 - INK_X0; // ink width
@@ -45,8 +45,8 @@ const SIDES: Vec3[][] = RESUME_SIGN.glyphs.flatMap((g) => g.layout.strokes.flatM
   });
 }));
 
-const BAY = 6, K_END = 12, LATTICE_X = 121, LATTICE_Y0 = 240.5, LATTICE_B = 0.3, CHORD_LO = 60.15, CHORD_HI = SIGN_TOP - 0.15, LEG_TOP = 72, LEG_FOOT_X = 114;
-const DECK = { x: 123.3, w: 1.9, y0: 242, y1: 311, z: HOTEL_ROOF, h: 0.2 }, RAIL_X = 125.05, RAIL_Z = 61.2, RAIL_B = 0.1;
+const BAY = 6, K_END = 12, LATTICE_X = 121, LATTICE_Y0 = 240.5, LATTICE_B = 0.3, CHORD_LO = HOTEL_ROOF + 0.15, CHORD_HI = SIGN_TOP - 0.15, LEG_TOP = HOTEL_ROOF + 12, LEG_FOOT_X = 114;
+const DECK = { x: 123.3, w: 1.9, y0: 242, y1: 311, z: HOTEL_ROOF, h: 0.2 }, RAIL_X = 125.05, RAIL_Z = HOTEL_ROOF + 1.2, RAIL_B = 0.1;
 
 /** The steel lattice behind the plate (uprights, two chords, a diagonal per bay, legs to the roof at every other upright) and the walkway in front of the letters (deck, rail, posts). */
 function frame(at: Vec3): Solid[] {
@@ -72,8 +72,8 @@ export function hotelSign(out: Solid[], accents: Accent[], at: Vec3 = v3(0, 0, 0
   for (const b of BULBS) accents.push({ kind: "dot", at: m(v3(b.x + BULB_X, b.y, b.z)), r: BULB_R, color: "windowWarm" });
 }
 
-/** The block's facade: 14 floors of 12 columns over a portico ground floor. */
-export const HOTEL_FACADE = { floors: 14, cols: 12, base: "portico" as const };
+/** The block's facade: 11 floors of 12 columns over a portico ground floor. */
+export const HOTEL_FACADE = { floors: HOTEL_FLOORS, cols: 12, base: "portico" as const };
 const LAMP_W = 0.6; // LAMP_W: the post of `lamp`
 const PORCH_D = 0.6, PORCH_W = 8, PORCH_H = 6, LINTEL_H = 0.4, LAMP_GAP = 1.2;
 const CROWN_Z = HOTEL_ROOF - CORNICE_H, MACHINE = { x: 100, y: 273, w: 4, d: 3, h: 1.5 }; // machine room: west of the lattice legs (x 114)
@@ -102,7 +102,7 @@ export function hotel(out: Solid[], accents: Accent[], lights: FixedLight[], at:
   const walls = visibleWalls(block).filter((f) => (Math.abs(f.normal.x - 1) < 1e-9 && Math.abs(f.normal.y) < 1e-9) || (Math.abs(f.normal.y - 1) < 1e-9 && Math.abs(f.normal.x) < 1e-9));
   const rooms: Accent[] = [];
   for (const w of walls) for (let floor = 1; floor < HOTEL_FACADE.floors; floor++) for (const pts of windowPatches(w, HOTEL_FACADE, floor)) rooms.push({ kind: "poly", pts, color: "amber", alpha: 1 });
-  const east = walls.find((w) => w.normal.x > 0.9)!, row = windowPatches(east, HOTEL_FACADE, 7);
+  const east = walls.find((w) => w.normal.x > 0.9)!, row = windowPatches(east, HOTEL_FACADE, Math.floor(HOTEL_FACADE.floors / 2));
   const meanY = (pts: Vec3[]) => pts.reduce((s, p) => s + p.y, 0) / pts.length, e = row.reduce((a, b) => (meanY(b) < meanY(a) ? b : a)), n = e.length;
   return { rooms, paperWindow: v3(e.reduce((s, p) => s + p.x, 0) / n + 0.6, meanY(e), e.reduce((s, p) => s + p.z, 0) / n) };
 }
