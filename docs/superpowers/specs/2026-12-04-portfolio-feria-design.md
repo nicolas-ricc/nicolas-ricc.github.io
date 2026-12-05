@@ -175,10 +175,10 @@ contra capturas del storybook.
 - [x] remate con motor y antena — #517: casa de máquinas `rust` 3 × 3 × 2, antena y luz (magenta: la paleta no tiene rojo) ([después](assets/2026-12-04-portfolio-feria/despues/storybook-torre-caida.png))
 
 **Autitos chocadores** (hoy: piso 14 × 10, 8 postes, techo plano, 6 autitos)
-- [ ] borde de goma alrededor de la pista
-- [ ] techo con red o malla y cartel
-- [ ] autitos con antena de pértiga, de varios colores
-- [ ] barandas de espera y escalones
+- [x] borde de goma alrededor de la pista — #518: pista `asphalt` 20 × 14, borde de goma `rust` 0,6 × 0,6 en 8 tramos con hueco de entrada al sur, línea perimetral `safety` ([después](assets/2026-12-04-portfolio-feria/despues/storybook-autitos-chocadores.png))
+- [x] techo con red o malla y cartel — #518: 6 postes, malla de 11 vigas `steel` cada 4 u a z 5, techo `copper` sobre toda la malla; cartel `safety` en la cara sur con 6 letras en relieve y 2 reflectores `spot` (sin `dot`) ([después](assets/2026-12-04-portfolio-feria/despues/storybook-autitos-chocadores.png))
+- [x] autitos con antena de pértiga, de varios colores — #518: 8 autitos `signal`/`livery`/`safety` con asiento `navy`, rumbo del rng, pértiga `steel` r 0,1 hasta la malla (z 5) ([después](assets/2026-12-04-portfolio-feria/despues/storybook-autitos-chocadores.png))
+- [x] barandas de espera y escalones — #518: 3 barandas `steel` en zigzag frente a la entrada sur, 2 peldaños `concrete`, cabina del operador 1,5 × 1,5 × 2,2 ([después](assets/2026-12-04-portfolio-feria/despues/storybook-autitos-chocadores.png))
 
 **Puestos** (hoy: 7 tipos en hilera)
 - [ ] toldos rayados
