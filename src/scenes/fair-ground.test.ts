@@ -28,7 +28,7 @@ const walkStrips = (ss: Solid[]) => ss.filter((s): s is Solid & { kind: "strip" 
 /** Longest side of a poly footprint. */
 const longest = (s: Solid) => { if (s.kind !== "poly") throw new Error("poly"); const f = s.footprint; return Math.max(...f.map((p, k) => { const q = f[(k + 1) % f.length]!; return Math.hypot(q.x - p.x, q.y - p.y); })); };
 const longestSide = (s: Solid) => (s.kind === "prism" ? Math.max(s.w, s.d) : 0);
-const PER_LOT = { coaster: 24, bumper: 10, carousel: 13, drop: 12, wheel: 12 }; // measured #514
+const PER_LOT = { coaster: 24, bumper: 8, carousel: 13, drop: 12, wheel: 12 }; // measured #514; bumper −2 for its walk (#531)
 const lampPosts = g.solids.filter(isLampPost);
 
 describe("fair ground (#514): waterfront edge", () => {
@@ -75,7 +75,7 @@ describe("fair ground (#514): walks and furniture", () => {
     const main = WALKS.find((w) => w.name === "main")!;
     expect(main).toMatchObject({ x0: 177, y0: -120, x1: 181, y1: -42 });
     for (const w of WALKS) if (w.name !== "main") expect(Math.min(w.x1 - w.x0, w.y1 - w.y0), w.name).toBe(3);
-    expect(new Set(WALKS.map((w) => w.name))).toEqual(new Set(["main", "carousel", "wheel", "pier", "booths"]));
+    expect(new Set(WALKS.map((w) => w.name))).toEqual(new Set(["main", "carousel", "wheel", "pier", "booths", "bumper"]));
     const strips = walkStrips(g.solids);
     expect(strips.length).toBe(WALKS.length);
     for (const s of strips) {
@@ -135,7 +135,7 @@ describe("fair ground (#514): fences", () => {
     const per: Record<string, number> = {};
     for (const f of fences) per[FENCE_LOT.get(f)!] = (per[FENCE_LOT.get(f)!] ?? 0) + 1;
     expect(per).toEqual(PER_LOT);
-    expect(fences).toHaveLength(71);
+    expect(fences).toHaveLength(69);
     for (const f of fences) expect(longestSide(f)).toBeLessThanOrEqual(6 + 1e-9);
   });
 
@@ -163,6 +163,46 @@ describe("fair ground (#514): fences", () => {
 
   it("module budget: raised ≤ 260", () => {
     expect(g.solids.filter((s) => !isFlat(s)).length).toBeLessThanOrEqual(260);
+  });
+});
+
+describe("fair ground (#531): bumper walk", () => {
+  const lot = (name: string) => LOTS.find((l) => l.name === name)!;
+  const bumper = lot("bumper"), food = lot("food"), main = WALKS.find((w) => w.name === "main")!;
+  const ours = WALKS.filter((w) => w.name === "bumper");
+  const w = ours[0]!;
+  const bumperFences = g.solids.filter((s) => isFence(s) && FENCE_LOT.get(s) === "bumper");
+
+  it("one bumper walk reaches the lot's south side over the entrance x 151..155", () => {
+    expect(ours).toHaveLength(1);
+    expect(w.y0).toBe(bumper.y1);
+    expect(w.x0).toBeLessThanOrEqual(151); expect(w.x1).toBeGreaterThanOrEqual(155);
+    expect(w.x0).toBeGreaterThanOrEqual(bumper.x0);
+  });
+
+  it("it is joined to the main walk", () => {
+    expect(w.x1).toBe(main.x0);
+    expect(main.y0 <= w.y0 && w.y1 <= main.y1).toBe(true);
+  });
+
+  it("it stays clear of the food court and every lot", () => {
+    expect(inLot(box(w.x0, w.y0, w.x1, w.y1))).toBe(false);
+    expect(w.y1).toBeLessThanOrEqual(food.y0);
+  });
+
+  it("the bumper fence opens over the walk and stays closed west of it and on the west and east sides", () => {
+    expect(bumperFences.filter((f) => touch(bounds(f), box(w.x0, w.y0, w.x1, w.y1)))).toEqual([]);
+    expect(bumperFences.filter((f) => touch(bounds(f), box(bumper.x0 - 1, bumper.y1, w.x0, bumper.y1 + 1))).length, "south, west of the walk").toBeGreaterThan(0);
+    expect(bumperFences.filter((f) => touch(bounds(f), box(bumper.x0 - 1, bumper.y0, bumper.x0, bumper.y1))).length, "west").toBeGreaterThan(0);
+    expect(bumperFences.filter((f) => touch(bounds(f), box(bumper.x1, bumper.y0, bumper.x1 + 1, bumper.y1))).length, "east").toBeGreaterThan(0);
+  });
+
+  it("no raised ground piece stands on any walk", () => {
+    for (const s of g.solids) {
+      if (isFlat(s)) continue;
+      const b = bounds(s);
+      for (const x of WALKS) expect(touch(b, box(x.x0, x.y0, x.x1, x.y1)), `${s.kind}/${s.mat} at ${JSON.stringify(b.min)} on ${x.name}`).toBe(false);
+    }
   });
 });
 
