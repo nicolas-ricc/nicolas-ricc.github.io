@@ -3,7 +3,8 @@ import { isBehind, overlaps, screenBounds } from "../iso/depth";
 import { bounds, isFlat, type Bounds, type Solid } from "../iso/solids";
 import { FAIR_FILL } from "../map/geo";
 import { createRng, SEED } from "../map/seed";
-import { ARCADE, BOOTH_ROW, BUMPER, CAROUSEL, COASTER_PATH, DROP, FLUME, FLUME_DROP_X0, FOOD_COURT, GHOST, MIRRORS, PIER, SLIDE, WHEEL, fair, wheelSolid } from "./fair";
+import { ARCADE, BOOTH_ROW, CAROUSEL, COASTER_PATH, DROP, FLUME, FLUME_DROP_X0, FOOD_COURT, GHOST, MIRRORS, PIER, SLIDE, WHEEL, fair, wheelSolid } from "./fair";
+import { BUMPER_TRACK } from "./fair-bumper";
 import { WHEEL_FRONT } from "./fair-kit";
 import { PYLON_N, PYLON_H, ROAD_Y, TANKS, YARD_X, hinterland } from "./hinterland";
 import { YARD } from "./shipyard-fill";
@@ -33,7 +34,7 @@ describe("fair moves (#513): values", () => {
     expect(DROP).toMatchObject({ x: 166, y: -138 });
     expect(CAROUSEL).toEqual({ x: 194, y: -86 });
     expect(ARCADE).toEqual({ x: 112, y: -66 });
-    expect(BUMPER).toEqual({ x: 146, y: -68 });
+    expect(BUMPER_TRACK).toEqual({ x0: 143, y0: -70, x1: 163, y1: -56 });
     expect(GHOST).toMatchObject({ x: 114, y: -132 });
     expect(MIRRORS).toMatchObject({ x: 140, y: -132 });
     expect(SLIDE).toMatchObject({ x: 134, y: -166 });
