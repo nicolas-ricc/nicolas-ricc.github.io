@@ -4,7 +4,7 @@ import { v3, type Vec2 } from "../iso/geometry";
 import type { Solid } from "../iso/solids";
 import type { Material } from "../map/palette-iso";
 import type { Rng } from "../map/seed";
-import { cone, cyl, dot, prism, sign } from "./fair-kit";
+import { cone, cyl, dot, prism } from "./fair-kit";
 
 /** Food-truck court at the entrance, south of the arcade: poles at the corners and the middle are centers, 0.65 u outside the box. */
 export const FOOD_COURT = { x0: 116, x1: 176, y0: -50, y1: -44 } as const;
@@ -45,49 +45,51 @@ export function boothTypes(rng: Rng, n: number): BoothType[] {
   return out;
 }
 
-/** Row of varied booths along the shore. `types` (one per slot) replaces the draw; the tones always come from `rng`. */
+/**
+ * Row of booths along the shore, facing east (the boardwalk): casilla 3 × 4 × 2.6, deck counter in front, awning of 4 inclined stripes
+ * (the booth's colour, `signal` or `livery` by slot parity, alternating with `whitewash`), a safety sign on the lip and 3 bulbs; each type adds
+ * its accessories. `types` (one per slot) replaces the draw; the tones always come from `rng`.
+ */
 export function boothRow(out: Solid[], accents: Accent[], rng: Rng, slots: readonly Vec2[], types: BoothType[] = boothTypes(rng, slots.length)): void {
   if (types.length !== slots.length) throw new Error(`boothRow: ${types.length} types for ${slots.length} slots`);
+  const stripes = (x: number, y: number, z: number, w: number, d: number, h: number, a: Material, b: Material): Solid[] =>
+    [0, 1, 2, 3].map((j) => ({ kind: "ramp", at: v3(x, y + d * j, z), w, d, h, mat: j % 2 === 0 ? a : b, dir: "e" }));
+  const bulbs = ["amber", "cyan", "magenta"] as const;
   slots.forEach(({ x, y }, k) => {
-    const type = types[k]!, cx = x + 2, cy = y + 1.5;
-    // south face where the sign hangs, its half width and height band
-    let face = y + 3, signX = cx, half = 1.2, z0 = 1.2, z1 = 2;
+    const type = types[k]!;
+    const body = (): Solid => prism(x, y, 0, 3, 4, 2.6, rng.pick(BOOTH_TONES));
+    if (type === "foodTruck") {
+      const t = foodTruck(v3(x + 0.8, y, 0), rng.pick(TRUCK_TONES), "e");
+      out.push(...t.solids.filter((s) => s.mat !== "awning"));
+    } else if (type === "popcorn") {
+      out.push(prism(x, y, 0, 3, 2, 2.6, rng.pick(BOOTH_TONES)), prism(x + 0.8, y + 2.3, 0.4, 1.4, 1.4, 0.4, "signal"), prism(x + 1, y + 2.5, 0.8, 1, 1, 1.2, "glass"),
+        ...stripes(x + 0.8, y + 2.3, 2, 1.4, 0.35, 0.2, "signal", "whitewash"));
+      for (const a of [0, 1]) for (const b of [0, 1]) out.push(cyl(x + 1 + a, y + 2.5 + b, 0, 0.2, 0.4, "steel", 6));
+    } else out.push(body());
+    out.push(prism(x + 3, y, 0, 0.8, 4, 1, "deck"), ...stripes(x + 3, y, 2.2, 0.9, 1, 0.4, k % 2 === 0 ? "signal" : "livery", "whitewash"), prism(x + 3.9, y + 0.5, 2.2, 0.1, 3, 0.6, "safety"));
+    for (let i = 0; i < 3; i++) accents.push(dot(x + 3.8, y + 0.5 + 1.5 * i, 2.95, 0.2, bulbs[(k + i) % 3]!));
     switch (type) {
-      case "food": {
-        out.push(prism(x, y, 0, 4, 3, 2.8, rng.pick(BOOTH_TONES), { roof: "gable" }));
-        const first = rng.chance(0.5);
-        for (let i = 0; i < 2; i++) out.push({ kind: "ramp", at: v3(x + i * 2, y + 3, 1.8), w: 2, d: 0.8, h: 0.4, mat: (i === 0) === first ? "signal" : "whitewash", dir: "s" });
-        z0 = 1; z1 = 1.7; // under the awning (z 1.8)
+      case "food":
+        out.push(prism(x + 3.1, y + 0.8, 1, 0.6, 1.6, 0.1, "steel"), prism(x + 3.05, y + 0.7, 1.8, 0.7, 1.8, 0.3, "steel"));
         break;
-      }
-      case "foodTruck": {
-        const t = foodTruck(v3(x + 1, y - 1, 0), rng.pick(TRUCK_TONES), "e");
-        out.push(...t.solids); accents.push(...t.accents); face = y + 4; signX = x + 2.1; half = 1;
-        break;
-      }
-      case "shooting": // rust stall 4×3×2.6 open to the east: back (west) wall, north and south walls, roof; prizes hanging under the roof
-        out.push(prism(x, y, 0, 4, 0.3, 2.6, "rust"), prism(x, y + 2.7, 0, 4, 0.3, 2.6, "rust"), prism(x, y + 0.3, 0, 0.3, 2.4, 2.6, "rust"), prism(x, y, 2.6, 4, 3, 0.2, "rust"));
-        for (let i = 0; i < 4; i++) out.push(prism(x + 0.9 + i * 0.75, y + 1.3, 2.2, 0.4, 0.4, 0.4, i % 2 === 0 ? "safety" : "whitewash"));
-        break;
-      case "cottonCandy":
-        out.push(cyl(cx, cy, 0, 1.5, 2.5, "whitewash"), cone(cx, cy, 2.5, 1.8, 1, "signal"));
-        break;
-      case "fortune":
-        out.push(cyl(cx, cy, 0, 2, 1.5, "copper"), cone(cx, cy, 1.5, 2, 3.5, "copper")); face = cy + 2; z0 = 0.4; z1 = 1.2; // sign on the drum
-        accents.push(dot(cx, cy, 5.2, 0.4, "magenta")); // the tent's tip
-        break;
-      case "tickets":
-        out.push(prism(x + 1, y + 0.5, 0, 2, 2, 2.8, rng.pick(BOOTH_TONES), { roof: "gable" })); face = y + 2.5; half = 0.8;
+      case "shooting": // target on the roof, prizes under the awning
+        out.push(cyl(x + 1.5, y + 2, 2.6, 1.2, 0.05, "signal", 12), cyl(x + 1.5, y + 2, 2.65, 0.8, 0.05, "whitewash", 12), cyl(x + 1.5, y + 2, 2.7, 0.4, 0.05, "signal", 12));
+        for (let i = 0; i < 4; i++) out.push(prism(x + 3.2, y + 0.4 + 0.9 * i, 1.6, 0.4, 0.4, 0.4, (["signal", "livery", "safety", "whitewash"] as const)[i]!));
         break;
       case "rings":
-        out.push(prism(x, y, 0, 4, 3, 0.8, "deck"));
-        for (let i = 0; i < 6; i++) out.push(cyl(x + 0.5 + i * 0.6, y + 0.8, 0.8, 0.15, 0.8, "steel"));
-        for (let i = 0; i < 3; i++) out.push(cyl(x + 0.8 + i * 1.2, y + 1.9, 0.8, 0.5, 0.3, "rust"));
-        z0 = 0.1; z1 = 0.7; // on the table's south face
+        for (let i = 0; i < 6; i++) out.push(cyl(x + 3.4, y + 0.5 + 0.6 * i, 1, 0.15, 0.6, "glass", 6));
+        break;
+      case "fortune":
+        out.push(cone(x + 1.5, y + 2, 2.6, 1.5, 1.6, "copper"), { kind: "dome", at: v3(x + 3.4, y + 2, 1), r: 0.3, h: 0.3, mat: "glass" });
+        break;
+      case "cottonCandy":
+        out.push(cone(x + 1.5, y + 2, 2.6, 1, 1, "signal"), cyl(x + 3.4, y + 2, 1, 0.35, 0.3, "steel"));
+        break;
+      case "tickets": // window with a grille on the body's east face
+        out.push(prism(x + 3, y + 1, 1, 0.05, 2, 1.2, "glass"));
+        for (let i = 0; i < 4; i++) out.push(prism(x + 3.05, y + 1.2 + 0.5 * i, 1, 0.08, 0.08, 1.2, "steel"));
         break;
     }
-    accents.push(sign(signX - half, signX + half, face + 0.02, z0, z1, "amber"));
-    accents.push(dot(signX, face + 0.2, z1 + 0.9, 0.4, k % 3 === 2 ? "magenta" : "cyan"));
   });
 }
 

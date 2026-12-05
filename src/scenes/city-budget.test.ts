@@ -16,6 +16,8 @@ const GROWTH_496 = { polygons: 20304, accents: 1247 } as const;
 const GROWTH_515 = { polygons: 1283, accents: 7 } as const;
 // What #518 (the bumper cars) added on top, by measurement against 6ba8d1c (the fair before it): polygons 75 583 → 75 846, accents 4 148 → 4 150.
 const GROWTH_518 = { polygons: 263, accents: 2 } as const;
+// What #519 (the fair booths) added on top, by measurement against 75abff1 (the fair before it): polygons 75 789 → 76 141, accents 4 147 → 4 153.
+const GROWTH_519 = { polygons: 352, accents: 6 } as const;
 const resume = () => city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3));
 
 describe("Resume level 2 budget", () => {
@@ -45,7 +47,7 @@ describe("Resume level 2 budget", () => {
   it("the Writing platform left the static world (#427): static polygons drop below the 46 518 of feature/423 before it, plus the strip of #496", () => {
     const w = assembleWorld(undefined, { reducedMotion: true }).scene;
     // #495 grew the city's static polygons on purpose, by measurement: 44 748 → 52 442 (+7 694), and #496 again (+20 304); the assertion keeps the platform's drop net of that growth
-    expect(buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length - GROWTH_495.polygons - GROWTH_496.polygons - GROWTH_515.polygons - GROWTH_518.polygons).toBeLessThan(46518);
+    expect(buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length - GROWTH_495.polygons - GROWTH_496.polygons - GROWTH_515.polygons - GROWTH_518.polygons - GROWTH_519.polygons).toBeLessThan(46518);
   });
 });
 
