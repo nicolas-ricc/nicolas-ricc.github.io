@@ -18,8 +18,8 @@ const GROWTH_515 = { polygons: 1283, accents: 7 } as const;
 const GROWTH_518 = { polygons: 263, accents: 2 } as const;
 // What #519 (the fair booths and food court) added on top, by measurement against 4f40263 (the fair before it): polygons 75 837 → 76 089, accents 4 150 → 4 150.
 const GROWTH_519 = { polygons: 252, accents: 0 } as const;
-// What #540 (the south of the cut goes to the city) added on top, by measurement against 6b4d5af (#539 head, before it): polygons 68 967 → 81 652, accents 3 527 → 5 836.
-const GROWTH_540 = { polygons: 12685, accents: 2309 } as const;
+// What #507 (height rings: the rings, the south of the cut to the city) added on top, by measurement against main e044931: polygons 75 928 → 81 652, accents 4 209 → 5 836. Supersedes the #540 growth constant (against 6b4d5af), which counted part of the same growth.
+const GROWTH_507 = { polygons: 5724, accents: 1627 } as const;
 const resume = () => city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3));
 
 describe("Resume level 2 budget", () => {
@@ -54,7 +54,7 @@ describe("Resume level 2 budget", () => {
   it("the Writing platform left the static world (#427): static polygons drop below the 46 518 of feature/423 before it, plus the strip of #496", () => {
     const w = assembleWorld(undefined, { reducedMotion: true }).scene;
     // #495 grew the city's static polygons on purpose, by measurement: 44 748 → 52 442 (+7 694), and #496 again (+20 304); the assertion keeps the platform's drop net of that growth
-    expect(buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length - GROWTH_495.polygons - GROWTH_496.polygons - GROWTH_515.polygons - GROWTH_518.polygons - GROWTH_519.polygons - GROWTH_540.polygons).toBeLessThan(46518);
+    expect(buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length - GROWTH_495.polygons - GROWTH_496.polygons - GROWTH_515.polygons - GROWTH_518.polygons - GROWTH_519.polygons - GROWTH_507.polygons).toBeLessThan(46518);
   });
 });
 
@@ -68,7 +68,7 @@ describe("world accents (#394)", () => {
   });
   it("the platform's lights left the static world (#427): fewer than the 2 409 of feature/423 before it", () => {
     // #495 grew the world's static accents on purpose, by measurement: 2 153 → 2 796 (+643), and #496 again (+1 247); the assertion keeps the platform's drop net of that growth
-    expect(assembleWorld(undefined, { reducedMotion: true }).scene.accents.length - GROWTH_495.accents - GROWTH_496.accents - GROWTH_515.accents - GROWTH_540.accents).toBeLessThan(2409);
+    expect(assembleWorld(undefined, { reducedMotion: true }).scene.accents.length - GROWTH_495.accents - GROWTH_496.accents - GROWTH_515.accents - GROWTH_507.accents).toBeLessThan(2409);
   });
 });
 
