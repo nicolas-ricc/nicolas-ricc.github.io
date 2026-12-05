@@ -2,15 +2,14 @@ import { describe, expect, it } from "vitest";
 import type { Accent } from "../iso/accent";
 import { bounds, isFlat, type Bounds, type Solid } from "../iso/solids";
 import { createRng, SEED } from "../map/seed";
-import { fair } from "./fair";
-import { BUMPER } from "./fair";
+import { BUMPER, fair } from "./fair";
 import { LOTS, WHEEL_FRONT, inLot, standsInFront, touch } from "./fair-kit";
 import { FENCE_LOT, PLANTERS, SHORE_CHAIN, WALKS, fairGround } from "./fair-ground";
 import { isLampPost, unpairedLampParts } from "./lamp-fixtures";
 import { fairAt } from "./sprawl-grid";
 import { zoneRng } from "./world";
 
-/** Acceptance of #514 (story #509, spec 2026-12-04 §3 edge and §6 «Suelo y equipamiento»); plan docs/plans/2026-12-05-514-costanera-suelo-feria.md. */
+/** Acceptance of #514 (story #509, spec 2026-12-04 §3 edge and §6 "Suelo y equipamiento"); plan docs/plans/2026-12-05-514-costanera-suelo-feria.md. */
 const build = (): { solids: Solid[]; accents: Accent[] } => { const solids: Solid[] = [], accents: Accent[] = []; fairGround(solids, accents); return { solids, accents }; };
 const g = build();
 const box = (x0: number, y0: number, x1: number, y1: number): Bounds => ({ min: { x: x0, y: y0, z: 0 }, max: { x: x1, y: y1, z: 0 } });

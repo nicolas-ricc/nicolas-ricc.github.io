@@ -7,7 +7,7 @@ import { bench, lamp, patioTree, streetTree } from "../kit/props";
 import { LOTS, WHEEL_FRONT, inLot, prism, rotBox, standsInFront, touch } from "./fair-kit";
 
 export interface Walk { name: "main" | "carousel" | "wheel" | "pier" | "booths"; x0: number; y0: number; x1: number; y1: number }
-/** Walk rectangles (A1, A2): main 4 wide, branches 3 wide, all clear of the lots. Emitted by the walks step. */
+/** Walk rectangles (A1, A2): main 4 wide, branches 3 wide, all clear of the lots. */
 export const WALKS: readonly Walk[] = [
   { name: "main", x0: 177, y0: -120, x1: 181, y1: -42 },
   { name: "carousel", x0: 181, y0: -87.5, x1: 186, y1: -84.5 },
