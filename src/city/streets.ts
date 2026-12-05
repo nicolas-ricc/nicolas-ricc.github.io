@@ -8,7 +8,7 @@ import { lamp, streetTree, trafficLight } from "../kit/props";
 import { placeLit, type FixedLight } from "./lights";
 import { PLINTH_H, TILE, plazaTone, prism } from "../scenes/city-pieces";
 import { createRng, type Rng } from "../map/seed";
-import { WEST_DISTRICT_X, builtParcels, neighborhoodOfParcel } from "./zoning";
+import { WEST_DISTRICT_X, neighborhoodOfParcel, northParcels } from "./zoning";
 import { AXES, type Axis, CITY_BOUNDS, HOTEL_LOT, LAND, PLAZA_MAYOR, axis, axisBand, clipHalf, crossingPlazas, inCrossingPlaza, inParcel, inPlazaMayor, inRect, onAxis, polyCentroid } from "../scenes/city-plan";
 import { ORDINARY_X, ORDINARY_Y, axisFree, axisSpan, blocked, domainWest, crossings, crosswalks, inDomain, onOrdinaryStreet, unit } from "./crossings";
 
@@ -224,7 +224,7 @@ export interface BarFront { x0: number; x1: number; corners: readonly [number, n
 
 /** The bars parcels that face the vias axis (their north edge is the band's south edge). No lamp row consumes it in the scene until #473. */
 const VIAS_SOUTH = Math.max(...axisBand(axis("vias")).map((p) => p.y));
-export const BAR_FRONTS: readonly BarFront[] = builtParcels()
+export const BAR_FRONTS: readonly BarFront[] = northParcels()
   .filter((p) => neighborhoodOfParcel(p) === "bars" && p.rect.y === VIAS_SOUTH)
   .map((p) => p.rect)
   .sort((a, b) => a.x - b.x)

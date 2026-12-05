@@ -5,11 +5,13 @@ import { LANDMARK_MAX_H } from "../kit/piece";
 import { PLINTH_H } from "../scenes/city-pieces";
 import { ROWS, SIDEWALK, STREET, WEST_QUAY, blocks, estuaryEast, type Block } from "../scenes/city-grid";
 import { zoneRng } from "../scenes/world";
+import { southParcels } from "../scenes/sprawl-grid";
+import { isTechCell } from "../scenes/tech-zoning";
 import { SIGN_BACKING } from "../scenes/hotel-plan";
 import { screenBounds } from "../iso/depth";
 import { v3 } from "../iso/geometry";
 import { SEED } from "../map/seed";
-import { BARRIO_HEIGHTS, CATALOGUE, WEDGE_RECIPE, isOblique, FIXED, WEST_DISTRICT_X, isStrip, TELECOM_CELL, FOOTBRIDGE_LOT, MAX_BUILDING_H, assign, builtParcels, isBare, neighborhoodOf, maxHeightFor, neighborhoodOfParcel, parcelOpenSides, tooSmall, openSides, waterTowerLot, type Neighborhood, type Placed } from "./zoning";
+import { BARRIO_HEIGHTS, CATALOGUE, WEDGE_RECIPE, isOblique, FIXED, WEST_DISTRICT_X, isStrip, TELECOM_CELL, FOOTBRIDGE_LOT, MAX_BUILDING_H, assign, builtParcels, northParcels, isBare, neighborhoodOf, maxHeightFor, neighborhoodOfParcel, parcelOpenSides, tooSmall, openSides, waterTowerLot, type Neighborhood, type Placed } from "./zoning";
 
 const key = (b: { x: number; y: number }): string => `${b.x},${b.y}`;
 const blockAt = (x: number, y: number): Block => blocks().find((b) => b.x === x && b.y === y)!;
@@ -222,14 +224,15 @@ import { COASTAL_CUT_Y, PLAN_BOUNDS, HOTEL_LOT, axisBand, AXES, parcels, type Pa
 describe("zoning over parcels (#472)", () => {
   const sameRect = (a: { x: number; y: number; w: number; d: number }, b: { x: number; y: number; w: number; d: number }) => a.x === b.x && a.y === b.y && a.w === b.w && a.d === b.d;
   const isHotel = (p: Parcel) => sameRect(p.rect, HOTEL_LOT);
-  const built = parcels(PLAN_BOUNDS).filter((p) => p.c.y < COASTAL_CUT_Y); // #493: the city builds PLAN_BOUNDS parcels (to the cut y 378)
+  // #540: the city builds the PLAN_BOUNDS parcels north of the cut (#493, y 378) and the south parcels but the tech cells (was: to the cut only)
+  const built = [...parcels(PLAN_BOUNDS).filter((p) => p.c.y < COASTAL_CUT_Y), ...southParcels().filter((p) => !isTechCell(p))];
   const placedParcels = (): Placed[] => worldAssign().filter((p) => p.parcel);
 
   it("every parcel of PLAN_BOUNDS gets exactly one Placed, except HOTEL_LOT", () => {
     const placed = placedParcels();
     for (const p of built) expect(placed.filter((q) => q.parcel === p).length, `${p.cell.col},${p.cell.row}`).toBe(isHotel(p) ? 0 : 1);
     expect(placed).toHaveLength(built.filter((p) => !isHotel(p)).length);
-    for (const q of placed) expect(q.parcel!.c.y < COASTAL_CUT_Y).toBe(true);
+    for (const q of placed) expect(isTechCell(q.parcel!), `${q.parcel!.cell.col},${q.parcel!.cell.row}`).toBe(false);
   });
 
   it("a parcel's block is its rect, west bank, row −2, kind parcel; its lot is the rect minus the sidewalk at z 0 (the bounding box of the inset polygon on oblique polygon lots)", () => {
@@ -492,9 +495,19 @@ describe("builtParcels order and cut", () => {
   });
 
   it("the west comes after the east and its parcels are all west of WEST_DISTRICT_X", () => {
-    const ps = builtParcels().filter((p) => !isStrip(p)), first = ps.findIndex((p) => p.c.x < WEST_DISTRICT_X);
+    const ps = northParcels().filter((p) => !isStrip(p)), first = ps.findIndex((p) => p.c.x < WEST_DISTRICT_X); // #540: the north (was builtParcels, now the south follows)
     expect(first).toBeGreaterThan(0);
     for (const [i, p] of ps.entries()) expect(p.c.x < WEST_DISTRICT_X, `${i}`).toBe(i >= first);
+  });
+
+  it("builtParcels is northParcels then the south parcels but the tech cells, each with c.x > west (#540)", () => {
+    for (const west of [-Infinity, -60]) {
+      const north = northParcels(west), south = southParcels().filter((p) => p.c.x > west && !isTechCell(p));
+      expect(builtParcels(west)).toEqual([...north, ...south]);
+      expect(south.length).toBeGreaterThan(0);
+      for (const p of north) expect(p.c.y, `${p.cell.col},${p.cell.row}`).toBeLessThan(COASTAL_CUT_Y);
+      for (const p of south) expect(p.c.y, `${p.cell.col},${p.cell.row}`).toBeGreaterThan(COASTAL_CUT_Y);
+    }
   });
 
   it("builtParcels(west) cuts by centroid and TELECOM_CELL is a fixed parcel", () => {

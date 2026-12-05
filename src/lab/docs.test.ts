@@ -165,9 +165,10 @@ describe("coastal neighborhood documentation (#256)", () => {
   const png = (n: string) => readFileSync(`${ROOT}docs/superpowers/specs/assets/2026-10-27-barrio/${n}.png`);
   const size = (b: Buffer) => [b.readUInt32BE(16), b.readUInt32BE(20)];
 
-  it("the world paragraph tells of the coastal neighborhood and the city reaching the edge of the view", () => {
-    for (const re of [/coastal residential neighborhood/, /monoblocks/, /houses with tile roofs/, /school/, /club/, /plazas/, /illuminated waterfront on the pier/]) expect(world).toMatch(re);
-    expect(world).toMatch(/`tech\.ts` \(Resume's coastal residential neighborhood south of the southern avenue/);
+  // #540: the city builds every parcel of the plan, north and south of the Avenida del Barrio; tech.ts keeps the landmarks and the open spaces
+  it("the world paragraph tells of the city building both sides of the Avenida del Barrio and of what tech.ts keeps", () => {
+    for (const re of [/builds every parcel of the plan/, /north and south of the Avenida del Barrio/, /rings around the Plaza Mayor/, /`tech\.ts` keeps the arena, the auditorium, two plazas and the illuminated waterfront/]) expect(world).toMatch(re);
+    for (const re of [/monoblocks/, /houses with tile roofs/, /school/, /club/]) expect(world).not.toMatch(re);
     expect(world).toMatch(/the city itself reaches the edge of the view/);
     expect(world).not.toMatch(/tech district west of the city/);
     expect(world).not.toMatch(/west and south of the city/);
@@ -175,11 +176,12 @@ describe("coastal neighborhood documentation (#256)", () => {
   it("README lists the neighborhood spec among the specs", () => {
     expect(lab).toContain("2026-10-27-barrio-costero-design.md");
   });
-  it("the docstring of tech.ts describes the neighborhood and points to its spec", () => {
+  it("the docstring of tech.ts tells what it keeps and points to the neighborhood spec as its origin (#540)", () => {
     const end = techSrc.indexOf("export interface TechScene");
     expect(end).toBeGreaterThan(0);
-    const doc = techSrc.slice(0, end);
-    expect(doc).toMatch(/coastal residential neighborhood/);
+    const doc = techSrc.slice(0, end).replace(/\s*\*\s*/g, " ").replace(/\s+/g, " ");
+    for (const re of [/builds every parcel of the plan/, /north and south of the Avenida del Barrio/, /rings around the Plaza Mayor/, /keeps the arena, the auditorium, two plazas and the illuminated waterfront/]) expect(doc).toMatch(re);
+    for (const re of [/monoblocks/, /school/, /club/]) expect(doc).not.toMatch(re);
     expect(doc).toContain("docs/superpowers/specs/2026-10-27-barrio-costero-design.md");
     expect(doc).not.toMatch(/laborator|atri(um|a)/);
   });
@@ -1431,7 +1433,7 @@ describe("fair story closing (#520)", () => {
   };
   const FAIR_EXHIBITS = ["noria", "montana-rusa", "torre-caida", "carrusel", "arcade", "autitos-chocadores", "muelle", "tren-fantasma", "casa-espejos", "tobogan", "tronco-acuatico", "entrada-feria", "costanera-feria", "puestos"];
 
-  it("no #509 provisional cap is left: fair caps 1 300 / 200, CAPS.fair 1300, static polygons 83 700", () => {
+  it("no #509 provisional cap is left: fair caps 1 300 / 200, CAPS.fair 1300, static polygons 89 800 (#540)", () => {
     const files = ["src/scenes/fair.test.ts", "src/scenes/fair-moves.test.ts", "src/scenes/city-budget.test.ts"].map((f) => [f, text(f)] as const);
     for (const [f, src] of files) {
       expect(src, f).not.toMatch(/toBeLessThanOrEqual\(1500\)|fair: 1500/);
@@ -1441,7 +1443,7 @@ describe("fair story closing (#520)", () => {
     const [fairTest, movesTest, budget] = files.map(([, s]) => s);
     for (const src of [fairTest!, movesTest!]) { expect(src).toContain("toBeLessThanOrEqual(1300)"); expect(src).toContain("toBeLessThanOrEqual(200)"); }
     expect(budget).toMatch(/fair: 1300/);
-    expect(budget).toContain("toBeLessThanOrEqual(83700)");
+    expect(budget).toContain("toBeLessThanOrEqual(89800)");
   });
 
   it("the after folder has the cover, Portfolio and the 14 fair exhibits: 3200 × 1800 PNG ≥ 100 KB, pairwise different", () => {

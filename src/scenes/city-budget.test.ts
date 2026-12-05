@@ -18,50 +18,57 @@ const GROWTH_515 = { polygons: 1283, accents: 7 } as const;
 const GROWTH_518 = { polygons: 263, accents: 2 } as const;
 // What #519 (the fair booths and food court) added on top, by measurement against 4f40263 (the fair before it): polygons 75 837 → 76 089, accents 4 150 → 4 150.
 const GROWTH_519 = { polygons: 252, accents: 0 } as const;
+// What #540 (the south of the cut goes to the city) added on top, by measurement against 6b4d5af (#539 head, before it): polygons 68 967 → 81 652, accents 3 527 → 5 836.
+const GROWTH_540 = { polygons: 12685, accents: 2309 } as const;
 const resume = () => city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3));
 
 describe("Resume level 2 budget", () => {
-  it("raised solids ≤ 2 700, strip ≤ 720, static accents ≤ 3 800", () => {
+  it("raised solids ≤ 4 000, strip ≤ 720, static accents ≤ 5 800", () => {
     const s = resume();
     // measured 2026-11-26 (#494), city(...) of the world seed, raised = !isFlat: 1 748 × 1.1 = 1 922.8 → 1 900 (the hotel's sign: extruded letters, lattice, walkway). before: 1 700 (#480: 1 518 × 1.1 = 1 669.8; #474: 2 900)
     // measured 2026-11-27 (#496, the strip west of the cover, on main 1188e7d: 1 882): 2 416 × 1.1 = 2 657.6 → 2 700. before: 1 900
-    expect(s.solids.filter((x) => !isFlat(x)).length).toBeLessThanOrEqual(2700);
+    // measured 2026-12-05 (#540, #507: the south of the cut is the city's; main 6b4d5af: 2 313): 3 655 × 1.1 = 4 020.5 → 4 000. before: 2 700
+    expect(s.solids.filter((x) => !isFlat(x)).length).toBeLessThanOrEqual(4000);
     // measured 2026-11-23 (#480), ground.filter(kind === "strip"): 522 × 1.1 = 574.2 → 570 (nearest ten). before: 580
     // measured 2026-11-27 (#496, main 1188e7d: 521): 659 × 1.1 = 724.9 → 720 (nearest ten). before: 570
+    // measured 2026-12-05 (#540, #507): 657 × 1.1 = 722.7 → 720 (nearest ten), the cap holds
     expect(s.ground.filter((g) => g.kind === "strip").length).toBeLessThanOrEqual(720);
     // measured 2026-11-26 (#493): 1 497 × 1.1 = 1 646.7 → 1 600. before: 1 400 (#480: 1 280 × 1.1 = 1 408)
     // measured 2026-11-26 (#495): 2 227 × 1.1 = 2 449.7 → 2 400 (office heights: taller barrio pieces carry more lit windows). before: 1 600 (#493: 1 497 × 1.1 = 1 646.7)
     // measured 2026-11-27 (#496, main 1188e7d: 2 227): 3 428 × 1.1 = 3 770.8 → 3 800. before: 2 400
-    expect(s.accents.length).toBeLessThanOrEqual(3800);
+    // measured 2026-12-05 (#540, #507; 2 889 before it): 5 269 × 1.1 = 5 795.9 → 5 800. before: 3 800
+    expect(s.accents.length).toBeLessThanOrEqual(5800);
   });
 
-  it("static polygons of the world ≤ 83 700 (same computation as stage.staticCount)", () => {
+  it("static polygons of the world ≤ 89 800 (same computation as stage.staticCount)", () => {
     const w = assembleWorld(undefined, { reducedMotion: true }).scene;
     // measured 2026-11-23 (#480), buildRenderList([...terrain.ground, ...ground, ...solids]).length of assembleWorld(undefined, { reducedMotion: true }): 43 546 × 1.1 = 47 900.6 → 47 900. before: 56 000
     // measured 2026-11-26 (#495): 52 442 × 1.1 = 57 686.2 → 57 700 (office heights; tick + render against main: −0.6 ms mean over 8 interleaved loads). before: 47 900
     // measured 2026-11-27 (#496, the strip; main 1188e7d: 52 442): 72 746 × 1.1 = 80 020.6 → 80 000. before: 57 700
     // measured 2026-12-05 (#509 closing, #520): 76 089 × 1.1 = 83 697.9 → 83 700. before: 80 000
-    // FPS against main 1188e7d (#480 method, 1600×900×1, 4 interleaved loads each, host load up to 13): tick + render mean main 17.25 ms, branch 18.2 ms, +0.95 ms ≤ +2 ms
-    expect(buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length).toBeLessThanOrEqual(83700);
+    // FPS against main 1188e7d (#496; #480 method, 1600×900×1, 4 interleaved loads each, host load up to 13): tick + render mean main 17.25 ms, branch 18.2 ms, +0.95 ms ≤ +2 ms
+    // measured 2026-12-05 (#540, #507: the south of the cut is the city's; 6b4d5af: 68 967): 81 652 × 1.1 = 89 817.2 → 89 800. before: 83 700. The FPS against main is #541's
+    expect(buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length).toBeLessThanOrEqual(89800);
   });
 
   it("the Writing platform left the static world (#427): static polygons drop below the 46 518 of feature/423 before it, plus the strip of #496", () => {
     const w = assembleWorld(undefined, { reducedMotion: true }).scene;
     // #495 grew the city's static polygons on purpose, by measurement: 44 748 → 52 442 (+7 694), and #496 again (+20 304); the assertion keeps the platform's drop net of that growth
-    expect(buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length - GROWTH_495.polygons - GROWTH_496.polygons - GROWTH_515.polygons - GROWTH_518.polygons - GROWTH_519.polygons).toBeLessThan(46518);
+    expect(buildRenderList([...w.terrain.ground, ...w.ground, ...w.solids]).length - GROWTH_495.polygons - GROWTH_496.polygons - GROWTH_515.polygons - GROWTH_518.polygons - GROWTH_519.polygons - GROWTH_540.polygons).toBeLessThan(46518);
   });
 });
 
 describe("world accents (#394)", () => {
-  it("static accents of the whole world ≤ 4 400", () => {
+  it("static accents of the whole world ≤ 6 400", () => {
     // measured 2026-11-26 (#493), assembleWorld(undefined, { reducedMotion: true }).scene.accents.length: 2 066 × 1.1 = 2 272.6 → 2 300. before: 2 000 (#480: 1 833 × 1.1 = 2 016.3)
     // measured 2026-11-26 (#495): 2 796 × 1.1 = 3 075.6 → 3 100 (office heights: more lit windows). before: 2 300
     // measured 2026-11-27 (#496, the strip's windows): 4 043 × 1.1 = 4 447.3 → 4 400. before: 3 100
-    expect(assembleWorld(undefined, { reducedMotion: true }).scene.accents.length).toBeLessThanOrEqual(4400);
+    // measured 2026-12-05 (#540, #507; 3 527 before it): 5 836 × 1.1 = 6 419.6 → 6 400. before: 4 400
+    expect(assembleWorld(undefined, { reducedMotion: true }).scene.accents.length).toBeLessThanOrEqual(6400);
   });
   it("the platform's lights left the static world (#427): fewer than the 2 409 of feature/423 before it", () => {
     // #495 grew the world's static accents on purpose, by measurement: 2 153 → 2 796 (+643), and #496 again (+1 247); the assertion keeps the platform's drop net of that growth
-    expect(assembleWorld(undefined, { reducedMotion: true }).scene.accents.length - GROWTH_495.accents - GROWTH_496.accents - GROWTH_515.accents).toBeLessThan(2409);
+    expect(assembleWorld(undefined, { reducedMotion: true }).scene.accents.length - GROWTH_495.accents - GROWTH_496.accents - GROWTH_515.accents - GROWTH_540.accents).toBeLessThan(2409);
   });
 });
 
@@ -73,9 +80,10 @@ describe("raised solids per scene (#328)", () => {
   // #495 (2026-11-26): city 1 882 (was 1 748), under the 1 900 cap; the rest hold
   // #496 (2026-11-27, the strip): city 2 416 × 1.1 = 2 657.6 → 2 700; tech 1 622 × 1.1 = 1 784.2 → 1 800; the rest hold
   // #509 closing (2026-12-05, #520): fair 1 171 × 1.1 = 1 288.1 → 1 300 (was 1 500, #509 provisional); shipyard 684 (was 686) × 1.1 = 752.4 → 800, the cap holds; the rest hold
-  // before: shipyard 800, factory 900, city 1 900, fair 600, hinterland 500, tech 1 200
-  const CAPS = { shipyard: 800, factory: 800, city: 2700, fair: 1300,
-    hinterland: 500, tech: 1800 } as const;
+  // #540 (2026-12-05, #507: the south of the cut goes to the city): city 3 655 × 1.1 = 4 020.5 → 4 000 (was 2 700); tech 362 (was 1 673) × 1.1 = 398.2 → 400 (was 1 800); the rest hold
+  // before: shipyard 800, factory 900, city 1 900, fair 600, hinterland 500, tech 1 200 (#480); city 2 700, tech 1 800 (#496)
+  const CAPS = { shipyard: 800, factory: 800, city: 4000, fair: 1300,
+    hinterland: 500, tech: 400 } as const;
   let w: ReturnType<typeof world>;
   beforeAll(() => { w = world(SEED); });
   for (const [name, cap] of Object.entries(CAPS)) {
@@ -105,9 +113,9 @@ describe("the west moves from tech to the city (#479)", () => {
     const after = { city: raised(w.city!), tech: raised(w.tech!) };
     expect(after.city).toBeGreaterThan(BEFORE.city); // the west arrived in the city
     // #495 raised it again, by measurement: taller barrio pieces add raised solids (balcony slabs, cupola floors) to the city (city 1 882 + tech 962 = 2 844, was 2 710)
-    // #496 then added the strip west and south of the cover to both scenes: city 2 416 + tech 1 622 = 4 038, + 1 194 measured 2026-11-27 against main 1188e7d, × 1.1 = 1 313.4 → 1 300 (nearest hundred), STRIP_ADDED
+    // #496 then added the strip west and south of the cover to both scenes: city 2 416 + tech 1 622 = 4 038, + 1 194 measured 2026-11-27 against main 1188e7d, × 1.1 = 1 313.4 → 1 300 (nearest hundred), the old STRIP_ADDED
     // (the "tech < 1 449" check of #479 no longer holds: the strip south of the cut is tech's; the sum below still bounds the move)
-    const STRIP_ADDED = 1300;
-    expect(after.city + after.tech).toBeLessThanOrEqual(2844 + STRIP_ADDED);
+    // #540 (2026-12-05, #507): the south of the cut moves from tech to the city: city 3 655 + tech 362 = 4 017 (was 2 313 + 1 673 = 3 986 on 6b4d5af) × 1.1 = 4 418.7 → 4 400. before: 2 844 + 1 300 = 4 144
+    expect(after.city + after.tech).toBeLessThanOrEqual(4400);
   });
 });

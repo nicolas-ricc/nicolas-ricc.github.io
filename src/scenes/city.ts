@@ -47,11 +47,13 @@ const parcelPlinth = (pc: Parcel): Solid => ({ kind: "poly", footprint: pc.poly,
 
 const emptyPiece = (): Piece => ({ solids: [], ground: [], accents: [], windows: [], slots: [], walls: [] });
 
-export function city(rng: Rng, districtRng: Rng, lightsRng: Rng, opts: { west: number } = { west: -Infinity }): CityScene {
+/** `opts.west` cuts the parcels with `c.x <= west` (the lab's); `opts.south` cuts those with `c.y >= south` (#540: the zoned world has no bleed south of the content, so `world()` passes `COASTAL_CUT_Y`). Both cut after zoning: the remaining parcels keep their pieces. */
+export function city(rng: Rng, districtRng: Rng, lightsRng: Rng, opts: { west: number; south?: number } = { west: -Infinity }): CityScene {
   const fixed: FixedLight[] = [], ground: Solid[] = [], solids: Solid[] = [], accents: Accent[] = [], placed: PlacedPiece[] = [];
   const add = (piece: Piece): void => { solids.push(...piece.solids); ground.push(...piece.ground); accents.push(...piece.accents); };
   let telecomTip: Vec3 | null = null;
-  for (const p of assign(rng, districtRng, opts.west)) {
+  const south = opts.south ?? Infinity;
+  for (const p of assign(rng, districtRng, opts.west).filter((q) => !q.parcel || q.parcel.c.y < south)) {
     // a parcel seats from its own stream (`parcelRng(p, 1)`); the district blocks from districtRng, the rest from rng
     const b = p.block, r = p.parcel ? parcelRng(p.parcel, 1) : p.neighborhood === "district" ? districtRng : rng;
     const empty = p.parcel !== undefined && tooSmall(p.lot); // a sliver parcel: plinth, no building

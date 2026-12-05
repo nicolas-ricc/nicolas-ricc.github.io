@@ -1,6 +1,7 @@
 import { BLEED, CELL_BLEED, QUAY_X, RIVER_HALF, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y, inBuildRegion, inCore, inFairFill, inPanReach, islandEastX, islandWestX, riverCenter } from "../map/geo";
 import { CITY_EDGE, type Rect } from "./city-grid";
 import { AXES, COASTAL_CUT_Y, LAND, axisBand, parcels, type Parcel } from "./city-plan";
+import { isTechCell } from "./tech-zoning";
 
 /**
  * Geography of the margins: which part of the bleed is built land and of
@@ -106,7 +107,7 @@ export function urbanAt(x: number, y: number): boolean {
   return x < QUAY_X && y >= LAND.y0;
 }
 
-/** A tech block: a south parcel of the city plan (`rect` = the parcel's; `parcel` is set for every block `techBlocks` returns). */
+/** A tech block: one of the `TECH_CELLS` parcels of the city plan (`rect` = the parcel's; `parcel` is set for every block `techBlocks` returns). */
 export interface SprawlBlock extends Rect { dist: number; parcel?: Parcel }
 
 export { COVER_MARGIN } from "../map/geo";
@@ -139,7 +140,8 @@ export function southParcels(): Parcel[] {
 /** The block of a south parcel. */
 export const parcelBlock = (p: Parcel): SprawlBlock => ({ ...p.rect, dist: Math.max(0, p.c.y - WORLD.y1), parcel: p });
 
-export const techBlocks = (): SprawlBlock[] => southParcels().map(parcelBlock);
+/** The blocks tech builds (#540): the south parcels of its `TECH_CELLS` (arena, auditorium, two plazas), in `southParcels()` order. */
+export const techBlocks = (): SprawlBlock[] => southParcels().filter(isTechCell).map(parcelBlock);
 
 /** Distance from the point to the edge of the built land toward the north or the west (the sides behind the camera), 0 on top of it. */
 export function beyondBuilt(x: number, y: number): number {

@@ -11,7 +11,8 @@ import { RING_KINDS, RING_SALT, plazaDistance, ringKind, type RingKind } from ".
 import { createRng, type Rng } from "../map/seed";
 import { PLINTH_H } from "../scenes/city-pieces";
 import { AVENUE, BLOCK_W, EAST_COLS, FREIGHT_ROW, ROWS, SIDEWALK, STREET, WEST_QUAY, blocks, estuaryEast, type Block, type Rect } from "../scenes/city-grid";
-import { isSouthCore } from "../scenes/sprawl-grid";
+import { isSouthCore, southParcels } from "../scenes/sprawl-grid";
+import { isTechCell } from "../scenes/tech-zoning";
 import { SIGN_BACKING } from "../scenes/hotel-plan";
 import { TRAIN_CLEAR } from "../scenes/station";
 import { COASTAL_CUT_Y, HOTEL_LOT, PLAN_BOUNDS, inCrossingPlaza, inPlazaMayor, onAxis, parcels, polyBox, type Parcel } from "../scenes/city-plan";
@@ -173,13 +174,24 @@ export function parcelRng(p: Parcel, salt: number): Rng {
   return createRng(h >>> 0);
 }
 
-/** The parcels that get a building: those of `PLAN_BOUNDS` with `c.x > west` (default: all) north of `COASTAL_CUT_Y` (378), the hotel lot excluded (plinth only). The core east (`c.x >= WEST_DISTRICT_X`) comes first in `parcels()` order, then the core west, then the strip (#496) in the same order. Memoized per `west`. */
+/** The parcels of the city north of `COASTAL_CUT_Y` (378) that get a building: those of `PLAN_BOUNDS` with `c.x > west` (default: all), the hotel lot excluded (plinth only). The core east (`c.x >= WEST_DISTRICT_X`) comes first in `parcels()` order, then the core west, then the strip (#496) in the same order. Memoized per `west`. #540: it is what `builtParcels` was before the south went to the city. */
+const northCache = new Map<number, Parcel[]>();
+export function northParcels(west = -Infinity): Parcel[] {
+  let out = northCache.get(west);
+  if (!out) {
+    const ps = parcels(PLAN_BOUNDS).filter((p) => p.c.x > west && p.c.y < COASTAL_CUT_Y && !isHotelLot(p)), core = ps.filter((p) => !isStrip(p));
+    out = [...core.filter((p) => p.c.x >= WEST_DISTRICT_X), ...core.filter((p) => p.c.x < WEST_DISTRICT_X), ...ps.filter(isStrip)];
+    northCache.set(west, out);
+  }
+  return out;
+}
+
+/** The parcels that get a building: `northParcels(west)` followed by the south of the cut (#540: `southParcels()` with `c.x > west`) except the tech cells (`TECH_CELLS`: arena, auditorium and two plazas, which `tech()` builds). Memoized per `west`. */
 const builtCache = new Map<number, Parcel[]>();
 export function builtParcels(west = -Infinity): Parcel[] {
   let out = builtCache.get(west);
   if (!out) {
-    const ps = parcels(PLAN_BOUNDS).filter((p) => p.c.x > west && p.c.y < COASTAL_CUT_Y && !isHotelLot(p)), core = ps.filter((p) => !isStrip(p));
-    out = [...core.filter((p) => p.c.x >= WEST_DISTRICT_X), ...core.filter((p) => p.c.x < WEST_DISTRICT_X), ...ps.filter(isStrip)];
+    out = [...northParcels(west), ...southParcels().filter((p) => p.c.x > west && !isTechCell(p))];
     builtCache.set(west, out);
   }
   return out;

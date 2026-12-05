@@ -35,7 +35,7 @@ import { hallStandIn, PIECE_AT, STAND_IN_HALL, TINKER_SIGN, tinkerAnimator, tink
 import { southParcels } from "../scenes/sprawl-grid";
 import { SUBSTATION } from "../scenes/substation";
 import { ARENA, AUDITORIUM } from "../scenes/tech";
-import { CLUB, PLAZAS, SCHOOL } from "../scenes/tech-zoning";
+import { PLAZAS } from "../scenes/tech-zoning";
 import { TELECOM_CELL } from "../city/zoning";
 import type { Box } from "../world/frame";
 
@@ -266,20 +266,12 @@ export const EXHIBITS: readonly Exhibit[] = [
   // #539: two adjacent `moderno` parcels, (−47, 261) `glassTower` and (−77, 261) `podiumTower` (ring A2, e 167 and 197; the eval pins the pair); before: (−107, 171) and (−77, 171), h 28. h 49: smallest integer that passes; measured inside 48.2, accents 28.73, cut neighbor 8.2
   { id: "torres", title: "Tech district towers", zone: "cv", group: "tech", kind: "region",
     box: union(parcelBox(-47, 261), parcelBox(-77, 261)), h: 49 },
-  { id: "monoblock", title: "Monoblock", zone: "cv", group: "tech", kind: "region",
-    box: cellBox({ col: 133, row: 441 }), h: 14.7 }, // the monoblock parcel of cell (133, 441), 24 × 24; #493: h 14.7 (was 23.6, measured 14.6 inside): the south rng draws shifted, the parcel redrew a lower slab
-  { id: "casas", title: "Houses with tile roofs", zone: "cv", group: "tech", kind: "region",
-    box: cellBox({ col: 103, row: 471 }), h: 8 }, // the houses parcel of cell (103, 471), 24 × 24
-  { id: "escuela", title: "School", zone: "cv", group: "tech", kind: "region",
-    box: cellBox(SCHOOL), h: 11 },
-  { id: "club", title: "Club", zone: "cv", group: "tech", kind: "region",
-    box: cellBox(CLUB), h: 10 },
   { id: "plaza-barrio", title: "Neighborhood plaza", zone: "cv", group: "tech", kind: "region",
     box: cellBox(PLAZAS[0]), h: 5.6 },
   { id: "costanera", title: "Waterfront", zone: "cv", group: "tech", kind: "region",
     box: { x0: 184, y0: 480, x1: 199, y1: 568 }, h: 8 },
   { id: "barrio", title: "Coastal neighborhood", zone: "cv", group: "tech", kind: "region",
-    box: { x0: 40, y0: 438, x1: 199, y1: 623 }, h: 20 }, // h 20 (#539, before: 18): tallest solid inside measures 19.5 (smallest integer that frames it); NEIGHBORHOOD_REGION (43..186 × 441..620) plus the margin and the costanera
+    box: { x0: 40, y0: 438, x1: 199, y1: 623 }, h: 51 }, // #540: h 51 (was 20): measured inside 50.3 (city towers in the south), cut neighbor 4.56. h 20 (#539, before: 18): tallest solid inside measures 19.5 (smallest integer that frames it); NEIGHBORHOOD_REGION (43..186 × 441..620) plus the margin and the costanera
   // the beam starts at the lantern and rotates: pointing north its tip rises BEAM_LEN/√2 on screen, and the box's north vertex is already DRUM_R0 + M above the lighthouse
   { id: "faro", title: "Lighthouse", zone: "blog", group: "sea", kind: "region",
     box: { x0: LIGHTHOUSE.x - DRUM_R0 - M, y0: LIGHTHOUSE.y - DRUM_R0 - M, x1: LIGHTHOUSE.x + DRUM_R0 + M, y1: LIGHTHOUSE.y + DRUM_R0 + M },
