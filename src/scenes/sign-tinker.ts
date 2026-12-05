@@ -10,8 +10,10 @@ import { BUILDER_PORTFOLIO } from "../kit/builder-portfolio";
 import { interlock } from "../kit/piece";
 import { neon } from "../kit/props";
 import type { Material } from "../map/palette-iso";
+import { WORLD } from "../map/geo";
 import { layerLookup, type AnimLayer, type Animator } from "./animator";
 import { prism } from "./city-pieces";
+import { SIDING_Y } from "./factory";
 
 /** Where the Portfolio sign stands: on the ridge of the south assembly hall, in the middle of its length. */
 export const TINKER_SITE = v3(60, -24, 13.5);
@@ -40,10 +42,12 @@ export const DECK_RISE = 3.5;
 export const deckTop = (at: Vec3): number => at.z + DECK_RISE;
 
 const U = v3(Math.SQRT1_2, -Math.SQRT1_2, 0), N = v3(Math.SQRT1_2, Math.SQRT1_2, 0);
-/** Cap height of the CNRGN Builder word (about as wide as the stroke-font "Portfolio" it replaced) and the tracking that opens its air to ≥ 1 face. */
-export const TINKER_CAP = 9.2, TINKER_TRACKING = 0.08;
-const TUBE = 0.45, FRAME = 0.75; // neon tube along the contours of a letter; scale of the welded frame about the letter centre
-const TEXT = "PORTFOLIO", FAR_GAP = 3.3, NEAR_GAP = 0.06, FAR_T = 0.5, NEAR_T = 0.3, SLACK = 0.15, HANG = 0.6, BAR = 0.25, BAR_BACK = 0.8, BULB = 0.3, BULB_STEP = 1, BULB_AT = 2;
+/** Linear scale of the sign and its scaffold since #521 (the cap was 9.2 before: 9.2 * 1.5 = 13.8). */
+export const TINKER_SCALE = 1.5;
+/** Cap height of the CNRGN Builder word (13.8 since #521, 9.2 before; about as wide as the stroke-font "Portfolio" it replaced at the old size) and the tracking that opens its air to ≥ 1 face. */
+export const TINKER_CAP = 13.8, TINKER_TRACKING = 0.08;
+const TUBE = 0.45 * TINKER_SCALE, FRAME = 0.75; // neon tube along the contours of a letter; scale of the welded frame about the letter centre
+const TEXT = "PORTFOLIO", FAR_GAP = 3.3 * TINKER_SCALE, NEAR_GAP = 0.06 * TINKER_SCALE, FAR_T = 0.5 * TINKER_SCALE, NEAR_T = 0.3 * TINKER_SCALE, SLACK = 0.15 * TINKER_SCALE, HANG = 0.6 * TINKER_SCALE, BAR = 0.25 * TINKER_SCALE, BAR_BACK = 0.8 * TINKER_SCALE, BULB = 0.3 * TINKER_SCALE, BULB_STEP = 1 * TINKER_SCALE, BULB_AT = 2;
 const SINK = VIEW_DIR.z / dot(VIEW_DIR, N); // z drop per unit of depth along n when a point slides along the view ray
 const LAYOUT = marqueeLayout(TINKER_CAP, TINKER_TRACKING, BUILDER_PORTFOLIO), WORD_W = LAYOUT[0]!.box.x0 + LAYOUT.at(-1)!.box.x1; // the ink is centred on `at`
 
@@ -162,6 +166,9 @@ export const SHIPYARD_HALLS: readonly Hall[] = [{ x0: 10, y0: -52, x1: 100, y1: 
 /** The hall the piece exhibit stands the sign on: 40 × 16 centred at the origin. */
 export const STAND_IN_HALL: Hall = { x0: -20, y0: -8, x1: 20, y1: 8 };
 
+/** Plan of the factory siding's gauge (rails plus the locomotive's half-width 1.3): ground posts keep off it. */
+export const SIDING_GAUGE: Hall = { x0: WORLD.x0, y0: SIDING_Y - 1.3, x1: 110, y1: SIDING_Y + 1.3 };
+
 const EAVE = 10, RIDGE_RISE = 3.5;
 const inPlan = (x: number, y: number, h: Hall) => x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1;
 const corners = (x: number, y: number, w: number): [number, number][] => [[x, y], [x + w, y], [x + w, y + w], [x, y + w]];
@@ -184,20 +191,23 @@ export function hallStandIn(out: Solid[]): void {
   out.push(prism(x0, y0, 0, x1 - x0, y1 - y0, EAVE, "concrete", { roof: "gable" }));
 }
 
-const POST = 0.3, FRAME_W = 0.25, TOP_W = 0.25, PLANK_W = 0.6, PLANK_H = 0.15, PLANK_LEN = 1.4, PLANK_STEP = 2, POST_STEP = 6, CHAIN_W = 0.08, CABLE_W = 0.08, CABLE_DROP = 1.4, CABLE_SAG = 0.6;
-const ROD_W = 0.12, RUNG_W = 0.1, RUNG_STEP = 1, LADDER_RUN = 0.8, LADDER_B = -2, LADDER_GAP = 0.35, TOP_CLEAR = 0.5;
-const B_REAR = -3.45, B_FRONT = 0, PLANK_B = [-3, -0.6], EDGE = 1e-3;
+const POST = 0.3 * TINKER_SCALE, FRAME_W = 0.25 * TINKER_SCALE, TOP_W = 0.25 * TINKER_SCALE, PLANK_W = 0.6 * TINKER_SCALE, PLANK_H = 0.15 * TINKER_SCALE, PLANK_LEN = 1.4 * TINKER_SCALE, PLANK_STEP = 2 * TINKER_SCALE, POST_STEP = 6 * TINKER_SCALE, CHAIN_W = 0.08 * TINKER_SCALE, CABLE_W = 0.08 * TINKER_SCALE, CABLE_DROP = 1.4 * TINKER_SCALE, CABLE_SAG = 0.6 * TINKER_SCALE;
+const ROD_W = 0.12 * TINKER_SCALE, RUNG_W = 0.1 * TINKER_SCALE, RUNG_STEP = 1 * TINKER_SCALE, LADDER_RUN = 0.8 * TINKER_SCALE, LADDER_B = -2 * TINKER_SCALE, LADDER_GAP = 0.35 * TINKER_SCALE, TOP_CLEAR = 0.5 * TINKER_SCALE;
+const B_REAR = -3.45 * TINKER_SCALE, B_FRONT = 0, PLANK_B = [-3 * TINKER_SCALE, -0.6 * TINKER_SCALE], EDGE = 1e-3;
 
 const at3 = (at: Vec3, s: number, b: number, z: number): Vec3 => v3(at.x + U.x * s + N.x * b, at.y + U.y * s + N.y * b, z);
 const straddles = (x: number, y: number, halls: readonly Hall[]) => halls.some((h) => { const k = corners(x, y, POST).filter(([a, b]) => inPlan(a, b, h)).length; return k > 0 && k < 4; });
 
-/** Top-left corner of a 0.3² foot centred near (cx, cy), nudged by the smallest shift in x or y that takes it off every hall edge: wholly in a plan or wholly out of all of them. */
+const onGauge = (x: number, y: number) => x < SIDING_GAUGE.x1 && x + POST > SIDING_GAUGE.x0 && y < SIDING_GAUGE.y1 && y + POST > SIDING_GAUGE.y0;
+const edgeShifts = (x: number, y: number, h: Hall) => [h.x0 - x - POST - EDGE, h.x0 - x + EDGE, h.x1 - x - POST - EDGE, h.x1 - x + EDGE].map((d) => ({ x: x + d, y })).concat([h.y0 - y - POST - EDGE, h.y0 - y + EDGE, h.y1 - y - POST - EDGE, h.y1 - y + EDGE].map((d) => ({ x, y: y + d })));
+
+/** Top-left corner of a foot of side POST centred near (cx, cy), nudged by the smallest shift in x or y that takes it off every hall edge (wholly in a plan or wholly out of all of them) and off the siding gauge. */
 function footAt(cx: number, cy: number, halls: readonly Hall[]): { x: number; y: number } {
-  const x = cx - POST / 2, y = cy - POST / 2;
-  if (!straddles(x, y, halls)) return { x, y };
-  const shifts = halls.flatMap((h) => [h.x0 - x - POST - EDGE, h.x0 - x + EDGE, h.x1 - x - POST - EDGE, h.x1 - x + EDGE].map((d) => ({ x: x + d, y })).concat([h.y0 - y - POST - EDGE, h.y0 - y + EDGE, h.y1 - y - POST - EDGE, h.y1 - y + EDGE].map((d) => ({ x, y: y + d }))));
-  const best = shifts.filter((p) => !straddles(p.x, p.y, halls)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
-  if (!best) throw new Error("tinkerSign: no post position clear of the hall edges");
+  const x = cx - POST / 2, y = cy - POST / 2, bad = (p: { x: number; y: number }) => straddles(p.x, p.y, halls) || onGauge(p.x, p.y);
+  if (!bad({ x, y })) return { x, y };
+  const shifts = [...halls, SIDING_GAUGE].flatMap((h) => edgeShifts(x, y, h));
+  const best = shifts.filter((p) => !bad(p)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+  if (!best) throw new Error("tinkerSign: no post position clear of the hall edges and the siding gauge");
   return best;
 }
 
@@ -224,15 +234,16 @@ function scaffold(out: Solid[], at: Vec3, halls: readonly Hall[]): void {
     for (let k = 0; k < n; k++) beam(out, at3(at, sk[k]!, b, zBeam), at3(at, sk[k + 1]!, b, zBeam), FRAME_W, FRAME_W); // one beam per span: a long diagonal beam's box would cover half the neighbourhood
   }
   for (const s of sk) beam(out, at3(at, s, B_REAR, zBeam), at3(at, s, B_FRONT, zBeam), FRAME_W, FRAME_W);
-  for (let s = sMin + PLANK_W / 2 + 0.3; s <= sMax - PLANK_W / 2; s += PLANK_STEP) for (const b of PLANK_B) beam(out, at3(at, s, b - PLANK_LEN / 2, deck - PLANK_H / 2), at3(at, s, b + PLANK_LEN / 2, deck - PLANK_H / 2), PLANK_W, PLANK_H, "rust");
+  for (let s = sMin + PLANK_W / 2 + 0.3 * TINKER_SCALE; s <= sMax - PLANK_W / 2; s += PLANK_STEP) for (const b of PLANK_B) beam(out, at3(at, s, b - PLANK_LEN / 2, deck - PLANK_H / 2), at3(at, s, b + PLANK_LEN / 2, deck - PLANK_H / 2), PLANK_W, PLANK_H, "rust");
 
-  const top = Math.max(...panels.map((p) => bounds(p).max.z)) + TOP_CLEAR + TOP_W / 2, sEnd = [sMin - 0.5, sMax + 0.5];
+  const top = Math.max(...panels.map((p) => bounds(p).max.z)) + TOP_CLEAR + TOP_W / 2, sEnd = [sMin - 0.5 * TINKER_SCALE, sMax + 0.5 * TINKER_SCALE];
   for (const s of sEnd) { const c = at3(at, s, B_REAR, 0); post(out, c.x, c.y, top, halls); }
-  beam(out, at3(at, sEnd[0]!, B_REAR, top), at3(at, sEnd[1]!, B_REAR, top), TOP_W, TOP_W);
+  const sTop = [sEnd[0]!, ...sk.slice(1, -1), sEnd[1]!]; // one top beam per span, like the deck beams: one long beam's box would cover the substation fence
+  for (let k = 0; k < sTop.length - 1; k++) beam(out, at3(at, sTop[k]!, B_REAR, top), at3(at, sTop[k + 1]!, B_REAR, top), TOP_W, TOP_W);
   const hung = panels[6]!, hb = bounds(hung), hs = hung.footprint.map(sOf), chainZ = top - TOP_W / 2;
-  for (const s of [Math.min(...hs) + 0.5, Math.max(...hs) - 0.5]) beam(out, at3(at, s, B_REAR, hb.max.z), at3(at, s, B_REAR, chainZ), CHAIN_W, CHAIN_W);
+  for (const s of [Math.min(...hs) + 0.5 * TINKER_SCALE, Math.max(...hs) - 0.5 * TINKER_SCALE]) beam(out, at3(at, s, B_REAR, hb.max.z), at3(at, s, B_REAR, chainZ), CHAIN_W, CHAIN_W);
 
-  const sT = sMin - 0.9, bT = LADDER_B, foot = (d: number) => at3(at, sT + d * LADDER_GAP, bT + LADDER_RUN, 0), zOf = (d: number) => roofUnder(foot(d).x - ROD_W / 2, foot(d).y - ROD_W / 2, ROD_W, halls), zFoot = Math.max(zOf(-1), zOf(1));
+  const sT = sMin - 0.9 * TINKER_SCALE, bT = LADDER_B, foot = (d: number) => at3(at, sT + d * LADDER_GAP, bT + LADDER_RUN, 0), zOf = (d: number) => roofUnder(foot(d).x - ROD_W / 2, foot(d).y - ROD_W / 2, ROD_W, halls), zFoot = Math.max(zOf(-1), zOf(1));
   for (const d of [-1, 1]) beam(out, at3(at, sT + d * LADDER_GAP, bT, deck), at3(at, sT + d * LADDER_GAP, bT + LADDER_RUN, zOf(d)), ROD_W, ROD_W); // rails spaced along u, foot toward the camera
   const rungs = Math.floor((deck - zFoot) / RUNG_STEP);
   for (let k = 1; k < rungs; k++) {
