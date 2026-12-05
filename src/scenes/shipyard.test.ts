@@ -154,6 +154,7 @@ describe("shipyard without the new region (#242)", () => {
   it("the new region (x 4..99, y −4..99) stays empty except for jungle cones and the seam fence", () => {
     for (const x of scene().solids) {
       if (x.kind === "cone") continue;
+      if (ofSign(x)) continue; // #521: the sign's P end stands over the region in plan; the 3D test in sign-tinker.test.ts keeps it off every world solid
       const b = bounds(x);
       if (b.min.y >= 88.2) continue; // the seam fence and its lamps (#319)
       expect(b.min.x < 99 && b.max.x > 4 && b.min.y < 99 && b.max.y > -4, JSON.stringify(b)).toBe(false);
@@ -285,7 +286,7 @@ describe("shipyard in the north band (#247)", () => {
   });
 
   it("the north band: every solid with max.y < 0 (except quay, bollards and cones) falls in x 0..192, y −120..−3 and does not exceed z 22 (the tinker sign aside, #392)", () => {
-    const inBand = band(scene()), own = inBand.filter(ofSign);
+    const inBand = band(scene()), own = scene().solids.filter(ofSign); // #521: the sign is selected by identity, not by max.y (its P end reaches y > 0)
     expect(own).toHaveLength(SIGN_SOLIDS.length); // the exemption matches the sign and nothing else
     const bs = inBand.filter((x) => !ofSign(x)).map(bounds);
     expect(bs.length).toBeGreaterThanOrEqual(40); // halls, forklifts, workshops, equipment and yard: without this it would pass empty

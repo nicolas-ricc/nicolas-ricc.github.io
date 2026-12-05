@@ -133,7 +133,7 @@ describe("world", () => {
     const sign: Solid[] = [];
     tinkerSign(sign, [], TINKER_SITE);
     const signKeys = new Set(sign.map((s) => JSON.stringify(s)));
-    const all = w.shipyard!.solids.filter((s) => s.kind !== "cone" && bounds(s).max.y < 0 && bounds(s).min.x < 198); // without pier or bollards
+    const all = w.shipyard!.solids.filter((s) => signKeys.has(JSON.stringify(s)) || (s.kind !== "cone" && bounds(s).max.y < 0 && bounds(s).min.x < 198)); // without pier or bollards; #521: the sign is kept by identity whatever its max.y
     expect(all.filter((s) => signKeys.has(JSON.stringify(s)))).toHaveLength(sign.length); // the exemption matches the sign and nothing else
     const band = all.filter((s) => !signKeys.has(JSON.stringify(s)));
     expect(band.length).toBeGreaterThanOrEqual(40);

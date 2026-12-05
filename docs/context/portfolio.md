@@ -4,7 +4,8 @@ Read `CONTEXT.md` first: the common terms are used here without being redefined.
 
 ### Tinker sign
 (Cartel del taller.) The Portfolio sign is the tinker sign built at `TINKER_SITE` (60, -24, 13.5) on the ridge of the south assembly hall, audited through `TINKER_SIGN` and animated by `tinkerAnimator` (the `l` tube and one marquee bulb exist only in its layer `tinker.lights`, from `tinkerLights`, so a static build shows the `l` panel without its letter); the `piece` exhibit is `cartel-taller`, and `cartel-taller-escena` is a crop of the world, with no `build` or `animate`.
-Code: `src/scenes/sign-tinker.ts` (`tinkerSign`, `TINKER_SIGN`, `TINKER_SITE`, `tinkerAnimator`).
+Its cap is `TINKER_CAP` 13.8 (×1.5 since #521, `TINKER_SCALE`).
+Code: `src/scenes/sign-tinker.ts` (`tinkerSign`, `TINKER_SIGN`, `TINKER_SITE`, `TINKER_CAP`, `TINKER_SCALE`, `tinkerAnimator`).
 
 ### Fair
 (Feria.) The fairground of Portfolio, a strip of sand in front of the factory by the river, between the tank farm and the shipyard's workshops, at `FAIR` x 100..296, y −186..−42. Until #513 it stood on the bay, north of the factory; that child moved it by (16, 126), and the waterfront fill (#512) and the moved entrance gave it its present shape. Its attractions (the roller coaster, the Ferris wheel, the carousel, the drop tower, the bumper cars, the arcade, the ghost train, the mirror house, the slide, the log flume) stand in the lots of `LOTS`, and the exhibits of the `fair` group show them one by one. Story #509 put the fair at the centre of Portfolio.

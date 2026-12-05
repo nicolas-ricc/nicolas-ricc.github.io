@@ -95,11 +95,11 @@ describe("signBox (#393)", () => {
         maxX: Math.max(...pts.map((p) => p.x)), maxY: Math.max(...pts.map((p) => p.y)),
       });
     }
-    // measured: the words at the laptop cover, in host px; RESUME on the hotel roof (#494; TINKER unchanged)
+    // measured: the words at the laptop cover, in host px; RESUME on the hotel roof (#494; #521: TINKER ×1.5, was [600, 688, 70, 86])
     const v = coverView(1366, 657);
     const r = (b: ScreenBox): number[] => [b.minX, b.maxX, b.minY, b.maxY].map(Math.round);
     expect(r(toHost(signBox(RESUME_SIGN), v))).toEqual([322, 405, 191, 252]);
-    expect(r(toHost(signBox(TINKER_SIGN), v))).toEqual([600, 688, 70, 86]);
+    expect(r(toHost(signBox(TINKER_SIGN), v))).toEqual([578, 710, 61, 85]);
   });
 });
 
@@ -160,6 +160,23 @@ describe("zoneAtScreen (#393)", () => {
   });
 });
 
+describe("the larger PORTFOLIO sign as the zone link (#521)", () => {
+  it("zoneAtScreen on the center of each glyph of the tinker sign returns portfolio, phone cover included", () => {
+    for (const v of [ID, coverView(1366, 657), coverView(1600, 900), coverView(430, 932)]) {
+      for (const g of TINKER_SIGN.glyphs) {
+        const pts = g.quads.flat().map(project), cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+        expect(zoneAtScreen(v, cx * v.scale + v.x, cy * v.scale + v.y, "wide"), `${g.char} at scale ${v.scale}`).toBe("portfolio");
+      }
+    }
+  });
+
+  it("on the laptop cover the word is at least 1.45 times the 9.2-cap box [600, 688, 70, 86] in both directions", () => {
+    const b = toHost(signBox(TINKER_SIGN), coverView(1366, 657));
+    expect(b.maxX - b.minX).toBeGreaterThanOrEqual(1.45 * 88);
+    expect(b.maxY - b.minY).toBeGreaterThanOrEqual(1.45 * 16);
+  });
+});
+
 describe("labelLayout (#393)", () => {
   const PAD = { hw: 50, hh: 20 };
 
@@ -176,7 +193,7 @@ describe("labelLayout (#393)", () => {
     }
   });
 
-  // with the focus at 0.39 and the host rule (#428) the phone shows Writing at the tall site, on its sign; since #474 RESUME stands on the hotel;
+  // with the focus at 0.3925 and the host rule (#428) the phone shows Writing at the tall site, on its sign; since #474 RESUME stands on the hotel;
   // on the roof (#494) it is more than half inside the phone and its label stays on the sign (on the facade, 48 % was inside and it went to the host edge)
   it("labelLayout at coverView(390, 750) puts the three on their sign, Writing at writingSite(390, 750)", () => {
     const v = coverView(390, 750), host = { w: 390, h: 750 };

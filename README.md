@@ -84,7 +84,7 @@ zone) and `view.ts` (pure camera: `coverView`, `zoneView`, `clampToBleed`,
 `clampToCover`, `unproject`). The site frames with `coverView(host)`: at 16:9 or
 wider, the cover rectangle with the real aspect ratio of `#canvas-host`;
 narrower, the 16:9 cover fills the host's height and the host is a window of
-it, centered on `COVER_FOCUS_U` (0.39, the column of signs) and clamped to its edges (#351, #428). `zoneView`
+it, centered on `COVER_FOCUS_U` (0.3925, the column of signs) and clamped to its edges (#351, #428, #521). `zoneView`
 stays inside the 16:9 cover on each axis it covers (`clampToCover`).
 On the map the visitor can drag the scene (Pointer Events on `#canvas-host`, so a
 drag may start on a sign link too: mouse, touch, pen; arrow keys move it by 10 %
