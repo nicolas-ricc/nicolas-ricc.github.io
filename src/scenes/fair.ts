@@ -419,8 +419,7 @@ function boatAt(y0: number, heading: number, taken: readonly Bounds[]): Solid | 
   return null;
 }
 
-function beach(out: Solid[], rng: Rng): void {
-  const ground = out.map(bounds); // what is emitted before the beach: the ground pieces (#514)
+function beach(out: Solid[], rng: Rng, ground: readonly Bounds[]): void { // `ground`: the bounds of the ground pieces `fairGround` emitted (#514)
   let placed = 0, tries = 0;
   while (placed < 12 && tries++ < 200) {
     let y = rng.int(-172, -50), x = fairShoreX(y) - rng.int(3, 7);
@@ -447,7 +446,8 @@ function gate(out: Solid[], accents: Accent[]): void {
 
 export function fair(rng: Rng, opts: { legacyOnly?: boolean } = {}): FairScene {
   const solids: Solid[] = [], accents: Accent[] = [];
-  fairGround(solids, accents); // first: the beach and the boats avoid its pieces (#514)
+  fairGround(solids, accents);
+  const groundBounds = solids.map(bounds); // first: the beach and the boats avoid its pieces (#514)
   boardwalk(solids, accents);
   pier(solids, accents);
   wheelSupport(solids, accents);
@@ -457,7 +457,7 @@ export function fair(rng: Rng, opts: { legacyOnly?: boolean } = {}): FairScene {
   const arcadeSigns = arcade(solids);
   bumperCars(solids);
   if (!opts.legacyOnly) { ghostTrain(solids, accents); mirrorHouse(solids, accents); slide(solids, accents); flume(solids, accents); foodCourt(solids, accents); }
-  beach(solids, rng); // after the static solids: the boats look for free space among them
+  beach(solids, rng, groundBounds); // after the static solids: the boats look for free space among them
   if (!opts.legacyOnly) boothRow(solids, accents, rng); // after the beach: its rng sequence (and the pinned boats) do not move
   gate(solids, accents);
   const drop = { at: v3(DROP.x, DROP.y, 1), h: DROP.h };

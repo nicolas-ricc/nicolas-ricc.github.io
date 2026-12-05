@@ -28,6 +28,11 @@ export const SHORE_CHAIN: readonly { x: number; y: number }[] = (() => {
   return [...c.slice(0, -1), { x: 201, y: a.y + (b.y - a.y) * t }];
 })();
 
+/** Point inside a convex footprint (wall stretches are boxes). */
+const pointInPoly = (x: number, y: number, f: readonly { x: number; y: number }[]): boolean => {
+  const sign = f.map((p, k) => { const q = f[(k + 1) % f.length]!; return (q.x - p.x) * (y - p.y) - (q.y - p.y) * (x - p.x); });
+  return sign.every((v) => v >= -1e-9) || sign.every((v) => v <= 1e-9);
+};
 const WALL_OFFSET = 2, LAMP_OFFSET = 3, STRETCH = 6, POST_EVERY = 3, LAMP_EVERY = 12;
 const FRONT = { min: { x: WHEEL_FRONT.x0, y: WHEEL_FRONT.y0, z: 0 }, max: { x: WHEEL_FRONT.x1, y: WHEEL_FRONT.y1, z: 0 } };
 /** Point `d` landward (left of the direction of travel) of the chain point at `s`. */
@@ -57,9 +62,10 @@ function waterfront(out: Solid[], accents: Accent[]): void {
     s0 += seg.len;
   }
   const posts: Solid[] = [];
+  const onWall = (x: number, y: number) => walls.some((w) => w.kind === "poly" && pointInPoly(x, y, w.footprint)); // a post stands on a kept wall stretch
   for (let s = 0; s <= chain.length; s += POST_EVERY) {
     const m = landward(chain, s, WALL_OFFSET), p = prism(m.x - 0.15, m.y - 0.15, 0.6, 0.3, 0.3, 1, "steel");
-    if (!inLot(bounds(p)) && !standsInFront(p)) posts.push(p);
+    if (onWall(m.x, m.y) && !inLot(bounds(p)) && !standsInFront(p)) posts.push(p);
   }
   out.push(...walls, ...rails, ...posts);
   for (let s = 6; s <= chain.length; s += LAMP_EVERY) {
