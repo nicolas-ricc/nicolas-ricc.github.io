@@ -2,7 +2,9 @@
 import type { Accent } from "../iso/accent";
 import { v3 } from "../iso/geometry";
 import { isBehind, overlaps, screenBounds } from "../iso/depth";
-import { bounds, isFlat, type Solid } from "../iso/solids";
+import { bounds, isFlat, wheelPoint, type Solid } from "../iso/solids";
+import type { Vec3 } from "../iso/geometry";
+import type { AccentColor } from "../map/palette-iso";
 import { prism, rotBox, sign } from "./fair-kit";
 
 /** On the southeast beach, between the carousel and the boardwalk: 20 u radius so it reads from the cover. Position chosen so nothing static ends up in front of it on screen (the test's rule). */
@@ -12,6 +14,13 @@ export function wheelSolid(angle: number): Solid {
     kind: "wheel", at: v3(WHEEL.x, WHEEL.y, WHEEL.hub), r: WHEEL.r, width: WHEEL.width, mat: "steel", sides: WHEEL.sides, angle, innerRim: WHEEL.innerRim,
     gondolas: { mat: "signal", w: 1.6, d: 1.2, h: 1.4, n: 12, mats: ["signal", "safety", "livery"], roof: "whitewash" },
   };
+}
+
+/** 40 rim lights (20 per rim, one per section) on the drawn wheel; each light step swaps the colours of neighbouring sections, so the marquee chases along both rims. */
+export function wheelLightPoints(axis: Vec3, angle: number, step: number): Accent[] {
+  const lights = (radius: number, even: AccentColor, odd: AccentColor): Accent[] =>
+    Array.from({ length: WHEEL.sides }, (_, k) => ({ kind: "dot" as const, at: wheelPoint(axis, angle + (2 * Math.PI * (k + 0.5)) / WHEEL.sides, radius), r: 0.35, color: (k + step) % 2 === 0 ? even : odd }));
+  return [...lights(WHEEL.r - WHEEL.width / 2, "magenta", "cyan"), ...lights(WHEEL.innerRim - WHEEL.width / 2, "amber", "magenta")];
 }
 
 const wheelBox = bounds(wheelSolid(0)), wheelScreen = screenBounds(wheelBox);

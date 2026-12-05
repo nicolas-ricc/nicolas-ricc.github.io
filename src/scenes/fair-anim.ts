@@ -1,26 +1,27 @@
 import type { Accent } from "../iso/accent";
 import type { AccentColor } from "../map/palette-iso";
-import { bounds, tessellateAll, wheelPoint, type Bounds, type Solid } from "../iso/solids";
+import { bounds, tessellateAll, type Bounds, type Solid } from "../iso/solids";
 import { isBehind } from "../iso/depth";
 import { convexHull, type Vec3 } from "../iso/geometry";
 import { project } from "../iso/project";
 import { pointInPolygon } from "../map/geo";
 import { chase, flip } from "./neon";
-import { DROP, LIFT_SEGMENTS, WHEEL, coasterAt, coasterLength, dropSolids, flumeAt, flumeLength, logSolids, trainSolids, wheelSolid, type FairScene } from "./fair";
+import { DROP, LIFT_SEGMENTS, coasterAt, coasterLength, dropSolids, flumeAt, flumeLength, logSolids, trainSolids, wheelSolid, type FairScene } from "./fair";
+import { wheelLightPoints } from "./fair-wheel";
 
 /**
  * The fair in motion, without Pixi: the Ferris wheel turns (one turn every
- * 40 s) with four lights running along the rim, the train runs the
+ * 40 s) with 40 lights running along both rims, the train runs the
  * circuit (slow on the climb, fast afterwards), the tower gondola rises,
  * waits and falls, the hall's two signs alternate, the two logs ride the
  * flume (2 u/s on the lift, 4 on the flat, 12 down the drop, then back to
  * the station) and the neons run: marquee, climb, tower column (which
  * follows the gondola), ghost train and mirror house. Frame 0 = wheel at 0,
- * train and logs at the station, gondola down, four fixed lights, magenta
+ * train and logs at the station, gondola down, 40 lights at step 0, magenta
  * sign and neons at their step 0 (four marquee lights, two climb lights,
  * column at rest, four ghost lights, two mirror lights).
  */
-export const WHEEL_PERIOD_MS = 40000, WHEEL_STEP_MS = 250, WHEEL_LIGHT_STEP_MS = 150, WHEEL_LIT = 4;
+export const WHEEL_PERIOD_MS = 40000, WHEEL_STEP_MS = 250, WHEEL_LIGHT_STEP_MS = 150;
 export const TRAIN_SPEED = 9, TRAIN_LIFT_SPEED = 3;
 export const LOG_SPEED = 4, LOG_LIFT_SPEED = 2, LOG_DROP_SPEED = 12;
 export const DROP_CYCLE_MS = 8000, DROP_STEP_MS = 100, DROP_RISE_MS = 6000, DROP_HOLD_MS = 1000, DROP_FALL_MS = 600;
@@ -65,7 +66,7 @@ export function createFairAnim(scene: FairScene, opts: { reducedMotion: boolean 
   const run = (pts: Vec3[], lit: number, color: (k: number) => AccentColor): Accent[] => chase(pts.length, neonStep, lit).flatMap((o, k) => (o ? [{ kind: "dot" as const, at: pts[k]!, r: NEON_R, color: color(k) }] : []));
   return {
     wheel: () => [wheelSolid(angle())],
-    wheelLights: () => Array.from({ length: WHEEL.sides }, (_, k) => k).filter((k) => (k + lightStep) % WHEEL.sides < WHEEL_LIT).map((k) => { const p = wheelPoint(scene.wheelAxis, angle() + (2 * Math.PI * (k + 0.5)) / WHEEL.sides, WHEEL.r - 0.6); return { kind: "dot" as const, at: p, r: 0.4, color: "magenta" as const }; }),
+    wheelLights: () => wheelLightPoints(scene.wheelAxis, angle(), lightStep),
     train: () => trainSolids(dist),
     logs: () => logSolids(logD),
     drop: () => dropSolids(dropZ()),
