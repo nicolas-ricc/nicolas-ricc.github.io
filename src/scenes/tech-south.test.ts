@@ -1,31 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { bounds, isFlat, type Solid } from "../iso/solids";
 import { COVER_MARGIN, WORLD, inBuildRegion, inCoverQuad } from "../map/geo";
-import { createRng, SEED, type Rng } from "../map/seed";
+import { createRng, SEED } from "../map/seed";
 import { isStrip } from "../city/zoning";
 import { fingerprint } from "../iso/fingerprint";
 import type { Box } from "../world/frame";
 import { WATERFRONT_RECT, blockRect, insideInflated } from "./tech-budget";
 import { EXHIBITS } from "../lab/exhibits";
 import { CITY_EDGE } from "./city-grid";
-import { PLINTH_H } from "./city-pieces";
 import { axis, axisBand, onAxis, pointInPoly, type Parcel } from "./city-plan";
 import { newCtx, blockAt } from "./neighborhood-fixtures";
-import { houses } from "./neighborhood-houses";
-import { monoblock } from "./neighborhood-monoblock";
 import { plaza } from "./neighborhood-plaza";
 import { GREEN_BELT, parcelBlock, southParcels, techBlocks, urbanAt, type SprawlBlock } from "./sprawl-grid";
 import { tech } from "./tech";
 import { southStreets } from "./tech-streets";
-import { ARENA, AUDITORIUM, CLUB, PLAZAS, SCHOOL, blockParity, inNeighborhood, isCell, zoneKinds, type Kind } from "./tech-zoning";
+import { ARENA, AUDITORIUM, PLAZAS, TECH_CELLS, blockParity, isCell, isTechCell, zoneKinds, type Kind } from "./tech-zoning";
 import { zoneRng } from "./world";
 import { bleedTerrainAt, terrainAt } from "./terrain";
 
 // Acceptance criteria of #478 (the coastal neighborhood on the city-plan grid south of the Avenida del Sur).
 
 const scene = tech(zoneRng(SEED, "cv", 2));
-// #496: tech() zones the core only (the strip is built by stripBlock), so this model of its zoning takes the core blocks
-const blocks = techBlocks().filter((b) => !isStrip(b.parcel!)), kinds = zoneKinds(zoneRng(SEED, "cv", 2), blocks);
+// #540: tech zones its four cells, by cell and with no rng (was the core of the south, with an rng draw)
+const blocks = techBlocks(), kinds = zoneKinds(blocks);
 const south = blocks.map((b, i) => ({ b, k: kinds[i]!, p: b.parcel })).filter((x): x is { b: SprawlBlock; k: Kind; p: Parcel } => x.p !== undefined);
 const rectCorners = (r: { x: number; y: number; w: number; d: number }) => [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.d], [r.x, r.y + r.d]] as const;
 const southUrban = (x: number, y: number) => urbanAt(x, Math.max(y, CITY_EDGE.south));
@@ -57,41 +54,23 @@ describe("south parcels (#478)", () => {
     // #493: was the row 321 south of the Avenida del Sur; that row is now city
     for (const col of [103, 133, 163]) expect(southParcels().some((p) => p.cell.col === col && p.cell.row === 381), `${col}`).toBe(true);
   });
-  it("techBlocks(): one block per south parcel", () => {
-    expect(techBlocks()).toEqual(southParcels().map(parcelBlock));
-    expect(techBlocks().every((b) => b.parcel !== undefined)).toBe(true);
+  it("techBlocks(): one block per TECH_CELLS parcel, in southParcels() order", () => {
+    // #540: was one block per south parcel
+    expect(techBlocks()).toEqual(southParcels().filter(isTechCell).map(parcelBlock));
+    expect(techBlocks().map((b) => `${b.parcel!.cell.col},${b.parcel!.cell.row}`).sort()).toEqual(TECH_CELLS.map((c) => `${c.col},${c.row}`).sort());
   });
 });
 
 describe("zoning of the south (#478)", () => {
-  it("the fixed ones fall on their cell with any seed", () => {
-    for (const rng of [createRng(1), createRng(7), zoneRng(SEED, "cv", 2)]) {
-      const ks = zoneKinds(rng, blocks), at = (c: { col: number; row: number }) => ks[blocks.findIndex((b) => isCell(b, c))];
-      expect(at(SCHOOL)).toBe("school"); expect(at(CLUB)).toBe("club"); expect(at(ARENA)).toBe("arena"); expect(at(AUDITORIUM)).toBe("auditorium");
-      for (const p of PLAZAS) expect(at(p)).toBe("plaza");
-    }
+  it("the fixed ones fall on their cell: arena, auditorium and the two plazas (#540: no rng, was any seed)", () => {
+    const at = (c: { col: number; row: number }) => kinds[blocks.findIndex((b) => isCell(b, c))];
+    expect(at(ARENA)).toBe("arena"); expect(at(AUDITORIUM)).toBe("auditorium");
+    for (const p of PLAZAS) expect(at(p)).toBe("plaza");
   });
   it("blockParity uses the cell and alternates between neighboring parcels", () => {
     for (const { b, p } of south) expect(blockParity(b)).toBe((((p.cell.col - 13) / 30 + (p.cell.row - 21) / 30) & 1));
-    for (const a of south) for (const c of south) if (neighbors(a.p, c.p)) expect(blockParity(a.b)).not.toBe(blockParity(c.b));
-  });
-  it("consumes exactly one chance(0.12) per non-fixed block", () => {
-    const real = zoneRng(SEED, "cv", 2), calls: string[] = [];
-    const spy: Rng = { next: () => { calls.push("next"); return real.next(); }, int: (a, b) => { calls.push("int"); return real.int(a, b); }, chance: (p) => { calls.push(`chance:${p}`); return real.chance(p); }, pick: (arr) => { calls.push("pick"); return real.pick(arr); } };
-    zoneKinds(spy, blocks);
-    expect(calls).toEqual(Array(blocks.length - 6).fill("chance:0.12")); // 6 fixed cells
-  });
-  it("every non-fixed south parcel is houses, monoblock, plaza or low, and in the neighborhood", () => {
-    for (const { b, k, p } of south) {
-      expect(inNeighborhood(b)).toBe(true);
-      const fixed = [SCHOOL, CLUB, ARENA, AUDITORIUM, ...PLAZAS].some((c) => isCell(b, c));
-      if (fixed) continue;
-      expect(["houses", "monoblock", "plaza", "low"]).toContain(k);
-      if (k === "monoblock") expect(p.area).toBeGreaterThanOrEqual(450);
-    }
-  });
-  it("no monoblock has a monoblock neighbor", () => {
-    for (const a of south) for (const c of south) if (a.k === "monoblock" && neighbors(a.p, c.p)) expect(c.k).not.toBe("monoblock");
+    const all = southParcels().map(parcelBlock);
+    for (const a of all) for (const c of all) if (neighbors(a.parcel!, c.parcel!)) expect(blockParity(a)).not.toBe(blockParity(c));
   });
 });
 
@@ -104,59 +83,28 @@ describe("tech on the south parcels (#478)", () => {
     for (const { p } of south) expect(p.c.y).toBeGreaterThan(378); // #493: the cut moved from 318 to COASTAL_CUT_Y
   });
 
-  it("the base of every built parcel follows its polygon (a low piece that brings its own ground stays at street level, as in the city)", () => {
+  it("the base of every tech parcel follows its polygon", () => {
     for (const { k, p } of south) {
-      if (k === "low" && !pieces.some((s) => s.kind === "poly" && s.mat === "paving" && JSON.stringify(s.footprint) === JSON.stringify(p.poly))) { expect(own(p, 0.5).some((s) => isFlat(s)), `${p.cell.col},${p.cell.row}`).toBe(true); continue; }
       const base = pieces.find((s) => s.kind === "poly" && JSON.stringify(s.footprint) === JSON.stringify(p.poly));
       expect(base, `${k} ${p.cell.col},${p.cell.row}`).toBeDefined();
     }
   });
 
-  it("school, club, plazas and monoblocks still exist", () => {
-    const count = (k: Kind) => south.filter((x) => x.k === k).length;
-    expect(count("school")).toBeGreaterThanOrEqual(1); expect(count("club")).toBeGreaterThanOrEqual(1);
+  it("the tech parcels are the arena, the auditorium and two plazas (#540: was also school, club, monoblocks, houses and low)", () => {
+    expect(south.map((x) => x.k).sort()).toEqual(["arena", "auditorium", "plaza", "plaza"]);
     for (const c of PLAZAS) expect(fixedOf(c).k).toBe("plaza");
-    expect(count("monoblock")).toBeGreaterThanOrEqual(3);
-    expect(count("houses")).toBeGreaterThanOrEqual(5);
-    expect(count("low")).toBeGreaterThanOrEqual(9); // #493: the longer bands cut one narrow parcel off
   });
 
   it("auditorium and arena sit on parcels, not on an axis", () => {
     for (const c of [ARENA, AUDITORIUM]) {
       const { p } = fixedOf(c), mine = own(p, 0.5).filter((s) => !isFlat(s));
       expect(mine.length).toBeGreaterThan(3);
-      // a neighbor's corner lamp (steel, h 5) may stand within 6
-      for (const s of pieces.filter((s) => !isFlat(s) && !(s.kind === "prism" && s.mat === "steel" && s.h === 5) && within(s, p.rect, 6))) expect(within(s, p.rect, 0.5), JSON.stringify(bounds(s))).toBe(true);
+      // #540: the neighbors are the city's, so tech's own pieces within 6 of the parcel stand inside it
+      for (const s of pieces.filter((s) => !isFlat(s) && within(s, p.rect, 6))) expect(within(s, p.rect, 0.5), JSON.stringify(bounds(s))).toBe(true);
       expect(onAxis(p.rect.x + p.rect.w / 2, p.rect.y + p.rect.d / 2)).toBe(false);
     }
     expect(pieces.some((s) => s.kind === "cylinder" && s.mat === "curtain" && within(s, fixedOf(AUDITORIUM).p.rect, 0.5))).toBe(true);
     expect(pieces.filter((s) => s.kind === "prism" && s.mat === "steel" && s.h === 12 && within(s, fixedOf(ARENA).p.rect, 0.5))).toHaveLength(4);
-  });
-
-  it("bajo/residencial heights within spec: low ≤ 6 + plinth, house walls ≤ 4.2, monoblock bodies ≤ 13", () => {
-    for (const { k, p } of south) {
-      const mine = own(p, 0.5), at = `${k} ${p.cell.col},${p.cell.row}`;
-      if (k === "low") for (const s of mine) expect(bounds(s).max.z, at).toBeLessThanOrEqual(6 + PLINTH_H + 1e-9);
-      if (k === "houses") for (const s of mine) if (s.kind === "prism" && s.roof === "gable") expect(s.h, at).toBeLessThanOrEqual(4.2);
-      if (k === "monoblock") for (const s of mine) if (s.kind === "prism" && s.d === 5 && s.h >= 3) expect(s.at.z + s.h, at).toBeLessThanOrEqual(13);
-    }
-  });
-
-  it("variety: two neighboring residencial parcels never have the same signature", () => {
-    const r2 = (v: number) => Math.round(v * 2) / 2;
-    const signature = ({ k, p }: { k: Kind; p: Parcel }) => {
-      const raised = own(p).filter((s) => !isFlat(s));
-      const prints = raised.flatMap((s) => {
-        if ((s.kind !== "prism" && s.kind !== "poly" && s.kind !== "ramp") || s.h < 1) return [];
-        const q = bounds(s);
-        return [[r2(q.min.x - p.rect.x), r2(q.min.y - p.rect.y), r2(q.max.x - q.min.x), r2(q.max.y - q.min.y)].join(",")];
-      }).sort();
-      return `${k}|${raised.length}|${prints.join(";")}`;
-    };
-    let pairs = 0;
-    const res = south;
-    res.forEach((a, i) => res.forEach((c, j) => { if (j > i && neighbors(a.p, c.p)) { pairs++; expect(signature(a), `${a.p.cell.col},${a.p.cell.row} ↔ ${c.p.cell.col},${c.p.cell.row}`).not.toBe(signature(c)); } }));
-    expect(pairs).toBeGreaterThan(10);
   });
 
   it("nothing of the south rests on water", () => {
@@ -164,16 +112,8 @@ describe("tech on the south parcels (#478)", () => {
     for (const s of scene.solids) { const q = bounds(s); if (s.kind !== "cone" && q.min.y > 318) expect(["water", "river", "sea", "shore", "abyss"], JSON.stringify(q)).not.toContain(groundAt(q.min.x, q.min.y)); }
   });
 
-  it("homes: flat windows on a wall, homogeneous groups, low windows grouped per parcel", () => {
-    const lit = new Map<string, boolean>();
-    for (const w of scene.homes) {
-      expect(w.pts).toHaveLength(4);
-      if (lit.has(w.group)) expect(w.lit, w.group).toBe(lit.get(w.group));
-      lit.set(w.group, w.lit);
-    }
-    const lows = south.filter((x) => x.k === "low");
-    expect(scene.homes.some((w) => w.group.endsWith(":low"))).toBe(true);
-    for (const w of scene.homes.filter((h) => h.group.endsWith(":low"))) expect(lows.some(({ p }) => w.group === `${p.rect.x},${p.rect.y}:low`), w.group).toBe(true);
+  it("homes: tech has none (#540: every window is the city's; was windows per kind, low ones grouped per parcel)", () => {
+    expect(scene.homes).toEqual([]);
   });
 });
 
@@ -220,45 +160,37 @@ describe("south avenues (#478)", () => {
 
 describe("pieces on any rect ≥ 20 × 20 (#478)", () => {
   const rects = [{ x: 103, y: 441, w: 24, d: 24 }, { x: 163, y: 441, w: 21, d: 24 }, { x: 103, y: 441, w: 20, d: 20 }];
-  for (const [name, build] of [["houses", houses], ["monoblock", monoblock], ["plaza", plaza]] as const) for (const r of rects) for (const seed of [1, 7, 11]) {
-    it(`${name} on ${r.w} × ${r.d}, seed ${seed}: everything inside rect ± 2.5`, () => {
+  for (const r of rects) for (const seed of [1, 7, 11]) {
+    it(`plaza on ${r.w} × ${r.d}, seed ${seed}: everything inside rect ± 2.5`, () => {
       const ctx = newCtx(createRng(seed));
-      build(ctx, { ...r, dist: 200 });
+      plaza(ctx, { ...r, dist: 200 });
       for (const s of [...ctx.solids, ...ctx.ground]) expect(within(s, r, 2.5), JSON.stringify(bounds(s))).toBe(true);
     });
   }
   it("blockAt(col, row) finds the fixed parcels", () => {
-    for (const c of [SCHOOL, CLUB, ARENA, ...PLAZAS]) { const b = blockAt(c.col, c.row); expect(b.parcel?.cell).toEqual(c); expect([b.w, b.d]).toEqual([24, 24]); }
+    for (const c of [ARENA, ...PLAZAS]) { const b = blockAt(c.col, c.row); expect(b.parcel?.cell).toEqual(c); expect([b.w, b.d]).toEqual([24, 24]); }
   });
 });
 
 describe("exhibits of the south (#478)", () => {
   const box = (id: string) => { const e = EXHIBITS.find((x) => x.id === id)!; return e.kind === "region" ? e.box : null; };
-  it("arena, auditorio, escuela, club and plaza-barrio frame their parcel", () => {
-    for (const [id, c] of [["arena", ARENA], ["auditorio", AUDITORIUM], ["escuela", SCHOOL], ["club", CLUB], ["plaza-barrio", PLAZAS[0]]] as const) {
+  it("arena, auditorio and plaza-barrio frame their parcel", () => {
+    for (const [id, c] of [["arena", ARENA], ["auditorio", AUDITORIUM], ["plaza-barrio", PLAZAS[0]]] as const) {
       const r = fixedOf(c).p.rect, b = box(id)!;
       expect(b.x0, id).toBeLessThanOrEqual(r.x); expect(b.y0, id).toBeLessThanOrEqual(r.y); expect(b.x1, id).toBeGreaterThanOrEqual(r.x + r.w); expect(b.y1, id).toBeGreaterThanOrEqual(r.y + r.d);
       expect(b.x1 - b.x0, id).toBeLessThan(r.w + 12); expect(b.y1 - b.y0, id).toBeLessThan(r.d + 12);
     }
   });
-  it("monoblock and casas frame a parcel of their kind", () => {
-    for (const [id, k] of [["monoblock", "monoblock"], ["casas", "houses"]] as const) {
-      const b = box(id)!;
-      expect(south.some((x) => x.k === k && x.p.rect.x >= b.x0 && x.p.rect.y >= b.y0 && x.p.rect.x + x.p.rect.w <= b.x1 && x.p.rect.y + x.p.rect.d <= b.y1), id).toBe(true);
-    }
-  });
 });
 
-describe("the strip does not move the core of the coastal neighborhood (#496)", () => {
-  // both snapshots were checked equal to main (cc2c664), block by block: the 68 core blocks, their kinds and their geometry
-  it("core blocks and their kinds keep their pre-#496 cell, rect and kind", () => {
-    const core = techBlocks().filter((b) => !isStrip(b.parcel!));
-    const kinds = zoneKinds(zoneRng(SEED, "cv", 2), core);
-    expect(core.length).toBeGreaterThan(40);
-    expect(core.map((b, i) => `${b.parcel!.cell.col},${b.parcel!.cell.row} ${b.x},${b.y},${b.w},${b.d} ${kinds[i]}`)).toMatchSnapshot();
+describe("tech keeps the geometry of its cells, the jungle and the waterfront (#540)", () => {
+  // #540: the snapshots were regenerated (was "the strip does not move the core", #496): the 68 core blocks went to the city, the jungle and the waterfront draw from other rng positions
+  it("the four blocks keep their cell, rect and kind", () => {
+    expect(blocks).toHaveLength(4);
+    expect(blocks.map((b, i) => `${b.parcel!.cell.col},${b.parcel!.cell.row} ${b.x},${b.y},${b.w},${b.d} ${kinds[i]}`)).toMatchSnapshot();
   });
-  // #496 D3: the strip draws from its own streams, so everything the core drew keeps its geometry: one fingerprint per core block (solids + ground inside its rect), the green-belt cones and the waterfront
-  it("tech() keeps the geometry of every core block, the green-belt jungle and the waterfront", () => {
+  // one fingerprint per tech block (solids + ground inside its rect), the green-belt cones and the waterfront
+  it("tech() keeps the geometry of each block, the green-belt jungle and the waterfront", () => {
     const all = [...scene.solids, ...scene.ground], inside = (r: Box) => all.filter((x) => insideInflated(x, r));
     const perBlock = Object.fromEntries(blocks.map((b) => [`${b.parcel!.cell.col},${b.parcel!.cell.row}`, fingerprint(inside(blockRect(b)))]));
     const belt = scene.solids.filter((x) => x.kind === "cone" && x.at.x < WORLD.x0 && x.at.y >= GREEN_BELT.y0 && x.at.y < GREEN_BELT.y1);

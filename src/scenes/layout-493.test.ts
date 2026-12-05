@@ -10,7 +10,7 @@ import { city } from "./city";
 import { hotel } from "./sign-hotel";
 import { builtAt, southParcels } from "./sprawl-grid";
 import { tech } from "./tech";
-import { ARENA, AUDITORIUM, CLUB, PLAZAS, SCHOOL, isTechCell } from "./tech-zoning";
+import { ARENA, AUDITORIUM, PLAZAS, isTechCell } from "./tech-zoning";
 import { bleedTerrainAt } from "./terrain";
 import { zoneRng } from "./world";
 
@@ -77,7 +77,7 @@ describe("fixed pieces move with the layout (#493)", () => {
   });
   it("every tech fixed cell is a south parcel of at least 20 × 20", () => {
     const south = southParcels();
-    for (const c of [ARENA, AUDITORIUM, SCHOOL, CLUB, ...PLAZAS]) {
+    for (const c of [ARENA, AUDITORIUM, ...PLAZAS]) {
       const hit = south.filter((p) => p.cell.col === c.col && p.cell.row === c.row);
       expect(hit, JSON.stringify(c)).toHaveLength(1);
       expect(Math.min(hit[0]!.rect.w, hit[0]!.rect.d), JSON.stringify(c)).toBeGreaterThanOrEqual(20);

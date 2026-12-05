@@ -35,7 +35,7 @@ import { hallStandIn, PIECE_AT, STAND_IN_HALL, TINKER_SIGN, tinkerAnimator, tink
 import { southParcels } from "../scenes/sprawl-grid";
 import { SUBSTATION } from "../scenes/substation";
 import { ARENA, AUDITORIUM } from "../scenes/tech";
-import { CLUB, PLAZAS, SCHOOL } from "../scenes/tech-zoning";
+import { PLAZAS } from "../scenes/tech-zoning";
 import { TELECOM_CELL } from "../city/zoning";
 import type { Box } from "../world/frame";
 
@@ -266,14 +266,6 @@ export const EXHIBITS: readonly Exhibit[] = [
   // #539: two adjacent `moderno` parcels, (−47, 261) `glassTower` and (−77, 261) `podiumTower` (ring A2, e 167 and 197; the eval pins the pair); before: (−107, 171) and (−77, 171), h 28. h 49: smallest integer that passes; measured inside 48.2, accents 28.73, cut neighbor 8.2
   { id: "torres", title: "Tech district towers", zone: "cv", group: "tech", kind: "region",
     box: union(parcelBox(-47, 261), parcelBox(-77, 261)), h: 49 },
-  { id: "monoblock", title: "Monoblock", zone: "cv", group: "tech", kind: "region",
-    box: cellBox({ col: 133, row: 441 }), h: 14.7 }, // the monoblock parcel of cell (133, 441), 24 × 24; #493: h 14.7 (was 23.6, measured 14.6 inside): the south rng draws shifted, the parcel redrew a lower slab
-  { id: "casas", title: "Houses with tile roofs", zone: "cv", group: "tech", kind: "region",
-    box: cellBox({ col: 103, row: 471 }), h: 8 }, // the houses parcel of cell (103, 471), 24 × 24
-  { id: "escuela", title: "School", zone: "cv", group: "tech", kind: "region",
-    box: cellBox(SCHOOL), h: 11 },
-  { id: "club", title: "Club", zone: "cv", group: "tech", kind: "region",
-    box: cellBox(CLUB), h: 10 },
   { id: "plaza-barrio", title: "Neighborhood plaza", zone: "cv", group: "tech", kind: "region",
     box: cellBox(PLAZAS[0]), h: 5.6 },
   { id: "costanera", title: "Waterfront", zone: "cv", group: "tech", kind: "region",

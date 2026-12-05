@@ -58,11 +58,6 @@ const ALLOW: Record<string, RegExp[]> = {
   "src/kit/forms/porteno.ts": [/^\s*(?:(?:nw|ne|se|sw|n|s|e|w)\s+)*se(?:\s+(?:nw|ne|se|sw|n|s|e|w))*\s*$/g],
   "src/kit/forms/porteno.test.ts": [/^\s*(?:(?:nw|ne|se|sw|n|s|e|w)\s+)*se(?:\s+(?:nw|ne|se|sw|n|s|e|w))*\s*$/g],
   "src/kit/forms/composite.test.ts": [/\bSE without open/g, /^\s*(?:(?:nw|ne|se|sw|n|s|e|w)\s+)*se(?:\s+(?:nw|ne|se|sw|n|s|e|w))*\s*$/g],
-  // proper nouns of the real places the neighborhood pieces model (decision 2c)
-  "src/scenes/neighborhood-houses.ts": [/Ciudad Jardín/g],
-  "src/scenes/neighborhood-houses.test.ts": [/Ciudad Jardín/g],
-  "src/scenes/neighborhood-monoblock.ts": [/Simón Bolívar/g],
-  "src/scenes/neighborhood-monoblock.test.ts": [/Simón Bolívar/g],
   // #472: the axis names and barrio ids are the place names of the layout (spec 2026-11-22), data like the exhibit ids
   "src/scenes/city-plan.ts": [/Avenida (?:de la Plaza|de las Vías|del Sur|del Barrio)/g, /\bcostanera\b/gi, /\b[Bb]arrios?(?:At)?\b/g, /\bresidencial\b/g],
   "src/scenes/city-plan.test.ts": [/Avenida (?:de la Plaza|de las Vías|del Sur|del Barrio)/g, /\bcostanera\b/gi, /\b[Bb]arrios?(?:At)?\b/g, /\bresidencial\b/g],
@@ -115,6 +110,8 @@ const ALLOW: Record<string, RegExp[]> = {
   "README.md": [/Fábrica de Luz/g],
   // the anchor of a link into an old Spanish spec, whose heading stays in Spanish (decision 3)
   "CLAUDE.md": [/#método-del-time-lapse/g],
+  // #540: the tech.ts docstring names the Avenida del Barrio (a proper noun of the plan)
+  "src/scenes/tech.ts": [/Avenida del Barrio/g],
   // the docs test pins prose of the Spanish specs in `docs/superpowers/specs/` (the old ones stay untouched, decision 3; the sign spec is
   // closed by #364): each entry is a literal of one of those specs (status line, headings, deviation notes, table rows, log text, exhibit names) or an exhibit id
   "src/lab/docs.test.ts": [

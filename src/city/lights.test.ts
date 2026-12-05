@@ -475,10 +475,8 @@ describe("animatable windows per barrio (#480)", () => {
     }
     expect(l.counts.clasico.on).toBeGreaterThan(0);
     expect(l.counts.moderno.on).toBeGreaterThan(0);
-    // the south's bajo is tech.ts: its windows are `homes`, always drawn warm (amber)
-    const homes = createTechAnim(tech(zoneRng(SEED, "cv", 2)), createRng(SEED + 5), { reducedMotion: true }).homes();
-    expect(homes.length).toBeGreaterThan(0);
-    for (const h of homes) expect(h.color).toBe("amber");
+    // #540: the south is the city's, so tech has no windows (its `homes` were the south's bajo, always drawn warm)
+    expect(createTechAnim(tech(zoneRng(SEED, "cv", 2)), createRng(SEED + 5), { reducedMotion: true }).homes()).toEqual([]);
   });
 
   it("hotel shows lit rooms", () => {

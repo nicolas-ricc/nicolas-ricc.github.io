@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { v3 } from "../iso/geometry";
-import { ALWAYS_LIT, cornerLamps, homeWindow, lawn } from "./neighborhood";
+import { cornerLamps, lawn } from "./neighborhood";
 import { blockAt, newCtx } from "./neighborhood-fixtures";
 
 describe("neighborhood", () => {
@@ -21,13 +21,5 @@ describe("neighborhood", () => {
       const at = ctx.solids.map((s) => (s.kind === "prism" ? [s.at.x, s.at.y] : null));
       expect(at).toContainEqual([b.x + b.w - 1, b.y - 1.5]); expect(at).toContainEqual([b.x + 1, b.y + b.d + 0.6]);
     }
-  });
-  it("homeWindow adds the window as is", () => {
-    const ctx = newCtx(), pts = [v3(0, 1, 0), v3(1, 1, 0), v3(1, 1, 1), v3(0, 1, 1)];
-    homeWindow(ctx, pts, true, "g");
-    expect(ctx.homes).toEqual([{ pts, lit: true, group: "g" }]);
-  });
-  it("the fixed lit groups are the school staircase and the club gym", () => {
-    expect([...ALWAYS_LIT].sort()).toEqual(["club-gym", "school-staircase"]);
   });
 });
