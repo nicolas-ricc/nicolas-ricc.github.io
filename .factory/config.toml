@@ -2,7 +2,8 @@
 # Commit this file: uncommitted edits have no effect.
 
 test = "npm test"
-# No linter is configured; the repo's only static gate is the typecheck CI runs.
+# No linter is configured; the repo's only static gate is the typecheck. There is no CI:
+# these run in the agent's container, and before every deploy by hand.
 lint = "npm run typecheck"
 # The site is served at the root (base "/" in vite.config.ts): open http://localhost:5173/.
 # Lab pages are at http://localhost:5173/lab/<page>.html.

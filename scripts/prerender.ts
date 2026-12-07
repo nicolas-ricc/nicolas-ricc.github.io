@@ -15,4 +15,4 @@ for (const z of ZONES) {
   writeFileSync(`dist/${z.path}/index.html`, injectZone(index, z.id, z.name, renderContent(content)));
   console.log(`prerender: /${z.path}/`);
 }
-copyFileSync("dist/index.html", "dist/404.html"); // GitHub Pages: rutas desconocidas cargan el mapa
+copyFileSync("dist/index.html", "dist/404.html"); // Cloudflare (notFoundHandling "404-page"): rutas desconocidas cargan el mapa

@@ -2,3 +2,7 @@
 node_modules
 dist
 content/blog.generated.json
+
+# Alchemy (alchemy.run.ts)
+.alchemy/
+.cache/
