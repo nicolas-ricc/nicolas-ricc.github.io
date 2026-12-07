@@ -1,3 +1,4 @@
+import { PROTO_FOCUS_U } from "../scenes/sign-tinker.prototype"; // PROTOTYPE #548
 import { BLEED, COVER_INSET, WORLD, type WorldZone } from "../map/geo";
 import type { RenderItem } from "../iso/render-list";
 import { BLOG_SIGNS, type WritingSite } from "../scenes/sign-platform";
@@ -33,7 +34,7 @@ const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.m
 
 const COVER_ASPECT = 16 / 9;
 /** Fraction of the 16:9 cover's width, from its left edge, where narrow screens center the view. Centered on the column of signs: with 0.35 PORTFOLIO was cut and the lighthouse did not fit at 390 px (#428). 0.3925 since #521: the ×1.5 PORTFOLIO ended 3 px past the right edge at 430×932; only 0.392–0.393 holds PORTFOLIO whole and keeps RESUME a quarter visible on the narrow phones. */
-export const COVER_FOCUS_U = 0.3925;
+export const COVER_FOCUS_U = PROTO_FOCUS_U; // PROTOTYPE #548 (was 0.3925)
 
 /**
  * Cover framing, no sky. At 16:9 or wider, the rectangle with the host's aspect inscribed in the

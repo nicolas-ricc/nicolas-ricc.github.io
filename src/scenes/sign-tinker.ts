@@ -4,7 +4,7 @@ import type { Plate } from "../iso/plate";
 import { VIEW_DIR } from "../iso/project";
 import { bounds, type Solid } from "../iso/solids";
 import { SIGN_FONT, signSpec, type SignSpec } from "../kit/legibility";
-import { diagonalWall, toWorld, type GlyphLayout, type TextPlane } from "../kit/lettering";
+import { toWorld, type GlyphLayout, type TextPlane } from "../kit/lettering";
 import { BUILDER_FACE, contourQuads, marqueeLayout } from "../kit/marquee";
 import { BUILDER_PORTFOLIO } from "../kit/builder-portfolio";
 import { interlock } from "../kit/piece";
@@ -14,9 +14,10 @@ import { WORLD } from "../map/geo";
 import { layerLookup, type AnimLayer, type Animator } from "./animator";
 import { prism } from "./city-pieces";
 import { SIDING_Y } from "./factory";
+import { TINKER_VARIANT } from "./sign-tinker.prototype"; // PROTOTYPE #548
 
 /** Where the Portfolio sign stands: on the ridge of the south assembly hall, in the middle of its length. */
-export const TINKER_SITE = v3(60, -24, 13.5);
+export const TINKER_SITE = v3(TINKER_VARIANT.siteX ?? 60, -24, 13.5); // PROTOTYPE #548 (was x 60)
 /** Where the piece exhibit builds it: the stand-in hall's ridge at the origin. */
 export const PIECE_AT = v3(0, 0, 13.5);
 
@@ -41,7 +42,7 @@ export const DECK_RISE = 3.5;
 /** Deck (plank) top above the ridge point `at`. */
 export const deckTop = (at: Vec3): number => at.z + DECK_RISE;
 
-const U = v3(Math.SQRT1_2, -Math.SQRT1_2, 0), N = v3(Math.SQRT1_2, Math.SQRT1_2, 0);
+const U = TINKER_VARIANT.U, N = TINKER_VARIANT.N, K = TINKER_VARIANT.k; // PROTOTYPE #548
 /** Linear scale of the sign and its scaffold since #521 (the cap was 9.2 before: 9.2 * 1.5 = 13.8). */
 export const TINKER_SCALE = 1.5;
 /** Cap height of the CNRGN Builder word (13.8 since #521, 9.2 before; about as wide as the stroke-font "Portfolio" it replaced at the old size) and the tracking that opens its air to ≥ 1 face. */
@@ -53,12 +54,12 @@ const LAYOUT = marqueeLayout(TINKER_CAP, TINKER_TRACKING, BUILDER_PORTFOLIO), WO
 
 const far = (i: number) => i % 2 === 0, gapOf = (i: number) => (far(i) ? FAR_GAP : NEAR_GAP), thickOf = (i: number) => (far(i) ? FAR_T : NEAR_T);
 const centre = (g: GlyphLayout) => ({ x: (g.box.x0 + g.box.x1) / 2, y: (g.box.y0 + g.box.y1) / 2 });
-const wordPlane = (at: Vec3, z: number): TextPlane => diagonalWall(v3(at.x - (U.x * WORD_W) / 2, at.y - (U.y * WORD_W) / 2, z));
+const wordPlane = (at: Vec3, z: number): TextPlane => ({ origin: v3(at.x - (U.x * K * WORD_W) / 2, at.y - (U.y * K * WORD_W) / 2, z), u: v3(U.x * K, U.y * K, 0), v: v3(0, 0, 1) }); // PROTOTYPE #548 (was diagonalWall)
 
 /** Plane of letter `i`: `base` turned about the centre of the letter's ink box, then moved by `dz` along z and `dn` along n. */
 function turned(i: number, g: GlyphLayout, base: TextPlane): TextPlane {
   const { turnDeg, dz, dn } = TINKER_LETTERS[i]!, t = (turnDeg * Math.PI) / 180, c = centre(g);
-  const u = v3(Math.cos(t) * U.x, Math.cos(t) * U.y, Math.sin(t)), v = v3(-Math.sin(t) * U.x, -Math.sin(t) * U.y, Math.cos(t));
+  const u = v3(Math.cos(t) * U.x * K, Math.cos(t) * U.y * K, Math.sin(t)), v = v3(-Math.sin(t) * U.x, -Math.sin(t) * U.y, Math.cos(t));
   const o = toWorld(base, c.x, c.y);
   return { origin: v3(o.x - u.x * c.x - v.x * c.y + N.x * dn, o.y - u.y * c.x - v.y * c.y + N.y * dn, o.z - u.z * c.x - v.z * c.y + dz), u, v };
 }
@@ -215,7 +216,7 @@ function offKeepOut(f: { x: number; y: number }, halls: readonly Hall[], keepOut
   const onRoof = halls.some((h) => corners(f.x, f.y, POST).every(([a, b]) => inPlan(a, b, h)));
   if (onRoof || !onAny(f.x, f.y, keepOut)) return f;
   const along = (t: number) => ({ x: f.x + U.x * t, y: f.y + U.y * t });
-  const ts = keepOut.flatMap((k) => [(k.x0 - POST - EDGE - f.x) / U.x, (k.x1 + EDGE - f.x) / U.x, (k.y0 - POST - EDGE - f.y) / U.y, (k.y1 + EDGE - f.y) / U.y]);
+  const ts = keepOut.flatMap((k) => [(k.x0 - POST - EDGE - f.x) / U.x, (k.x1 + EDGE - f.x) / U.x, (k.y0 - POST - EDGE - f.y) / U.y, (k.y1 + EDGE - f.y) / U.y]).filter(Number.isFinite); // PROTOTYPE #548: U.y may be 0
   const best = ts.filter((t) => { const p = along(t); return !onAny(p.x, p.y, keepOut) && !straddles(p.x, p.y, halls); }).sort((a, b) => Math.abs(a) - Math.abs(b))[0];
   if (best === undefined) throw new Error("tinkerSign: no post position along its row clear of the keep-outs");
   return along(best);
