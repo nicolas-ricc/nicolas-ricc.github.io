@@ -18,7 +18,9 @@
     "legibility": "tsx scripts/legibility.ts",
     "wreck-sweep": "tsx scripts/wreck-sweep.ts",
     "prebuild": "npm run validate && npm run feed",
-    "predev": "npm run feed"
+    "predev": "npm run feed",
+    "deploy": "alchemy deploy --stage prod",
+    "destroy": "alchemy destroy --stage prod"
   },
   "keywords": [],
   "author": "",
@@ -30,7 +32,11 @@
     "pixi.js": "^8.20.1"
   },
   "devDependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.87",
+    "@effect/platform-node": "^4.1.4",
     "@types/node": "^22.20.2",
+    "alchemy": "2.0.0-beta.87",
+    "effect": "^4.1.4",
     "happy-dom": "^21.0.4",
     "tesseract.js": "7.0.0",
     "tsx": "^4.23.13",

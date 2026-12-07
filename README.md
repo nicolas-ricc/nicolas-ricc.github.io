@@ -212,3 +212,17 @@ double quotes, `import()` or `import type`. Test doubles
 (fakes) are used instead. The explicit exceptions are the tests of Pixi modules,
 `src/world/stage.test.ts` and `src/world/bloom-runtime.test.ts` (`PIXI_TESTS`
 in the guard, #166); a new exception is added there and in this paragraph.
+
+## Deploy
+
+The site is served by a Cloudflare Worker at https://myxomatosis.xyz (`www`
+redirects to the apex), declared in `alchemy.run.ts`. There is no GitHub
+Actions and no GitHub Pages: deploys run from this machine, with Node 24.
+
+    npm test && npm run typecheck
+    scripts/node24.sh npx alchemy deploy --stage prod
+
+Alchemy runs `npm run build` on every deploy (it fetches the blog feed, so it
+is never memoized). `/blog/*` and `/mudanza-site/*` are Workers on routes,
+deployed from their own repositories; routes run before this custom domain.
+The `myxomatosis.xyz` zone is declared by the damodaran stack.
