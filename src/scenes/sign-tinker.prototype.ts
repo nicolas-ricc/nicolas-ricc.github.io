@@ -13,7 +13,7 @@ export const TINKER_VARIANTS: Record<string, Variant> = {
   d: { label: "D · girado + oeste", U: v3(1, 0, 0), N: v3(0, 1, 0), k: 1, focus: 0.3463, siteX: 30 },
 };
 
-const params = new URLSearchParams(globalThis.location?.search ?? "");
+const params = new URLSearchParams((globalThis.location?.search ?? "") + "&" + (globalThis.location?.hash ?? "").replace(/^#/, "")); // hash too: the artifact embeds the build with #tinker=…
 const key = params.get("tinker") ?? "a";
 export const TINKER_VARIANT: Variant = TINKER_VARIANTS[key] ?? TINKER_VARIANTS.a!;
 const focusParam = params.get("focus");
