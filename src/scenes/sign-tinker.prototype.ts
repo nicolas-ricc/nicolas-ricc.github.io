@@ -4,12 +4,13 @@
 // Switch with ?tinker=a|b|c (reloads: the sign is built at module load). ?focus=<u> overrides COVER_FOCUS_U.
 import { v3, type Vec3 } from "../iso/geometry";
 
-interface Variant { label: string; U: Vec3; N: Vec3; k: number; focus: number; siteX?: number }
+interface Variant { label: string; U: Vec3; N: Vec3; k: number; focus: number; siteX?: number; site?: Vec3; hall?: { x0: number; y0: number; x1: number; y1: number }; tall?: Vec3 }
 
 export const TINKER_VARIANTS: Record<string, Variant> = {
   a: { label: "A · actual", U: v3(Math.SQRT1_2, -Math.SQRT1_2, 0), N: v3(Math.SQRT1_2, Math.SQRT1_2, 0), k: 1, focus: 0.3925 },
   b: { label: "B · girado ×1.17", U: v3(1, 0, 0), N: v3(0, 1, 0), k: 1.17, focus: 0.3634 },
   c: { label: "C · girado", U: v3(1, 0, 0), N: v3(0, 1, 0), k: 1, focus: 0.3602 },
+  e: { label: "E · B en el galpón de ladrillo", U: v3(1, 0, 0), N: v3(0, 1, 0), k: 1.17, focus: 0.3354, site: v3(60.5, 59, 14), hall: { x0: 29, y0: 44, x1: 92, y1: 74 }, tall: v3(424, 416, 0) },
   d: { label: "D · girado + oeste", U: v3(1, 0, 0), N: v3(0, 1, 0), k: 1, focus: 0.3463, siteX: 30 },
 };
 

@@ -5,6 +5,7 @@ import type { MeshFace, Solid } from "../iso/solids";
 import { CHAINSAW_WRITING } from "../kit/chainsaw-writing";
 import { groundDiagonal, toWorld, type TextPlane } from "../kit/lettering";
 import { marqueeLayout } from "../kit/marquee";
+import { TINKER_VARIANT } from "./sign-tinker.prototype"; // PROTOTYPE #548
 import { createRng, SEED } from "../map/seed";
 
 /**
@@ -20,7 +21,7 @@ export const BOARD_PAD = 1.7;
 
 /** The two places the Writing raft can float: `wide` (open sea between the two buoys) and `tall`. */
 export type WritingSite = "wide" | "tall";
-export const PLATFORM_SITES: Record<WritingSite, Vec3> = { wide: v3(570, 105, 0), tall: v3(440, 400, 0) };
+export const PLATFORM_SITES: Record<WritingSite, Vec3> = { wide: v3(570, 105, 0), tall: TINKER_VARIANT.tall ?? v3(440, 400, 0) }; // PROTOTYPE #548
 
 /** The raft's pose over the water: a lift and a tilt, applied as one rigid motion about the site at z −1. */
 export interface RaftPose { dz: number; pitch: number; roll: number }

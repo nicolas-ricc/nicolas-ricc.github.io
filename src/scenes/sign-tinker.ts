@@ -17,7 +17,7 @@ import { SIDING_Y } from "./factory";
 import { TINKER_VARIANT } from "./sign-tinker.prototype"; // PROTOTYPE #548
 
 /** Where the Portfolio sign stands: on the ridge of the south assembly hall, in the middle of its length. */
-export const TINKER_SITE = v3(TINKER_VARIANT.siteX ?? 60, -24, 13.5); // PROTOTYPE #548 (was x 60)
+export const TINKER_SITE = TINKER_VARIANT.site ?? v3(TINKER_VARIANT.siteX ?? 60, -24, 13.5); // PROTOTYPE #548 (was x 60)
 /** Where the piece exhibit builds it: the stand-in hall's ridge at the origin. */
 export const PIECE_AT = v3(0, 0, 13.5);
 
@@ -269,7 +269,7 @@ function scaffold(out: Solid[], at: Vec3, halls: readonly Hall[], keepOut: reado
 }
 
 /** The Portfolio sign at `at` over `halls`: the scaffold and the nine letters. Ground posts keep off `keepOut` (by default the factory siding, for the world site). */
-export function tinkerSign(out: Solid[], accents: Accent[], at: Vec3, halls: readonly Hall[] = SHIPYARD_HALLS, keepOut: readonly Hall[] = [SIDING_GAUGE]): void {
+export function tinkerSign(out: Solid[], accents: Accent[], at: Vec3, halls: readonly Hall[] = TINKER_VARIANT.hall ? [TINKER_VARIANT.hall] : SHIPYARD_HALLS, keepOut: readonly Hall[] = [SIDING_GAUGE]): void {
   scaffold(out, at, halls, keepOut);
   tinkerLetters(out, accents, at);
 }
