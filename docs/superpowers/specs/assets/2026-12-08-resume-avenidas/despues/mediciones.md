@@ -10,7 +10,7 @@ Igual que `../../2026-12-03-resume-anillos/despues/mediciones.md` (sólidos elev
 
 - **Servidores**: se distinguen por el conteo de polígonos de `first draw`: 81 652 en `:5174` (f03acbb) y 74 311 en `:5173` (rama). Todas las capturas y cargas coinciden; ninguna carga se descartó.
 - **FPS contra `main`**: viewport `1600 900 1`, calentamiento en cada servidor, seis cargas intercaladas (main 1, rama 1, main 2, rama 2, main 3, rama 3), tecla `4` en `first draw`, línea `[lab] bloom: average … (tick … + render …)`. Umbral: tick + render de la rama ≤ el de `main` + 2 ms.
-- **Capturas**: ver la sección Capturas. `/cv/` no encuadra Resume (muestra el mapa entero, como `/`), así que `resume-1920x1080.png` se tomó desde `/` en ambos lados (decisión D3); las dos tomas de `/cv/` se descartaron.
+- **Capturas**: ver la sección Capturas. La ruta de Resume del sitio es `/area/resume/` (`src/map/zones.ts`, `path: "area/resume"`, igual en f03acbb), no `/cv/`: `/cv/` no es una ruta y cae en la portada. `resume-1920x1080.png` se tomó desde `/area/resume/` en ambos lados (corrección de la revisión de código de #558); las tomas desde `/cv/` y desde `/` se descartaron.
 - **Máquina compartida y muy cargada** (load average 40 a 50 durante las cargas): el ruido es grande, ver Carga del host.
 
 ## Sólidos elevados y acentos estáticos
@@ -116,14 +116,14 @@ Sitio con reloj real, lab con `?speed=0`. Los cuatro nombres existen en `antes/`
 |---|---|---|---|---|---|---|---|
 | `inicio-1920x1080.png` | antes | `http://localhost:5174/` | ninguna | 1920 × 1080 @2x | fallback (49.4 ms, tick 34.0 + render 15.4) | 3466.1 ms, 81 652 | ninguno |
 | `inicio-1920x1080.png` | despues | `http://localhost:5173/` | ninguna | 1920 × 1080 @2x | fallback (42.4 ms, tick 29.9 + render 12.5) | 2943.7 ms, 74 311 | ninguno |
-| `resume-1920x1080.png` | antes | `http://localhost:5174/` (en lugar de `/cv/`) | ninguna | 1920 × 1080 @2x | fallback (36.7 ms, tick 24.9 + render 11.8) | 3402.3 ms, 81 652 | ninguno |
-| `resume-1920x1080.png` | despues | `http://localhost:5173/` (en lugar de `/cv/`) | ninguna | 1920 × 1080 @2x | fallback (89.5 ms, tick 59.3 + render 30.2) | 5109.9 ms, 74 311 | ninguno |
+| `resume-1920x1080.png` | antes | `http://localhost:5174/area/resume/` | ninguna | 1920 × 1080 @2x | fallback (20.2 ms, tick 14.0 + render 6.3) | 1840.5 ms, 81 652 | ninguno |
+| `resume-1920x1080.png` | despues | `http://localhost:5173/area/resume/` | ninguna | 1920 × 1080 @2x | fallback (21.7 ms, tick 15.1 + render 6.6) | 1632.1 ms, 74 311 | ninguno |
 | `zona-resume-1920x1080.png` | antes | `http://localhost:5174/lab/world.html?speed=0` | 2 | 1920 × 1080 @2x | on (7.4 ms, tick 0.1 + render 7.3) | 1525.5 ms, 81 652 | ninguno |
 | `zona-resume-1920x1080.png` | despues | `http://localhost:5173/lab/world.html?speed=0` | 2 | 1920 × 1080 @2x | on (5.7 ms, tick 0.1 + render 5.5) | 853.9 ms, 74 311 | ninguno |
 | `portada.png` | antes | `http://localhost:5174/lab/world.html?speed=0` | 4 | 1600 × 900 @2x | on (3.2 ms, tick 0.1 + render 3.2) | 959.8 ms, 81 652 | ninguno |
 | `portada.png` | despues | `http://localhost:5173/lab/world.html?speed=0` | 4 | 1600 × 900 @2x | on (2.6 ms, tick 0.1 + render 2.5) | 943.6 ms, 74 311 | ninguno |
 
-`/cv/` muestra el mapa entero igual que `/` (el servidor lo sirve, pero no encuadra la zona), de ahí la URL de `resume-1920x1080.png`. Las dos tomas descartadas de `/cv/` (bloom 45.5 ms en antes y 41.7 ms en despues, 81 652 y 74 311 polígonos) dieron el mismo encuadre que `/`. Por eso `resume-1920x1080.png` y `inicio-1920x1080.png` de cada lado son el mismo encuadre; en `antes/` salieron además idénticos byte a byte (el reloj no movió ningún píxel), y los de `despues/` difieren entre sí por la animación.
+`resume-1920x1080.png` se tomó desde la ruta de Resume, `/area/resume/` (el sitio encuadra la zona y abre el panel del CV a la derecha). Una primera toma desde `/cv/` (que no es una ruta y muestra la portada) y otra desde `/` se descartaron: daban el encuadre de `inicio-1920x1080.png`. Las dos de `/area/resume/` se tomaron el 2026-12-09 con el mismo `cap-558.sh`, otra vez con el worktree de f03acbb en `:5174` y la rama en `:5173`; `agent-browser errors` vacío en ambas.
 
 Lectura de cada imagen (vistas todas con el lector de imágenes):
 
@@ -131,8 +131,8 @@ Lectura de cada imagen (vistas todas con el lector de imágenes):
 - `despues/zona-resume-1920x1080.png`: mismo encuadre. Se ve asfalto de las tres avenidas más allá del hotel: una calle ancha que sale hacia el noroeste desde el lado norte del hotel (Diagonal Norte, con manzanas bajas y casas a ambos lados), la Avenida de la Plaza hacia el oeste a la altura de la plaza, y la Diagonal Sur hacia el suroeste con plazas octogonales de cruce en el borde izquierdo. Los edificios del frente son más bajos y las torres quedan retiradas detrás de las avenidas. RESUME sigue entero.
 - `antes/inicio-1920x1080.png`: mapa entero con la ciudad a la izquierda, cortada por el borde; RESUME entero; las torres forman una masa continua sin asfalto de las avenidas visible más allá del hotel (solo retazos de calle junto a él).
 - `despues/inicio-1920x1080.png`: mismo encuadre. En el borde izquierdo (la ciudad está recortada) asoma asfalto: dos franjas de calle (una hacia el noroeste, otra a la altura de la plaza hacia el oeste) con edificios más bajos delante. Es visible pero pequeño por la escala; la diferencia es mucho menor que en la zona.
-- `antes/resume-1920x1080.png`: igual que `antes/inicio-1920x1080.png` (encuadre del mapa entero desde `/`).
-- `despues/resume-1920x1080.png`: igual que `despues/inicio-1920x1080.png`: mismas franjas de asfalto en el borde izquierdo, nada más.
+- `antes/resume-1920x1080.png`: encuadre de la zona Resume con el panel del CV a la derecha; RESUME entero sobre el hotel, PORTFOLIO arriba. Al oeste y noroeste del hotel, una pared continua de torres de cristal: la Avenida de la Plaza y las diagonales no se ven más allá del hotel, solo retazos de calle entre torres.
+- `despues/resume-1920x1080.png`: mismo encuadre. Detrás del hotel, hacia el oeste y el noroeste, se ve el asfalto ancho de las avenidas del trío con sus cruces y sendas peatonales; la primera fila del lado de la cámara es baja (bloques de pocos pisos) y las torres quedan retiradas detrás. Hacia el suroeste, la primera fila al pie del hotel también bajó.
 - `antes/portada.png`: encuadre de portada, ciudad al oeste, RESUME sobre el hotel, PORTFOLIO arriba, WRITING en el mar a la derecha. Torres continuas al oeste del hotel, sin asfalto de las avenidas visible.
 - `despues/portada.png`: mismo encuadre. En el borde izquierdo se ven pasillos de asfalto entre los edificios (noroeste y oeste del hotel) y las torres del frente más bajas; el efecto es modesto porque la ciudad queda cortada por el borde.
 

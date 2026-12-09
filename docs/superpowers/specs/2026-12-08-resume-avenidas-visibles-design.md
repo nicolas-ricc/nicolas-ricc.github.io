@@ -229,13 +229,13 @@ mueve y no se agrega ninguna constante `GROWTH_*`.
 
 ### Capturas
 
-Sitio con reloj real, lab con `?speed=0`. `/cv/` muestra el mapa entero y no encuadra la zona,
-así que `resume-1920x1080.png` se tomó desde `/` en ambos lados.
+Sitio con reloj real, lab con `?speed=0`. La ruta de Resume del sitio es `/area/resume/`
+(`src/map/zones.ts`); `/cv/` no es una ruta y cae en la portada.
 
 | Captura | Antes | Después | Qué se ve |
 | --- | --- | --- | --- |
 | `inicio-1920x1080.png` (sitio `/`, 1920 × 1080 @2x) | [antes](assets/2026-12-08-resume-avenidas/antes/inicio-1920x1080.png) | [después](assets/2026-12-08-resume-avenidas/despues/inicio-1920x1080.png) | Mapa entero, ciudad cortada por el borde izquierdo; antes, torres continuas sin asfalto; después, dos franjas de calle en el borde, pequeñas por la escala |
-| `resume-1920x1080.png` (sitio, desde `/` en lugar de `/cv/`, 1920 × 1080 @2x) | [antes](assets/2026-12-08-resume-avenidas/antes/resume-1920x1080.png) | [después](assets/2026-12-08-resume-avenidas/despues/resume-1920x1080.png) | Mismo encuadre que `inicio`: las mismas franjas de asfalto en el borde izquierdo, nada más |
+| `resume-1920x1080.png` (sitio, `/area/resume/`, 1920 × 1080 @2x) | [antes](assets/2026-12-08-resume-avenidas/antes/resume-1920x1080.png) | [después](assets/2026-12-08-resume-avenidas/despues/resume-1920x1080.png) | Zona Resume con el panel del CV: antes, pared de torres al oeste del hotel; después, asfalto ancho de las avenidas detrás del hotel, primera fila baja y torres retiradas |
 | `zona-resume-1920x1080.png` (`lab/world.html`, tecla `2`, 1920 × 1080 @2x) | [antes](assets/2026-12-08-resume-avenidas/antes/zona-resume-1920x1080.png) | [después](assets/2026-12-08-resume-avenidas/despues/zona-resume-1920x1080.png) | Antes, masa de torres al oeste del hotel y casi nada de asfalto; después, las tres avenidas más allá del hotel, frentes más bajos y torres retiradas |
 | `portada.png` (`lab/world.html`, tecla `4`, 1600 × 900 @2x) | [antes](assets/2026-12-08-resume-avenidas/antes/portada.png) | [después](assets/2026-12-08-resume-avenidas/despues/portada.png) | Encuadre de portada; después, pasillos de asfalto en el borde izquierdo y torres del frente más bajas; efecto modesto |
 

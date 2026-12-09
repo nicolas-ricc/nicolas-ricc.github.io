@@ -19,10 +19,10 @@ const CAPTURES = {
   "portada.png": [3200, 1800],
 } as const;
 const sha = (rel: string): string => createHash("sha256").update(readFileSync(`${ROOT}${rel}`)).digest("hex");
-const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** The entry `### <title>` up to the next `### ` heading or the end of the file. */
 function section(text: string, title: string): string {
-  const m = new RegExp(`^### ${escape(title)}$`, "m").exec(text);
+  const m = new RegExp(`^### ${escapeRe(title)}$`, "m").exec(text);
   if (!m) return "";
   const rest = text.slice(m.index + m[0].length);
   const next = rest.search(/^### /m);
@@ -30,7 +30,7 @@ function section(text: string, title: string): string {
 }
 /** From the `## ` heading that starts with `prefix` to the next `## ` heading or the end. */
 function chapter(text: string, prefix: string): string {
-  const m = new RegExp(`^## ${escape(prefix)}.*$`, "m").exec(text);
+  const m = new RegExp(`^## ${escapeRe(prefix)}.*$`, "m").exec(text);
   if (!m) return "";
   const rest = text.slice(m.index + m[0].length);
   const next = rest.search(/^## /m);
@@ -56,6 +56,10 @@ describe("visible avenues story closing (#551)", () => {
       }
       expect(sha(`${AFTER_DIR}/${name}`), name).not.toBe(sha(`${BEFORE_DIR}/${name}`));
     }
+    for (const dir of [BEFORE_DIR, AFTER_DIR]) {
+      const hashes = Object.keys(CAPTURES).map((name) => sha(`${dir}/${name}`));
+      expect(new Set(hashes).size, `${dir}: four distinct captures`).toBe(hashes.length);
+    }
   });
 
   it("mediciones.md records six FPS readings against main, the delta and uptime", () => {
@@ -68,7 +72,7 @@ describe("visible avenues story closing (#551)", () => {
     expect(sides.filter((s) => s === "rama")).toHaveLength(3);
     expect(fps).toContain("Delta (rama − main)");
     expect(doc).toContain("uptime");
-    for (const r of tableRows(doc).filter((l) => !l.startsWith("| Media"))) expect(r, r).not.toMatch(/\|\s*—?\s*\|/);
+    for (const r of tableRows(doc)) expect(r, r).not.toMatch(/\|\s*—?\s*\|/);
   });
 
   it("docs/context/resume.md defines Avenue cap after Ring, and its Code: files hold the identifiers", () => {
@@ -83,7 +87,7 @@ describe("visible avenues story closing (#551)", () => {
     for (const [file, ids] of Object.entries(refs)) {
       expect(existsSync(`${ROOT}${file}`), file).toBe(true);
       const text = read(file);
-      for (const id of ids) expect(new RegExp(`\\b${escape(id)}\\b`).test(text), `${id} in ${file}`).toBe(true);
+      for (const id of ids) expect(new RegExp(`\\b${escapeRe(id)}\\b`).test(text), `${id} in ${file}`).toBe(true);
     }
   });
 
