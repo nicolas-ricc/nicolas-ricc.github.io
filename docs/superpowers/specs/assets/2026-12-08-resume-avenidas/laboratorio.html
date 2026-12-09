@@ -1,0 +1,416 @@
+<title>Avenidas visibles</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column with a full-width lab (iso view + controls) in the middle; the iso canvas is the hero. */
+:root {
+  --bg: #eef1f6; --surface: #ffffff; --ink: #18202e; --muted: #5a6478; --line: #d3d9e4;
+  --accent: #c7781a; --accent-soft: #f6e4cb; --plane: #2f6fd6; --ok: #2b8a57; --warn: #b5452f;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --text: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1220; --surface: #151c2e; --ink: #e5e9f2; --muted: #95a0b8; --line: #27314a;
+  --accent: #f0a043; --accent-soft: #3a2a14; --plane: #6ea0ff; --ok: #5cc48a; --warn: #ef7a62; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1220; --surface: #151c2e; --ink: #e5e9f2; --muted: #95a0b8; --line: #27314a;
+  --accent: #f0a043; --accent-soft: #3a2a14; --plane: #6ea0ff; --ok: #5cc48a; --warn: #ef7a62; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--text); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; }
+main { max-width: 1060px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(28px, 5vw, 40px); }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+section { display: grid; gap: 14px; }
+.lede { color: var(--muted); font-size: 17px; }
+code, .mono { font-family: var(--mono); font-size: 13px; }
+code { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+@media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: #0b1120; border-radius: 10px; overflow: hidden; position: relative; }
+.stage canvas { display: block; width: 100%; height: auto; }
+.legend { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: #b9c3d9; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 14px; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.field label output { font-family: var(--mono); font-weight: 400; color: var(--accent); }
+.field small { color: var(--muted); font-size: 12px; line-height: 1.4; }
+select, input[type=range] { width: 100%; }
+select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+input[type=range] { accent-color: var(--accent); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13px; padding: 7px 4px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed=true] { background: var(--accent); color: #1a1206; font-weight: 600; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--plane); outline-offset: 2px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.stat b { display: block; font-family: var(--mono); font-size: 22px; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--muted); }
+.cut { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+.cut canvas { display: block; width: 100%; min-width: 560px; height: auto; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+tr:last-child td { border-bottom: 0; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.opt { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+.opt.pick { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tag { justify-self: start; font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.opt ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.formula { font-family: var(--mono); font-size: 15px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--plane); border-radius: 6px; padding: 12px 14px; overflow-x: auto; }
+ol.qs { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+.export { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #1a1206; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+#cfg { width: 100%; font-family: var(--mono); font-size: 12px; min-height: 90px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 10px; box-sizing: border-box; }
+.note { color: var(--muted); font-size: 13px; }
+</style>
+
+<main>
+  <header style="display:grid;gap:10px">
+    <div class="eyebrow">mapa · Resume · brainstorming previo al ticket</div>
+    <h1>Avenidas visibles</h1>
+    <p class="lede">Que el trío de avenidas que sale de la Plaza Mayor (Avenida de la Plaza, Diagonal Norte y Diagonal Sur) se llegue a divisar, para darle a la ciudad una lectura de flujo. El camino elegido es bajar el lado de la cámara con el plano de cámara, medido en el frente de cada parcela, solo sobre esos tres ejes.</p>
+  </header>
+
+  <section>
+    <div class="eyebrow">El problema, en números</div>
+    <h2>Un edificio de 10 u ya tapa la Avenida de la Plaza entera</h2>
+    <p>La cámara mira desde el sudeste: <code>project()</code> colapsa la dirección <code>(1.4, 1.4, 1)</code>. Un punto del suelo queda oculto si el rayo que sube hacia la cámara atraviesa un sólido. Por cada unidad que sube, ese rayo avanza <b>1.4·(nₓ + n_y)</b> sobre la normal <i>n</i> de la avenida que apunta a la cámara. En una avenida este–oeste eso es 1.4. En la Diagonal Norte, que mira de costado a la cámara, 0.97. En la Diagonal Sur, que corre casi de frente, 1.83.</p>
+    <p>Con la vereda de 1.5 y los 12 u de la Avenida de la Plaza, cualquier edificio de más de <b>(12 + 1.5) / 1.4 ≈ 9.6 u</b> la tapa completa. El más bajo de los barrios de los anillos, el clásico, arranca en 14. Hoy las avenidas solo se ven por los cruces de calles, a pedazos.</p>
+    <p>El repo ya tiene esta regla una vez: <code>trainCap</code> en <code>src/city/zoning.ts</code> topa las parcelas al sur de las vías con <code>y_min − 1.4·z_max ≥ 134.5</code> para que el tren no quede tapado. El plano de cámara generaliza esa idea a los tres ejes.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Laboratorio</div>
+    <h2>Un tramo de cada eje, con la grilla real cortada por la avenida</h2>
+    <p class="note">Las manzanas son las de la grilla (paso 30, manzana 24) y la avenida las corta como en <code>city-plan.ts</code>: en las diagonales quedan cuñas. Cada parcela se parte en dos edificios para dar textura.</p>
+    <div class="lab">
+      <div style="display:grid;gap:12px;min-width:0">
+        <div class="stage"><canvas id="iso" width="1200" height="820" aria-label="Vista isométrica de un tramo de avenida con manzanas a ambos lados"></canvas>
+          <div class="legend"><span><i style="background:#f0a043"></i>avenida visible</span><span><i style="background:#3b2a3a"></i>avenida tapada</span><span><i style="background:#6ea0ff"></i>lado de la cámara, recortado</span></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="sVis">–</b><span>de la avenida visible</span></div>
+          <div class="stat"><b id="sFront">–</b><span>altura media, fila 1 del lado de la cámara</span></div>
+          <div class="stat"><b id="sLoss">–</b><span>volumen perdido del lado de la cámara</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="field"><label for="axis">Eje</label>
+          <select id="axis">
+            <option value="plaza">Avenida de la Plaza · este–oeste</option>
+            <option value="diagonalNorte">Diagonal Norte</option>
+            <option value="diagonalSur">Diagonal Sur</option>
+            <option value="bulevar">Bulevar Central · norte–sur</option>
+          </select><small id="axisNote"></small></div>
+        <div class="field"><label>Regla</label>
+          <div class="seg" role="group" aria-label="Regla">
+            <button id="r-hoy" data-rule="hoy">Hoy</button><button id="r-fila" data-rule="fila">Fila baja</button><button id="r-plano" data-rule="plano">Plano</button>
+          </div>
+          <small id="ruleNote"></small>
+        </div>
+        <div class="field"><label for="ring">Anillo del tramo</label>
+          <select id="ring">
+            <option value="A1">A1 · clásico 80 / transición 20</option>
+            <option value="A2">A2 · moderno 70 / transición 25 / clásico 5</option>
+            <option value="A3">A3 · transición 50 / clásico 45 / moderno 5</option>
+          </select></div>
+        <div class="field"><label for="W">Ancho de la avenida <output id="Wo"></output></label>
+          <input id="W" type="range" min="8" max="24" step="2"><small id="Wnote"></small></div>
+        <div class="field" data-for="plano"><label for="v">Franja que debe verse <output id="vo"></output></label>
+          <input id="v" type="range" min="0.2" max="1" step="0.05"><small>Fracción del ancho, medida desde la vereda opuesta a la cámara. 1 = la calle entera.</small></div>
+        <div class="field" data-for="plano"><label>Dónde se mide la parcela</label>
+          <div class="seg" role="group" aria-label="Punto de evaluación">
+            <button id="e-frente" data-eval="frente">Frente</button><button id="e-centro" data-eval="centro">Centro</button><button id="e-fondo" data-eval="fondo">Fondo</button>
+          </div><small>El tope es uno por parcela, como <code>maxH</code>. Solo «frente» garantiza la franja: en el centro, la mitad delantera de la parcela ya alcanza para tapar la avenida.</small></div>
+        <div class="field" data-for="plano"><label>Cómo se aplica</label>
+          <div class="seg" role="group" aria-label="Modo" style="grid-template-columns:1fr 1fr">
+            <button id="m-tope" data-mode="tope">Tope</button><button id="m-escala" data-mode="escala">Escala la banda</button>
+          </div><small>Tope: todo lo que pasa se corta a la misma altura. Escala: la banda lo..hi del barrio se achica entera, así la parcela conserva su variedad.</small></div>
+        <div class="field" data-for="fila"><label for="h1">Altura de la fila 1 <output id="h1o"></output></label>
+          <input id="h1" type="range" min="2" max="22" step="1"></div>
+        <div class="field"><label for="floor">Piso mínimo <output id="flo"></output></label>
+          <input id="floor" type="range" min="0" max="14" step="1"><small>Debajo de esto la parcela no baja más (6 = casas del barrio bajo). Un piso alto le gana a la franja.</small></div>
+        <div class="field"><label for="boost">Respaldo opuesto <output id="bo"></output></label>
+          <input id="boost" type="range" min="0" max="0.4" step="0.05"><small>Sube la fila del otro lado, cuya fachada mira a la cámara, para devolver la masa que se pierde.</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Corte perpendicular al eje</div>
+    <h2>El plano de cámara</h2>
+    <p>El plano nace en el suelo de la avenida, en el borde de la franja que debe verse, y sube con la pendiente del rayo de cámara sobre la normal del eje. Lo que queda debajo no tapa esa franja. Mientras más lejos de la avenida, más alto se puede construir, así que el lado de la cámara sube en escalones en vez de caer en un pozo.</p>
+    <div class="formula">tope(D) = ( W·(1 − v) + D ) / ( 1.4 · (nₓ + n_y) )</div>
+    <p class="note"><i>D</i>: distancia del punto de medición de la parcela al borde de la avenida del lado de la cámara (incluye la vereda). <i>n</i>: normal unitaria del eje que apunta a la cámara. El corte muestra los edificios que caen a menos de 20 u de la línea perpendicular que pasa por el centro del tramo.</p>
+    <div class="cut"><canvas id="cut" width="1200" height="380" aria-label="Corte perpendicular al eje con las alturas, la avenida y el plano de cámara"></canvas></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Los ejes</div>
+    <h2>Topes con la configuración actual</h2>
+    <p>Para cada eje con su ancho de hoy, la franja <i>v</i>, el piso y el punto de evaluación del laboratorio. Fila 1 es una parcela pegada a la avenida, de 24 u de fondo; fila 2, la siguiente. Los tres primeros son los del ticket.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Eje</th><th style="text-align:right">Ancho</th><th>Lado de la cámara</th><th style="text-align:right">nₓ + n_y</th><th style="text-align:right">Tope fila 1</th><th style="text-align:right">Tope fila 2</th></tr></thead>
+      <tbody id="axes"></tbody>
+    </table></div>
+    <p class="note">El hotel (<code>HOTEL_LOT</code>, 47 u) está justo al sur de la Avenida de la Plaza entre x 73 y 127. Es un hito con cartel, así que la regla no lo toca y esos ~55 u de avenida desde la plaza siguen tapados. Lo mismo para los <code>FIXED_PARCELS</code> civiles y la torre de telecomunicaciones.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Opciones</div>
+    <h2>Tres maneras de bajar el lado de la cámara</h2>
+    <div class="opts">
+      <div class="opt"><span class="tag">A · fila baja</span><h3>Una altura fija para la primera fila</h3>
+        <ul><li>Lo más simple: un número por avenida.</li><li>El salto de 45 a 8 u en una cuadra es justo lo que se ve forzado.</li><li>No escala con el ancho ni con la orientación de la diagonal.</li></ul></div>
+      <div class="opt pick"><span class="tag">B · plano de cámara (elegida)</span><h3>Tope que crece con la distancia</h3>
+        <ul><li>Misma forma que <code>trainCap</code>: un tope por parcela, combinado con <code>maxHFor</code>, solo en el trío.</li><li>La proporción sale de la geometría: cada eje recibe el tope que le corresponde por su ancho y su orientación.</li><li>Con «escala la banda» cada parcela conserva su variedad de alturas.</li></ul></div>
+      <div class="opt"><span class="tag">C · retiros escalonados</span><h3>El frente bajo y la torre atrás</h3>
+        <ul><li>Cada receta construye un basamento bajo sobre la avenida y la masa alta al fondo.</li><li>Una manzana tiene 24 u de fondo: una torre de 34 u necesita unos 48 u detrás del frente, así que no entra.</li><li>Requiere tocar las ocho recetas de la ochava.</li></ul></div>
+    </div>
+    <p class="note">Aparte, para más adelante: faros de autos animados que solo se muestran en los tramos visibles del trío. Se suman bien sobre la opción B.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Para el ticket</div>
+    <h2>Lo que falta decidir</h2>
+    <ol class="qs">
+      <li>La franja <i>v</i>: cuánto de cada avenida tiene que verse. ¿Un mismo valor para los tres ejes?</li>
+      <li>El piso mínimo frente a la Diagonal Sur: con la mitad visible su primera fila queda en ~3.5 u. ¿Se acepta ese bajo, o el piso le gana a la franja y la Diagonal Sur se ve menos que las otras dos?</li>
+      <li>Tope o escala la banda.</li>
+      <li>¿El respaldo del otro lado vale la pena?</li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="eyebrow">Configuración</div>
+    <h2>Copiar lo que elegiste</h2>
+    <p class="note">La página guarda los controles en este navegador, pero yo no los veo. Copiá el JSON y pegalo en el chat. Si probaste valores distintos por eje, copiá uno por eje.</p>
+    <div class="export"><button class="btn" id="copy">Copiar configuración</button><button class="btn ghost" id="reset">Restablecer</button><span id="copied" class="note" aria-live="polite"></span></div>
+    <textarea id="cfg" readonly aria-label="Configuración en JSON"></textarea>
+  </section>
+</main>
+
+<script>
+(() => {
+const Z = 1.4, SIDEWALK = 1.5, PITCH = 30, BLOCK = 24, HALF = 87;
+const BANDS = { bajo: [6, 8], clasico: [14, 22], transicion: [24, 34], moderno: [40, 50] };
+const RINGS = { A1: { clasico: 80, transicion: 20 }, A2: { moderno: 70, transicion: 25, clasico: 5 }, A3: { transicion: 50, clasico: 45, moderno: 5 } };
+const AXES = {
+  plaza: { name: "Avenida de la Plaza", W: 12, dir: [1, 0], side: "sur", trio: true, note: "Sale de la plaza hacia el oeste. Lado de la cámara: el sur." },
+  diagonalNorte: { name: "Diagonal Norte", W: 10, dir: [-146, -41], side: "sudoeste", trio: true, note: "Mira de costado a la cámara: es la más permisiva." },
+  diagonalSur: { name: "Diagonal Sur", W: 10, dir: [-552, 231], side: "sudeste", trio: true, note: "Corre casi de frente a la cámara: es la más dura." },
+  bulevar: { name: "Bulevar Central", W: 20, dir: [0, 1], side: "este", trio: false, note: "Fuera del ticket; queda como comparación." },
+};
+const DEFAULT = { axis: "diagonalSur", rule: "plano", ring: "A2", W: 10, v: 0.5, eval: "frente", mode: "escala", h1: 8, floor: 4, boost: 0 };
+const KEY = "avenidas-visibles-2";
+let S = { ...DEFAULT };
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) S = { ...DEFAULT, ...s }; } catch (e) {}
+
+const $ = (id) => document.getElementById(id);
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function frame(id) { // unit direction d and unit normal n toward the camera (n·(1,1) > 0)
+  const [dx, dy] = AXES[id].dir, L = Math.hypot(dx, dy), d = [dx / L, dy / L]; let n = [-d[1], d[0]];
+  if (n[0] + n[1] < 0) n = [-n[0], -n[1]];
+  return { d, n, k: n[0] + n[1] };
+}
+const dot = (a, p) => a[0] * p.x + a[1] * p.y;
+function clip(poly, a, b, c) { // keep a·x + b·y <= c
+  const out = [];
+  for (let i = 0; i < poly.length; i++) { const P = poly[i], Q = poly[(i + 1) % poly.length], fp = a * P.x + b * P.y - c, fq = a * Q.x + b * Q.y - c;
+    if (fp <= 0) out.push(P); if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) { const t = fp / (fp - fq); out.push({ x: P.x + t * (Q.x - P.x), y: P.y + t * (Q.y - P.y) }); } }
+  return out;
+}
+function area(p) { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a.x * b.y - b.x * a.y; } return Math.abs(s) / 2; }
+function centroid(p) { let x = 0, y = 0; for (const q of p) { x += q.x; y += q.y; } return { x: x / p.length, y: y / p.length }; }
+function kindFor(ring, u) { let t = u * 100; for (const [k, w] of Object.entries(RINGS[ring])) { t -= w; if (t < 0) return k; } return "clasico"; }
+
+function buildBoxes() {
+  const { n, k } = frame(S.axis), W = S.W, edge = W / 2 + SIDEWALK, out = [];
+  for (let i = -3; i <= 2; i++) for (let j = -3; j <= 2; j++) {
+    const x0 = i * PITCH + 3 + SIDEWALK, y0 = j * PITCH + 3 + SIDEWALK, s = BLOCK - 2 * SIDEWALK;
+    const rect = [{ x: x0, y: y0 }, { x: x0 + s, y: y0 }, { x: x0 + s, y: y0 + s }, { x: x0, y: y0 + s }];
+    const pieces = [clip(rect, -n[0], -n[1], -edge), clip(rect, n[0], n[1], -edge)]; // camera side, far side
+    pieces.forEach((poly, side) => {
+      if (poly.length < 3 || area(poly) < 50) return;
+      const R = rng(1000 + (i + 9) * 97 + (j + 9) * 13 + side * 7);
+      const kind = kindFor(S.ring, R()), [lo, hi] = BANDS[kind];
+      const sc = dot(n, centroid(poly)), cam = side === 0;
+      const dist = cam ? sc - W / 2 : -sc - W / 2; // centroid distance from the avenue edge on its side
+      const row = (cam ? 1 : -1) * Math.max(1, Math.ceil(dist / PITCH));
+      let f = 1, cap = Infinity;
+      if (cam) {
+        const ds = poly.map((p) => dot(n, p) - W / 2);
+        const D = S.eval === "frente" ? Math.min(...ds) : S.eval === "centro" ? sc - W / 2 : Math.max(...ds);
+        const p = Math.max(S.floor, (W * (1 - S.v) + D) / (Z * k));
+        if (S.rule === "plano") { if (S.mode === "tope") cap = p; else f = Math.min(1, p / hi); }
+        if (S.rule === "fila" && row === 1) cap = Math.max(S.floor, S.h1);
+      }
+      const boost = row === -1 && S.boost > 0 ? 1 + S.boost : 1;
+      // split the parcel in two buildings across its bbox x (or y if taller), 1 u apart
+      const xs = poly.map((p) => p.x), ys = poly.map((p) => p.y), wide = Math.max(...xs) - Math.min(...xs) >= Math.max(...ys) - Math.min(...ys);
+      const m = wide ? (Math.min(...xs) + Math.max(...xs)) / 2 : (Math.min(...ys) + Math.max(...ys)) / 2;
+      const halves = wide ? [clip(poly, 1, 0, m - 0.5), clip(poly, -1, 0, -(m + 0.5))] : [clip(poly, 0, 1, m - 0.5), clip(poly, 0, -1, -(m + 0.5))];
+      for (const hp of halves) {
+        if (hp.length < 3 || area(hp) < 12) continue;
+        const base = lo + (hi - lo) * R();
+        let h = base * boost;
+        if (cam && S.rule === "plano" && S.mode === "escala") h = Math.max(Math.min(S.floor, base), base * f);
+        h = Math.min(h, cap);
+        out.push({ poly: hp, c: centroid(hp), h, base, row, cam });
+      }
+    });
+  }
+  return out;
+}
+
+// ray from ground point toward the camera, against a convex prism
+function occluded(p, b) {
+  const P = b.poly, c = b.c; let t0 = 1e-6, t1 = b.h + 0.3;
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], q = P[(i + 1) % P.length]; let m = [q.y - a.y, -(q.x - a.x)];
+    if (m[0] * (c.x - a.x) + m[1] * (c.y - a.y) > 0) m = [-m[0], -m[1]]; // outward
+    const num = m[0] * (a.x - p.x) + m[1] * (a.y - p.y), den = m[0] * Z + m[1] * Z; // m·(p + t·(Z,Z) − a) <= 0
+    if (Math.abs(den) < 1e-12) { if (num < 0) return false; continue; }
+    const t = num / den; if (den > 0) t1 = Math.min(t1, t); else t0 = Math.max(t0, t);
+    if (t0 >= t1 - 1e-9) return false;
+  }
+  return t0 < t1 - 1e-9;
+}
+
+function visibility(boxes) {
+  const { d, n } = frame(S.axis), W = S.W, cells = []; let seen = 0, cnt = 0;
+  for (let u = -80; u < 80; u += 1.5) for (let w = -W / 2; w < W / 2 - 0.01; w += 1) {
+    const at = (uu, ww) => ({ x: uu * d[0] + ww * n[0], y: uu * d[1] + ww * n[1] });
+    const p = at(u + 0.75, w + 0.5);
+    if (Math.abs(p.x) > HALF || Math.abs(p.y) > HALF) continue;
+    const s = !boxes.some((b) => b.cam && occluded(p, b));
+    cells.push({ pts: [at(u, w), at(u + 1.5, w), at(u + 1.5, w + 1), at(u, w + 1)], seen: s });
+    if (Math.abs(p.x) < HALF - 25 && Math.abs(p.y) < HALF - 25) { cnt++; if (s) seen++; }
+  }
+  return { cells, frac: cnt ? seen / cnt : 0 };
+}
+
+// ------------------------------------------------------------------ iso
+const iso = $("iso"), ctx = iso.getContext("2d");
+function drawIso(boxes, vis) {
+  const { d, n } = frame(S.axis), cw = iso.width, ch = iso.height;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#0b1120"; ctx.fillRect(0, 0, cw, ch);
+  const sxMin = -2 * HALF, sxMax = 2 * HALF, syMin = -HALF - 52 * Z, syMax = HALF;
+  const sc = Math.min(cw / (sxMax - sxMin), ch / (syMax - syMin)) * 0.97;
+  const ox = cw / 2, oy = (ch - (syMax - syMin) * sc) / 2 - syMin * sc;
+  const P = (x, y, z = 0) => [ox + (x - y) * sc, oy + ((x + y) / 2 - z * Z) * sc];
+  const path = (pts) => { ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); };
+  const fill = (pts, c, stroke) => { path(pts); ctx.fillStyle = c; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); } };
+  fill([P(-HALF, -HALF), P(HALF, -HALF), P(HALF, HALF), P(-HALF, HALF)], "#1a2236");
+  for (let i = -3; i <= 2; i++) for (let j = -3; j <= 2; j++) { const x = i * PITCH + 3, y = j * PITCH + 3; fill([P(x, y), P(x + BLOCK, y), P(x + BLOCK, y + BLOCK), P(x, y + BLOCK)], "#232c44"); }
+  // avenue band over the plinths
+  const L = 200, band = [[-L, -S.W / 2], [L, -S.W / 2], [L, S.W / 2], [-L, S.W / 2]].map(([u, w]) => ({ x: u * d[0] + w * n[0], y: u * d[1] + w * n[1] }));
+  ctx.save(); path([P(-HALF, -HALF), P(HALF, -HALF), P(HALF, HALF), P(-HALF, HALF)]); ctx.clip();
+  fill(band.map((p) => P(p.x, p.y)), "#2a2236");
+  for (const c of vis.cells) fill(c.pts.map((p) => P(p.x, p.y)), c.seen ? "#f0a043" : "#3b2a3a");
+  ctx.strokeStyle = "rgba(255,240,210,.55)"; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.moveTo(...P(-L * d[0], -L * d[1])); ctx.lineTo(...P(L * d[0], L * d[1])); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+  // prisms, back to front
+  const sorted = [...boxes].sort((a, b) => (a.c.x + a.c.y) - (b.c.x + b.c.y));
+  for (const b of sorted) {
+    const z = b.h + 0.3, cut = b.h < b.base - 0.05, P0 = b.poly;
+    for (let i = 0; i < P0.length; i++) {
+      const a = P0[i], q = P0[(i + 1) % P0.length]; let m = [q.y - a.y, -(q.x - a.x)];
+      if (m[0] * (b.c.x - a.x) + m[1] * (b.c.y - a.y) > 0) m = [-m[0], -m[1]];
+      if (m[0] + m[1] <= 1e-9) continue;
+      const lit = m[1] / (Math.abs(m[0]) + Math.abs(m[1]) + 1e-9); // south-facing a bit brighter
+      const col = b.cam ? (lit > 0.5 ? "#2d4677" : "#223559") : (lit > 0.5 ? "#3a4462" : "#2c344d");
+      fill([P(a.x, a.y, 0), P(q.x, q.y, 0), P(q.x, q.y, z), P(a.x, a.y, z)], col);
+      const R = rng(Math.floor(a.x * 31 + a.y * 7 + i)); ctx.fillStyle = "rgba(255,206,120,.75)";
+      const len = Math.hypot(q.x - a.x, q.y - a.y);
+      for (let fz = 2; fz < z - 1.5; fz += 3.2) for (let s = 1.2; s < len - 1; s += 2.4) if (R() < 0.3) {
+        const t0 = s / len, t1 = (s + 1) / len, w0 = { x: a.x + (q.x - a.x) * t0, y: a.y + (q.y - a.y) * t0 }, w1 = { x: a.x + (q.x - a.x) * t1, y: a.y + (q.y - a.y) * t1 };
+        fill([P(w0.x, w0.y, fz), P(w1.x, w1.y, fz), P(w1.x, w1.y, fz + 1.2), P(w0.x, w0.y, fz + 1.2)], "rgba(255,206,120,.75)");
+      }
+    }
+    fill(P0.map((p) => P(p.x, p.y, z)), b.cam ? (cut ? "#6ea0ff" : "#4a6aa8") : (b.row === -1 && S.boost > 0 ? "#8a7bb0" : "#5a6688"), "rgba(10,14,26,.6)");
+    if (cut) { ctx.strokeStyle = "rgba(160,190,255,.35)"; ctx.setLineDash([3, 4]); path(P0.map((p) => P(p.x, p.y, b.base + 0.3))); ctx.stroke(); ctx.setLineDash([]); }
+  }
+}
+
+// ------------------------------------------------------------------ cut, perpendicular to the axis
+const cut = $("cut"), cx = cut.getContext("2d");
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function drawCut(boxes) {
+  const { d, n, k } = frame(S.axis), W = S.W, w = cut.width, h = cut.height, ink = css("--ink"), muted = css("--muted"), line = css("--line"), acc = css("--accent"), plane = css("--plane"), surf = css("--surface");
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = surf; cx.fillRect(0, 0, w, h);
+  const smin = -70, smax = 95, pad = 60, sx = (w - 2 * pad) / (smax - smin), base = h - 50;
+  const X = (s) => pad + (s - smin) * sx, Y = (z) => base - z * sx;
+  cx.strokeStyle = line; cx.lineWidth = 1; cx.font = "20px " + css("--mono"); cx.fillStyle = muted;
+  for (let z = 10; z <= 50; z += 10) { cx.beginPath(); cx.moveTo(pad, Y(z)); cx.lineTo(w - pad, Y(z)); cx.stroke(); cx.fillText(String(z), 12, Y(z) + 6); }
+  cx.fillStyle = acc; cx.globalAlpha = .25; cx.fillRect(X(-W / 2), base, X(W / 2) - X(-W / 2), 14); cx.globalAlpha = 1;
+  cx.fillRect(X(-W / 2), base, (X(W / 2) - X(-W / 2)) * S.v, 14);
+  cx.fillStyle = muted; cx.fillText("avenida", X(-W / 2), base + 38); cx.fillText("lado opuesto", pad, base + 38); cx.fillText("cámara →", w - pad - 110, base + 38);
+  for (const b of boxes) {
+    if (Math.abs(dot(d, b.c)) > 20) continue;
+    const ss = b.poly.map((p) => dot(n, p)), s0 = Math.min(...ss), s1 = Math.max(...ss);
+    if (b.h < b.base - 0.05) { cx.strokeStyle = muted; cx.setLineDash([4, 4]); cx.strokeRect(X(s0), Y(b.base), X(s1) - X(s0), Y(0) - Y(b.base)); cx.setLineDash([]); }
+    cx.fillStyle = b.cam ? plane : muted; cx.globalAlpha = b.cam ? .45 : .3; cx.fillRect(X(s0), Y(b.h), X(s1) - X(s0), Y(0) - Y(b.h)); cx.globalAlpha = 1;
+  }
+  cx.strokeStyle = ink; cx.beginPath(); cx.moveTo(pad, base); cx.lineTo(w - pad, base); cx.stroke();
+  if (S.rule === "plano") {
+    const s0 = -W / 2 + S.v * W, slope = 1 / (Z * k);
+    cx.strokeStyle = plane; cx.lineWidth = 2.5; cx.setLineDash([10, 6]); cx.beginPath(); cx.moveTo(X(s0), Y(0)); cx.lineTo(X(smax), Y((smax - s0) * slope)); cx.stroke(); cx.setLineDash([]); cx.lineWidth = 1;
+    cx.fillStyle = plane; cx.fillText(`plano de cámara · 1 : ${(Z * k).toFixed(2)}`, X(s0 + 40), Y(40 * slope) - 14);
+  }
+}
+
+// ------------------------------------------------------------------ axes table
+function drawTable() {
+  $("axes").innerHTML = Object.entries(AXES).map(([id, a]) => { const { k } = frame(id);
+    const D1 = S.eval === "frente" ? SIDEWALK : S.eval === "centro" ? SIDEWALK + BLOCK / 2 : SIDEWALK + BLOCK, t = (D) => Math.max(S.floor, (a.W * (1 - S.v) + D) / (Z * k)).toFixed(1);
+    return `<tr${id === S.axis ? ' style="background:var(--accent-soft)"' : ""}><td>${a.name}${a.trio ? "" : " <span class=\"note\">(fuera del ticket)</span>"}</td><td class="num">${a.W}</td><td>${a.side}</td><td class="num">${k.toFixed(2)}</td><td class="num">${t(D1)}</td><td class="num">${t(D1 + PITCH)}</td></tr>`; }).join("");
+}
+
+// ------------------------------------------------------------------ ui
+const NOTES = { hoy: "Las alturas que dan hoy los anillos, sin tope.", fila: "La primera fila del lado de la cámara, a una altura fija. El resto no cambia.", plano: "Tope por parcela que crece con la distancia a la avenida, con la pendiente de la cámara sobre la normal del eje." };
+function sync() {
+  for (const b of document.querySelectorAll("[data-rule]")) b.setAttribute("aria-pressed", String(b.dataset.rule === S.rule));
+  for (const b of document.querySelectorAll("[data-eval]")) b.setAttribute("aria-pressed", String(b.dataset.eval === S.eval));
+  for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode));
+  for (const f of document.querySelectorAll("[data-for]")) f.hidden = f.dataset.for !== S.rule;
+  $("ruleNote").textContent = NOTES[S.rule]; $("axisNote").textContent = AXES[S.axis].note;
+  $("Wnote").textContent = `Hoy: ${AXES[S.axis].W} u. Más ancho deja subir la primera fila.`;
+  $("axis").value = S.axis; $("ring").value = S.ring; $("W").value = S.W; $("v").value = S.v; $("h1").value = S.h1; $("floor").value = S.floor; $("boost").value = S.boost;
+  $("Wo").textContent = S.W + " u"; $("vo").textContent = Math.round(S.v * 100) + " %"; $("h1o").textContent = S.h1 + " u"; $("flo").textContent = S.floor + " u"; $("bo").textContent = "+" + Math.round(S.boost * 100) + " %";
+  const boxes = buildBoxes(), vis = visibility(boxes);
+  drawIso(boxes, vis); drawCut(boxes); drawTable();
+  const f1 = boxes.filter((b) => b.row === 1), cam = boxes.filter((b) => b.cam);
+  const ar = (b) => area(b.poly), lost = 1 - cam.reduce((s, b) => s + b.h * ar(b), 0) / cam.reduce((s, b) => s + b.base * ar(b), 0);
+  $("sVis").textContent = Math.round(vis.frac * 100) + " %";
+  $("sFront").textContent = f1.length ? (f1.reduce((s, b) => s + b.h * ar(b), 0) / f1.reduce((s, b) => s + ar(b), 0)).toFixed(1) + " u" : "–";
+  $("sLoss").textContent = Math.round(lost * 100) + " %";
+  $("cfg").value = JSON.stringify({ axis: S.axis, rule: S.rule, ring: S.ring, avenueWidth: S.W, visibleFraction: S.v, evaluateAt: S.eval, mode: S.mode, firstRowHeight: S.h1, floor: S.floor, oppositeBoost: S.boost, measured: { avenueVisible: +vis.frac.toFixed(3), volumeLostCameraSide: +lost.toFixed(3) } }, null, 2);
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+document.addEventListener("click", (e) => { const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.rule) S.rule = t.dataset.rule; else if (t.dataset.eval) S.eval = t.dataset.eval; else if (t.dataset.mode) S.mode = t.dataset.mode; else return; sync(); });
+$("axis").addEventListener("change", (e) => { S.axis = e.target.value; S.W = AXES[S.axis].W; sync(); });
+$("ring").addEventListener("change", (e) => { S.ring = e.target.value; sync(); });
+for (const key of ["W", "v", "h1", "floor", "boost"]) $(key).addEventListener("input", (e) => { S[key] = +e.target.value; sync(); });
+$("copy").addEventListener("click", () => { const v = $("cfg").value;
+  const done = () => { $("copied").textContent = "Copiada."; setTimeout(() => $("copied").textContent = "", 2000); };
+  const sel = () => { $("cfg").select(); $("copied").textContent = "Seleccionada: copiala con Ctrl+C."; };
+  try { navigator.clipboard.writeText(v).then(done, sel); } catch (e) { sel(); } });
+$("reset").addEventListener("click", () => { S = { ...DEFAULT }; sync(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync);
+new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+sync();
+})();
+</script>
