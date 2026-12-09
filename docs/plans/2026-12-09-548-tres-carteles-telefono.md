@@ -64,6 +64,8 @@ Measured on `main` c60be93 in a scratch copy with the variant-E numbers. The scr
 - **D5 — who builds the sign.** `shipyard()` keeps building it (`shipyard.ts:218`). The #246 plant-footprint guard (`world.test.ts`) exempts the sign's solids by identity, following the precedent of the #247 test next to it (`world.test.ts:130-136`).
 - **D6 — the roof model.** `Hall` gains optional `eave` (default 10), `rise` (default 3.5) and `ridge: "x" | "y"` (default `"x"`). `SHIPYARD_HALLS` and `SIDING_GAUGE` are deleted along with their tests: once the sign leaves the assembly halls, nothing else uses them. The `docs.test.ts` table rect uses `FACTORY_ROOFS` instead.
 
+- **D7 — the #521 size floor (ruling in Task 3).** The "1.45 × the 9.2-cap box" test compared screen-box widths. The turned word is taller than it is wide (114 × 78 px against 88 × 16 for the diagonal word), so the box no longer measures #521's growth. The floor now applies along the word's own baseline: 127.6 px against 1.45 × 88 = 127.6. The height floor (1.45 × 16) stays.
+
 ## Global Constraints
 
 - `TINKER_CAP` stays 13.8 and `TINKER_SCALE` stays 1.5. The stretch, `TINKER_STRETCH` 1.22, applies to u only, as `facade(a, b, z0, stretch)` does.
