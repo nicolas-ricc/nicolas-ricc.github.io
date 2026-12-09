@@ -87,24 +87,30 @@ function occluded(ts: Target[], { boxes, sbs, hulls }: Boxes): boolean[] {
 export const COVER_CELL = 8;
 /** A box spanning more cells than this (or with non-finite x/y) is not gridded: it is checked for every point. */
 const WIDE_CELLS = 4096;
+/** Upper bound of the cells of a grid. */
+const MAX_CELLS = 1 << 20;
 
 /** Uniform grid over the x/y plane: per cell, the indices of the boxes whose padded footprint touches it. */
 export interface BoxGrid { boxes: Bounds[]; cell: number; i0: number; j0: number; cols: number; rows: number; cells: number[][]; wide: number[] }
 
-/** Index of `boxes` for `covered`, built once. Cell ranges include the EPS contact margin, so no box that could cover a point is missed. */
+/** Index of `boxes` for `covered`, built once. Cell ranges include the EPS contact margin, so no box that could cover a point is missed. If the cells would pass `MAX_CELLS`, the cell doubles until they fit (coarser, still exact). */
 export function boxGrid(boxes: Bounds[], cell = COVER_CELL): BoxGrid {
-  const span = (b: Bounds) => [b.min.x - EPS, b.max.x + EPS, b.min.y - EPS, b.max.y + EPS].map((v) => Math.floor(v / cell)) as [number, number, number, number];
-  const wide: number[] = [], spans: { i: number; r: [number, number, number, number] }[] = [];
-  boxes.forEach((b, i) => {
-    const r = span(b);
-    if (!r.every(Number.isFinite) || (r[1] - r[0] + 1) * (r[3] - r[2] + 1) > WIDE_CELLS) wide.push(i);
-    else spans.push({ i, r });
-  });
-  const i0 = Math.min(...spans.map((s) => s.r[0])), j0 = Math.min(...spans.map((s) => s.r[2]));
-  const cols = spans.length ? Math.max(...spans.map((s) => s.r[1])) - i0 + 1 : 0, rows = spans.length ? Math.max(...spans.map((s) => s.r[3])) - j0 + 1 : 0;
-  const cells: number[][] = Array.from({ length: cols * rows }, () => []);
-  for (const { i, r } of spans) for (let y = r[2]; y <= r[3]; y++) for (let x = r[0]; x <= r[1]; x++) cells[(y - j0) * cols + (x - i0)]!.push(i);
-  return { boxes, cell, i0: spans.length ? i0 : 0, j0: spans.length ? j0 : 0, cols, rows, cells, wide };
+  for (;; cell *= 2) {
+    const wide: number[] = [], spans: { i: number; r: number[] }[] = [];
+    let i0 = Infinity, j0 = Infinity, i1 = -Infinity, j1 = -Infinity;
+    boxes.forEach((b, i) => {
+      const r = [b.min.x - EPS, b.max.x + EPS, b.min.y - EPS, b.max.y + EPS].map((v) => Math.floor(v / cell)) as [number, number, number, number];
+      if (!r.every(Number.isFinite) || (r[1] - r[0] + 1) * (r[3] - r[2] + 1) > WIDE_CELLS) { wide.push(i); return; }
+      spans.push({ i, r });
+      i0 = Math.min(i0, r[0]); i1 = Math.max(i1, r[1]); j0 = Math.min(j0, r[2]); j1 = Math.max(j1, r[3]);
+    });
+    if (!spans.length) return { boxes, cell, i0: 0, j0: 0, cols: 0, rows: 0, cells: [], wide };
+    const cols = i1 - i0 + 1, rows = j1 - j0 + 1;
+    if (cols * rows > MAX_CELLS) continue;
+    const cells: number[][] = Array.from({ length: cols * rows }, () => []);
+    for (const { i, r } of spans) for (let y = r[2]!; y <= r[3]!; y++) for (let x = r[0]!; x <= r[1]!; x++) cells[(y - j0) * cols + (x - i0)]!.push(i);
+    return { boxes, cell, i0, j0, cols, rows, cells, wide };
+  }
 }
 
 /** `true` if the point lies on or inside the box of a solid other than `own` (x/y with contact, z strictly inside). */

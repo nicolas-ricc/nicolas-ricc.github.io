@@ -60,6 +60,22 @@ describe("covered() with the grid index (#555)", () => {
     expect(covered(v3(0, 0, 50), -1, g)).toBe(false);
   });
 
+  it("builds a grid for 300 000 small boxes without overflowing the stack", () => {
+    const boxes = Array.from({ length: 300000 }, (_, i) => box(i % 1000, Math.floor(i / 1000), 0, (i % 1000) + 0.5, Math.floor(i / 1000) + 0.5, 10));
+    const g = boxGrid(boxes);
+    expect(covered(v3(10.25, 20.25, 5), -1, g)).toBe(true);
+  });
+
+  it("bounds the cell count when small boxes are far apart", () => {
+    for (const d of [1e5, 1e7]) {
+      const g = boxGrid([box(0, 0, 0, 1, 1, 10), box(d, d, 0, d + 1, d + 1, 10)], 8);
+      expect(g.cols * g.rows).toBeLessThanOrEqual(1 << 20);
+      expect(covered(v3(0.5, 0.5, 5), -1, g)).toBe(true);
+      expect(covered(v3(d + 0.5, d + 0.5, 5), -1, g)).toBe(true);
+      expect(covered(v3(d / 2, d / 2, 5), -1, g)).toBe(false);
+    }
+  });
+
   it("an empty grid covers nothing", () => {
     expect(covered(v3(0, 0, 0), -1, boxGrid([]))).toBe(false);
   });
