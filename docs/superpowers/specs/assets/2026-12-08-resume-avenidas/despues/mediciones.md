@@ -11,7 +11,7 @@ Igual que `../../2026-12-03-resume-anillos/despues/mediciones.md` (sólidos elev
 - **Servidores**: se distinguen por el conteo de polígonos de `first draw`: 81 652 en `:5174` (f03acbb) y 74 311 en `:5173` (rama). Todas las capturas y cargas coinciden; ninguna carga se descartó.
 - **FPS contra `main`**: viewport `1600 900 1`, calentamiento en cada servidor, seis cargas intercaladas (main 1, rama 1, main 2, rama 2, main 3, rama 3), tecla `4` en `first draw`, línea `[lab] bloom: average … (tick … + render …)`. Umbral: tick + render de la rama ≤ el de `main` + 2 ms.
 - **Capturas**: ver la sección Capturas. La ruta de Resume del sitio es `/area/resume/` (`src/map/zones.ts`, `path: "area/resume"`, igual en f03acbb), no `/cv/`: `/cv/` no es una ruta y cae en la portada. `resume-1920x1080.png` se tomó desde `/area/resume/` en ambos lados (corrección de la revisión de código de #558); las tomas desde `/cv/` y desde `/` se descartaron.
-- **Máquina compartida y muy cargada** (load average 40 a 50 durante las cargas): el ruido es grande, ver Carga del host.
+- **Máquina compartida** (load average 40 a 50 durante las cargas): el ruido es grande, ver Carga del host.
 
 ## Sólidos elevados y acentos estáticos
 
@@ -123,7 +123,7 @@ Sitio con reloj real, lab con `?speed=0`. Los cuatro nombres existen en `antes/`
 | `portada.png` | antes | `http://localhost:5174/lab/world.html?speed=0` | 4 | 1600 × 900 @2x | on (3.2 ms, tick 0.1 + render 3.2) | 959.8 ms, 81 652 | ninguno |
 | `portada.png` | despues | `http://localhost:5173/lab/world.html?speed=0` | 4 | 1600 × 900 @2x | on (2.6 ms, tick 0.1 + render 2.5) | 943.6 ms, 74 311 | ninguno |
 
-`resume-1920x1080.png` se tomó desde la ruta de Resume, `/area/resume/` (el sitio encuadra la zona y abre el panel del CV a la derecha). Una primera toma desde `/cv/` (que no es una ruta y muestra la portada) y otra desde `/` se descartaron: daban el encuadre de `inicio-1920x1080.png`. Las dos de `/area/resume/` se tomaron el 2026-12-09 con el mismo `cap-558.sh`, otra vez con el worktree de f03acbb en `:5174` y la rama en `:5173`; `agent-browser errors` vacío en ambas.
+`resume-1920x1080.png` se tomó desde la ruta de Resume, `/area/resume/` (el sitio encuadra la zona y abre el panel del CV a la derecha). Las tomas desde `/cv/` y desde `/` daban el encuadre de `inicio-1920x1080.png` y se descartaron.
 
 Lectura de cada imagen (vistas todas con el lector de imágenes):
 
