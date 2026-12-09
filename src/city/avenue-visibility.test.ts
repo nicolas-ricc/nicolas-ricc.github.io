@@ -52,7 +52,6 @@ describe("the trio's far strip is in view (#557)", () => {
 
   it.each(AVENUE_CAP.axes)("%s: at least 90 % of the far strip in view, over at least 100 samples", (id) => {
     const t = tally.get(id)!, denominator = t.kept - t.behindException;
-    console.log(`${id}: ${t.visible} / ${denominator} visible (${((100 * t.visible) / denominator).toFixed(1)} %), ${t.behindException} of ${t.kept} behind an exception`);
     expect(denominator).toBeGreaterThanOrEqual(100);
     expect(t.visible / denominator).toBeGreaterThanOrEqual(0.9);
   });
