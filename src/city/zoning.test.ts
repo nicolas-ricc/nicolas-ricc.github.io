@@ -334,7 +334,8 @@ describe("barrios (#477)", () => {
   });
 
   it("maxHFor is the cap of the kind (the table), LANDMARK_MAX_H for a fixed parcel", () => {
-    const p = square(-100, 230, { x: -88, y: 250 });
+    // #557: off the trio's reach: the avenue cap (camera plane) would lower this parcel below the table caps; (-100, 290) is far from the plaza avenue.
+    const p = square(-100, 290, { x: -88, y: 302 });
     for (const n of ["moderno", "transicion", "clasico", "bajo"] as const) expect(maxHFor(n, p)).toBe(BARRIO_HEIGHTS[n].hi);
     expect(maxHFor("bars", p)).toBe(MAX_BUILDING_H);
     const telecom = onParcels.map((q) => q.placed.parcel!).find((q) => fixedParcel(q)?.recipe === "telecom")!;
