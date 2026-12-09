@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import * as geo from "./geo";
 import { ESTUARY_Y0, HEADLAND, HEADLAND_SHIFT, MOUTH_Y, RIVER_HALF, SHORE_W, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y, abyssX, distToHeadland, estuaryEast, estuaryInset, eastBank, inHeadland, inMouth, inStationLand, islandEastX, islandWestX, northCoastY, pointInPolygon, riverCenter, SEAM_CY, shoreWidth, worldZoneAt } from "./geo";
 
 describe("world", () => {
@@ -86,6 +87,14 @@ describe("world", () => {
 });
 
 describe("island coast", () => {
+  it("#550: the seawall runs straight to SEAWALL_END_Y (393), then the 44 u tip closes", () => {
+    const end = (geo as { SEAWALL_END_Y?: number }).SEAWALL_END_Y;
+    expect(end).toBe(393);
+    for (let y = 158; y <= 393; y++) expect(islandEastX(y), `y ${y}`).toBe(ZONE_SPLIT_X);
+    expect(islandEastX(393 + 22)).toBeGreaterThan(islandWestX(393 + 22)); // the tip is land
+    expect(islandEastX(393 + 44)).toBe(-Infinity);
+  });
+
   it("islandEastX stays between the split and the edge of the shore; the seawall is straight; the south tip closes", () => {
     for (let y = 0; y <= 145; y++) {
       expect(islandEastX(y)).toBeGreaterThan(330);

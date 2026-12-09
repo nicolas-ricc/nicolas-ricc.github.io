@@ -3,6 +3,7 @@ import { BLEED, MOUTH_Y, SHORE_W, distToHeadland, inHeadland, STATION_LAND, inSt
 import { createRng } from "../map/seed";
 import type { Solid, Tri } from "../iso/solids";
 import { BLEED_WATER, clearOfWater, isWaterAt } from "./terrain-classify";
+import { LIGHTHOUSE } from "./sea";
 import { CELL, baseToneAt, bleedTerrainAt, bleedZ, buildTerrain, headlandZ, seaTerrainAt, shipyardTerrainAt, terrainAt, waterBand } from "./terrain";
 
 const tris = (s: Solid): Tri[] => (s.kind === "ground" ? s.tris : []);
@@ -363,5 +364,33 @@ describe("west bank terrain on the new layout (#472)", () => {
     expect(cityTerrainAt(-20, 258)).toBe("jungle");
     expect(cityTerrainAt(60, 185)).toBe("asphalt"); // the old crater
     expect(cityTerrainAt(150, 239)).toBe("asphalt"); // the old crater, now the Plaza Mayor
+  });
+});
+
+describe("#550: the headland on the bleed, the longer seawall", () => {
+  it("no land of the island clicks Blog on the new stretch", () => {
+    const bad: string[] = [];
+    for (let y = 336; y <= 440; y++) for (let x = 290; x <= 343; x++) if (!isWaterAt(x, y) && !inHeadland(x, y) && worldZoneAt(x, y) !== "cv") bad.push(`${x},${y}`);
+    expect(bad).toEqual([]);
+  });
+  it("the lighthouse stands on headland rock on the bleed, ringed by reef", () => {
+    expect(LIGHTHOUSE.y).toBeGreaterThan(WORLD.y1);
+    expect(bleedTerrainAt(LIGHTHOUSE.x, LIGHTHOUSE.y)).toBe("headland");
+    expect(bleedTerrainAt(418, LIGHTHOUSE.y)).toBe("reef");
+  });
+  it("no water between the headland base and the island: land at x 339, headland at x 345, y 330..358", () => {
+    for (let y = 330; y <= 358; y += 2) {
+      expect(isWaterAt(339, y), `339,${y}`).toBe(false);
+      expect(y < WORLD.y1 ? terrainAt(345, y) : bleedTerrainAt(345, y), `345,${y}`).toBe("headland");
+    }
+  });
+  it("the bleed draws the high rock of the point south of WORLD.y1, and the seam at y 336 has one z per vertex", () => {
+    const m = buildTerrain(createRng(7));
+    const high = m.bleed.filter((g) => g.kind === "ground" && g.mat === "rock").flatMap(tris).filter((t) => t.pts.every((p) => p.z >= 4 && p.y > WORLD.y1 - 1e-9) && t.pts.some((p) => p.y > WORLD.y1));
+    expect(high.length).toBeGreaterThan(10);
+    const zs = new Map<number, Set<number>>();
+    for (const g of [...m.ground, ...m.bleed]) for (const t of tris(g)) for (const p of t.pts) if (p.y === WORLD.y1 && p.x >= 342 && p.x <= 420) (zs.get(p.x) ?? zs.set(p.x, new Set()).get(p.x)!).add(p.z);
+    expect(zs.size).toBeGreaterThan(10);
+    expect([...zs].filter(([, z]) => z.size > 1).map(([x]) => x)).toEqual([]);
   });
 });
