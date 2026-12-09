@@ -2,10 +2,30 @@
   "id": "portfolio",
   "titulo": "Portfolio",
   "proyectos": [
-    { "nombre": "Ballotage", "url": "https://balcarce50tcg.myxomatosis.workers.dev" },
-    { "nombre": "Damodaran", "url": "https://myxomatosis.xyz/damodaran/" },
-    { "nombre": "Hammurabi" },
-    { "nombre": "Map", "url": "https://myxomatosis.xyz/", "repo": "https://github.com/nicolas-ricc/nicolas-ricc.github.io" }
+    {
+      "nombre": "Damodaran",
+      "url": "https://myxomatosis.xyz/damodaran/",
+      "descripcion": "Company valuation pipeline following Aswath Damodaran's framework",
+      "stack": ["Go", "htmx"]
+    },
+    {
+      "nombre": "Hammurabi",
+      "descripcion": "Legislative project summarization using local models",
+      "stack": ["Go", "Python", "htmx"]
+    },
+    {
+      "nombre": "Ballotage",
+      "url": "https://balcarce50tcg.myxomatosis.workers.dev",
+      "descripcion": "TCG game about politics",
+      "stack": ["Babylon.js", "Go"]
+    },
+    {
+      "nombre": "Map",
+      "url": "https://myxomatosis.xyz/",
+      "repo": "https://github.com/nicolas-ricc/nicolas-ricc.github.io",
+      "descripcion": "This site: an isometric city to walk through",
+      "stack": ["TypeScript", "PixiJS"]
+    }
   ],
   "secciones": []
 }

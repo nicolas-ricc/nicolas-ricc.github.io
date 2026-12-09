@@ -31,6 +31,12 @@ describe("validateContent", () => {
       "proyectos[0].nombre: missing or not a string",
       "proyectos[1].repo: not a string",
     ]);
+    expect(validateContent({ ...ok, proyectos: [{ nombre: "A", descripcion: "d", stack: ["Go"] }] })).toEqual([]);
+    expect(validateContent({ ...ok, proyectos: [{ nombre: "A", descripcion: 1, stack: "Go" }, { nombre: "B", stack: ["Go", ""] }] })).toEqual([
+      "proyectos[0].descripcion: not a string",
+      "proyectos[0].stack: not an array of strings",
+      "proyectos[1].stack: not an array of strings",
+    ]);
   });
   it("validates articles", () => {
     expect(validateContent({ ...ok, articulos: [{ titulo: "A", url: "https://a" }, { titulo: "B", url: "https://b", descripcion: "d" }] })).toEqual([]);
@@ -85,10 +91,16 @@ describe("cv.json", () => {
 });
 
 describe("portfolio.json", () => {
+  it("every project has a description and a stack", () => {
+    for (const p of portfolio.proyectos) {
+      expect(p.descripcion).toBeTruthy();
+      expect(p.stack?.length).toBeGreaterThan(0);
+    }
+  });
   it("is a project list without categories", () => {
     expect(portfolio.secciones).toEqual([]);
     expect(portfolio).not.toHaveProperty("descripcion");
-    expect(portfolio.proyectos.map((p) => p.nombre)).toEqual(["Ballotage", "Damodaran", "Hammurabi", "Map"]);
+    expect(portfolio.proyectos.map((p) => p.nombre)).toEqual(["Damodaran", "Hammurabi", "Ballotage", "Map"]);
   });
 });
 

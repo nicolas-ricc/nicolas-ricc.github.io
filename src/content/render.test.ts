@@ -98,6 +98,17 @@ describe("renderContent with projects", () => {
   });
 });
 
+describe("renderContent with project description and stack", () => {
+  it("one line of description, then the stack joined by middots, both escaped", () => {
+    const html = renderContent({
+      id: "portfolio", titulo: "P", secciones: [],
+      proyectos: [{ nombre: "A", descripcion: "x < y", stack: ["Go", "htmx"] }, { nombre: "B" }],
+    });
+    expect(html).toContain("<li>A<p>x &lt; y</p><p class=\"stack\">Go · htmx</p></li>");
+    expect(html).toContain("<li>B</li>");
+  });
+});
+
 describe("renderContent with articles", () => {
   const html = renderContent({
     id: "blog",

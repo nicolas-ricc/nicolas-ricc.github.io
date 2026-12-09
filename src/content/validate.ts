@@ -21,6 +21,8 @@ export function validateContent(data: unknown): string[] {
       if (!isStr(pr.nombre)) errs.push(`${p}.nombre: missing or not a string`);
       if (pr.url !== undefined && !isStr(pr.url)) errs.push(`${p}.url: not a string`);
       if (pr.repo !== undefined && !isStr(pr.repo)) errs.push(`${p}.repo: not a string`);
+      if (pr.descripcion !== undefined && !isStr(pr.descripcion)) errs.push(`${p}.descripcion: not a string`);
+      if (pr.stack !== undefined && !(Array.isArray(pr.stack) && pr.stack.every(isStr))) errs.push(`${p}.stack: not an array of strings`);
     });
   }
   if (data.articulos !== undefined) {
