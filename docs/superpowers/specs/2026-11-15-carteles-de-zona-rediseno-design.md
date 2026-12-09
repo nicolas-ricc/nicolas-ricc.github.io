@@ -200,7 +200,9 @@ Sitios candidatos (constantes exportadas, para la historia de integración):
 - `CROWN_SITE` = (129, 227, 30), en `src/scenes/sign-crown.ts`: el centro de
   la azotea de la torre corporativa real de Resume.
 - `TINKER_SITE` = (60, −24, 13.5), en `src/scenes/sign-tinker.ts`: la cumbrera
-  del galpón de montaje sur del astillero.
+  del galpón de montaje sur del astillero. *Desvío (#548): hoy es
+  (60.5, 59, 21.5), sobre la sala de calderas de la Fábrica de Luz; el valor
+  de arriba es el de su época.*
 - `PLATFORM_SITE` = (392, 178), en `src/scenes/sign-platform.ts`: el mar
   abierto entre las dos boyas (movida a (392, 178) en #389: a 8,2 u del
   carril de salida fallaba la regla de oclusión de los barcos; #390 la
@@ -266,8 +268,8 @@ regenerado (halo simétrico y OCR dentro del área respaldada; §8.2, entrada de
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `cartel-torre-escena` | 1.17 | 19.66 | 3.18 | 4.07 | 4.70 | 8.08:1 | 0.08 | `RESUME` |
 | `cartel-torre-escena` | 0.83 | 13.94 | 2.26 | 2.89 | 4.70 | 7.05:1 | 0.06 | `RESUME` |
-| `cartel-taller-escena` | 1.17 | 22.60 | 3.59 | 3.43 | 9.76 | 9.04:1 | 0.11 | `PORTFOLIO` |
-| `cartel-taller-escena` | 0.83 | 16.04 | 2.55 | 2.44 | 9.76 | 8.58:1 | 0.10 | `PORTFOLIO` |
+| `cartel-taller-escena` | 1.17 | 22.24 | 3.42 | 3.10 | 6.75 | 9.04:1 | 0.11 | `PORTFOLIO` |
+| `cartel-taller-escena` | 0.83 | 15.78 | 2.42 | 2.20 | 6.75 | 8.58:1 | 0.10 | `PORTFOLIO` |
 | `plataforma-escena` | 1.17 | 10.99 | 2.14 | 3.10 | 8.04 | 7.99:1 | 0.01 | `WRITING` |
 | `plataforma-escena` | 0.83 | 7.80 | 1.52 | 2.20 | 8.04 | 7.52:1 | 0.01 | `WRITING` |
 
@@ -599,12 +601,12 @@ Ancho de la palabra y del anfitrión en pantalla a 1.17 (extensión en x de la
 proyección por 1.17). Dato para la integración: el cartel de Resume es más del
 doble de ancho que su torre (`CROWN_SITE`); el de Writing cabe en su
 cubierta, que desde la segunda vuelta se estira a lo largo del cartel
-(`PLATFORM_SITE`); el de Portfolio cabe en el galpón (`TINKER_SITE`) en u; en pantalla lo supera desde #521.
+(`PLATFORM_SITE`); el de Portfolio cabe en el techo de la caldera (`TINKER_SITE`) en u; en pantalla lo supera desde #521.
 
 | Cartel | Palabra (u) | Palabra (px a 1.17) | Anfitrión | Anfitrión (px a 1.17) |
 | --- | --- | --- | --- | --- |
 | RESUME | 60.54 | 100.16 | losa del hotel 64 × 8 (`slabFootprint`) | 105.90 |
-| PORTFOLIO | 79.10 | 131.60 | galpón de montaje sur 90 × 16 (`SHIPYARD_HALLS[1]`) | 124.02 |
+| PORTFOLIO | 79.10 | 113.53 | techo de la caldera 62.5 × 31.2 (`FACTORY_ROOFS[2]`) | 109.63 |
 | WRITING | 72.56 | 120.06 | balsa de tablones 76.6 × 30.3 (`PLATFORM_DECK`, el sobre de `raftEnvelope`) | 126.68 |
 
 Desde #474 la fila de RESUME mide la palabra en la fachada del hotel (caja alta 12, `HOTEL_CAP`) contra la losa de oficinas (`slabFootprint`, 64 × 8, a lo largo de (1, −1)); antes medía 43.89 u, 72.62 px y la `TOWER` de 16 × 14, 35.10 px. Las columnas de nivel 2 de `cartel-torre-escena` de §8.1 son las del hotel; el contraste estático sigue en 4.70 (el panel `glass` y `greenMid` no cambian) y las de nivel 3 (contraste en px, halo, OCR) son las del hotel desde #475.

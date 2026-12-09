@@ -63,7 +63,7 @@ Las de #389 (agrupadas como las hereda #394):
 | Constante | Archivo | Valor | Lugar |
 |---|---|---|---|
 | `CROWN_SITE` | `src/scenes/sign-crown.ts` | (129, 227, 30) | corona, sobre la ciudad |
-| `TINKER_SITE` | `src/scenes/sign-tinker.ts` | (60, −24, 13.5) | galpón de montaje sur del astillero |
+| `TINKER_SITE` | `src/scenes/sign-tinker.ts` | (60.5, 59, 21.5) | sala de calderas de la Fábrica de Luz (desde #548; era (60, −24, 13.5), galpón de montaje sur) |
 | `PLATFORM_SITE` | `src/scenes/sign-platform.ts` | (392, 178) | plataforma, agua libre |
 
 La plataforma no está donde la spec del 2026-11-15 (§5) la puso primero; ver §6.
@@ -94,7 +94,7 @@ Cada cartel construido solo en su sitio:
 | Cartel | Sitio | Sólidos | Caras | Acentos estáticos |
 |---|---|---|---|---|
 | RESUME (corona) | `CROWN_SITE` (129, 227, 30) | 33 | 109 | 402 (238 poly + 164 dot) |
-| PORTFOLIO (tinker) | `TINKER_SITE` (60, −24, 13.5) | 154 | 417 | 198 (114 poly + 84 dot; + 19 animados en `tinker.lights`) |
+| PORTFOLIO (tinker) | `TINKER_SITE` (60, −24, 13.5, en su época) | 154 | 417 | 198 (114 poly + 84 dot; + 19 animados en `tinker.lights`) |
 | Writing (plataforma) | `PLATFORM_SITE` (392, 178) | 75 | 224 | 656 (654 poly + 2 dot) |
 | Total | | 262 | 750 | 1 256 |
 

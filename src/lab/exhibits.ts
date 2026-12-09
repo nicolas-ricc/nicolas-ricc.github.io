@@ -99,7 +99,7 @@ const vessel = (kind: ShipKind) => (out: Solid[], accents: Accent[]): void => {
 };
 
 export const EXHIBITS: readonly Exhibit[] = [
-  // {2, 41, 98, 76}: x1 = east edge of the stair tower (STAIR_TOWER.x1); plinth and hopper inside; street lamps and trucks outside, the lamp at (5, 76) included: it touches the south edge (y1 76) and the strict crop leaves it out; chimneys (y ≤ 36.05) and tank (y ≤ 36.8, with the stairs) outside to the north; h 26: apex of the malting kiln
+  // {2, 41, 98, 76}: x1 = east edge of the stair tower (STAIR_TOWER.x1); plinth and hopper inside; street lamps and trucks outside, the lamp at (5, 76) included: it touches the south edge (y1 76) and the strict crop leaves it out; chimneys (y ≤ 36.05) and tank (y ≤ 36.8, with the stairs) outside to the north; h TINKER_CROP_H (47): the tinker sign's top beam (#548); before it was 26, the apex of the malting kiln
   { id: "planta", title: "Boiler house and malting", zone: "portfolio", group: "factory", kind: "region",
     box: { x0: PLANT.x - M, y0: PLANT.y - M, x1: STAIR_TOWER.x1, y1: PLANT.y + PLANT.d + 2 }, h: TINKER_CROP_H },
   // the tank (WATER_TOWER, north of the malting) is outside the plant box: alone, you can see legs, bracing, stairs and walkway
@@ -123,12 +123,12 @@ export const EXHIBITS: readonly Exhibit[] = [
     sign: TINKER_SIGN },
   // the constants of shipyard.ts are private: boxes by hand
   // slipways x 110..QUAY_X, y 36..72; the gantry (x 150) straddles them and stays inside
-  { id: "gradas", title: "Slipways", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 108, y0: 33, x1: QUAY_X + 2, y1: 75 }, h: 35 },
+  { id: "gradas", title: "Slipways", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 108, y0: 33, x1: QUAY_X + 2, y1: 75 }, h: 35 }, // h 35 set by a sign accent (#548): a bulb near x 108.3 pokes past x0 108, reach 34.21
   // the water between the quay and the breakwater, from the river mouth; no ships since #87 (the lanes start at the river mouth); h 2 since #323 (inside and neighbor 1.5, no accents), the box ends at y 72 where the floating dock begins
   { id: "darsena", title: "Basin", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: QUAY_X - 2, y0: MOUTH_Y, x1: 275, y1: 72 }, h: 2 },
   { id: "grua-portico", title: "Gantry crane", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 146, y0: 30, x1: 156, y1: 78 }, h: 28 },
   // transfer street x 100..108 with the lamps at 108.5; west of the slipways (x ≥ 110)
-  { id: "calle-faroles", title: "Lamp street", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 99, y0: 8, x1: 111, y1: 128 }, h: TINKER_CROP_H }, // #324: the counter-jib and counterweight of the y 31 tower crane (x 108..116, top z 13.8–14) reach into x ≤ 111
+  { id: "calle-faroles", title: "Lamp street", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 99, y0: 8, x1: 111, y1: 128 }, h: TINKER_CROP_H }, // h 47 (TINKER_CROP_H) comes from the sign's east end (#548: posts and ladder at x 93..107, inside 46.56); the #324 tower crane (top z 13.8–14) no longer sets it
   // the two assembly halls: x 10..100, rows y −52 and −32 of 16; y1 −14 leaves out the crane counterweight (y −13..−11, z 18.5..20) and x1 102 the fair's fence and plaza (x ≥ 104, #513)
   // h 14: the halls (z 13.5) now stand alone, the tinker sign having moved to the factory (#548); smallest integer that passes framing and neighbors
   { id: "naves", title: "Assembly halls", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 7, y0: -55, x1: 102, y1: -14 }, h: 14 },
