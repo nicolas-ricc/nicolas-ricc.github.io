@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { project } from "../iso/project";
 import { tessellate } from "../iso/solids";
-import type { SignSpec } from "../kit/legibility";
+import { COVER_LAPTOP, signMetrics, type SignSpec } from "../kit/legibility";
 import { pointInPolygon, worldZoneAt } from "../map/geo";
 import { ZONE_IDS, type ZoneId } from "../map/zones";
 import { BLOG_SIGNS, type WritingSite } from "../scenes/sign-platform";
@@ -170,10 +170,10 @@ describe("the larger PORTFOLIO sign as the zone link (#521)", () => {
     }
   });
 
-  it("on the laptop cover the word is at least 1.45 times the 9.2-cap box [600, 688, 70, 86] in both directions", () => {
-    const b = toHost(signBox(TINKER_SIGN), coverView(1366, 657));
-    expect(b.maxX - b.minX).toBeGreaterThanOrEqual(1.45 * 88);
-    expect(b.maxY - b.minY).toBeGreaterThanOrEqual(1.45 * 16);
+  // #548: the word turned into depth, so its screen box (now taller than wide) no longer compares with the diagonal 9.2-cap box [600, 688, 70, 86];
+  // the #521 growth is held on the projected x-height instead: at least 1.45 times the 9.2-cap word's 15.07 px at the laptop scale
+  it("on the laptop cover the letters are at least 1.45 times as tall as the 9.2-cap word's (15.07 px at 1.17)", () => {
+    expect(signMetrics(TINKER_SIGN, COVER_LAPTOP).xHeightPx).toBeGreaterThanOrEqual(1.45 * 15.07);
   });
 });
 
