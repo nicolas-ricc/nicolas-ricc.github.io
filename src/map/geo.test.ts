@@ -91,6 +91,7 @@ describe("island coast", () => {
     for (let y = 158; y <= SEAWALL_END_Y; y++) expect(islandEastX(y), `y ${y}`).toBe(ZONE_SPLIT_X);
     expect(islandEastX(SEAWALL_END_Y + 22)).toBeGreaterThan(islandWestX(SEAWALL_END_Y + 22)); // the tip is land
     expect(islandEastX(SEAWALL_END_Y + 44)).toBe(-Infinity);
+    for (let y = SEAWALL_END_Y; y < SEAWALL_END_Y + 44; y += 0.5) expect(islandEastX(y)).toBeLessThanOrEqual(ZONE_SPLIT_X); // the tip stays west of the seawall line (#550 review)
   });
 
   it("islandEastX stays between the split and the edge of the shore; the seawall is straight; the south tip closes", () => {

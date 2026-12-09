@@ -82,7 +82,7 @@ function keeperHouse(out: Solid[], accents: Accent[]): Accent {
   return { kind: "poly", pts: [v3(sx, fy, z + 4), v3(sx + 2, fy, z + 4), v3(sx + 2, fy, z + 5), v3(sx, fy, z + 5)], color: "cyan", alpha: 1 };
 }
 
-/** Rock path from the base on the island's east coast, by the promenade, to the lighthouse: ten stretches, each at the height of the point at its center (the point rises from 1 to 7). */
+/** Rock path from the base on the island's east coast (south of the promenade since #550) to the lighthouse: ten stretches, each at the height of the point at its center (the point rises from 1 to 7). */
 function path(ground: Solid[]): void {
   const from = { x: 332 + HEADLAND_SHIFT.x, y: 115 + HEADLAND_SHIFT.y }, to = { x: 393 + HEADLAND_SHIFT.x, y: 118 + HEADLAND_SHIFT.y }, n = 10;
   for (let i = 0; i < n; i++) {

@@ -19,7 +19,7 @@ Placement rule: a term goes in this file if more than one zone uses it, and in i
 ## Terms
 
 ### Veil
-(Velo.) The sky-colored overlay drawn over the zones that are not in focus, together with the dimming of their lights. With a focus zone (`focusAlphas(focus)`), the other two zones get a veil alpha of `VEIL_ALPHA` (0.45) and an accent alpha of `ACCENT_DIM` (0.35); the focused zone, or every zone when nothing is focused, gets veil 0 and accents 1. The veil polygons (`veilPolygons`, built from `veilCells` and `veilRuns`) cover content plus bleed, one Graphics per zone. A cell where the zones disagree is split into 6 u cells, each classified by its centre, so the veil follows a seam only to 6 u: the cell x 342..348 next to the lighthouse headland's base goes with Blog; since #550 the base lies south of the promenade, so no parapet goes with it. A light is veiled with the zone where it stands, except lights mounted on a ship, which follow the ship's zone: see `docs/adr/0001-veil-lights-follow-their-position.md`.
+(Velo.) The sky-colored overlay drawn over the zones that are not in focus, together with the dimming of their lights. With a focus zone (`focusAlphas(focus)`), the other two zones get a veil alpha of `VEIL_ALPHA` (0.45) and an accent alpha of `ACCENT_DIM` (0.35); the focused zone, or every zone when nothing is focused, gets veil 0 and accents 1. The veil polygons (`veilPolygons`, built from `veilCells` and `veilRuns`) cover content plus bleed, one Graphics per zone. A cell where the zones disagree is split into 6 u cells, each classified by its centre, so the veil follows a seam only to 6 u: the cell x 342..348 next to the lighthouse headland and its shore goes with Blog from y 318 to 372, taking the last 8 u of the promenade parapet (y 318..326) with it (#550; before, 54 u). A light is veiled with the zone where it stands, except lights mounted on a ship, which follow the ship's zone: see `docs/adr/0001-veil-lights-follow-their-position.md`.
 Code: `src/world/veil.ts` (`VEIL_ALPHA`, `ACCENT_DIM`, `focusAlphas`, `veilPolygons`, `accentsByZone`), `src/world/stage.ts` (`setFocus`).
 
 ### Zone
@@ -64,7 +64,7 @@ Code: `src/scenes/world.ts` (`LANDMARKS`, `WorldScene.landmarks`).
 
 ### Bleed
 (Sangrado.) The ring of terrain around all the content, so the cover camera never shows sky; built margins (the hinterland and the south of the city) live on it. Resume's side of it (south of the green belt) is urban ground as far as a pan reaches (`builtAt`, #496). It extends the content by `BLEED` (`{ x: 342, y: 378 }`) on a grid of `CELL_BLEED` (18 u), and the veil covers content plus bleed. `TIP_BOX`'s 6 u cells also draw the headland, whose south half lies on the bleed since #550.
-Code: `src/map/geo.ts` (`BLEED`, `CELL_BLEED`), `src/world/veil.ts` (`veilCells`).
+Code: `src/map/geo.ts` (`BLEED`, `CELL_BLEED`, `TIP_BOX`), `src/scenes/terrain.ts` (`buildTerrain`), `src/world/veil.ts` (`veilCells`).
 
 ### Cover frame
 The largest 16:9 rectangle that fits inside the projected content plus bleed, pulled in by `COVER_INSET` so it does not expose sky at the edge. It is the camera of the site (`coverView(w, h)`: at 16:9 or wider, the same rectangle with the real aspect of the host; narrower, the 16:9 one fills the host's height and the host shows a window of it centered on `COVER_FOCUS_U`, 0.3354, the column of signs, #428, #521, #548) and of lab key `4` (`coverFrame(16/9)`). `zoneView` is clamped to it on each axis it covers (`clampToCover`).

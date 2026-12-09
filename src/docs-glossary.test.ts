@@ -250,7 +250,7 @@ describe("signs as the navigation (#394)", () => {
     expect(landmark).toContain("#550");
     expect(zone).toContain("y 326..363");
     expect(zone).toContain("SEAWALL_END_Y");
-    expect(section(glossary, "Veil")).not.toContain("promenade parapet");
+    expect(section(glossary, "Veil")).toContain("y 318..326"); // the seam cell still takes the parapet's last 8 u
   });
   it("Zone says the site's hit test tries the signs first", () => {
     const zone = section(glossary, "Zone");

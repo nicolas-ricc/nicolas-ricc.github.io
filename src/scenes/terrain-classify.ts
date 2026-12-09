@@ -67,6 +67,7 @@ export function terrainAt(x: number, y: number): Terrain {
  */
 export function bleedTerrainAt(x: number, y: number): BleedTerrain {
   if (x > WORLD.x1) return x >= abyssX(y) ? "abyss" : "sea";
+  // `>=`: the row y = WORLD.y1 east of the split is sea, headland or reef, like the content just north of it (#550: the headland crosses it)
   if (y >= WORLD.y1 && x >= ZONE_SPLIT_X) { const t = seaTerrainAt(x, y); return t === "abyss" || t === "shore" || t === "headland" || t === "reef" ? t : "sea"; }
   if (estuaryWater(x, y)) return "river";
   if (bayWater(x, y)) return x >= abyssX(y) ? "abyss" : "sea"; // the trench continues north: cut at y = WORLD.y0 it drew an L with its west edge

@@ -32,8 +32,9 @@ describe("veilCells", () => {
     expect(at(420, 347)).toBe("blog");
     expect(at(341, 284)).toBe("cv");
     // cells are classified by their centre: the 6 u cell x 342..348 next to the headland base (x 344) goes with
-    // Blog. Since #550 the base is south of the promenade, so no parapet goes with it (like the 144..150 cell of ADR 0002)
+    // Blog, from y 318 to 372 (headland plus its shore): since #550 it takes only the last 8 u of the promenade parapet, y 318..326 (like the 144..150 cell of ADR 0002)
     expect(at(343, 340)).toBe("blog");
+    expect(at(343, 322)).toBe("blog");
     expect(at(343, 300)).toBe("cv"); // the promenade's seam cell stays Resume
     expect(at(500, 200)).toBe("blog");
     expect(at(-30, 300)).toBe("cv");

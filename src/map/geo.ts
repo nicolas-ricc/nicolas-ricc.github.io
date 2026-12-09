@@ -239,7 +239,7 @@ export function islandEastX(y: number): number {
     if (s >= 1) return -Infinity;
     const width = (ZONE_SPLIT_X - estuaryEast(SEAWALL_END_Y)) * Math.sqrt(1 - s * s)
       * (0.86 + 0.07 * Math.sin(y / 4.7) + 0.05 * Math.sin(y / 2.1 + 1)) + 4 * bump(y, SEAWALL_END_Y + 20, 4);
-    return islandWestX(y) + width;
+    return Math.min(ZONE_SPLIT_X, islandWestX(y) + width); // the bleed reads x ≥ ZONE_SPLIT_X as sea: the tip never bulges past the seawall line
   }
   const lo = y < 134 ? 331 : Math.min(ZONE_SPLIT_X, 331 + ((y - 134) * (ZONE_SPLIT_X - 331)) / 12);
   const hi = ZONE_SPLIT_X + shoreWidth(y) - 1.5;
