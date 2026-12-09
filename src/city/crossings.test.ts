@@ -13,7 +13,7 @@ const pair = (a: string, b: string) => [a, b].sort().join("–");
 describe("axis spans (#473)", () => {
   const SPANS: Record<string, [Vec2, Vec2]> = {
     costanera: [{ x: 188, y: 164 }, { x: 188, y: 348 }], // #493: the city's street domain ends at y 348 (CITY_BOUNDS.y1)
-    plaza: [{ x: 132, y: 228 }, { x: -402, y: 228 }], // the bleed's west edge (#496: spans are clipped where the terrain ends); the region bounds the domain (#479)
+    plaza: [{ x: 132, y: 225 }, { x: -402, y: 225 }], // #556: y 228 → 225, the Avenida de la Plaza is 18 u wide and its band stays 216..234 (south edge fixed on the hotel lot); the bleed's west edge (#496: spans are clipped where the terrain ends); the region bounds the domain (#479)
     diagonalNorte: [{ x: 132, y: 210 }, { x: -14, y: 169 }],
     diagonalSur: [{ x: 132, y: 320 }, { x: 132 - (28 * 552) / 231, y: 348 }], // #493: from (132, 320) to the cut at y 348
     bulevar: [{ x: 10, y: 164 }, { x: 10, y: 348 }],
@@ -40,7 +40,7 @@ describe("crossings (#473)", () => {
     const want: Record<string, Vec2> = {
       [pair("costanera", "vias")]: { x: 188, y: 169 },
       [pair("costanera", "sur")]: { x: 188, y: 348 }, // #493: the avenue at y 348
-      [pair("plaza", "bulevar")]: { x: 10, y: 228 },
+      [pair("plaza", "bulevar")]: { x: 10, y: 225 }, // #556: the plaza axis moved from y 228 to y 225 (18 u wide, band 216..234)
       [pair("bulevar", "sur")]: { x: 10, y: 348 },
       [pair("diagonalNorte", "vias")]: { x: -14, y: 169 },
     };
@@ -63,15 +63,15 @@ describe("crossings (#473)", () => {
     const want = [
       "costanera:y198",
       ...["x-380", "x-350", "x-320", "x-290", "x-260", "x-230", "x-200", "x-170", "x-140", "x-110", "x-80", "x-50", "x-20", "x40", "x70", "x100", "x130"].map((s) => `plaza:${s}`), // x 130: the tower island left with #474; x −80 and west: #479 (measured on agent/479 with the west streets)
-      ...["x40", "x70", "x100", "x130", "y198"].map((s) => `diagonalNorte:${s}`),
+      ...["x70", "x100", "x130", "y198"].map((s) => `diagonalNorte:${s}`), // #556: x40 gone: at the 18 u DN band the x 40 street's reach (9 / sin + 1.5) lands in the vías band to the north and in crater (40, 200) to the south
       ...["x100", "x130"].map((s) => `diagonalSur:${s}`),
       ...["y198", "y258", "y288", "y318"].map((s) => `bulevar:${s}`),
-      ...["x-380", "x-350", "x-320", "x-290", "x-260", "x-230", "x-200", "x-170", "x-140", "x-110", "x-80", "x-50", "x-20", "x40", "x70", "x100", "x130", "x160"].map((s) => `vias:${s}`), // #496: x −380..−320 in the strip
-      ...["x-380", "x-350", "x-320", "x-290", "x-260", "x-230", "x-200", "x-170", "x-140", "x-110", "x-80", "x-50", "x-20", "x40", "x100", "x130", "x160"].map((s) => `sur:${s}`), // #496: x −380..−140 in the build region; #493: the avenue is at y 348: y 318 is now an ordinary street inside the city (bulevar:y318), and x −140 leaves the cover at y 348 (sur:x-140 gone)
+      ...["x-380", "x-350", "x-320", "x-290", "x-260", "x-230", "x-200", "x-170", "x-140", "x-110", "x-80", "x-50", "x-20", "x70", "x100", "x130", "x160"].map((s) => `vias:${s}`), // #556: vias:x40 gone: its reach south lands in the 18 u DN band, north it is off land (y < LAND.y0); #496: x −380..−320 in the strip
+      ...["x-380", "x-350", "x-320", "x-290", "x-260", "x-230", "x-200", "x-170", "x-140", "x-110", "x-80", "x-50", "x-20", "x40", "x130", "x160"].map((s) => `sur:${s}`), // #556: sur:x100 gone: its reach north lands in the 18 u DS band, south it is outside the domain (y > 348); #496: x −380..−140 in the build region; #493: the avenue is at y 348: y 318 is now an ordinary street inside the city (bulevar:y318), and x −140 leaves the cover at y 348 (sur:x-140 gone)
     ].sort();
     expect(got).toEqual(want);
-    expect(got).toHaveLength(64); // #496: 47 + 17 in the strip (measured). Before: 30 east of x −54 (as before #479) + 17 west of it, measured on agent/479 with the west streets
-    expect(got.filter((g) => !/:x-/.test(g) || Number(g.split(":x")[1]) >= -54)).toHaveLength(31); // #493: +1 east (bulevar:y318), −1 west (sur:x-140)
+    expect(got).toHaveLength(61); // #556: 64 → 61 (diagonalNorte:x40, vias:x40, sur:x100 lost, measured). #496: 47 + 17 in the strip (measured). Before: 30 east of x −54 (as before #479) + 17 west of it, measured on agent/479 with the west streets
+    expect(got.filter((g) => !/:x-/.test(g) || Number(g.split(":x")[1]) >= -54)).toHaveLength(28); // #556: 31 → 28, the three lost crossings (diagonalNorte:x40, vias:x40, sur:x100) are all east of x −54. #493: +1 east (bulevar:y318), −1 west (sur:x-140)
   });
 });
 
@@ -90,12 +90,21 @@ describe("crosswalks (#473)", () => {
   });
 
   it("every axis × street crossing has a crosswalk within half + 3 (Diagonal Norte × y 198 is served by its x 70 neighbour, T5)", () => {
+    // #556: crossings with no free side at 18 u (measured: every strip point on both sides tested with axisFree). Each id has its reason; the test asserts they still have no crosswalk, so the list cannot go stale.
+    const NO_FREE_SIDE: Record<string, string> = {
+      "plaza:x130": "east side inside the Plaza Mayor; west side's north strip ends at y 216, inside the widened DN band",
+      "diagonalNorte:x130": "south-east side inside the Plaza Mayor; north-west side's strips reach the plaza band (216..234)",
+      "diagonalSur:x130": "north-east side inside the Plaza Mayor; south-west side inside the hotel lot",
+      "sur:x40": "both sides (x 34 and 46) reach y 353, inside the 18 u DS band",
+    };
     for (const c of crossings()) {
       if (c.other) continue;
-      expect(crosswalks().some((w) => w.a === c.a && dist(w.at, c.at) <= c.half + 3 + 1e-6), `${c.a.id}:${c.otherId}`).toBe(true);
+      const id = `${c.a.id}:${c.otherId}`, has = crosswalks().some((w) => w.a === c.a && dist(w.at, c.at) <= c.half + 3 + 1e-6);
+      if (id in NO_FREE_SIDE) expect(has, `${id}: ${NO_FREE_SIDE[id]}`).toBe(false);
+      else expect(has, id).toBe(true);
     }
     const dn = crosswalks().filter((w) => w.a.id === "diagonalNorte");
-    expect(dn).toHaveLength(4); // x40, x70, x100, x130: y198 dropped by T5
+    expect(dn).toHaveLength(2); // #556: x70, x100 (was x40, x70, x100, x130: x40 lost its crossing, x130 has no free side); y198 still dropped by T5, served by its x 100 neighbour
   });
 
   it("every crosswalk is three strips of the axis width, perpendicular to it, 1.6 apart", () => {
@@ -130,7 +139,7 @@ describe("crosswalks (#473)", () => {
   });
 
   it("crosswalks: 37 measured", () => {
-    expect(crosswalks()).toHaveLength(71); // #496: +17 in the strip (measured, was 70). #496: +16 in the strip (measured). Before: measured on agent/479 with the west streets: 37 east of x −54 (unchanged) + 17 west of it. The 37 measured (#473): the prototype's 37, + plaza × x100 (strict hotel edge), − costanera × vias (terraces), − diagonalNorte × y198 (T5), + plaza × x130 (the tower island left with #474)
+    expect(crosswalks()).toHaveLength(64); // #556: 71 → 64 (−3 lost crossings, −4 crossings with no free side, measured). #496: +17 in the strip (measured, was 70). #496: +16 in the strip (measured). Before: measured on agent/479 with the west streets: 37 east of x −54 (unchanged) + 17 west of it. The 37 measured (#473): the prototype's 37, + plaza × x100 (strict hotel edge), − costanera × vias (terraces), − diagonalNorte × y198 (T5), + plaza × x130 (the tower island left with #474)
   });
 
   it("QUAY_TERRACES covers westQuay's terrace tables", () => {

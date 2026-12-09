@@ -38,8 +38,8 @@ const axisLane = (s: Strip): boolean => AXES.some((a) => {
 describe("streets", () => {
   it("leaves a measured number of strips, all paving flush with the ground", () => {
     const strips = scene();
-    expect(strips.length).toBe(650); // #496: 650, + 136 on the streets of the strip (measured). #493: 514 (was 505): the city's streets now run to the avenue at y 348 (ordinary street y 318, longer axes and costanera, new crosswalks). Was: measured on agent/479 with the west streets: the 340 of #473 (88 lines and east lanes, 111 crosswalk strips, the costanera's promenade, the rest axis dashes, which stop at the zebras) + 165 west of x −54
-    expect(strips.filter((s) => bounds(s).min.x >= -54)).toHaveLength(351); // #493: 351 (was 337): the 30 u of new east street, east of x −54. Was: the east is as it was: of the 340, the three ordinary E-W lines (y 198, 258, 288) now run on west past x −54 as one strip each
+    expect(strips.length).toBe(623); // #556: 650 → 623 (ordinary-street pieces eaten by the 18 u bands, lane dashes re-spaced, measured). #496: 650, + 136 on the streets of the strip (measured). #493: 514 (was 505): the city's streets now run to the avenue at y 348 (ordinary street y 318, longer axes and costanera, new crosswalks). Was: measured on agent/479 with the west streets: the 340 of #473 (88 lines and east lanes, 111 crosswalk strips, the costanera's promenade, the rest axis dashes, which stop at the zebras) + 165 west of x −54
+    expect(strips.filter((s) => bounds(s).min.x >= -54)).toHaveLength(324); // #556: 351 → 324, the whole loss (650 → 623) is east of x −54, where the trio runs (west strips unchanged at 299). #493: 351 (was 337): the 30 u of new east street, east of x −54. Was: the east is as it was: of the 340, the three ordinary E-W lines (y 198, 258, 288) now run on west past x −54 as one strip each
     for (const s of strips) {
       expect(s.mat).toBe("paving");
       expect(s.z).toBeGreaterThan(0);
