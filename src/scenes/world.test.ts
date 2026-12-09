@@ -13,6 +13,8 @@ import { TINKER_SITE, tinkerSign } from "./sign-tinker";
 import { SUBSTATION } from "./substation";
 import { LANDMARKS, world, zoneRng } from "./world";
 
+const tinkerSignSolids = (): Solid[] => { const out: Solid[] = []; tinkerSign(out, [], TINKER_SITE); return out; };
+
 describe("world", () => {
   it("is deterministic and each zone has its own random stream", () => {
     expect(JSON.stringify(world(7))).toBe(JSON.stringify(world(7)));
@@ -112,7 +114,8 @@ describe("world", () => {
   it("no raised solid from another scene enters the plant footprint or the truck yard (#246)", () => {
     const w = world(7);
     const mine = new Set(w.factory!.solids);
-    const others = w.solids.filter((s) => !isFlat(s) && !mine.has(s));
+    const signKeys = new Set(tinkerSignSolids().map((s) => JSON.stringify(s))); // #548 D5: the sign stands on the plant on purpose
+    const others = w.solids.filter((s) => !isFlat(s) && !mine.has(s) && !signKeys.has(JSON.stringify(s)));
     const areas = [{ x0: PLANT.x, x1: STAIR_TOWER.x1, y0: PLANT.y - 0.6, y1: PLANT.y + PLANT.d + 1.5 }, { x0: PLANT.x, x1: STAIR_TOWER.x1, y0: PLANT.y + PLANT.d + 1.5, y1: PLANT.y + PLANT.d + 16 }]; // roof from the north eave to the plinth; yard to the south, 
     // the seam fence of #319 (steel wall at y 89.4, posts at y 89.3, lamp poles at y 88.2) runs along the south edge of the yard on purpose
     const isFence = (s: Solid) => s.kind === "prism" && s.mat === "steel" && ((s.at.y === 89.4 && s.w === 156) || (s.at.y === 89.3 && s.w === 0.3) || (s.at.y === 88.2 && s.w === 0.6 && s.h === 5));

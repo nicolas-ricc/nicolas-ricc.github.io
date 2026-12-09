@@ -13,12 +13,12 @@ const STATIC_COLORS = new Set(["cyan", "cyanMid", "cyanBleed", "windowCool", "am
 const WARM = new Set(["amber", "amberMid", "amberBleed", "magenta"]);
 const STACK_MOUTH_Z = 20;
 
-/** Plan box (x/y, every z) of the tinker sign's solids at TINKER_SITE: its amber is Portfolio's dominant color by design (spec 2026-11-15 §3.2, #392). */
+/** Plan box (x/y, every z) of the tinker sign at TINKER_SITE, its solids and its own accents: its amber is Portfolio's dominant color by design (spec 2026-11-15 §3.2, #392). The glyphs stand ahead of their panels along the view ray (#548: up to 5 world units in x), so the accents widen the box. */
 const TINKER_BOX = (() => {
-  const out: Solid[] = [];
-  tinkerSign(out, [], TINKER_SITE);
-  const bs = out.map(bounds);
-  return { x0: Math.min(...bs.map((b) => b.min.x)), y0: Math.min(...bs.map((b) => b.min.y)), x1: Math.max(...bs.map((b) => b.max.x)), y1: Math.max(...bs.map((b) => b.max.y)) };
+  const out: Solid[] = [], accents: Accent[] = [];
+  tinkerSign(out, accents, TINKER_SITE);
+  const pts = [...out.flatMap((s) => { const b = bounds(s); return [b.min, b.max]; }), ...accents.map((a) => (a.kind === "dot" ? a.at : a.pts[0]!))];
+  return { x0: Math.min(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), x1: Math.max(...pts.map((p) => p.x)), y1: Math.max(...pts.map((p) => p.y)) };
 })();
 
 /** Point of an accent: a dot's position or a polygon's first vertex (as `accentZone` does). */
@@ -48,9 +48,9 @@ describe("Portfolio accents", () => {
 
   it("rule 1 catches intruders", () => {
     const intruders: Accent[] = [{ kind: "dot", at: v3(150, -50, 1), r: 1, color: "amber" }, { kind: "dot", at: v3(150, 50, 5), r: 1, color: "spark" }, { kind: "dot", at: v3(151, 50, 26), r: 1, color: "magenta" },
-      { kind: "dot", at: v3(TINKER_BOX.x1 + 1, -24, 20), r: 1, color: "amber" }]; // just east of the tinker sign's box (#392)
+      { kind: "dot", at: v3(TINKER_BOX.x1 + 1, 56, 20), r: 1, color: "amber" }]; // just east of the tinker sign's box (#392)
     expect(ruleViolations(intruders)).toHaveLength(4); // the third one is high, but on the gantry beam, not at a chimney mouth
-    expect(ruleViolations([{ kind: "dot", at: v3(60, -24, 20), r: 1, color: "amberMid" }])).toEqual([]); // inside the sign's box
+    expect(ruleViolations([{ kind: "dot", at: v3(60.5, 56, 32), r: 1, color: "amberMid" }])).toEqual([]); // inside the sign's box
   });
 
   // measured #513: 27 = 29 − 3 hinterland lamps now on the fair ((130, −66), (100, −150), (190, −104)) − the truck lamp (60, −92) + 2 of the bulk pier back at (247, −224) (crane light and lamp)
