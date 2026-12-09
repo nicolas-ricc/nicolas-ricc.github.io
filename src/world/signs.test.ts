@@ -9,7 +9,7 @@ import { ZONE_IDS, type ZoneId } from "../map/zones";
 import { BLOG_SIGNS, type WritingSite } from "../scenes/sign-platform";
 import { RESUME_SIGN, SIGN_SITE } from "../scenes/sign-hotel";
 import { TINKER_SIGN } from "../scenes/sign-tinker";
-import { labelLayout, SIGN_ORDER, signBox, signPolygons, writingSite, zoneAtScreen, zoneSigns, type ScreenBox } from "./signs";
+import { labelLayout, SIGN_ORDER, signBox, signPolygons, writingSite, WRITING_SITE_MARGIN, zoneAtScreen, zoneSigns, type ScreenBox } from "./signs";
 import { coverView, pointerToWorld, type View } from "./view";
 
 const SITES: readonly WritingSite[] = ["wide", "tall"];
@@ -218,6 +218,26 @@ describe("labelLayout (#393)", () => {
   it("labelLayout clamps the edge label to lo when the host is smaller than the label", () => {
     const l = labelLayout({ minX: 500, minY: 500, maxX: 600, maxY: 520 }, ID, { w: 40, h: 40 }, { hw: 50, hh: 30 });
     expect(l).toEqual({ mode: "edge", x: 50, y: 30 });
+  });
+});
+
+describe("the three signs fit the host (#548)", () => {
+  const PAD = { hw: 50, hh: 20 }, M = WRITING_SITE_MARGIN;
+  it.each([[360, 780], [390, 844], [430, 932], [390, 750], [1366, 657], [1600, 900], [1920, 1080]])("%i×%i: PORTFOLIO, RESUME and Writing whole, M px inside the host, on their sign, apart", (w, h) => {
+    const v = coverView(w, h), signs = zoneSigns(writingSite(w, h)), boxes: ScreenBox[] = [];
+    for (const id of SIGN_ORDER) {
+      const raw = signBox(signs[id]), b = toHost(raw, v);
+      expect(b.minX, `${id} left`).toBeGreaterThanOrEqual(M);
+      expect(b.maxX, `${id} right`).toBeLessThanOrEqual(w - M);
+      expect(b.minY, `${id} top`).toBeGreaterThanOrEqual(M);
+      expect(b.maxY, `${id} bottom`).toBeLessThanOrEqual(h - M);
+      expect(labelLayout(raw, v, { w, h }, PAD).mode, id).toBe("sign");
+      boxes.push(b);
+    }
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i]!, c = boxes[j]!;
+      expect(a.maxX <= c.minX || c.maxX <= a.minX || a.maxY <= c.minY || c.maxY <= a.minY, `${SIGN_ORDER[i]} × ${SIGN_ORDER[j]}`).toBe(true);
+    }
   });
 });
 

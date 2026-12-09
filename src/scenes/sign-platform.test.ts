@@ -20,8 +20,8 @@ const at = (site: WritingSite, p: RaftPose = REST_POSE) => { const out: Solid[] 
 const meshOf = (out: readonly Solid[]): Solid & { kind: "mesh" } => { const b = out[0]!; if (b.kind !== "mesh") throw new Error("raft"); return b; };
 
 describe("Writing raft sites (#442, #454)", () => {
-  it("PLATFORM_SITES stay wide (570, 105, 0) and tall (440, 400, 0)", () => {
-    expect(PLATFORM_SITES).toEqual({ wide: { x: 570, y: 105, z: 0 }, tall: { x: 440, y: 400, z: 0 } });
+  it("PLATFORM_SITES: wide (570, 105, 0), tall (424, 416, 0) since #548", () => {
+    expect(PLATFORM_SITES).toEqual({ wide: { x: 570, y: 105, z: 0 }, tall: { x: 424, y: 416, z: 0 } });
   });
 
   it("seaPlatform is the wide raft moved by −PLATFORM_SITES.wide, and it leaves the accents alone", () => {

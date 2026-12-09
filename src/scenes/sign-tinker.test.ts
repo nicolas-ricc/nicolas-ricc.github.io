@@ -15,7 +15,7 @@ import { assembleWorld } from "../world/assemble";
 import { SIDING_Y } from "./factory";
 import {
   hallStandIn, PIECE_AT, roofUnder, roofZ, SHIPYARD_HALLS, SIDING_GAUGE, STAND_IN_HALL, TINKER_CAP, TINKER_LETTERS, TINKER_SCALE, TINKER_SIGN, TINKER_SITE, tinkerAnimator, tinkerLights, tinkerModules,
-  tinkerSign, tinkerSpec, tinkerWordPlane, type Hall,
+  tinkerSign, tinkerSpec, tinkerWordPlane, type Hall, FACTORY_ROOFS, TINKER_STRETCH,
 } from "./sign-tinker";
 
 const U = v3(Math.SQRT1_2, -Math.SQRT1_2, 0), N = v3(Math.SQRT1_2, Math.SQRT1_2, 0);
@@ -403,11 +403,28 @@ describe("tinker animator (#379)", () => {
 
 describe("tinker sign in its scene (#379)", () => {
   const { scene } = assembleWorld(undefined, { reducedMotion: true });
-  it("TINKER_SITE is on a ridge of an assembly hall, x within 40..80", () => {
-    expect(TINKER_SITE).toEqual({ x: 60, y: -24, z: 13.5 });
-    expect([-24, -44]).toContain(TINKER_SITE.y);
-    expect(TINKER_SITE.x).toBeGreaterThanOrEqual(40);
-    expect(TINKER_SITE.x).toBeLessThanOrEqual(80);
+  it("#548: TINKER_SITE stands over the boiler hall's ridge line, deck at 25 over the maltings ridges (z 24)", () => {
+    expect(TINKER_SITE).toEqual({ x: 60.5, y: 59, z: 21.5 });
+    expect(TINKER_STRETCH).toBe(1.22);
+  });
+  it("#548: the word plane is y const, the word along +x stretched by TINKER_STRETCH, a facade sign (mirror of RESUME)", () => {
+    const p = tinkerWordPlane(TINKER_SITE);
+    expect(p.u.x).toBeCloseTo(1.22, 12); expect(p.u.y).toBe(0); expect(p.u.z).toBe(0);
+    expect(p.v).toEqual(v3(0, 0, 1));
+    expect(TINKER_SIGN.facade).toBe(true);
+    const b = TINKER_SIGN.backing.map(bounds);
+    expect(Math.min(...b.map((x) => x.min.x))).toBeGreaterThanOrEqual(4.5);
+    expect(Math.max(...b.map((x) => x.max.x))).toBeLessThanOrEqual(107);
+    expect(Math.min(...b.map((x) => x.min.y))).toBeGreaterThanOrEqual(53);
+    expect(Math.max(...b.map((x) => x.max.y))).toBeLessThanOrEqual(59.2);
+    expect(Math.min(...b.map((x) => x.min.z))).toBeCloseTo(25, 9);
+  });
+  it("#548: roofZ over FACTORY_ROOFS follows the maltings' twin gable and the boiler hall's slate roof", () => {
+    expect(roofZ(11, 60, FACTORY_ROOFS)).toBeCloseTo(24, 9);
+    expect(roofZ(23, 60, FACTORY_ROOFS)).toBeCloseTo(24, 9);
+    expect(roofZ(17, 60, FACTORY_ROOFS)).toBeCloseTo(18, 9);
+    expect(roofZ(60, 59, FACTORY_ROOFS)).toBeCloseTo(17, 9);
+    expect(roofZ(60, 43.4, FACTORY_ROOFS)).toBeCloseTo(14, 9);
   });
   it("levels 1–2 against the world beyond the exhibit's crop, the factory chimneys (y 26..32) included", () => {
     const near = scene.solids.filter((s) => { const b = bounds(s); return b.max.x >= 0 && b.min.x <= 130 && b.max.y >= -70 && b.min.y <= 60; });
