@@ -14,7 +14,7 @@ import { CATALOGUE, type Neighborhood } from "./zoning";
  * the bathed facades of the civic buildings; and which lights of the fixed pieces
  * (lamps, obelisks, garlands, puddles) are visible (#171). Pure module: city.ts pours the result.
  * What is hidden is decided with `hides` (silhouette on screen); what is covered (centroid
- * on another solid's box, contact included) is decided in 3D. Neither is published.
+ * on another solid's box, contact included) is decided in 3D, looking up a grid of the boxes (#555). Neither is published.
  */
 export interface LitWindow { window: Window; owner: number; color: "windowWarm" | "windowCool"; on: boolean; animable: boolean }
 export interface StreetNeon { accents: Accent[]; color: "amber" | "magenta" | "cyan"; owner: number; slot: Slot }
@@ -83,11 +83,41 @@ function occluded(ts: Target[], { boxes, sbs, hulls }: Boxes): boolean[] {
   return out;
 }
 
+/** Edge, in world units, of the cells of the `covered` grid. */
+export const COVER_CELL = 8;
+/** A box spanning more cells than this (or with non-finite x/y) is not gridded: it is checked for every point. */
+const WIDE_CELLS = 4096;
+
+/** Uniform grid over the x/y plane: per cell, the indices of the boxes whose padded footprint touches it. */
+export interface BoxGrid { boxes: Bounds[]; cell: number; i0: number; j0: number; cols: number; rows: number; cells: number[][]; wide: number[] }
+
+/** Index of `boxes` for `covered`, built once. Cell ranges include the EPS contact margin, so no box that could cover a point is missed. */
+export function boxGrid(boxes: Bounds[], cell = COVER_CELL): BoxGrid {
+  const span = (b: Bounds) => [b.min.x - EPS, b.max.x + EPS, b.min.y - EPS, b.max.y + EPS].map((v) => Math.floor(v / cell)) as [number, number, number, number];
+  const wide: number[] = [], spans: { i: number; r: [number, number, number, number] }[] = [];
+  boxes.forEach((b, i) => {
+    const r = span(b);
+    if (!r.every(Number.isFinite) || (r[1] - r[0] + 1) * (r[3] - r[2] + 1) > WIDE_CELLS) wide.push(i);
+    else spans.push({ i, r });
+  });
+  const i0 = Math.min(...spans.map((s) => s.r[0])), j0 = Math.min(...spans.map((s) => s.r[2]));
+  const cols = spans.length ? Math.max(...spans.map((s) => s.r[1])) - i0 + 1 : 0, rows = spans.length ? Math.max(...spans.map((s) => s.r[3])) - j0 + 1 : 0;
+  const cells: number[][] = Array.from({ length: cols * rows }, () => []);
+  for (const { i, r } of spans) for (let y = r[2]; y <= r[3]; y++) for (let x = r[0]; x <= r[1]; x++) cells[(y - j0) * cols + (x - i0)]!.push(i);
+  return { boxes, cell, i0: spans.length ? i0 : 0, j0: spans.length ? j0 : 0, cols, rows, cells, wide };
+}
+
 /** `true` if the point lies on or inside the box of a solid other than `own` (x/y with contact, z strictly inside). */
-const covered = (c: Vec3, own: number, boxes: Bounds[]): boolean => boxes.some((b, i) => {
-  const inXY = b.min.x - EPS <= c.x && c.x <= b.max.x + EPS && b.min.y - EPS <= c.y && c.y <= b.max.y + EPS;
-  return i !== own && inXY && b.min.z + EPS < c.z && c.z < b.max.z - EPS;
-});
+export function covered(c: Vec3, own: number, g: BoxGrid): boolean {
+  const i = Math.floor(c.x / g.cell) - g.i0, j = Math.floor(c.y / g.cell) - g.j0;
+  const hit = (k: number): boolean => {
+    const b = g.boxes[k]!;
+    const inXY = b.min.x - EPS <= c.x && c.x <= b.max.x + EPS && b.min.y - EPS <= c.y && c.y <= b.max.y + EPS;
+    return k !== own && inXY && b.min.z + EPS < c.z && c.z < b.max.z - EPS;
+  };
+  // Out of range (or NaN: the comparisons fail) leaves only the boxes that are not gridded.
+  return g.wide.some(hit) || (i >= 0 && i < g.cols && j >= 0 && j < g.rows && g.cells[j * g.cols + i]!.some(hit));
+}
 
 /** Sampling without replacement of `k` elements (partial Fisher–Yates) with the rng. */
 function sample<T>(xs: T[], k: number, rng: Rng): T[] {
@@ -120,7 +150,7 @@ export function visibleLights(ls: FixedLight[], solids: Boxes): Accent[] {
 }
 
 export function lights(scene: Pick<CityScene, "solids" | "placed">, rng: Rng, solids: Boxes = solidBoxes(scene.solids)): CityLights {
-  const { boxes } = solids;
+  const grid = boxGrid(solids.boxes);
   const neighborhoods = Object.keys(CATALOGUE) as Neighborhood[];
   const counts = Object.fromEntries(neighborhoods.map((b) => [b, { candidates: 0, on: 0, warm: 0 }])) as CityLights["counts"];
 
@@ -129,7 +159,7 @@ export function lights(scene: Pick<CityScene, "solids" | "placed">, rng: Rng, so
   const hid = occluded(ts, solids);
   const vis = cands.flatMap((c, i) => (hid[i] ? [] : [{ ...c, own: ts[i]!.own[0], key: rng.next() }]));
   // Covered windows are dropped after drawing, so each free window keeps its key.
-  const kept = vis.filter((v) => !covered(centroid(v.window.pts), v.own, boxes)), keys = kept.map((v) => v.key);
+  const kept = vis.filter((v) => !covered(centroid(v.window.pts), v.own, grid)), keys = kept.map((v) => v.key);
 
   // Exact quota per neighborhood: by key, the first `on` light up and the warm proportion is split between lit and unlit.
   const windows: LitWindow[] = kept.map(({ window, owner }) => ({ window, owner, color: "windowCool", on: false, animable: false }));
