@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { afterFirstRender, BLOOM_BUDGET_MS, BLOOM_SAMPLE_FRAMES, createBloomBudget, formatBloomVerdict, type BloomVerdict } from "./bloom";
+import { afterFirstRender, onFirstRender, BLOOM_BUDGET_MS, BLOOM_SAMPLE_FRAMES, createBloomBudget, formatBloomVerdict, type BloomVerdict } from "./bloom";
 
 const feed = (b: ReturnType<typeof createBloomBudget>, n: number, tickMs: number, renderMs: number) => {
   let v: BloomVerdict | null = null;
@@ -107,5 +107,26 @@ describe("afterFirstRender", () => {
     await Promise.resolve();
     runner.emit();
     expect(other.postrender).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("onFirstRender", () => {
+  it("runs fn synchronously inside the first postrender, once", () => {
+    const runner = fakeRunner(), fn = vi.fn();
+    onFirstRender(runner, fn);
+    expect(fn).not.toHaveBeenCalled();
+    runner.emit();
+    expect(fn).toHaveBeenCalledOnce();
+    runner.emit();
+    expect(fn).toHaveBeenCalledOnce();
+  });
+  it("detaches itself without skipping a listener added after it", async () => {
+    const runner = fakeRunner(), other = { postrender: vi.fn() };
+    onFirstRender(runner, () => {});
+    runner.add(other);
+    runner.emit();
+    await Promise.resolve();
+    expect(runner.items).toEqual([other]);
+    expect(other.postrender).toHaveBeenCalledOnce();
   });
 });

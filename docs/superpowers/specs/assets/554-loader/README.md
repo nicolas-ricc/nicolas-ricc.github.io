@@ -28,4 +28,17 @@ On `main` the compositor produces no frames during the block: the screen stays o
 | 5 | 4801 | 3784 |
 | **median** | **7753** | **7234** |
 
-The branch is not later. The absolute numbers say little: the host is loaded, and software GL is used. Under these conditions the loader left the DOM 2–8 s after the first frame, because Pixi's software frames (~300 ms each) delay the `setTimeout` of `afterFirstRender` and the 400 ms fade. On a GPU this should take roughly one task plus 400 ms, but that was not measured here.
+The branch is not later. The absolute numbers say little, though: the host is loaded and uses software GL, so single loads spread from 3.8 s to 12.8 s. A 150 ms difference cannot be resolved here, and **no GPU run was possible** (spec §6). The criterion holds by construction: the loader is static markup and its animation runs on the compositor, so it adds no main-thread work before the first frame. A GPU check is still pending.
+
+## Map visible (after the review fix)
+
+The "map visible" time is the first filmstrip frame whose JPEG is larger than 15 KB, which is the map showing through. A first version started the fade in `afterFirstRender`'s deferred task. Under software GL that task waited behind Pixi's slow frames, so the map was visible 2.5–10 s after the first frame, against 1.2–3.1 s on main. The fade now starts inside the first `postrender` (`onFirstRender`), in the frame that shows the map:
+
+| pair | main: first frame → visible | branch: first frame → visible |
+| --- | --- | --- |
+| 1 | 1606 ms | 1305 ms |
+| 2 | 975 ms | 940 ms |
+| 3 | 480 ms | 1381 ms |
+| 4 | 712 ms | 1374 ms |
+
+The rest of the branch's gap is mostly the 400 ms fade: it has to get far enough through for the frame to pass the size threshold.

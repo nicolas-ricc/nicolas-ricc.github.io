@@ -33,7 +33,7 @@ body.zone #content { opacity: 1; }
 #content .proyectos .stack { font-size: 0.85rem; color: var(--muted); letter-spacing: 0.02em; }
 #content .articulos p { margin: 0.25rem 0 0; font-size: 0.95rem; font-style: italic; opacity: 0.8; }
 #content .externo { display: inline-flex; vertical-align: -0.1em; }
-#content .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#content .sr-only, #cargando .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #content .pdf-viewer { display: flex; flex-direction: column; gap: 0.5rem; }
 #content .pdf-download { align-self: flex-end; display: inline-flex; padding: 0.5rem; color: #ffc457; border: 1px solid currentColor; border-radius: 4px; }
 #content .pdf-download:hover, #content .pdf-download:focus-visible { filter: brightness(1.25); }
@@ -57,7 +57,6 @@ body.zone #content { opacity: 1; }
 #cargando.fuera { opacity: 0; transition: opacity 400ms ease; }
 .no-canvas #cargando { display: none; }
 html:not(.js) #cargando { display: none; }
-#cargando .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #cargando .escena { position: absolute; left: 50%; top: 46%; width: 0; height: 0; }
 /* lantern at the scene origin: the beam and the halo are centred on it */
 #cargando svg { position: absolute; left: -20px; top: -17px; overflow: visible; }

@@ -54,14 +54,10 @@ describe("dismissLoader (#554)", () => {
     expect(() => dismissLoader(null)).not.toThrow();
   });
 
-  it("main.ts dismisses the loader from afterFirstRender, not at mapa-listo", () => {
+  it("main.ts starts the fade inside Pixi's first postrender, not at mapa-listo", () => {
     const main = readFileSync(fileURLToPath(new URL("./main.ts", import.meta.url)), "utf8");
     expect(main.match(/dismissLoader\(/g)).toHaveLength(1);
-    const call = main.indexOf("afterFirstRender(app.renderer.runners.postrender,");
-    const listo = main.indexOf('root.classList.add("mapa-listo")', call);
-    const at = main.indexOf("dismissLoader(");
-    expect(call).toBeGreaterThanOrEqual(0);
-    expect(at).toBeGreaterThan(call);
-    expect(at).toBeLessThan(listo);
+    expect(main).toMatch(/onFirstRender\(app\.renderer\.runners\.postrender, \(\) => dismissLoader\(document\.getElementById\("cargando"\)\)\);/);
+    expect(main.indexOf("dismissLoader(")).toBeLessThan(main.indexOf('root.classList.add("mapa-listo")'));
   });
 });

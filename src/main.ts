@@ -14,7 +14,7 @@ import { zoneById, ZONE_IDS, type ZoneId } from "./map/zones";
 import { pathForZone, zoneFromPath } from "./router";
 import { showMap, showZone } from "./views";
 import { assembleWorld } from "./world/assemble";
-import { afterFirstRender } from "./world/bloom";
+import { afterFirstRender, onFirstRender } from "./world/bloom";
 import { attachBloom, type BloomProbe } from "./world/bloom-runtime";
 import { buildStage } from "./world/stage";
 import type { WritingSite } from "./scenes/sign-platform";
@@ -198,8 +198,10 @@ async function boot(): Promise<void> {
   const root = document.documentElement;
   root.classList.add("no-anim");
   render(current, false);
+  // the loader starts fading in the frame that first shows the map: a deferred task would keep it opaque over a finished map while the next frames are slow
+  onFirstRender(app.renderer.runners.postrender, () => dismissLoader(document.getElementById("cargando")));
   // bloom attaches in the task after Pixi's first real render: the first frame is served without the filter
-  afterFirstRender(app.renderer.runners.postrender, () => { dismissLoader(document.getElementById("cargando")); bloom = attachBloom({ app, stage, log, prefix: "mapa" }); });
+  afterFirstRender(app.renderer.runners.postrender, () => { bloom = attachBloom({ app, stage, log, prefix: "mapa" }); });
   // The labels were hidden (see #zonas a in style.css) until this first
   // jumpTo, which already put them in place: only now are they shown.
   root.classList.add("mapa-listo");
