@@ -281,7 +281,8 @@ function scaffold(out: Solid[], at: Vec3, halls: readonly Hall[], keepOut: reado
   }
   const gabled = halls.filter((h) => h.ridge === "y"); // #548: no cable span over a hall whose ridge runs along y (the maltings), nor within a POST_STEP east of it
   const clear = (k: number) => [sk[k]!, sk[k + 1]!].every((q) => { const c = at3(at, q, B_FRONT, 0); return gabled.every((h) => !inPlan(c.x, c.y, { ...h, x1: h.x1 + POST_STEP })); });
-  const k0 = Math.min(Math.max(1, ...(Array.from({ length: n }, (_, k) => k).filter((k) => k >= 1 && clear(k)).slice(0, 1))), n - 1), k1 = Math.min(Math.max(k0 + 1, n - 2), n - 1);
+  const firstClear = Array.from({ length: n }, (_, k) => k).find((k) => k >= 1 && clear(k)) ?? 1;
+  const k0 = Math.min(firstClear, n - 1), k1 = Math.min(Math.max(k0 + 1, n - 2), n - 1);
   for (const k of [k0, k1]) {
     const a = at3(at, sk[k]!, B_FRONT, deck - CABLE_DROP), c = at3(at, sk[k + 1]!, B_FRONT, deck - CABLE_DROP), m = v3((a.x + c.x) / 2, (a.y + c.y) / 2, a.z - CABLE_SAG);
     beam(out, a, m, CABLE_W, CABLE_W);
