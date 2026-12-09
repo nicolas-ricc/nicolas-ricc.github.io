@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { project } from "../iso/project";
 import { tessellate } from "../iso/solids";
-import { COVER_LAPTOP, signMetrics, type SignSpec } from "../kit/legibility";
+import type { SignSpec } from "../kit/legibility";
+import { toWorld } from "../kit/lettering";
 import { pointInPolygon, worldZoneAt } from "../map/geo";
 import { ZONE_IDS, type ZoneId } from "../map/zones";
 import { BLOG_SIGNS, type WritingSite } from "../scenes/sign-platform";
@@ -95,7 +96,7 @@ describe("signBox (#393)", () => {
         maxX: Math.max(...pts.map((p) => p.x)), maxY: Math.max(...pts.map((p) => p.y)),
       });
     }
-    // measured: the words at the laptop cover, in host px; RESUME on the hotel roof (#494), three floors lower (#506, was [322, 405, 191, 252]); #521: TINKER ×1.5, was [600, 688, 70, 86]
+    // measured: the words at the laptop cover, in host px; RESUME on the hotel roof (#494), three floors lower (#506, was [322, 405, 191, 252]); #521: TINKER ×1.5, was [600, 688, 70, 86]; #548: turned on the boiler hall, was [578, 710, 61, 85]
     const v = coverView(1366, 657);
     const r = (b: ScreenBox): number[] => [b.minX, b.maxX, b.minY, b.maxY].map(Math.round);
     expect(r(toHost(signBox(RESUME_SIGN), v))).toEqual([322, 405, 212, 273]);
@@ -170,10 +171,14 @@ describe("the larger PORTFOLIO sign as the zone link (#521)", () => {
     }
   });
 
-  // #548: the word turned into depth, so its screen box (now taller than wide) no longer compares with the diagonal 9.2-cap box [600, 688, 70, 86];
-  // the #521 growth is held on the projected x-height instead: at least 1.45 times the 9.2-cap word's 15.07 px at the laptop scale
-  it("on the laptop cover the letters are at least 1.45 times as tall as the 9.2-cap word's (15.07 px at 1.17)", () => {
-    expect(signMetrics(TINKER_SIGN, COVER_LAPTOP).xHeightPx).toBeGreaterThanOrEqual(1.45 * 15.07);
+  // #548: the word turned into depth, so its screen box is taller than wide and no longer compares with the diagonal 9.2-cap box [600, 688, 70, 86];
+  // the #521 growth is held along the word's own baseline (first ink to last, in host px), which for the diagonal word was the box width, 88; the height keeps its floor
+  it("on the laptop cover the word is at least 1.45 times the 9.2-cap word along its baseline (88 px) and in height (16 px)", () => {
+    const v = coverView(1366, 657), g0 = TINKER_SIGN.glyphs[0]!, gN = TINKER_SIGN.glyphs.at(-1)!;
+    const a = project(toWorld(g0.plane, g0.layout.box.x0, g0.layout.box.y0)), c = project(toWorld(gN.plane, gN.layout.box.x1, gN.layout.box.y0));
+    expect(Math.hypot(c.x - a.x, c.y - a.y) * v.scale).toBeGreaterThanOrEqual(1.45 * 88);
+    const b = toHost(signBox(TINKER_SIGN), v);
+    expect(b.maxY - b.minY).toBeGreaterThanOrEqual(1.45 * 16);
   });
 });
 
