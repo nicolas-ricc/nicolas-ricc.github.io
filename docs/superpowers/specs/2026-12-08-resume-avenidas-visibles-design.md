@@ -247,13 +247,13 @@ Anotadas como decididas en el comentario del plan de #551 (detalle en la ADR 000
   (73, 171), balconyBlock de (103, 321) a (103, 351).
 - Astilla del hotel: la banda de la Diagonal Sur recorta 8.5 u² de la esquina sureste del lote.
 - Cráter: de (40, 198) a (40, 200), radio 5.
-- Regla de astillas: se descarta toda parcela con un lado menor que 6.
+- Regla de astillas: se descarta toda pieza (salvo el lote del hotel) cuyo rectángulo inscrito tenga un lado menor que 6: (−17, 351), (−47, 381) y (−137, 411).
 
 ### Criterios del §6
 
 - **Criterio 1** — `src/city/avenue-visibility.test.ts` «%s: at least 90 % of the far strip in view, over at least 100 samples» (`it.each` sobre los tres ejes).
 - **Criterio 2** — `src/city/avenue-cap.test.ts`, `describe("avenueCap")`: «front row of each axis: (W (1 − v) + 0) / (1.4 k)», «second row: D grows the cap», «out of the segment (the civic palace) and on the far side of all three (the bars): Infinity», «D is measured to the nearest vertex, not the centroid», «AVENUE_CAP is v 0.2, floor 5, and no built parcel is capped under the floor».
-- **Criterio 3** — `src/city/office-heights.test.ts` «built heights land in the band: every piece under band.hi, and 90 % of the non-empty ones at band.lo or above».
+- **Criterio 3** — `src/city/office-heights.test.ts` «built heights land in the band: every piece under band.hi, and 90 % of the non-empty ones at band.lo or above» y «each barrio reaches its range: moderno to 40 or more, transicion to 24, clasico to 14».
 - **Criterio 4** — `src/city/trio.test.ts` «the parcels far from the trio do not change (story criterion 4)».
 - **Criterio 5** — las ocho capturas de la tabla de arriba, [despues/mediciones.md](assets/2026-12-08-resume-avenidas/despues/mediciones.md) (FPS contra `main`) y `src/docs-551.test.ts` «the eight captures exist at viewport × 2, ≥ 50 KB, and each after differs from its before».
 - **Criterio 6** — `docs/context/resume.md` `### Avenue cap`, `docs/adr/0007-camera-plane-over-the-plaza-mayor-trio.md` y `src/docs-glossary.test.ts` «docs/context/resume.md defines Avenue cap with a Code: line naming the camera plane and the zoning that takes it».
