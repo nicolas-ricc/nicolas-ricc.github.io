@@ -23,3 +23,17 @@ Code: `src/scenes/sign-hotel.ts` (`hotel`, `hotelStandIn`, `hotelSign`, `RESUME_
 
 Across each border the weights blend over `RING_BLEND` (18 u) on either side: they interpolate toward the nearer neighbour ring, up to 50/50 on the border itself, and a border belongs to the outer ring (`ringWeights`). Each parcel draws its kind from its own stream, `parcelRng(p, RING_SALT)` (`RING_SALT` is 8), through `ringKind`; the proportions are probabilities, not quotas. Some parcels skip the draw: the bars north of the plaza, the civic ones of `FIXED_PARCELS` (palace, theatre, library) and the three fixed fronts of `PLAZA_FRONTS` (103,171 chamfer, transicion; 73,171 mansard, clasico; 103,351 balconyBlock, transicion), and the library sits at (43,201). The city builds every parcel on both sides of the coastal cut (the hotel lot gets its plinth only), except the four landmark cells tech keeps: `ARENA`, `AUDITORIUM` and the two `PLAZAS`.
 Code: `src/city/rings.ts` (`plazaDistance`, `RINGS`, `RING_BLEND`, `ringWeights`, `ringKind`, `RING_SALT`), `src/city/zoning.ts` (`neighborhoodOfParcel`, `PLAZA_FRONTS`, `builtParcels`), `src/scenes/tech-zoning.ts` (`ARENA`, `AUDITORIUM`, `PLAZAS`).
+
+### Avenue cap
+(Plano de cámara.) The height ceiling that keeps the asphalt of the plaza avenue and of both diagonals visible from the camera (#551, #557; `trainCap` generalised): a building on the camera side of the road cannot rise high enough to hide it. `AVENUE_CAP.axes` are the trio `plaza`, `diagonalNorte`, `diagonalSur`, each 18 u wide since #551. The rule, with W the axis's total width `a.w` (18), v the visible fraction of the road (`AVENUE_CAP.v`, 0.2), D the gap from the road's camera-side edge (W/2 from the axis) to the nearest vertex of the parcel's polygon (0 when it touches), n the axis's unit normal toward the camera (`n·(1, 1) > 0`) and 1.4 = `Z_SCALE`, floored at `AVENUE_CAP.floor` (5):
+
+`cap(D) = (W·(1 − v) + D) / (1.4·(nₓ + n_y))`
+
+| Axis | Camera side | k = nₓ + n_y | Front cap (D = 0) |
+|------|-------------|--------------|-------------------|
+| plaza | south | 1.00 | 10.3 |
+| Diagonal Norte | south-west | 0.69 | 14.9 |
+| Diagonal Sur | south-east | 1.31 | 7.9 |
+
+Only parcels on the camera side count: the centroid lies in front of the axis (`s > 0`) and projects onto the segment (`0 ≤ u ≤ L`); the cap of a parcel is the minimum over the three axes (`Infinity` when none covers it). `maxHFor` takes it as a third minimum next to the neighbourhood cap and `trainCap`. Exceptions: the `FIXED_PARCELS` (palace, theatre, library) are exempt, as are the hotel lot (`HOTEL_LOT`, outside the built parcels) and the tech cells (landmark cells, outside the west-bank zoning); the `PLAZA_FRONTS` do take it. In `assign`, a non-fixed city-barrio parcel whose cap is below its kind's `hi` (`BARRIO_HEIGHTS`) gets the band `{ lo·maxH/hi, maxH }` instead of `{ min(lo, maxH), maxH }`, so its recipes scale their draw to the lowered ceiling. The decision is in `docs/adr/0007-camera-plane-over-the-plaza-mayor-trio.md`.
+Code: `src/city/avenue-cap.ts` (`AVENUE_CAP`, `cameraFrame`, `avenueCap`), `src/city/zoning.ts` (`maxHFor`, `assign`).
