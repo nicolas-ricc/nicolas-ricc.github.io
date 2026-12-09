@@ -50,10 +50,34 @@ body.zone #content { opacity: 1; }
   #app { grid-template-columns: 1fr; grid-template-rows: 1fr 0fr; transition-property: grid-template-rows; }
   body.zone #app { grid-template-columns: 1fr; grid-template-rows: 40vh 1fr; }
 }
+/* Lighthouse loader (issue 554) over the map while boot blocks the main thread: only
+   transform/opacity animate, so the compositor keeps the beam turning. #cargando
+   itself only transitions opacity (loader.ts waits for that transitionend). */
+#cargando { position: absolute; inset: 0; z-index: 0; background: var(--bg); pointer-events: none; animation: cargando-entra 200ms ease-out backwards; }
+#cargando.fuera { opacity: 0; transition: opacity 400ms ease; }
+.no-canvas #cargando { display: none; }
+html:not(.js) #cargando { display: none; }
+#cargando .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#cargando .escena { position: absolute; left: 50%; top: 46%; width: 0; height: 0; }
+/* lantern at the scene origin: the beam and the halo are centred on it */
+#cargando svg { position: absolute; left: -20px; top: -17px; overflow: visible; }
+#cargando .haz { --r: min(45vmin, 22rem); position: absolute; left: calc(var(--r) * -1); top: calc(var(--r) * -1); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; background: conic-gradient(from -7deg, transparent 0deg, #5a3d14 3deg, #ffc457 7deg, #5a3d14 11deg, transparent 14deg, transparent 360deg); mask-image: radial-gradient(closest-side, black, transparent); animation: cargando-gira 3s linear infinite; }
+#cargando .halo { position: absolute; left: -2rem; top: -2rem; width: 4rem; height: 4rem; border-radius: 50%; background: radial-gradient(closest-side, #ffc457, transparent); animation: cargando-respira 1.5s ease-in-out infinite alternate; }
+#cargando .torre { fill: #969186; }
+#cargando .sombra { fill: #3c3d51; }
+#cargando .franja { fill: #2a2c40; }
+#cargando .galeria, #cargando .base { fill: #5c5452; }
+#cargando .cuarto { fill: #817f7e; }
+#cargando .farol { fill: #ffc457; }
+#cargando .cupula { fill: #3c3d51; }
+@keyframes cargando-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cargando-gira { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes cargando-respira { from { opacity: 0.45; } to { opacity: 1; } }
 /* first frame of boot: no transitions (see main.ts) */
 .no-anim #app, .no-anim #content { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   #app, #content { transition: none; }
+  #cargando .haz { animation: none; }
 }
 /* Zone controls: the nav is always in the DOM (crawlable links, navigable without
    JS) and is the layer of accessible controls over the 3D signs: main.ts places

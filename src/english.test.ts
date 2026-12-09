@@ -41,6 +41,8 @@ const ALLOW: Record<string, RegExp[]> = {
   "src/style.css": [/\.(externo|proyectos|articulos)\b/g],
   // #438, #499: the shell test pins the Spanish aria-labels of the map host and its controls, shown to the visitor
   "src/site-shell.test.ts": [/Mapa: arrastrá o usá las flechas para recorrerlo/g, /Centrar vista/g, /Volver al mapa/g],
+  // #554: the loader test pins the Spanish screen-reader text shown to the visitor
+  "src/loader-shell.test.ts": [/Cargando el mapa…/g],
   // exhibit ids are the storybook URL hash, cited by the old specs (decision 2b)
   "src/lab/exhibits.ts": [/\bid: "[a-z0-9-]+"/g],
   // the test names the exhibits by their (Spanish) ids and reads the animator layer `tren.lights`; only the ids of the catalog are stripped, as whole tokens

@@ -12,6 +12,23 @@
   <body data-zone="">
     <div id="app">
       <div id="canvas-host" role="region" tabindex="0" aria-label="Mapa: arrastrá o usá las flechas para recorrerlo">
+        <div id="cargando" role="status">
+          <span class="sr-only">Cargando el mapa…</span>
+          <div class="escena">
+            <div class="haz"></div>
+            <div class="halo"></div>
+            <svg width="40" height="90" viewBox="0 0 40 90" aria-hidden="true" focusable="false">
+              <path class="torre" d="M12 86 L15 28 H25 L28 86 Z"/>
+              <path class="sombra" d="M20 28 H25 L28 86 H20 Z"/>
+              <rect class="franja" x="13.6" y="46" width="12.8" height="9"/>
+              <rect class="galeria" x="10" y="25" width="20" height="3"/>
+              <rect class="cuarto" x="15" y="12" width="10" height="13"/>
+              <rect class="farol" x="16.5" y="14" width="7" height="9"/>
+              <path class="cupula" d="M14 12 L20 5 L26 12 Z"/>
+              <rect class="base" x="8" y="86" width="24" height="3"/>
+            </svg>
+          </div>
+        </div>
         <div id="hud" hidden>
           <a id="back" href="/" aria-label="Volver al mapa" title="Volver al mapa"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></a>
         </div>

@@ -85,7 +85,7 @@ describe("loader shell: the lighthouse while the world is built (#554)", () => {
 
   it("the beam turns with rotate in ~3 s and stops with reduced motion; the halo keeps breathing", () => {
     const b = block(CSS, "#cargando .haz");
-    const anim = b.match(/animation:([^;]*)/)![1];
+    const anim = b.match(/animation:([^;]*)/)![1]!;
     expect(anim).toMatch(/\blinear\b/);
     expect(anim).toMatch(/\binfinite\b/);
     const secs = [...anim.matchAll(/(\d*\.?\d+)(m?s)\b/g)].map((m) => Number(m[1]) / (m[2] === "ms" ? 1000 : 1));
