@@ -12,7 +12,7 @@
 
 ## Measured facts
 
-Measured on `main` 800fb65 with a prototype of this plan (scripts in `.scratch/`, not committed).
+Measured on `main` 800fb65 with a prototype (scripts in `.scratch/`, not committed). The first full-suite run used +55 (the issue's number). The 15 failures and the 23 146-triangle count come from that run. The margins, the 2.3 u guard, the per-host lantern margins and the seam check below were re-run at +57, and the affected test files passed except for the pinned values listed in the tasks.
 
 - **Screen geometry.** `project` gives screen x = x − y. A shift of +dy moves the lighthouse dy·scale px to the left. At 360×780 the scale is 1.292.
 - **Minimum shift.** For the tower's widest drum (r 3.2) to sit 8 px inside the right edge at 360×780, the shift must be at least +51.1. At 390×844 it is +50.4, and at 430×932 +50.1.
@@ -43,6 +43,14 @@ Measured on `main` 800fb65 with a prototype of this plan (scripts in `.scratch/`
   - Moving it would reclassify 54 u of the city's south bleed as content and shift the cover, so every phone measurement of #548 would move. A local constant plus the bleed's fine cells touches only the tip.
 - **Prototype test fallout.** The full suite gave 15 failures. All of them come from tests that pin the old coordinates or the old bleed rules, and every one is listed in Task 1 or Task 2 below. Nothing failed in the sign gates (`src/world/signs.test.ts` #548, `src/lab/signs.test.ts` occlusion by the world's solids) or in the lane validator's distances.
   - The sanity point `(380, 288)` inside the headland in `sea-anim.test.ts` must follow the shift.
+- **Lantern on every host of `responsive.test.ts` `SIZES` at +57.** Tower box margins (L/R/T/B px), smallest first:
+  - 360×780: R 13.
+  - 390×844: R 15.
+  - 430×932: R 16.
+  - 360×740: R 22.
+  - 390×750: R 35.
+  - Every tablet and desktop host has margins over 120 px. At 1366×657 the margins are L 612, R 739, T 480, B 122.
+- **Seam at y 336 at +57.** Across x 342..420, the 14 vertices on y = 336 shared by the content mesh and the bleed have a single z each. `tipVertexZ` returns `contentBaseZ` for any vertex with `inside(x, y)` (y ≤ 336 included, `src/scenes/terrain.ts`, `tipVertexZ`) before the new headland branch.
 - **Terrain budget.** The larger `TIP_BOX` adds about 1 050 triangles: 23 146 at +55, against 22 102 on main and a limit of 22 765 (3 %).
 
 ## Global Constraints
@@ -89,7 +97,7 @@ Measured on `main` 800fb65 with a prototype of this plan (scripts in `.scratch/`
   - `src/scenes/island-coast.test.ts` budget test: measure the new triangle count n and set the baseline to it. The name becomes "the terrain grows no more than 3 % in polygons (<n> triangles since #550, foam included)". The limit stays `Math.floor(n * 1.03)`.
   - Do this after Task 2 if the count is measured there. The implementer of Task 1 measures with Task 1 alone, and Task 2 re-measures.
   - If the "no straight stretch > 30 u" test fails on x = 342, extend its `promenade` exemption from `y < 330` to `y < SEAWALL_END_Y`, imported. Leave it as is if it passes.
-- [ ] **Step 5: Run** `npx vitest run src/map src/scenes/terrain.test.ts src/scenes/island-coast.test.ts`. Expected: PASS.
+- [ ] **Step 5: Run** `npm test` and `npm run typecheck`. Expected: PASS, except tests that stage 3 wrote for Tasks 2–3, which are still red. The Task 1 state is shippable alone: a longer seawall with nothing on it.
 - [ ] **Step 6: Commit** `feat(#550): the seawall runs to SEAWALL_END_Y`.
 
 ### Task 2: The headland moves 57 u south and the bleed draws it
@@ -105,12 +113,14 @@ Measured on `main` 800fb65 with a prototype of this plan (scripts in `.scratch/`
 - [ ] **Step 1: Write the failing tests.**
   - `src/world/responsive.test.ts`, new describe "the lighthouse tower fits the phone (#550)", `it.each([[360, 780], [390, 844], [430, 932]])`:
     - Build `sea(createRng(7))`.
-    - The tower is the solids whose plan-bounds centre is within 4 u of `LIGHTHOUSE`. Expect at least 15 of them.
+    - The tower is the solids whose plan-bounds centre is within 4 u of `LIGHTHOUSE`. Expect exactly 17: 6 drums, the gallery deck, 8 posts, the lantern and the cap (`lighthouse()` in `src/scenes/sea.ts`).
     - Project the 8 corners of each one's `bounds` through `project` and `coverView(w, h)`.
     - Expect min x ≥ 8, max x ≤ w − 8, min y ≥ 8, max y ≤ h − 8.
     - Also project the beam origin `v3(LIGHTHOUSE.x, LIGHTHOUSE.y, LANTERN_Z)` and check the same bounds.
   - Same file: remove the `if (w < 640) return;` early return so the lantern check runs on every host of `SIZES`. Rewrite the `NARROW` JSDoc: since #550 the lantern is required again.
-  - Same file, Review Focus 5: `it.each([[1366, 657], [1600, 900], [1920, 1080]])`, every `HEADLAND` vertex projected at z 0 through `coverView` falls inside [0, w]×[0, h].
+  - Same file, Review Focus 5: `it.each([[1366, 657], [1600, 900], [1920, 1080]])`. Every `HEADLAND` vertex, and every corner of the tower box, projected through `coverView` falls inside [0, w]×[0, h].
+  - Same file: the hit test reaches the lighthouse. At 360×780, `pointerToWorld(coverView(w, h), px, py)` at the projected lighthouse base, passed through `worldZoneAt`, gives `"blog"`.
+  - `src/scenes/terrain.test.ts`, seam: in `buildTerrain(createRng(7))`, every vertex with y = 336 and 342 ≤ x ≤ 420 has the same z in `ground` and in `bleed`.
   - `src/scenes/terrain.test.ts`, Review Focus 1 and 3:
     - `bleedTerrainAt(LIGHTHOUSE.x, LIGHTHOUSE.y)` is `"headland"`.
     - `bleedTerrainAt(418, LIGHTHOUSE.y)` is `"reef"`.
@@ -150,7 +160,7 @@ Measured on `main` 800fb65 with a prototype of this plan (scripts in `.scratch/`
   - `src/scenes/seed-isolation.test.ts`: the Writing snapshot changes on purpose (the lighthouse block moved). Update only that snapshot (`npx vitest run src/scenes/seed-isolation.test.ts -u`), then check that `git diff` of the `.snap` touches only sea solids near the headland.
   - `src/lab/docs.test.ts` §8 needles: `` `(+${HEADLAND_SHIFT.x}, +${HEADLAND_SHIFT.y})` `` becomes the literal `"(+14, +172)"`, with the comment "the spec records the shift of its time (#550 moved it to +229)", as the lanes did in #511. Drop the `HEADLAND_SHIFT` import if it is no longer used.
   - `src/scenes/island-coast.test.ts` budget: re-measure as in Task 1 Step 4.
-- [ ] **Step 5: Run** the full suite, `npm test`, and `npm run typecheck`. Expected: PASS, except `src/docs-glossary.test.ts` if stage 3 already pinned (410, 347) there; that belongs to Task 3.
+- [ ] **Step 5: Run** the full suite, `npm test`, and `npm run typecheck`. Expected: PASS, except the stage-3 eval in `src/docs-glossary.test.ts` (pipeline stage 3 writes the failing evals for every task before implementation), which Task 3 turns green.
 - [ ] **Step 6: Commit** `feat(#550): the headland moves 57 u south, the bleed draws it`.
 
 ### Task 3: Docs follow the headland
@@ -177,8 +187,30 @@ Measured on `main` 800fb65 with a prototype of this plan (scripts in `.scratch/`
 
 ### Task 4: Browser verification and screenshots
 
-Run by the controller, not by a subagent. Follow `.scratch/evals-550.md` (stage 3). Take the after screenshots at 390×844 and 1600×900 on the dev server, and compare them with the before screenshots from `main`.
+Run by the controller, not by a subagent. Follow `.scratch/evals-550.md` (stage 3). The before screenshots are taken in stage 3 from the unmodified dev server, before any implementation commit. Take the after screenshots at 360×780, 390×844 and 1600×900 on the dev server and compare them.
 - At 390×844 the whole tower is visible near the right edge.
 - At 1600×900 the whole headland is visible, and the three signs keep their labels.
 
-Commit the screenshots under `docs/superpowers/specs/assets/550-faro-movil/` (`antes-390x844.png`, `despues-390x844.png`, `antes-1600x900.png`, `despues-1600x900.png`) so the PR can link them.
+Commit the screenshots under `docs/superpowers/specs/assets/550-faro-movil/` (`antes-` / `despues-` × `360x780`, `390x844`, `1600x900`), so the PR can link them. Precedent: `docs/superpowers/specs/assets/423-composicion-responsive/`.
+
+## Assumptions
+
+- **+57 instead of the issue's "unos +55 u".** The issue allows the departure: "ajustar el desplazamiento, no los carteles". +57 keeps the #426 guard (`world.test.ts`, 2.3 u around the headland) intact. The rejected alternative: +55 and an exemption for the promenade corner.
+- **`SEAWALL_END_Y` = 393.** The issue: "extender el tramo recto unos 55 u más (la punta empieza en ~391 y termina en ~435)". The rejected alternative is ending at ~360, which is smaller but contradicts the issue's numbers.
+- **Terrain budget re-baselined, about +4.7 % triangles.** The cost is the 6 u cells needed to draw the headland on the bleed. The rejected alternatives:
+  - A second fine box only around the headland. It saves about 300 triangles but adds a second subdivision path.
+  - Moving `WORLD.y1`.
+- **The extended seawall is terrain only.** The promenade (`PROMENADE`, y ≤ 326) is not lengthened, and the new island land is bleed jungle. The issue asks only for the straight coast.
+- **No new ADR.** ADR 0004 already records that the headland moves as a rigid block (`HEADLAND_SHIFT`). The bleed already carries content: CONTEXT.md, Bleed: "built margins … live on it".
+- **The phone criterion is measured in world→host projection (`coverView`), as the issue's table is.** DOM overlays, safe areas and the URL bar are not modelled. The labels sit over the signs (ADR 0003), and no sign is near the right edge by the tower.
+
+## Grilling
+
+- Rounds: 1 (the revisions added tests and clarified steps; no step or seam changed).
+- Questions: 20. Sources:
+  - ISSUE: 4 (Q4, Q9, Q15, Q17).
+  - CODE: 11 (Q1, Q5, Q6, Q7, Q8, Q10, Q12, Q13, Q14, Q16, Q19).
+  - DOC: 2 (Q8, Q18).
+  - Technical assumptions: 5 (Q2, Q3, Q11, Q20, plus the ones recorded above).
+- Spec ambiguities: none.
+- Follow-up issues: none.
