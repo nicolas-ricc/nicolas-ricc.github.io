@@ -93,6 +93,13 @@ derecha de la ventana del celular. Con 0,39 entra en 360, 390 y 430 px (en
 0,93 en el peor caso). Si el cabo final queda más al este, se puede subir el
 foco a 0,40 mientras RESUME siga entrando entero.
 
+*Desvío (2026-12-09, #548):* con PORTFOLIO girado sobre la sala de calderas,
+Writing angosto en (424, 416) y `COVER_FOCUS_U` 0,3354 (los números del
+dueño, variante E) los tres carteles entran enteros en el celular, pero la
+linterna del faro queda 52–62 px a la derecha del borde en 360–430 px: con
+RESUME a 12–14 px del borde izquierdo ningún foco deja entrar a las dos. La
+linterna sigue exigida para hosts de 640 px o más.
+
 ### 3.2 Writing: dos sitios
 
 - **Sitio ancho** `PLATFORM_SITE_WIDE` ≈ (550, 125): en el agua oscura, al este
@@ -227,6 +234,10 @@ Vitest, sobre funciones puras con `coverView` y `signBox`:
    360×740, las cajas de las tres palabras (con el sitio que elige
    `writingSite`) y la linterna del faro caen enteras dentro del host.
 
+   *Desvío (2026-12-09, #548):* la linterna solo se exige desde 640 px de
+   ancho (ver §3.1); en los celulares las tres palabras caen enteras con
+   `WRITING_SITE_MARGIN` de margen (`src/world/signs.test.ts`).
+
    *Desvío (2026-11-23, #474):* desde #471 RESUME vive en la fachada del hotel
    (`SIGN_SITE`), más ancho que la corona de la torre. Con `COVER_FOCUS_U` en 0.39
    (decisión D10 de #471) la palabra ya no cabe entera en los tres teléfonos:
@@ -313,7 +324,8 @@ legibilidad, en `assets/carteles-legibilidad/REPORT.md`.
 - `HEADLAND_SHIFT` = (+14, +172), como en la spec: el cabo quedó en x 344..414,
   y 269..306, con el faro en (410, 290). No hubo que correrlo al norte ni al sur.
 - `PLATFORM_SITES`: ancho (570, 105) y angosto (440, 400). El angosto es el de
-  partida de §3.2. El ancho se corrió 20 u al noreste desde (550, 125), el
+  partida de §3.2. *Desvío (#548): el angosto es hoy (424, 416); ver la nota
+  de #548 al final de este apartado.* El ancho se corrió 20 u al noreste desde (550, 125), el
   máximo que permite #429: en su pasada de vuelta, a t ≈ 790..810 s, el
   carguero entraba en la caja de la palabra Writing en pantalla. No cruzaba
   las letras, pero competía con ellas a simple vista. Con 5, 10 y 15 u la caja
@@ -323,6 +335,10 @@ legibilidad, en `assets/carteles-legibilidad/REPORT.md`.
   corrió igual, a x 536..604, y 71..139. Las capturas están en `despues/README.md`.
 - `COVER_FOCUS_U` = 0,39, como en §3.1.
   Desde #521, `COVER_FOCUS_U` = 0,3925: el PORTFOLIO ×1.5 se salía 3 px por la derecha a 430×932.
+  Desde #548, `COVER_FOCUS_U` = 0,3354 y el sitio angosto es (424, 416): con el
+  PORTFOLIO girado sobre la sala de calderas (`TINKER_SITE` (60.5, 59, 21.5),
+  ×1.22) y Writing al oeste, los tres carteles quedan enteros a 360×780,
+  390×844, 430×932 y 390×750, con RESUME a 12–14 px del borde izquierdo.
 - Carriles, tal como quedaron en `src/scenes/sea-anim.ts` (no los borradores del
   comentario de la historia):
   - `LANE_OUT`: (362, -16), (398, 40), (424, 86), (437, 114), (440, 142),

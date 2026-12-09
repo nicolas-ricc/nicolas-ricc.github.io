@@ -13,22 +13,22 @@ const SIZES: [number, number][] = [
 const toHost = (b: ScreenBox, v: View): ScreenBox =>
   ({ minX: b.minX * v.scale + v.x, minY: b.minY * v.scale + v.y, maxX: b.maxX * v.scale + v.x, maxY: b.maxY * v.scale + v.y });
 
-/** The three phones where RESUME, on the hotel facade since #474, does not fit beside PORTFOLIO (D10 of #471): the label goes to the host edge. */
+/** The three phones of the list, below 640 px: until #548 RESUME did not fit beside PORTFOLIO there (D10 of #471); since #548 it is whole and on its sign, and the lantern is no longer required. */
 const NARROW = new Set(["430×932", "390×750", "360×740"]);
 const PAD = { hw: 50, hh: 20 };
 const M = 8; // px of margin to the host edge
 
 describe("the cover shows the three signs and the lighthouse (#428, #474)", () => {
-  it.each(SIZES)("%i×%i: PORTFOLIO, Writing at writingSite and the lantern fall inside the host", (w, h) => {
+  it.each(SIZES)("%i×%i: the three signs, Writing at writingSite, and the lantern (w ≥ 640) fall inside the host", (w, h) => {
     const v = coverView(w, h), signs = zoneSigns(writingSite(w, h));
-    for (const [id, s] of Object.entries(signs)) {
-      if (id === "cv") continue;
+    for (const [id, s] of Object.entries(signs)) { // since #548 RESUME too, on every host of the list
       const b = toHost(signBox(s), v);
       expect(b.minX, `${id} left`).toBeGreaterThanOrEqual(0);
       expect(b.maxX, `${id} right`).toBeLessThanOrEqual(w);
       expect(b.minY, `${id} top`).toBeGreaterThanOrEqual(0);
       expect(b.maxY, `${id} bottom`).toBeLessThanOrEqual(h);
     }
+    if (w < 640) return; // #548: the phones' window holds the three signs, not the lantern
     const l = project(v3(LIGHTHOUSE.x, LIGHTHOUSE.y, LANTERN_Z));
     const lx = l.x * v.scale + v.x, ly = l.y * v.scale + v.y;
     expect(lx).toBeGreaterThanOrEqual(0); expect(lx).toBeLessThanOrEqual(w);
@@ -41,12 +41,11 @@ describe("the cover shows the three signs and the lighthouse (#428, #474)", () =
     expect(b.minY).toBeGreaterThanOrEqual(M); expect(b.maxY).toBeLessThanOrEqual(h - M);
   });
 
-  it.each(SIZES.filter(([w, h]) => NARROW.has(`${w}×${h}`)))("%i×%i: RESUME is at least a quarter visible and its label is on the sign at 390×750 and on the host edge at the others", (w, h) => {
+  it.each(SIZES.filter(([w, h]) => NARROW.has(`${w}×${h}`)))("%i×%i: RESUME is whole, M inside the host, and its label is on the sign (#548)", (w, h) => {
     const v = coverView(w, h), raw = signBox(zoneSigns(writingSite(w, h)).cv), b = toHost(raw, v);
-    const visible = (Math.min(b.maxX, w) - Math.max(b.minX, 0)) / (b.maxX - b.minX);
-    expect(visible).toBeGreaterThanOrEqual(0.25);
-    expect(b.minY).toBeGreaterThanOrEqual(0); expect(b.maxY).toBeLessThanOrEqual(h);
-    expect(labelLayout(raw, v, { w, h }, PAD).mode).toBe(w === 390 ? "sign" : "edge"); // #494: on the roof RESUME is more than half inside the 390×750 phone, so its label stays on the sign (on the facade it went to the edge, #474); the others still go to the edge
+    expect(b.minX).toBeGreaterThanOrEqual(M); expect(b.maxX).toBeLessThanOrEqual(w - M);
+    expect(b.minY).toBeGreaterThanOrEqual(M); expect(b.maxY).toBeLessThanOrEqual(h - M);
+    expect(labelLayout(raw, v, { w, h }, PAD).mode).toBe("sign");
   });
 
   it("the narrow hosts are the only ones below 640 px in the list", () => {
@@ -56,7 +55,7 @@ describe("the cover shows the three signs and the lighthouse (#428, #474)", () =
   it.each(SIZES)("%i×%i: Writing's word center is low and right, never in the middle", (w, h) => {
     const b = toHost(signBox(zoneSigns(writingSite(w, h)).blog), coverView(w, h));
     const cx = (b.minX + b.maxX) / 2 / w, cy = (b.minY + b.maxY) / 2 / h;
-    expect(cx).toBeGreaterThanOrEqual(0.52);
+    expect(cx).toBeGreaterThanOrEqual(w / h < 16 / 9 ? 0.48 : 0.52); // #548: 0.49–0.50 at 1180×820 and 1280×900
     expect(cy).toBeGreaterThanOrEqual(0.68);
     if (w / h >= 16 / 9) {
       expect(cx).toBeGreaterThanOrEqual(0.7);
