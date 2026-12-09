@@ -145,7 +145,7 @@ export const plazaFront = (p: Parcel): (typeof PLAZA_FRONTS)[number] | undefined
 /** The two parcels north of the plaza are bars. */
 export const isBarsParcel = (p: Parcel): boolean => p.c.y < 206 && p.rect.x + p.rect.w >= 157;
 
-/** Cap of a neighborhood's buildings on a parcel (the sign rule `maxHeightFor` still applies on top). Fixed pieces: `LANDMARK_MAX_H`. Third minimum: the camera-plane avenue cap (`avenue-cap.ts`, spec 2026-12-08 §2); fixed parcels are exempt (spec §4), `PLAZA_FRONTS` take it (#557). */
+/** Cap of a neighborhood's buildings on a parcel (the sign rule `maxHeightFor` still applies on top). Fixed pieces: `LANDMARK_MAX_H`. Third minimum: the camera-plane avenue cap (`avenue-cap.ts`, spec 2026-12-08-resume-avenidas-visibles-design.md §2); fixed parcels are exempt (spec §4), `PLAZA_FRONTS` take it (#557). */
 export function maxHFor(n: Neighborhood, p: Parcel): number {
   return Math.min(neighborhoodCap(n, p), trainCap(p), fixedParcel(p) ? Infinity : avenueCap(p));
 }

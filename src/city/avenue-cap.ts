@@ -2,7 +2,7 @@ import { Z_SCALE } from "../iso/project";
 import type { Vec2 } from "../iso/geometry";
 import { axis, type Axis, type Parcel } from "../scenes/city-plan";
 
-/** Camera-plane cap (issue #557, spec 2026-12-08 §2): the plaza avenue and both diagonals keep their asphalt visible. `v` is the visible fraction of the road, `floor` the lowest cap. */
+/** Camera-plane cap (issue #557, spec 2026-12-08-resume-avenidas-visibles-design.md §2): the plaza avenue and both diagonals keep their asphalt visible. `v` is the visible fraction of the road, `floor` the lowest cap. */
 export const AVENUE_CAP = { axes: ["plaza", "diagonalNorte", "diagonalSur"], v: 0.2, floor: 5 } as const;
 
 /** Frame of an axis, as the lab's `frame()`: unit direction `d`, unit normal `n` toward the camera (`n.x + n.y > 0`), `k = n.x + n.y`, length `L`. */

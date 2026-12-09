@@ -263,9 +263,9 @@ export const EXHIBITS: readonly Exhibit[] = [
     box: cellBox(ARENA), h: 15 },
   { id: "auditorio", title: "Auditorium", zone: "cv", group: "tech", kind: "region",
     box: cellBox(AUDITORIUM), h: 14 },
-  // #539: two adjacent `moderno` parcels, (−47, 261) `glassTower` and (−77, 261) `podiumTower` (ring A2, e 167 and 197; the eval pins the pair); before: (−107, 171) and (−77, 171), h 28. h 49: smallest integer that passes; measured inside 48.2, accents 28.73, cut neighbor 8.2
+  // #539: two adjacent `moderno` parcels, (−47, 261) `glassTower` and (−77, 261) `podiumTower` (ring A2, e 167 and 197; the eval pins the pair); before: (−107, 171) and (−77, 171), h 28. was h 49 (measured inside 48.2, accents 28.73, cut neighbor 8.2). #557: h 29.3, the smallest one-decimal value that passes (measured inside 29.2): the plaza avenue's camera side caps both parcels
   { id: "torres", title: "Tech district towers", zone: "cv", group: "tech", kind: "region",
-    box: union(parcelBox(-47, 261), parcelBox(-77, 261)), h: 29.3 }, // #557: the plaza avenue's camera side is capped
+    box: union(parcelBox(-47, 261), parcelBox(-77, 261)), h: 29.3 },
   { id: "plaza-barrio", title: "Neighborhood plaza", zone: "cv", group: "tech", kind: "region",
     box: cellBox(PLAZAS[0]), h: 5.6 },
   { id: "costanera", title: "Waterfront", zone: "cv", group: "tech", kind: "region",

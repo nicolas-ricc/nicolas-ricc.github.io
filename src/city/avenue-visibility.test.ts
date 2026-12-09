@@ -11,10 +11,13 @@ import { AVENUE_CAP, cameraFrame } from "./avenue-cap";
 import { builtParcels, fixedParcel } from "./zoning";
 
 /**
- * Issue #557, story criterion 1 (spec 2026-12-08 §6.1): the far strip (v·W = 3.6 u) of each trio avenue is at least 90 % in view.
+ * Issue #557, story criterion 1 (spec 2026-12-08-resume-avenidas-visibles-design.md §6.1): the far strip (v·W = 3.6 u) of each trio avenue is at least 90 % in view.
  * A ground sample is hidden when the camera ray of `occluded` crosses a solid's box. Samples hidden by an exception (spec §4: the hotel,
  * the fixed pieces, furniture, plinths) leave the denominator; the rest is visible when no capped parcel piece hides it.
  * Measured at #557: plaza avenue 100 % (1725), Diagonal Norte 100 % (199), Diagonal Sur 100 % (1152); before the cap 44.6 %, 93.0 %, 43.1 %.
+ * The plinths count as exceptions through their bounding boxes, which on the diagonals reach over the road: without the 0.3 u solids the
+ * figures are 100 %, 96.0 % (267 / 278) and 97.8 % (1495 / 1529). The Diagonal Norte passes before the cap too (the hotel hides most
+ * of its strip), so only the unit tests of avenue-cap.test.ts guard that axis.
  */
 
 interface Tally { kept: number; behindException: number; visible: number }
