@@ -39,7 +39,7 @@ describe("ring zoning of the built city (#539)", () => {
 
   it("the plaza fronts, the bars and the civic pieces keep their recipe and neighborhood", () => {
     expect(PLAZA_FRONTS.map((f) => [f.cell.col, f.cell.row, f.recipe, f.neighborhood])).toEqual([
-      [103, 171, "chamfer", "transicion"], [73, 171, "mansard", "clasico"], [103, 351, "balconyBlock", "transicion"], // #556: (103, 201) and (103, 321) are non-front wedges now; the fronts re-anchor to (73, 171) (Diagonal Norte) and (103, 351) (Diagonal Sur)
+      [103, 171, "chamfer", "transicion"], [73, 171, "mansard", "clasico"], [103, 351, "balconyBlock", "transicion"], // #556: (103, 201) has no parcel now (the 18 u Diagonal Norte band eats it) and (103, 321) is a small non-front wedge (rect 12 x 6); the fronts re-anchor to (73, 171) (Diagonal Norte) and (103, 351) (Diagonal Sur)
     ]);
     const got = (col: number, row: number) => { const q = at(col, row); return [q.placed.recipe, q.placed.neighborhood]; };
     expect(got(103, 171)).toEqual(["chamfer", "transicion"]);

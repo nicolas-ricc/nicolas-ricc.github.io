@@ -122,7 +122,7 @@ export const FIXED_PARCELS: readonly { cell: { col: number; row: number }; recip
   { cell: TELECOM_CELL, recipe: "telecom" },
 ];
 /** Plaza fronts: the cells whose recipe and neighborhood the world seed gave them before the rings, pinned (#539). Ordinary parcels otherwise.
- * #556: with the 18 u trio (103, 201) and (103, 321) are non-front wedges. The mansard moves to (73, 171), which fronts the Diagonal Norte from the north (lot 21 x 7); the balconyBlock to (103, 351), the same column as the old cell (lot 21 x 17; the only other parcel on the Diagonal Sur there, (43, 321), has an 8 x 8 lot). */
+ * #556: with the 18 u trio (103, 201) has no parcel at all (the Diagonal Norte band eats it) and (103, 321) is left as a small non-front wedge (rect 12 x 6). The mansard moves to (73, 171), which fronts the Diagonal Norte from the north (lot 21 x 7); the balconyBlock to (103, 351), the same column as the old cell (lot 21 x 17; the only other parcel on the Diagonal Sur there, (43, 321), has an 8 x 8 lot). */
 export const PLAZA_FRONTS: readonly { cell: { col: number; row: number }; recipe: string; neighborhood: Neighborhood }[] = [
   { cell: { col: 103, row: 171 }, recipe: "chamfer", neighborhood: "transicion" },
   { cell: { col: 73, row: 171 }, recipe: "mansard", neighborhood: "clasico" },

@@ -416,10 +416,21 @@ describe("barrios (#477)", () => {
     expect(ochava([{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 6.5 }, { x: 0, y: 6.5 }], 2.4)).toEqual(chamferPoly(chamferPoly([{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 6.5 }, { x: 0, y: 6.5 }], 2.4), 2));
 
     const wedges = builtParcels().filter((p) => p.poly.some((a, i) => { const b = p.poly[(i + 1) % p.poly.length]!; return Math.abs(a.x - b.x) > 1e-6 && Math.abs(a.y - b.y) > 1e-6; }));
-    // #556: (73, 201) no longer serves (its inset has no right corner with an edge in (6, 7.2]); the first built wedge that has one does
-    const shortRight = (p: Parcel) => { const I = insetPoly(p.poly, SIDEWALK); if (!I) return undefined; return I.find((v, i) => { const a = I[(i + I.length - 1) % I.length]!, b = I[(i + 1) % I.length]!; if (Math.abs((a.x - v.x) * (b.x - v.x) + (a.y - v.y) * (b.y - v.y)) > 1e-6) return false; const m = Math.min(Math.hypot(a.x - v.x, a.y - v.y), Math.hypot(b.x - v.x, b.y - v.y)); return m > 6 && m <= 7.2; }); };
+    // #556: (73, 201) no longer serves (its inset has no right corner with an edge in (6, 7.2]); the first built wedge that has one does.
+    // Today the only match is (-227, 441), cut corner (-204.5, 442.5). If a later re-pin leaves none, fall back to a hand-made Parcel with that geometry.
+    const shortRight = (p: Parcel) => {
+      const I = insetPoly(p.poly, SIDEWALK);
+      if (!I) return undefined;
+      return I.find((v, i) => {
+        const a = I[(i + I.length - 1) % I.length]!, b = I[(i + 1) % I.length]!;
+        if (Math.abs((a.x - v.x) * (b.x - v.x) + (a.y - v.y) * (b.y - v.y)) > 1e-6) return false;
+        const m = Math.min(Math.hypot(a.x - v.x, a.y - v.y), Math.hypot(b.x - v.x, b.y - v.y));
+        return m > 6 && m <= 7.2;
+      });
+    };
     const w = wedges.find((p) => shortRight(p))!;
     expect(w).toBeDefined();
+    expect([w.cell, shortRight(w)]).toEqual([{ col: -227, row: 441 }, { x: -204.5, y: 442.5 }]);
     const inset = insetPoly(w.poly, SIDEWALK)!, box = { x: Math.min(...inset.map((v) => v.x)), y: Math.min(...inset.map((v) => v.y)) };
     const c = parcelLot(w, "clasico", "classic", false, [], 8.5);
     expect(c.poly).toEqual(ochava(inset, 2.4));

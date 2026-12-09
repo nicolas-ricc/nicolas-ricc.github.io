@@ -266,8 +266,6 @@ export function parcels(bounds: Bounds2): Parcel[] {
       if (!passes(poly, area)) continue;
       const c = polyCentroid(poly);
       if (!inBuildRegion(c.x, c.y)) continue; // the cover plus the strip a pan shows west of it (#496)
-      const rect = strictlyInRect(HOTEL_LOT, c.x, c.y) ? undefined : inscribedRect(poly);
-      if (rect && Math.min(rect.w, rect.d) < MIN_RECT_SIDE) continue;
       if (strictlyInRect(HOTEL_LOT, c.x, c.y)) {
         if (!hotel) {
           hotel = true;
@@ -276,7 +274,9 @@ export function parcels(bounds: Bounds2): Parcel[] {
         }
         continue;
       }
-      out.push({ poly, c, area, cell: { col, row }, rect: rect! });
+      const rect = inscribedRect(poly);
+      if (Math.min(rect.w, rect.d) < MIN_RECT_SIDE) continue;
+      out.push({ poly, c, area, cell: { col, row }, rect });
     }
   }
   out.sort((a, b) => a.cell.row - b.cell.row || a.cell.col - b.cell.col);
