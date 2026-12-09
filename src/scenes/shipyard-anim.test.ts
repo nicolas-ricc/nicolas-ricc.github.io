@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../map/seed";
 import { bounds } from "../iso/solids";
+import { createRng } from "../map/seed";
 import { shipyard } from "./shipyard";
 import { TROLLEY_CYCLE_MS, TROLLEY_PAUSE_MS, createShipyardAnim } from "./shipyard-anim";
 

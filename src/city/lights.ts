@@ -93,7 +93,7 @@ const MAX_CELLS = 1 << 20;
 /** Uniform grid over the x/y plane: per cell, the indices of the boxes whose padded footprint touches it. */
 export interface BoxGrid { boxes: Bounds[]; cell: number; i0: number; j0: number; cols: number; rows: number; cells: number[][]; wide: number[] }
 
-/** Index of `boxes` for `covered`, built once. Cell ranges include the EPS contact margin, so no box that could cover a point is missed. If the cells would pass `MAX_CELLS`, the cell doubles until they fit (coarser, still exact). */
+/** Index of `boxes` for `covered`, built once. Cell ranges include the EPS contact margin, so no box that could cover a point is missed. If the cells would pass `MAX_CELLS`, the cell doubles until they fit. The grid gets coarser but stays exact. */
 export function boxGrid(boxes: Bounds[], cell = COVER_CELL): BoxGrid {
   for (;; cell *= 2) {
     const wide: number[] = [], spans: { i: number; r: [number, number, number, number] }[] = [];

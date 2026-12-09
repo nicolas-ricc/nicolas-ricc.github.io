@@ -139,7 +139,7 @@ export function buildStage(scene: WorldScene, animators: ZonedAnimator[], opts: 
     }
     redraw.get(id)!();
   }
-  releaseFaces(); // the first draw is built: stop pinning every solid's faces in memory (#555)
+  releaseFaces(); // The first draw is built. Stop pinning every solid's faces in memory (#555).
 
   // alpha lerp: per-zone targets (focusAlphas) and current values
   let target = focusAlphas(null);

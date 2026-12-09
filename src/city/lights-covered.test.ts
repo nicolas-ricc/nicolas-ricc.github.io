@@ -6,7 +6,7 @@ import { world } from "../scenes/world";
 import { boxGrid, covered, solidBoxes } from "./lights";
 
 const EPS = 1e-6;
-/** The full scan `covered` used before the grid (#555): the oracle. */
+/** The full scan `covered` used before the grid (#555). It is the oracle. */
 const naive = (c: Vec3, own: number, boxes: Bounds[]): boolean => boxes.some((b, i) => {
   const inXY = b.min.x - EPS <= c.x && c.x <= b.max.x + EPS && b.min.y - EPS <= c.y && c.y <= b.max.y + EPS;
   return i !== own && inXY && b.min.z + EPS < c.z && c.z < b.max.z - EPS;
