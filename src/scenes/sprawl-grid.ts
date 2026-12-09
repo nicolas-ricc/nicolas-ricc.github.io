@@ -47,7 +47,7 @@ const northDist = (y: number): number => WORLD.y0 - y;
 
 /** The bay continues to the north, east of the west shore of the river. */
 export const bayWater = (x: number, y: number): boolean => y < WORLD.y0 && x >= bayShoreX(y) && !inFairFill(x, y); // the fill is land (#512, spec §3)
-/** South of the content the estuary continues until it joins the sea, wrapping around the south tip of the island (it rounds off and ends at y ≈ 380; after that it is all water). */
+/** South of the content the estuary continues until it joins the sea, wrapping around the south tip of the island (it rounds off and ends at y ≈ 437 (SEAWALL_END_Y + 44); after that it is all water). */
 export const estuaryWater = (x: number, y: number): boolean => y > WORLD.y1 && x >= QUAY_X && x < ZONE_SPLIT_X && (x <= islandWestX(y) || x >= islandEastX(y));
 
 let corridor: [number, number][] | undefined;

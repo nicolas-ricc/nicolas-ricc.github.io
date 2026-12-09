@@ -112,7 +112,7 @@ export function inMouth(x: number, y: number): boolean {
 export const MOUTH_Y = 24;
 
 /** Displacement of the lighthouse headland from its original site (#426): it moved as a rigid block. */
-export const HEADLAND_SHIFT = { x: 14, y: 172 } as const;
+export const HEADLAND_SHIFT = { x: 14, y: 229 } as const;
 const HEADLAND_BASE: readonly [number, number][] = [
   [330, 100], [344, 97], [372, 104], [400, 114], [400, 122], [372, 132], [344, 134], [330, 130],
 ];

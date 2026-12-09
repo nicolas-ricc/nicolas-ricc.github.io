@@ -467,7 +467,7 @@ describe("context exhibits (#376)", () => {
     expect(ids.indexOf("plataforma-escena-angosta")).toBe(ids.indexOf("plataforma") + 2);
     const wide = contexts.find((x) => x.id === "plataforma-escena")!, tall = contexts.find((x) => x.id === "plataforma-escena-angosta")!;
     expect(wide).toMatchObject({ title: "Writing platform sign in its scene", zone: "blog", group: "sea", kind: "context", box: { x0: 520, y0: 55, x1: 620, y1: 155 }, h: 1, sign: BLOG_SIGNS.wide, writingSite: "wide" });
-    expect(tall).toMatchObject({ title: "Writing platform sign in its scene, tall site", zone: "blog", group: "sea", kind: "context", box: { x0: 374, y0: 366, x1: 474, y1: 466 }, h: 1, sign: BLOG_SIGNS.tall, writingSite: "tall" });
+    expect(tall).toMatchObject({ title: "Writing platform sign in its scene, tall site", zone: "blog", group: "sea", kind: "context", box: { x0: 374, y0: 366, x1: 474, y1: 466 }, h: 2, sign: BLOG_SIGNS.tall, writingSite: "tall" });
     for (const e of [wide, tall]) expect("build" in e, e.id).toBe(false);
   });
   it.each([["plataforma-escena", "wide"], ["plataforma-escena-angosta", "tall"]] as const)("%s: the box holds bounds(raftAt(site, REST_POSE)), rings included, with margin ≥ 3 (#455)", (id, site) => {

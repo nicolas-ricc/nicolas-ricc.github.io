@@ -18,7 +18,7 @@ export interface SeaScene { ground: Solid[]; solids: Solid[]; accents: Accent[];
 export const LIGHTHOUSE = { x: 396 + HEADLAND_SHIFT.x, y: 118 + HEADLAND_SHIFT.y, z: 7 } as const;
 export const KEEPER = { x: 372 + HEADLAND_SHIFT.x, y: 108 + HEADLAND_SHIFT.y } as const;
 // Relocated in #87: the outbound lane went through the old buoy (420, 80) and a ship west or north of a solid
-// that overlaps it on screen ends up behind. The buoys stay at their site (the point moved south to y ≈ 290 in #426) and
+// that overlaps it on screen ends up behind. The buoys stay at their site (the point moved south in #426 and again, to y ≈ 347, in #550) and
 // the wreck in the trench (its stern sits ~16 u east of the slope, `abyssX(262)` ≈ 474). Since #511 both lanes run
 // north of Writing's wide site to the lower-right corner (`LANE_OUT`, `LANE_BACK` in sea-anim.ts) and pass far from both;
 // sea-anim.test.ts still checks that no static solid covers a ship.

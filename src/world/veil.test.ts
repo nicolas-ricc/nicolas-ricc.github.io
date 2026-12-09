@@ -28,12 +28,13 @@ describe("veilCells", () => {
   });
   it("the lighthouse headland and its reef are Blog (#426), the promenade west of it stays Resume, the open sea is Blog", () => {
     const at = (x: number, y: number) => cells.find((c) => x >= c.x && x < c.x + c.size && y >= c.y && y < c.y + c.size)!.zone;
-    expect(at(410, 290)).toBe("blog");
-    expect(at(420, 290)).toBe("blog");
+    expect(at(410, 347)).toBe("blog");
+    expect(at(420, 347)).toBe("blog");
     expect(at(341, 284)).toBe("cv");
-    // cells are classified by their centre: the 6 u cell x 342..348 straddles the headland base (x 344) and goes
-    // with Blog, taking the last 2 u of the promenade parapet with it (like the 144..150 cell of ADR 0002)
-    expect(at(343, 284)).toBe("blog");
+    // cells are classified by their centre: the 6 u cell x 342..348 next to the headland base (x 344) goes with
+    // Blog. Since #550 the base is south of the promenade, so no parapet goes with it (like the 144..150 cell of ADR 0002)
+    expect(at(343, 340)).toBe("blog");
+    expect(at(343, 300)).toBe("cv"); // the promenade's seam cell stays Resume
     expect(at(500, 200)).toBe("blog");
     expect(at(-30, 300)).toBe("cv");
   });

@@ -142,7 +142,7 @@ describe("two lanes", () => {
     /** 0 inside the polygon, otherwise the distance to its nearest side. */
     const distToPolygon = (p: Vec2, poly: Vec2[]): number =>
       pointInPolygon(p.x, p.y, poly.flatMap((q) => [q.x, q.y])) ? 0 : Math.min(...poly.map((a, i) => toSeg(p, a, poly[(i + 1) % poly.length]!)));
-    expect(distToPolygon({ x: 380, y: 288 }, MOVED_HEADLAND)).toBe(0);
+    expect(distToPolygon({ x: 380, y: 345 }, MOVED_HEADLAND)).toBe(0);
     const samples = { out: [] as Vec2[], back: [] as Vec2[] };
     for (const lane of ["out", "back"] as const) for (let d = 0; d <= laneLength(lane); d += 1) {
       const p = laneAt(lane, d);

@@ -12,7 +12,7 @@ import { bayWater, builtAt, estuaryWater, inFairStrip } from "./sprawl-grid";
  */
 export type Terrain = "slab" | "water" | "east" | "jungle" | "dock" | "asphalt" | "sea" | "shore" | "headland" | "reef" | "abyss";
 /** Bleed: jungle and hills, water (sea, shore, trench, estuary) and built land (industrial for Portfolio, urban for Resume). */
-export type BleedTerrain = "jungle" | "sea" | "shore" | "abyss" | "river" | "industrial" | "urban" | "fair";
+export type BleedTerrain = "jungle" | "sea" | "shore" | "abyss" | "river" | "industrial" | "urban" | "fair" | "headland" | "reef";
 
 const REEF_W = 6;
 
@@ -67,7 +67,7 @@ export function terrainAt(x: number, y: number): Terrain {
  */
 export function bleedTerrainAt(x: number, y: number): BleedTerrain {
   if (x > WORLD.x1) return x >= abyssX(y) ? "abyss" : "sea";
-  if (y > WORLD.y1 && x >= ZONE_SPLIT_X) { const t = seaTerrainAt(x, y); return t === "abyss" || t === "shore" ? t : "sea"; }
+  if (y >= WORLD.y1 && x >= ZONE_SPLIT_X) { const t = seaTerrainAt(x, y); return t === "abyss" || t === "shore" || t === "headland" || t === "reef" ? t : "sea"; }
   if (estuaryWater(x, y)) return "river";
   if (bayWater(x, y)) return x >= abyssX(y) ? "abyss" : "sea"; // the trench continues north: cut at y = WORLD.y0 it drew an L with its west edge
   return builtAt(x, y) ?? "jungle";

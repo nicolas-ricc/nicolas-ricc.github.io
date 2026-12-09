@@ -55,13 +55,14 @@ describe("classification", () => {
     expect(terrainAt(339, 9)).not.toBe("water"); // NE point
   });
   it("sea: point, reef, shore and open sea", () => {
-    expect(terrainAt(380, 290)).toBe("headland");          // #426: the headland rests on the island's east coast
-    expect(terrainAt(350, 287)).toBe("headland");          // the base of the point wins over the seawall coast
-    expect(terrainAt(340, 285)).toBe("asphalt");           // the promenade, west of the base
+    expect(terrainAt(380, 347)).toBe("headland");          // #426: the headland rests on the island's east coast
+    expect(terrainAt(350, 344)).toBe("headland");          // the base of the point wins over the seawall coast
+    expect(terrainAt(340, 285)).toBe("asphalt");           // the promenade, north of the base
+    expect(bleedTerrainAt(340, 342)).toBe("jungle");       // west of the base, on the bleed: island jungle, no longer the promenade
     expect(["shore", "sea"]).toContain(terrainAt(380, 118)); // the old site is water
     expect(["shore", "sea"]).toContain(terrainAt(396, 118));
     expect(terrainAt(335, 115)).toBe("jungle");            // the strip west of islandEastX at the old site is land again
-    expect(seaTerrainAt(418, 290)).toBe("reef");
+    expect(seaTerrainAt(418, 347)).toBe("reef");
     expect(seaTerrainAt(350, 60)).toBe("shore");           // next to the shipyard coast
     expect(seaTerrainAt(400, 200)).toBe("sea");
     expect(seaTerrainAt(350, 10)).toBe("shore");           // in front of the bay there is a shoal
@@ -256,11 +257,11 @@ describe("buildTerrain", () => {
   });
   it("the point is high and drops to the sea; the dry dock has no ground (the scene provides it)", () => {
     const m = buildTerrain(createRng(7));
-    const rock = m.ground.filter((g) => g.kind === "ground" && g.mat === "rock").flatMap(tris);
+    const rock = [...m.ground, ...m.bleed].filter((g) => g.kind === "ground" && g.mat === "rock").flatMap(tris); // since #550 the south half of the point lies on the bleed
     const high = rock.filter((t) => t.pts.every((p) => p.z >= 4));
     expect(high.length).toBeGreaterThan(20);
     // the base of the point (x < 348 = 334 + shift, #426) is low: nothing tall next to the seawall
-    const base = rock.filter((t) => t.pts.every((p) => p.x <= 348 && p.y > 268 && p.y < 308));
+    const base = rock.filter((t) => t.pts.every((p) => p.x <= 348 && p.y > 325 && p.y < 365));
     expect(base.length).toBeGreaterThan(0);
     expect(base.every((t) => t.pts.every((p) => p.z < 4))).toBe(true);
     const inDock = allTris(m).filter((t) => t.pts.every((p) => p.x > 122 && p.x < 190 && p.y > 8 && p.y < 28));
@@ -294,7 +295,7 @@ describe("buildTerrain", () => {
     for (const t of bt) for (const p of t.pts) {
       expect(p.x).toBeGreaterThanOrEqual(WORLD.x0 - BLEED.x); expect(p.x).toBeLessThanOrEqual(WORLD.x1 + BLEED.x);
       expect(p.y).toBeGreaterThanOrEqual(WORLD.y0 - BLEED.y); expect(p.y).toBeLessThanOrEqual(WORLD.y1 + BLEED.y);
-      if ((p.y > WORLD.y1 && p.x >= WORLD.x0) || p.x > WORLD.x1) expect(p.z).toBeLessThanOrEqual(1.4); // to the south (except the SW corner, which stays behind) and to the east, flat
+      if (((p.y > WORLD.y1 && p.x >= WORLD.x0) || p.x > WORLD.x1) && distToHeadland(p.x, p.y) >= SHORE_W) expect(p.z).toBeLessThanOrEqual(1.4); // #550: the headland's south half lies on the bleed, so it is exempt; to the south (except the SW corner, which stays behind) and to the east, flat
     }
     expect(bt.some((t) => t.pts.every((p) => p.y < WORLD.y0 - 250 && p.x < 100 && p.z > 6))).toBe(true); // hills to the north, beyond the built land
     expect(m.water.flatMap(tris).some((t) => t.pts.every((p) => p.y > WORLD.y1 && p.x > QUAY_X && p.x < 300 && p.z === -1))).toBe(true); // the estuary continues to the south (now in m.water, not in m.bleed)
@@ -305,9 +306,9 @@ describe("buildTerrain", () => {
       ((p.y === WORLD.y0 || p.y === WORLD.y1) && p.x >= WORLD.x0 && p.x <= WORLD.x1);
     const seamZ = new Set(bt.flatMap((t) => t.pts).filter(onSeam).map((p) => p.z));
     expect(seamZ.size).toBeGreaterThan(0);
-    for (const z of seamZ) expect([0, 0.6, -1]).toContain(z);
-    const contentSeamZ = new Set(allTris(m).flatMap((t) => t.pts).filter(onSeam).map((p) => p.z));
-    for (const z of contentSeamZ) expect([0, 0.6, -1]).toContain(z);
+    const onHeadlandBase = (p: { x: number; y: number }) => p.y === WORLD.y1 && p.x >= 342 && p.x <= 420; // #550: the headland rock crosses the seam
+    for (const z of new Set(bt.flatMap((t) => t.pts).filter((p) => onSeam(p) && !onHeadlandBase(p)).map((p) => p.z))) expect([0, 0.6, -1]).toContain(z);
+    for (const z of new Set(allTris(m).flatMap((t) => t.pts).filter((p) => onSeam(p) && !onHeadlandBase(p)).map((p) => p.z))) expect([0, 0.6, -1]).toContain(z);
     // with a zone filter there is no bleed
     expect(buildTerrain(createRng(7), ["cv"]).bleed).toEqual([]);
   });

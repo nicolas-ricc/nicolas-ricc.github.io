@@ -80,8 +80,8 @@ describe("sea", () => {
   });
 
   it("#426: the lighthouse, the keeper's house and the coast beacons moved with the headland, as one block", () => {
-    expect(LIGHTHOUSE).toEqual({ x: 410, y: 290, z: 7 });
-    expect(KEEPER).toEqual({ x: 386, y: 280 });
+    expect(LIGHTHOUSE).toEqual({ x: 410, y: 347, z: 7 });
+    expect(KEEPER).toEqual({ x: 386, y: 337 });
     expect([LIGHTHOUSE.x - HEADLAND_SHIFT.x, LIGHTHOUSE.y - HEADLAND_SHIFT.y]).toEqual([396, 118]);
     expect([KEEPER.x - HEADLAND_SHIFT.x, KEEPER.y - HEADLAND_SHIFT.y]).toEqual([372, 108]);
     const OLD_COAST = [[397.5, 99.5], [403, 101.5], [408, 104], [411.5, 108.5], [413, 114.5], [413, 120.5], [412, 126.5], [408.5, 131.5]];
