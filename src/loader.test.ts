@@ -44,7 +44,7 @@ describe("dismissLoader (#554)", () => {
     dismissLoader(f.el, (fn, ms) => { timers.push({ fn, ms }); });
     expect(timers.map((t) => t.ms)).toEqual([LOADER_FADE_MS_FALLBACK]);
     expect(LOADER_FADE_MS_FALLBACK).toBeGreaterThanOrEqual(2 * LOADER_FADE_MS);
-    timers[0].fn();
+    timers[0]!.fn();
     expect(f.removed()).toBe(1);
     f.end(f.el);
     expect(f.removed()).toBe(1);

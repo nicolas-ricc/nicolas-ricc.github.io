@@ -7,6 +7,7 @@ import { Camera } from "./camera";
 import { mergeBlogFeed } from "./content/blog-feed";
 import { renderContent } from "./content/render";
 import type { ZoneContent } from "./content/types";
+import { dismissLoader } from "./loader";
 import { markCurrent, placeLabel } from "./labels";
 import { ISO_COLORS } from "./map/palette-iso";
 import { zoneById, ZONE_IDS, type ZoneId } from "./map/zones";
@@ -198,7 +199,7 @@ async function boot(): Promise<void> {
   root.classList.add("no-anim");
   render(current, false);
   // bloom attaches in the task after Pixi's first real render: the first frame is served without the filter
-  afterFirstRender(app.renderer.runners.postrender, () => { bloom = attachBloom({ app, stage, log, prefix: "mapa" }); });
+  afterFirstRender(app.renderer.runners.postrender, () => { dismissLoader(document.getElementById("cargando")); bloom = attachBloom({ app, stage, log, prefix: "mapa" }); });
   // The labels were hidden (see #zonas a in style.css) until this first
   // jumpTo, which already put them in place: only now are they shown.
   root.classList.add("mapa-listo");
