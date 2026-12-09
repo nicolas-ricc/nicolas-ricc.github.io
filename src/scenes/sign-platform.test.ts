@@ -8,6 +8,8 @@ import { groundDiagonal } from "../kit/lettering";
 import { pointInPolygon, worldZoneAt } from "../map/geo";
 import { raftAt } from "./raft";
 import { waterCellMat } from "./terrain";
+import { terrainAt, WATER_TERRAIN } from "./terrain-classify";
+import { bounds } from "../iso/solids";
 import * as platform from "./sign-platform";
 import { dot, type Vec3 } from "../iso/geometry";
 import { raftPlane } from "./raft";
@@ -103,9 +105,11 @@ describe.each(["wide", "tall"] as const)("Writing raft at the %s site: planks fl
     expect(n).toBeGreaterThan(1500);
   });
 
-  it("#548: the raft's plan corners are water, in the Blog zone", () => {
-    for (const q of PLATFORM_DECK) {
-      const x = q.x + SITE.x, y = q.y + SITE.y;
+  it("#548: the raft's plan corners are water and Blog (%s)".replace("%s", site), () => {
+    const r = bounds(raftAt(site, REST_POSE));
+    for (const x of [r.min.x, r.max.x]) for (const y of [r.min.y, r.max.y]) {
+      expect(terrainAt(x, y), `${x},${y}`).not.toBe("slab");
+      expect(WATER_TERRAIN.has(terrainAt(x, y)), `${x},${y}`).toBe(true);
       expect(waterCellMat(x, y), `${x},${y}`).not.toBeNull();
       expect(worldZoneAt(x, y), `${x},${y}`).toBe("blog");
     }
