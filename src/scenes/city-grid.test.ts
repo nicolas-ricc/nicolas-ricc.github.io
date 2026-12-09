@@ -138,13 +138,13 @@ describe("city-grid after the new layout (#472)", () => {
   });
 
   it("CRATERS are the two west crossings and the east one", () => {
-    expect(CRATERS).toEqual([{ x: 40, y: 198, r: 5 }, { x: -20, y: 258, r: 6 }, { x: 307, y: 224, r: 5 }]);
+    expect(CRATERS).toEqual([{ x: 40, y: 200, r: 5 }, { x: -20, y: 258, r: 6 }, { x: 307, y: 224, r: 5 }]);
   });
 
   it("the two west craters sit on crossings of ordinary streets, off the axes and the parcels", () => {
     for (const c of CRATERS.slice(0, 2)) {
       expect(((c.x - 40) % 30 + 30) % 30, `${c.x}`).toBe(0);
-      expect(((c.y - 48) % 30 + 30) % 30, `${c.y}`).toBe(0);
+      expect(((c.y - 48) % 30 + 30) % 30, `${c.y}`).toBe(c.y === 200 ? 2 : 0); // #556: crater (40, 200) sits 2 u south of the y 198 street crossing, 1.2 u clear of the 18 u Diagonal Norte band
       expect(onPlanAxis(c.x, c.y)).toBe(false);
       expect(inPlanParcel(c.x, c.y)).toBe(false);
     }

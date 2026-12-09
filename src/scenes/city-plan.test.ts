@@ -34,9 +34,9 @@ describe("city-plan axes (#472)", () => {
   it("AXES match the table, exact values, in that order", () => { // #493: bulevar and costanera end at 714 (WORLD.y1 + BLEED.y)
     expect(AXES.map((a) => ({ id: a.id, name: a.name, from: a.from, to: a.to, w: a.w, kind: a.kind }))).toEqual([
       { id: "costanera", name: "Costanera", from: { x: 188, y: 160 }, to: { x: 188, y: 714 }, w: 8, kind: "costanera" },
-      { id: "plaza", name: "Avenida de la Plaza", from: { x: 132, y: 228 }, to: { x: -440, y: 228 }, w: 12, kind: "avenue" },
-      { id: "diagonalNorte", name: "Diagonal Norte", from: { x: 132, y: 210 }, to: { x: -14, y: 169 }, w: 10, kind: "diagonal" },
-      { id: "diagonalSur", name: "Diagonal Sur", from: { x: 132, y: 320 }, to: { x: -420, y: 551 }, w: 10, kind: "diagonal" },  // #493: 30 u south
+      { id: "plaza", name: "Avenida de la Plaza", from: { x: 132, y: 225 }, to: { x: -440, y: 225 }, w: 18, kind: "avenue" },  // #556: w 18, band 216..234 (the hotel lot keeps its y 234 edge)
+      { id: "diagonalNorte", name: "Diagonal Norte", from: { x: 132, y: 210 }, to: { x: -14, y: 169 }, w: 18, kind: "diagonal" },  // #556: w 18, the trio is as wide as the Plaza Mayor avenue
+      { id: "diagonalSur", name: "Diagonal Sur", from: { x: 132, y: 320 }, to: { x: -420, y: 551 }, w: 18, kind: "diagonal" },  // #493: 30 u south; #556: w 18
       { id: "bulevar", name: "Bulevar Central", from: { x: 10, y: 160 }, to: { x: 10, y: 714 }, w: 20, kind: "boulevard" },
       { id: "vias", name: "Avenida de las Vías", from: { x: 184, y: 169 }, to: { x: -440, y: 169 }, w: 10, kind: "avenue" },
       { id: "sur", name: "Avenida del Sur", from: { x: 184, y: 348 }, to: { x: -440, y: 348 }, w: 10, kind: "avenue" },  // #493: y 348
@@ -51,7 +51,7 @@ describe("city-plan axes (#472)", () => {
   it("axisBand is the rectangle of width w around the segment", () => {
     const plaza = axisBand(AXES.find((a) => a.id === "plaza")!);
     expect(plaza).toHaveLength(4);
-    expect(box(plaza)).toEqual({ x0: -440, y0: 222, x1: 132, y1: 234 });
+    expect(box(plaza)).toEqual({ x0: -440, y0: 216, x1: 132, y1: 234 }); // #556: the band grows north, its south edge stays 234
   });
 });
 
@@ -96,7 +96,11 @@ describe("city-plan parcels (#472)", () => {
   });
 
   it("no parcel intersects an axis band, PLAZA_MAYOR, or a crossing plaza", () => {
-    for (const p of all) for (const h of holes) expect(intersectionArea(p.poly, h.poly), `${p.cell.col},${p.cell.row} × ${h.name}`).toBeLessThan(1e-6);
+    for (const p of all) for (const h of holes) {
+      // #556: decision 2: the hotel lot is plinth-only and forced as a rectangle, so the 18 u Diagonal Sur band runs under its corner (measured 8.48 u²); every other pair stays clear
+      const hotelOnDiagonalSur = p.rect.x === HOTEL_LOT.x && p.rect.y === HOTEL_LOT.y && p.rect.w === HOTEL_LOT.w && p.rect.d === HOTEL_LOT.d && h.name === "axis diagonalSur";
+      expect(intersectionArea(p.poly, h.poly), `${p.cell.col},${p.cell.row} × ${h.name}`).toBeLessThan(hotelOnDiagonalSur ? 9 : 1e-6);
+    }
   });
 
   it("HOTEL_LOT is exactly one parcel and no other parcel touches it", () => {
@@ -134,15 +138,15 @@ describe("city-plan parcels (#472)", () => {
     for (const p of parcels(PLAN_BOUNDS)) expect(Math.min(p.rect.w, p.rect.d), `${p.cell.col},${p.cell.row}`).toBeGreaterThanOrEqual(6);
   });
 
-  it("parcel counts: 110..145 over the build region north of the cut (378), 45..60 coastal ones down to y 475, 109 in CITY_BOUNDS", () => {
+  it("parcel counts: 110..145 over the build region north of the cut (378), 45..60 coastal ones down to y 475, 105 in CITY_BOUNDS", () => {
     // Measured while planning: 63 and 111 over the whole cover width (PLAN_BOUNDS), the parent's measure 1;
     // CITY_BOUNDS had stopped at CITY_EDGE.west (−54) with 33; since #479 its x0 is −Infinity and it holds the whole cover width: 63 (measured on agent/479).
     expect(parcels(PLAN_BOUNDS).length).toBeGreaterThanOrEqual(110); // #493: 81 in PLAN_BOUNDS (was 63): the 70 of CITY_BOUNDS plus the 11 of the 348..378 row
     expect(parcels(PLAN_BOUNDS).length).toBeLessThanOrEqual(145); // #496: the strip of the pan reach lifts 81 to 129
     expect(parcels(SOUTH_BOUNDS).length).toBeGreaterThanOrEqual(45); // #493: SOUTH_BOUNDS starts at the cut: 24 coastal parcels down to y 475 (the old 111 counted the whole cover from y 164)
     expect(parcels(SOUTH_BOUNDS).length).toBeLessThanOrEqual(60); // #496: the strip lifts 24 to 52
-    expect(parcels(CITY_BOUNDS)).toHaveLength(109); // #496: 70 in the cover + 39 of the strip; #493: ends at y 348 (was 63 at 318)
-    expect(parcels(PLAN_BOUNDS)).toHaveLength(129); // #496: 81 + 48 of the strip
+    expect(parcels(CITY_BOUNDS)).toHaveLength(105); // #556: was 109, the 18 u DN band eats (13, 171), (43, 171), (103, 201) and the small (-17, 171) piece; #496: 70 in the cover + 39 of the strip; #493: ends at y 348 (was 63 at 318)
+    expect(parcels(PLAN_BOUNDS)).toHaveLength(124); // #556: was 129, the same four pieces plus the 7 x 7 (-17, 351) piece the 18 u DS band reshapes to 5 x 6 and the sub-6 rule drops (125 without the rule); #496: 81 + 48 of the strip
     expect(parcels(CITY_BOUNDS)).not.toBe(parcels(PLAN_BOUNDS)); // #493: different y1, different memo
   });
 
