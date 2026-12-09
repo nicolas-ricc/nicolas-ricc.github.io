@@ -41,7 +41,7 @@ leaves the river mouth along the island's east coast and goes down to the lower-
 corner of the screen until it leaves the cover, north of Writing's wide site, and
 `LANE_BACK` comes back from near that corner to the river mouth, where they fade out
 ("coming into port"). The headland is on the
-island's east coast, Blog's, with the lighthouse at its tip, (410, 290). The ships
+island's east coast, Blog's, with the lighthouse at its tip, (410, 347). The ships
 neither anchor nor turn in place. The fair's launch, a Tigre
 river bus, leaves the fair pier toward the lower-right edge of the cover, fades
 out as it crosses that edge, waits off camera and comes back; the wreck in the trench is a coaster split in two. The
