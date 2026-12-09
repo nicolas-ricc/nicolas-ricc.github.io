@@ -1,6 +1,6 @@
 # mapa: Blog glossary
 
-Read `CONTEXT.md` first: the common terms are used here without being redefined. This zone is what `worldZoneAt` gives to Blog: the headland (its reef and its shore, from `ZONE_SPLIT_X` east), everything else east of `ZONE_SPLIT_X` + `shoreWidth(y)`, and the open sea. The zone shows as Writing; its id and route stay `blog`.
+Read `CONTEXT.md` first: the common terms are used here without being redefined. This zone is what `worldZoneAt` gives to Blog: the headland (its reef and its shore, from `ZONE_SPLIT_X` east), everything else east of `ZONE_SPLIT_X` + `shoreWidth(y)`, and the open sea. The headland and the lighthouse rest on the seawall south of the promenade and reach into the bleed (#550). The zone shows as Writing; its id and route stay `blog`.
 
 ### Boom
 (Pluma.) The inclined arm of a deck crane, rising from the cab toward the bow and carrying the hook. Avoid "jib", which names the arm of the tower crane in `pieces.ts`.

@@ -228,8 +228,8 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "manzana-transicion", title: "Transition block", zone: "cv", group: "city", kind: "region", box: parcelBox(43, 291), h: 25 },
   // FIXED parcel (43, 261) ± 3: the construction site with its crane and fence. h 23 (#539, before: 22 (A9)): smallest integer that passes; measured inside 22.3 (crane, redrawn by the ring zoning), accents 15.02, cut neighbor 0.02
   { id: "obra", title: "Construction site", zone: "cv", group: "city", kind: "region", box: parcelBox(43, 261), h: 23 },
-  // the south point: x 270..380, y 300..400; it needs the world with no zone filter (the storybook builds it with `assembleWorld(undefined, …)`); h is the smallest integer that passes framing and neighbors (measured with the `measure` of exhibits.test.ts)
-  { id: "punta-sur", title: "South point of the island", zone: "cv", group: "city", kind: "region", box: { x0: 270, y0: 300, x1: 380, y1: 400 }, h: 10 },
+  // the south point: x 270..380, y 300..445 (the tip ends at y ≈ 437 since #550); it needs the world with no zone filter (the storybook builds it with `assembleWorld(undefined, …)`); h is the smallest integer that passes framing and neighbors (measured with the `measure` of exhibits.test.ts)
+  { id: "punta-sur", title: "South point of the island", zone: "cv", group: "city", kind: "region", box: { x0: 270, y0: 300, x1: 380, y1: 445 }, h: 10 },
   // the warehouse strip and the freight railyard: x -54..98, west of the station; h is the smallest integer that passes framing and neighbors (measured with the `measure` of exhibits.test.ts); galpones (#325, warehouses and freight lots): h 12; playa-carga (#325, freight yard): the lamps top out at 5, so h 5
   { id: "galpones", title: "Warehouse strip", zone: "cv", group: "city", kind: "region", box: { x0: -54, y0: 90, x1: 98, y1: 130 }, h: 12 },
   { id: "playa-carga", title: "Freight railyard", zone: "cv", group: "city", kind: "region", box: { x0: -54, y0: 126, x1: 98, y1: 160 }, h: 5 },
@@ -279,7 +279,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   // the house is 8 × 6 (private in sea.ts)
   { id: "casa-farero", title: "Keeper's house", zone: "blog", group: "sea", kind: "region",
     box: { x0: KEEPER.x - M, y0: KEEPER.y - M, x1: KEEPER.x + 8 + M, y1: KEEPER.y + 6 + M }, h: 13 }, // on the point, z ≈ 7
-  // the two buoys of the open sea off the east coast, well north of the moved point (y ≈ 290), 50 u apart
+  // the two buoys of the open sea off the east coast, well north of the moved point (y ≈ 347), 50 u apart
   { id: "boyas", title: "Buoys", zone: "blog", group: "sea", kind: "region",
     box: { x0: Math.min(...buoysX) - 5, y0: Math.min(...buoysY) - 5, x1: Math.max(...buoysX) + 5, y1: Math.max(...buoysY) + 5 }, h: 1 }, // the tallest thing in the box is a buoy (top 0.5; accents reach no higher): h is the smallest integer above it. The Writing platform sign (top 23.21) left the box with #427: it is no longer in the world scene
   // the hull is 40 u long at 30°: it reaches (WRECK.x + 35, WRECK.y + 20); the wreck's buoy is inside
@@ -295,7 +295,8 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "plataforma", title: "Writing platform sign", zone: "blog", group: "sea", kind: "piece", build: seaPlatform, pad: "water" },
   // h 1 (both): the crop holds only the raft, top −0.4: the least positive integer not below it. Boxes: the plan of `bounds(raftAt(site, REST_POSE))` (wide x 533.0..607.0, y 68.0..142.0; tall x 387.0..461.0, y 379.0..453.0) plus at least 3 u, rounded outward to integers (100 × 100). The raft of `writingSite` is added by `contextScene`, and the world's platform animator is dropped (`contextAnimators`): no `build`.
   { id: "plataforma-escena", title: "Writing platform sign in its scene", zone: "blog", group: "sea", kind: "context", box: { x0: 520, y0: 55, x1: 620, y1: 155 }, h: 1, sign: BLOG_SIGNS.wide, writingSite: "wide" },
-  { id: "plataforma-escena-angosta", title: "Writing platform sign in its scene, tall site", zone: "blog", group: "sea", kind: "context", box: { x0: 374, y0: 366, x1: 474, y1: 466 }, h: 1, sign: BLOG_SIGNS.tall, writingSite: "tall" },
+  { id: "plataforma-escena-angosta", title: "Writing platform sign in its scene, tall site", zone: "blog", group: "sea", kind: "context", box: { x0: 374, y0: 366, x1: 474, y1: 466 }, h: 2, // #550: the box now cuts the headland rock (neighbor 1.5), so h 2
+    sign: BLOG_SIGNS.tall, writingSite: "tall" },
 ];
 
 /** The exhibit of the hash (`#id` or `id`); empty or unknown, the first. */

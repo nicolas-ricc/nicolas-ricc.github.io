@@ -10,7 +10,6 @@ import { RAFT } from "../scenes/raft";
 import { ISO_TONES } from "../map/palette-iso";
 import { CHAINSAW_BAR } from "../kit/marquee";
 import { writingSite } from "../world/signs";
-import { HEADLAND_SHIFT } from "../map/geo";
 import { COVER_FOCUS_U } from "../world/view";
 import { FACTORY_ROOFS, TINKER_SITE } from "../scenes/sign-tinker";
 import { EXHIBITS } from "./exhibits";
@@ -1000,7 +999,8 @@ describe("#423 closing (#429)", () => {
     expect(at8).toBeGreaterThan(spec.search(/^## 7\. /m));
     const v = (p: { x: number; y: number }) => `(${p.x}, ${p.y})`;
     const needles = [
-      "HEADLAND_SHIFT", `(+${HEADLAND_SHIFT.x}, +${HEADLAND_SHIFT.y})`,
+      // literal: the spec records the shift of its time (#550 moved it to +229)
+      "HEADLAND_SHIFT", "(+14, +172)",
       "PLATFORM_SITES", v(PLATFORM_SITES.wide), v(PLATFORM_SITES.tall),
       "COVER_FOCUS_U", String(COVER_FOCUS_U).replace(".", ","),
       // literals since #511: the spec records the lanes of its time, and carries the note that says so

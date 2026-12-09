@@ -112,7 +112,7 @@ export function inMouth(x: number, y: number): boolean {
 export const MOUTH_Y = 24;
 
 /** Displacement of the lighthouse headland from its original site (#426): it moved as a rigid block. */
-export const HEADLAND_SHIFT = { x: 14, y: 172 } as const;
+export const HEADLAND_SHIFT = { x: 14, y: 229 } as const;
 const HEADLAND_BASE: readonly [number, number][] = [
   [330, 100], [344, 97], [372, 104], [400, 114], [400, 122], [372, 132], [344, 134], [330, 130],
 ];
@@ -215,27 +215,31 @@ export function estuaryInset(y: number): number {
 /** West coast of the island in its southern half (y ≥ 146): the estuary water reaches this far. */
 export const islandWestX = (y: number): number => estuaryEast(y) - estuaryInset(y);
 
+/** South end of the straight east coast (seawall), 57 u past WORLD.y1 since #550. */
+export const SEAWALL_END_Y = 393;
+
 /**
  * East coast: the island is land where x < islandEastX(y). Wavy north of
- * y 158, straight (seawall) between 158 and WORLD.y1 and a rounded south tip
- * beyond (-Infinity from y 380: all water).
+ * y 158, straight (seawall) between 158 and `SEAWALL_END_Y` (#550: it runs
+ * 57 u past WORLD.y1) and a rounded south tip beyond (-Infinity from
+ * `SEAWALL_END_Y + 44`: all water).
  * - North of 146 it oscillates between `lo` and `hi`: `lo` = 331 leaves 3 u of
  *   footing to sheds (x ≤ 324) and scrap (x ≤ 329); between y 134 (formerly the base of the
  *   lighthouse headland) and 146 (`ESTUARY_Y0`, the zone seam before #56) it rises to 344, and `hi` = 344 +
  *   shoreWidth − 1.5 leaves no land that clicks Blog (`worldZoneAt`).
  * - Between 146 and 158 (start of the seawall) it interpolates to 344.
- * - South tip: an ellipse 44 u long from WORLD.y1 over the width of the
+ * - South tip: an ellipse 44 u long from `SEAWALL_END_Y` over the width of the
  *   tongue at the seam, shrunk to 0.86 ± 0.12 by two sines (29 u and 13 u) and
- *   with a minor tip at y 356.
+ *   with a minor tip 20 u past the seawall (`SEAWALL_END_Y + 20`).
  */
 export function islandEastX(y: number): number {
-  if (y >= 158 && y <= WORLD.y1) return ZONE_SPLIT_X;
-  if (y > WORLD.y1) {
-    const s = (y - WORLD.y1) / 44;
+  if (y >= 158 && y <= SEAWALL_END_Y) return ZONE_SPLIT_X;
+  if (y > SEAWALL_END_Y) {
+    const s = (y - SEAWALL_END_Y) / 44;
     if (s >= 1) return -Infinity;
-    const width = (ZONE_SPLIT_X - estuaryEast(WORLD.y1)) * Math.sqrt(1 - s * s)
-      * (0.86 + 0.07 * Math.sin(y / 4.7) + 0.05 * Math.sin(y / 2.1 + 1)) + 4 * bump(y, 356, 4);
-    return islandWestX(y) + width;
+    const width = (ZONE_SPLIT_X - estuaryEast(SEAWALL_END_Y)) * Math.sqrt(1 - s * s)
+      * (0.86 + 0.07 * Math.sin(y / 4.7) + 0.05 * Math.sin(y / 2.1 + 1)) + 4 * bump(y, SEAWALL_END_Y + 20, 4);
+    return Math.min(ZONE_SPLIT_X, islandWestX(y) + width); // the bleed reads x ≥ ZONE_SPLIT_X as sea: the tip never bulges past the seawall line
   }
   const lo = y < 134 ? 331 : Math.min(ZONE_SPLIT_X, 331 + ((y - 134) * (ZONE_SPLIT_X - 331)) / 12);
   const hi = ZONE_SPLIT_X + shoreWidth(y) - 1.5;
@@ -244,5 +248,5 @@ export function islandEastX(y: number): number {
   return y < 146 ? v : v + ((ZONE_SPLIT_X - v) * (y - 146)) / 12;
 }
 
-/** Box of the south tip that the bleed draws in 6 u cells (multiples of the bleed grid, anchored at (−402, −438)). */
-export const TIP_BOX = { x0: 264, y0: 336, x1: 372, y1: 408 } as const;
+/** Box of the south tip that the bleed draws in 6 u cells (multiples of the bleed grid, anchored at (−402, −438)); holds the headland and its reef since #550. */
+export const TIP_BOX = { x0: 264, y0: 336, x1: 426, y1: 444 } as const;

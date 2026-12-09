@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildRenderList } from "../iso/render-list";
 import { bounds, isFlat, type Solid } from "../iso/solids";
-import { BLEED, HEADLAND, WORLD, distToHeadland, pointInPolygon, worldZoneAt } from "../map/geo";
+import { BLEED, HEADLAND, SHORE_W, WORLD, distToHeadland, pointInPolygon, worldZoneAt } from "../map/geo";
 import { allIsoColors } from "../map/palette-iso";
 import { STAIR_TOWER } from "./boiler-house";
 import { city } from "./city";
@@ -14,6 +14,9 @@ import { SUBSTATION } from "./substation";
 import { LANDMARKS, world, zoneRng } from "./world";
 
 const tinkerSignSolids = (): Solid[] => { const out: Solid[] = []; tinkerSign(out, [], TINKER_SITE); return out; };
+
+/** #550: the headland's south half lies on the bleed, so the sea's solids reach its max y + SHORE_W (they stood inside WORLD.y1 + 1 until then). */
+const HEADLAND_MAX_Y = Math.max(...HEADLAND.map(([, y]) => y));
 
 describe("world", () => {
   it("is deterministic and each zone has its own random stream", () => {
@@ -32,7 +35,7 @@ describe("world", () => {
       const b = bounds(s);
       // the city's west (#479) reaches the edge of the view, over the bleed; every other piece stays inside the world
       expect(b.min.x).toBeGreaterThanOrEqual(w.city!.solids.includes(s) ? WORLD.x0 - BLEED.x : WORLD.x0 - 2); expect(b.max.x).toBeLessThanOrEqual(WORLD.x1 + 1); // the district grows up to the west edge of the world
-      expect(b.min.y).toBeGreaterThanOrEqual(w.shipyard!.solids.includes(s) ? -121 : WORLD.y0 - 1); expect(b.max.y).toBeLessThanOrEqual(w.city!.solids.includes(s) ? WORLD.y1 + BLEED.y + 1 : WORLD.y1 + 1); // #540: the city builds the south of the cut, over the bleed (was COASTAL_CUT_Y + 1, #493)
+      expect(b.min.y).toBeGreaterThanOrEqual(w.shipyard!.solids.includes(s) ? -121 : WORLD.y0 - 1); expect(b.max.y).toBeLessThanOrEqual(w.city!.solids.includes(s) ? WORLD.y1 + BLEED.y + 1 : w.sea!.solids.includes(s) ? HEADLAND_MAX_Y + SHORE_W : WORLD.y1 + 1); // #540: the city builds the south of the cut, over the bleed (was COASTAL_CUT_Y + 1, #493)
     }
     for (const s of w.solids) { // the built margins live on the bleed
       const b = bounds(s);
