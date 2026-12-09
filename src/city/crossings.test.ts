@@ -89,7 +89,7 @@ describe("crosswalks (#473)", () => {
     for (const [k, ok] of served) expect(ok, k).toBe(true);
   });
 
-  it("every axis × street crossing has a crosswalk within half + 3 (Diagonal Norte × y 198 is served by its x 70 neighbour, T5)", () => {
+  it("every axis × street crossing has a crosswalk within half + 3, but the four with no free side (#556) (Diagonal Norte × y 198 is served by its x 100 neighbour, T5)", () => {
     // #556: crossings with no free side at 18 u (measured: every strip point on both sides tested with axisFree). Each id has its reason; the test asserts they still have no crosswalk, so the list cannot go stale.
     const NO_FREE_SIDE: Record<string, string> = {
       "plaza:x130": "east side inside the Plaza Mayor; west side's north strip ends at y 216, inside the widened DN band",
@@ -138,7 +138,7 @@ describe("crosswalks (#473)", () => {
     }
   });
 
-  it("crosswalks: 37 measured", () => {
+  it("crosswalks: 64 measured", () => {
     expect(crosswalks()).toHaveLength(64); // #556: 71 → 64 (−3 lost crossings, −4 crossings with no free side, measured). #496: +17 in the strip (measured, was 70). #496: +16 in the strip (measured). Before: measured on agent/479 with the west streets: 37 east of x −54 (unchanged) + 17 west of it. The 37 measured (#473): the prototype's 37, + plaza × x100 (strict hotel edge), − costanera × vias (terraces), − diagonalNorte × y198 (T5), + plaza × x130 (the tower island left with #474)
   });
 
