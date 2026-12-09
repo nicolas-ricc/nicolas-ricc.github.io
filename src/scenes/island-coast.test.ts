@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bounds, type Solid, type Tri } from "../iso/solids";
-import { SEAWALL_END_Y, TIP_BOX, WORLD } from "../map/geo";
+import { SEAWALL_END_Y, WORLD } from "../map/geo";
 import { createRng } from "../map/seed";
 import { city } from "./city";
 import { DARSENA, PROMENADE } from "./city-grid";
@@ -120,7 +120,7 @@ describe("island coast", () => {
   it("the south point is drawn in 6 u cells: no 18 u squares in land or foam", () => {
     const m = buildTerrain(createRng(7));
     const side = (t: Tri) => Math.max(...t.pts.map((p) => p.x)) - Math.min(...t.pts.map((p) => p.x));
-    const inTip = (t: Tri) => t.pts.every((p) => p.x >= 282 && p.x <= 362 && p.y >= TIP_BOX.y0 && p.y <= 440);
+    const inTip = (t: Tri) => t.pts.every((p) => p.x >= 282 && p.x <= 362 && p.y >= 336 && p.y <= 440);
     const land = m.bleed.flatMap(tris).filter(inTip);
     expect(land.length).toBeGreaterThan(50);
     expect(land.filter((t) => side(t) === 18)).toEqual([]);

@@ -8,6 +8,8 @@ import { CELL, baseToneAt, bleedTerrainAt, bleedZ, buildTerrain, headlandZ, seaT
 
 const tris = (s: Solid): Tri[] => (s.kind === "ground" ? s.tris : []);
 // The row of vertices at ZONE_SPLIT_Y = 90 is shared by the last row of shipyard cells (center 87) and the first of the city (center 93).
+// #550: the headland rock crosses the WORLD.y1 seam between these x
+const onHeadlandBase = (p: { x: number; y: number }): boolean => p.y === WORLD.y1 && p.x >= 342 && p.x <= 420;
 const SEAM_Y = Math.floor(ZONE_SPLIT_Y / CELL) * CELL;
 const allTris = (m: ReturnType<typeof buildTerrain>): Tri[] => [...m.ground, ...m.water].flatMap(tris);
 
@@ -297,7 +299,7 @@ describe("buildTerrain", () => {
     for (const t of bt) for (const p of t.pts) {
       expect(p.x).toBeGreaterThanOrEqual(WORLD.x0 - BLEED.x); expect(p.x).toBeLessThanOrEqual(WORLD.x1 + BLEED.x);
       expect(p.y).toBeGreaterThanOrEqual(WORLD.y0 - BLEED.y); expect(p.y).toBeLessThanOrEqual(WORLD.y1 + BLEED.y);
-      if (((p.y > WORLD.y1 && p.x >= WORLD.x0) || p.x > WORLD.x1)) expect(p.z).toBeLessThanOrEqual(1.4); // to the south (except the SW corner, which stays behind) and to the east, flat
+      if ((p.y > WORLD.y1 && p.x >= WORLD.x0) || p.x > WORLD.x1) expect(p.z).toBeLessThanOrEqual(1.4); // to the south (except the SW corner, which stays behind) and to the east, flat
     }
     expect(bt.some((t) => t.pts.every((p) => p.y < WORLD.y0 - 250 && p.x < 100 && p.z > 6))).toBe(true); // hills to the north, beyond the built land
     expect(m.water.flatMap(tris).some((t) => t.pts.every((p) => p.y > WORLD.y1 && p.x > QUAY_X && p.x < 300 && p.z === -1))).toBe(true); // the estuary continues to the south (now in m.water, not in m.bleed)
@@ -308,7 +310,6 @@ describe("buildTerrain", () => {
       ((p.y === WORLD.y0 || p.y === WORLD.y1) && p.x >= WORLD.x0 && p.x <= WORLD.x1);
     const seamZ = new Set(bt.flatMap((t) => t.pts).filter(onSeam).map((p) => p.z));
     expect(seamZ.size).toBeGreaterThan(0);
-    const onHeadlandBase = (p: { x: number; y: number }) => p.y === WORLD.y1 && p.x >= 342 && p.x <= 420; // #550: the headland rock crosses the seam
     for (const z of new Set(bt.flatMap((t) => t.pts).filter(onSeam).map((p) => p.z))) expect([0, 0.6, -1]).toContain(z);
     for (const z of new Set(allTris(m).flatMap((t) => t.pts).filter((p) => onSeam(p) && !onHeadlandBase(p)).map((p) => p.z))) expect([0, 0.6, -1]).toContain(z);
     // with a zone filter there is no bleed
@@ -394,7 +395,7 @@ describe("#550: the headland on the bleed, the longer seawall", () => {
     const high = m.ground.filter((g) => g.kind === "ground" && g.mat === "rock").flatMap(tris).filter((t) => t.pts.every((p) => p.z >= 4 && p.y > WORLD.y1 - 1e-9) && t.pts.some((p) => p.y > WORLD.y1));
     expect(high.length).toBeGreaterThan(10);
     const zs = new Map<number, Set<number>>();
-    for (const g of [...m.ground, ...m.bleed]) for (const t of tris(g)) for (const p of t.pts) if (p.y === WORLD.y1 && p.x >= 342 && p.x <= 420) (zs.get(p.x) ?? zs.set(p.x, new Set()).get(p.x)!).add(p.z);
+    for (const g of [...m.ground, ...m.bleed]) for (const t of tris(g)) for (const p of t.pts) if (onHeadlandBase(p)) (zs.get(p.x) ?? zs.set(p.x, new Set()).get(p.x)!).add(p.z);
     expect(zs.size).toBeGreaterThan(10);
     expect([...zs].filter(([, z]) => z.size > 1).map(([x]) => x)).toEqual([]);
   });
