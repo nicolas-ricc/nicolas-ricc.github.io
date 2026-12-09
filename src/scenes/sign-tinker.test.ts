@@ -10,15 +10,13 @@ import { BUILDER_FACE, contourQuads } from "../kit/marquee";
 import { neon } from "../kit/props";
 import { unpairedLampParts } from "./lamp-fixtures";
 import { EXHIBITS } from "../lab/exhibits";
-import { WORLD } from "../map/geo";
 import { assembleWorld } from "../world/assemble";
-import { SIDING_Y } from "./factory";
 import {
-  hallStandIn, PIECE_AT, roofUnder, roofZ, SHIPYARD_HALLS, SIDING_GAUGE, STAND_IN_HALL, TINKER_CAP, TINKER_LETTERS, TINKER_SCALE, TINKER_SIGN, TINKER_SITE, tinkerAnimator, tinkerLights, tinkerModules,
-  tinkerSign, tinkerSpec, tinkerWordPlane, type Hall,
+  hallStandIn, PIECE_AT, roofUnder, roofZ, STAND_IN_HALL, TINKER_CAP, TINKER_LETTERS, TINKER_SCALE, TINKER_SIGN, TINKER_SITE, tinkerAnimator, tinkerLights, tinkerModules,
+  tinkerSign, tinkerSpec, tinkerWordPlane, type Hall, FACTORY_KEEP_OUT, FACTORY_ROOFS, TINKER_STRETCH, TRANSFER_STREET,
 } from "./sign-tinker";
 
-const U = v3(Math.SQRT1_2, -Math.SQRT1_2, 0), N = v3(Math.SQRT1_2, Math.SQRT1_2, 0);
+const U = v3(1, 0, 0), N = v3(0, 1, 0);
 const SCALES = [COVER_LAPTOP, COVER_PHONE];
 /** #521: every length of the sign is its 9.2-cap value times TINKER_SCALE. */
 const S = TINKER_SCALE;
@@ -37,14 +35,16 @@ const bulbsOf = (a: Accent[]) => a.flatMap((x) => { const s = spotOf(x); return 
 const steelPosts = (out: Solid[]) => out.flatMap((s) => (s.kind === "prism" && s.mat === "steel" && Math.abs(s.w - 0.3 * S) < 1e-9 && Math.abs(s.d - 0.3 * S) < 1e-9 ? [s] : []));
 const beams = (out: Solid[], w: number) => out.flatMap((s) => (s.kind === "beam" && s.mat === "steel" && Math.abs(s.w - w) < 1e-9 ? [s] : []));
 const foot = (s: { at: Vec3; w: number; d: number }) => [v3(s.at.x, s.at.y, 0), v3(s.at.x + s.w, s.at.y, 0), v3(s.at.x + s.w, s.at.y + s.d, 0), v3(s.at.x, s.at.y + s.d, 0)];
-/** Independent oracle: the highest roof under a square foot, sampled on an 11 × 11 grid plus each hall's ridge line clamped into the foot. */
+/** Independent oracle: the highest roof under a square foot, sampled on an 11 × 11 grid plus each hall's ridge line (along x or y) clamped into the foot. */
 const maxRoof = (x: number, y: number, w: number, halls: readonly Hall[]) => {
-  const ys = [...Array.from({ length: 11 }, (_, k) => y + (w * k) / 10), ...halls.map((h) => Math.min(Math.max((h.y0 + h.y1) / 2, y), y + w))];
-  return Math.max(...ys.flatMap((b) => Array.from({ length: 11 }, (_, k) => roofZ(x + (w * k) / 10, b, halls))));
+  const at = (k: number) => Array.from({ length: 11 }, (_, i) => k + (w * i) / 10);
+  const xs = [...at(x), ...halls.filter((h) => h.ridge === "y").map((h) => Math.min(Math.max((h.x0 + h.x1) / 2, x), x + w))];
+  const ys = [...at(y), ...halls.filter((h) => h.ridge !== "y").map((h) => Math.min(Math.max((h.y0 + h.y1) / 2, y), y + w))];
+  return Math.max(...xs.flatMap((a) => ys.map((b) => roofZ(a, b, halls))));
 };
 const inHall = (p: { x: number; y: number }, h: Hall) => p.x >= h.x0 && p.x <= h.x1 && p.y >= h.y0 && p.y <= h.y1;
 
-function sign(at: Vec3, halls: readonly Hall[] = SHIPYARD_HALLS) { const out: Solid[] = [], accents: Accent[] = []; tinkerSign(out, accents, at, halls); return { out, accents }; }
+function sign(at: Vec3, halls: readonly Hall[] = FACTORY_ROOFS) { const out: Solid[] = [], accents: Accent[] = []; tinkerSign(out, accents, at, halls); return { out, accents }; }
 function piece() { const out: Solid[] = [], accents: Accent[] = []; hallStandIn(out); tinkerSign(out, accents, PIECE_AT, [STAND_IN_HALL], []); return { out, accents }; }
 
 /** Pairs of solids whose boxes interpenetrate, both-interlocked pairs and (solid, hall) pairs whose solid stands on the roof excused. */
@@ -165,7 +165,7 @@ describe("tinker sign letters (#379)", () => {
       expect(Math.abs(L.dn), g.char).toBeLessThanOrEqual(0.4);
       expect(Math.abs(dot(g.plane.u, N))).toBeLessThan(1e-12);
       expect(Math.abs(dot(g.plane.v, N))).toBeLessThan(1e-12);
-      expect(deg(Math.acos(Math.min(1, dot(g.plane.u, U))))).toBeCloseTo(Math.abs(L.turnDeg), 9);
+      expect(deg(Math.abs(Math.atan2(g.plane.u.z, g.plane.u.x / TINKER_STRETCH)))).toBeCloseTo(Math.abs(L.turnDeg), 9); // the turn is measured in the x–z plane, the stretch undone
       const d = sub(center(g), center(g, word));
       expect(d.z).toBeCloseTo(L.dz, 9);
       expect(dot(d, N)).toBeCloseTo(L.dn, 9);
@@ -199,15 +199,7 @@ describe("tinker sign scaffold (#379)", () => {
     expect(roofZ(5, 8, h)).toBeCloseTo(10, 12);
     expect(roofZ(-5, -4, h)).toBeCloseTo(11.75, 12);
     expect(roofZ(0, 9, h)).toBe(0);
-    expect(roofZ(60, -24, SHIPYARD_HALLS)).toBeCloseTo(13.5, 12);
-    expect(roofZ(60, -34, SHIPYARD_HALLS)).toBe(0);
     expect(roofUnder(-0.15, -0.15, 0.3, h)).toBeCloseTo(13.5, 12);
-  });
-
-  it("SHIPYARD_HALLS are the world's two assembly halls (concrete gable prisms 90 × 16 × 10)", () => {
-    const { scene } = assembleWorld(undefined, { reducedMotion: true });
-    const halls = scene.solids.flatMap((s) => (s.kind === "prism" && s.roof === "gable" && s.mat === "concrete" && s.w === 90 && s.d === 16 ? [s] : []));
-    expect(halls.map((s) => ({ x0: s.at.x, y0: s.at.y, x1: s.at.x + s.w, y1: s.at.y + s.d, z: s.at.z, h: s.h }))).toEqual(SHIPYARD_HALLS.map((h) => ({ ...h, z: 0, h: 10 })));
   });
 
   it("hallStandIn: one concrete gable prism 40 × 16 × 10 centred at the origin", () => {
@@ -217,19 +209,29 @@ describe("tinker sign scaffold (#379)", () => {
     expect(STAND_IN_HALL).toEqual({ x0: -20, y0: -8, x1: 20, y1: 8 });
   });
 
-  it.each([["site", TINKER_SITE, SHIPYARD_HALLS], ["piece", PIECE_AT, [STAND_IN_HALL]]] as const)("posts: interlocked steel (0.3·S)², based on the roof or the ground, none across a hall edge (%s)", (_n, at, halls) => {
+  it.each([["site", TINKER_SITE, FACTORY_ROOFS], ["piece", PIECE_AT, [STAND_IN_HALL]]] as const)("posts: interlocked steel (0.3·S)², based on the roof or the ground, none across a hall edge (%s)", (_n, at, halls) => {
     const posts = steelPosts(sign(at, halls).out);
     expect(posts.length).toBeGreaterThanOrEqual(8);
     const where = new Set<string>();
     for (const s of posts) {
       expect(s.interlocks).toBe(true);
+      expect([s.at.x, s.at.y, s.at.z].every(Number.isFinite), `post at ${s.at.x}, ${s.at.y}`).toBe(true);
       const f = foot(s), hall = halls.find((h) => f.every((p) => inHall(p, h)));
       expect(hall !== undefined || f.every((p) => halls.every((h) => !inHall(p, h))), `post at ${s.at.x}, ${s.at.y}`).toBe(true);
       expect(Math.abs(s.at.z - maxRoof(s.at.x, s.at.y, s.w, halls))).toBeLessThan(1e-9);
-      where.add(hall ? `${hall.y0}` : "ground");
+      where.add(hall ? `${hall.y0}-${hall.x0}` : "ground");
     }
-    const crossed = halls.filter((h) => [-45, -30, -15, 0, 15, 30, 45].some((s) => inHall({ x: at.x + U.x * s, y: at.y + U.y * s }, h)));
-    expect([...where].sort()).toEqual([...crossed.map((h) => `${h.y0}`), "ground"].sort());
+    if (at === PIECE_AT) expect([...where].sort()).toEqual([`${STAND_IN_HALL.y0}-${STAND_IN_HALL.x0}`, "ground"].sort());
+  });
+
+  it("#548: the site's posts stand on a maltings hall, on the boiler hall and on the ground, none in the factory keep-outs", () => {
+    const posts = steelPosts(sign(TINKER_SITE).out), [maltA, maltB, boiler] = FACTORY_ROOFS;
+    const on = (h: Hall) => posts.some((s) => foot(s).every((p) => inHall(p, h)));
+    expect(on(maltA!) || on(maltB!)).toBe(true);
+    expect(on(boiler!)).toBe(true);
+    expect(posts.some((s) => foot(s).every((p) => FACTORY_ROOFS.every((h) => !inHall(p, h))))).toBe(true);
+    expect(FACTORY_KEEP_OUT.length).toBeGreaterThan(0);
+    for (const s of posts) for (const k of FACTORY_KEEP_OUT) expect(s.at.x < k.x1 && s.at.x + s.w > k.x0 && s.at.y < k.y1 && s.at.y + s.d > k.y0, `post at ${s.at.x}, ${s.at.y} in keep-out ${k.x0}..${k.x1} × ${k.y0}..${k.y1}`).toBe(false);
   });
 
   it("ladder at the P end, two sagging cables, two chains from the top beam to the l panel", () => {
@@ -246,6 +248,7 @@ describe("tinker sign scaffold (#379)", () => {
     const l = bounds(spec.backing[6]!);
     for (const c of chains) expect(Math.min(c.from.z, c.to.z)).toBeCloseTo(l.max.z, 9);
     expect(cables).toHaveLength(4);
+    for (const c of cables) for (const p of [c.from, c.to]) expect(p.x, "#548: no cable span over the maltings").toBeGreaterThan(29 + 6 * S);
     for (let k = 0; k < 4; k += 2) {
       const [a, b] = [cables[k]!, cables[k + 1]!], mid = a.to;
       expect(b.from).toEqual(mid);
@@ -255,7 +258,7 @@ describe("tinker sign scaffold (#379)", () => {
   });
 
   it.each(AT)("#521: the top beam is split per span: collinear, chained end to end, none longer in plan than 1.5 POST_STEP (%s)", (_n, at) => {
-    const top = beams(sign(at, at === PIECE_AT ? [STAND_IN_HALL] : SHIPYARD_HALLS).out, 0.25 * S).filter((b) => b.from.z === b.to.z && b.from.z > Math.max(...tinkerSpec(at).backing.map((p) => bounds(p).max.z)));
+    const top = beams(sign(at, at === PIECE_AT ? [STAND_IN_HALL] : FACTORY_ROOFS).out, 0.25 * S).filter((b) => b.from.z === b.to.z && b.from.z > Math.max(...tinkerSpec(at).backing.map((p) => bounds(p).max.z)));
     expect(top.length).toBeGreaterThanOrEqual(3);
     const s0 = (p: Vec3) => dot(sub(p, at), U), n0 = (p: Vec3) => dot(sub(p, at), N);
     for (let k = 0; k < top.length; k++) {
@@ -271,16 +274,7 @@ describe("tinker sign scaffold (#379)", () => {
     expect(s0(top.at(-1)!.to)).toBeGreaterThan(Math.max(...panels));
   });
 
-  it("#521: SIDING_GAUGE is the factory siding's loading gauge, and no ground post foot stands in it", () => {
-    expect(SIDING_GAUGE).toEqual({ x0: WORLD.x0, y0: SIDING_Y - 1.3, x1: 110, y1: SIDING_Y + 1.3 });
-    const g = SIDING_GAUGE;
-    for (const p of steelPosts(sign(TINKER_SITE).out)) {
-      const inside = p.at.x < g.x1 && p.at.x + p.w > g.x0 && p.at.y < g.y1 && p.at.y + p.d > g.y0;
-      expect(inside, `post at ${p.at.x}, ${p.at.y}`).toBe(false);
-    }
-  });
-
-  it.each([["site", TINKER_SITE, SHIPYARD_HALLS, undefined], ["piece", PIECE_AT, [STAND_IN_HALL], []]] as const)("#521: every post meets a row beam in plan: its centre within (POST + FRAME_W)/2 of the rear or front row line (%s)", (_n, at, halls, keepOut) => {
+  it.each([["site", TINKER_SITE, FACTORY_ROOFS, undefined], ["piece", PIECE_AT, [STAND_IN_HALL], []]] as const)("#521: every post meets a row beam in plan: its centre within (POST + FRAME_W)/2 of the rear or front row line (%s)", (_n, at, halls, keepOut) => {
     const out: Solid[] = [];
     tinkerSign(out, [], at, halls, keepOut);
     const n0 = (x: number, y: number) => dot(v3(x - at.x, y - at.y, 0), N), rows = [-3.45 * S, 0], reach = (0.3 * S + 0.25 * S) / 2;
@@ -306,7 +300,7 @@ describe("tinker sign scaffold (#379)", () => {
   });
 
   it.each(AT)("no floodlight (#401): no steel 0.6 × 0.6 prism and no amber r 1.2 dot, no cyan accent (%s)", (_n, at) => {
-    const halls = at === PIECE_AT ? [STAND_IN_HALL] : SHIPYARD_HALLS, { out, accents } = sign(at, halls);
+    const halls = at === PIECE_AT ? [STAND_IN_HALL] : FACTORY_ROOFS, { out, accents } = sign(at, halls);
     expect(accents.some((a) => a.color === "cyan")).toBe(false);
     expect(out.filter((x) => x.kind === "prism" && x.mat === "steel" && x.w === 0.6 && x.d === 0.6)).toEqual([]);
     expect(dots(accents).filter((d) => d.color === "amber" && d.r === 1.2)).toEqual([]);
@@ -332,6 +326,15 @@ describe("tinker sign scaffold (#379)", () => {
     const { out } = piece();
     expect(clashes(out, [{ solid: out[0]!, hall: STAND_IN_HALL }])).toEqual([]);
     expect(out.filter((s) => s.interlocks).every((s) => s.mat === "steel")).toBe(true);
+  });
+
+  it.each([["piece", () => piece().out], ["site", () => sign(TINKER_SITE).out]] as const)("every number of every solid is finite (%s)", (_n, build) => {
+    const bad: string[] = [];
+    build().forEach((s, i) => JSON.stringify(s, (k, v) => { if (typeof v === "number" && !Number.isFinite(v)) bad.push(`${i} ${s.kind}.${k}`); return v; }));
+    // JSON turns NaN into null: walk the values too
+    const walk = (v: unknown, path: string): void => { if (typeof v === "number") { if (!Number.isFinite(v)) bad.push(path); } else if (v && typeof v === "object") for (const [k, c] of Object.entries(v)) walk(c, `${path}.${k}`); };
+    build().forEach((s, i) => walk(s, `${i} ${s.kind}`));
+    expect(bad).toEqual([]);
   });
 
   it("deterministic", () => {
@@ -403,29 +406,81 @@ describe("tinker animator (#379)", () => {
 
 describe("tinker sign in its scene (#379)", () => {
   const { scene } = assembleWorld(undefined, { reducedMotion: true });
-  it("TINKER_SITE is on a ridge of an assembly hall, x within 40..80", () => {
-    expect(TINKER_SITE).toEqual({ x: 60, y: -24, z: 13.5 });
-    expect([-24, -44]).toContain(TINKER_SITE.y);
-    expect(TINKER_SITE.x).toBeGreaterThanOrEqual(40);
-    expect(TINKER_SITE.x).toBeLessThanOrEqual(80);
+  it("#548: TINKER_SITE stands over the boiler hall's ridge line, deck at 25 over the maltings ridges (z 24)", () => {
+    expect(TINKER_SITE).toEqual({ x: 60.5, y: 59, z: 21.5 });
+    expect(TINKER_STRETCH).toBe(1.22);
+  });
+  it("#548: the word plane is y const, the word along +x stretched by TINKER_STRETCH, a facade sign (mirror of RESUME)", () => {
+    const p = tinkerWordPlane(TINKER_SITE);
+    expect(p.u.x).toBeCloseTo(1.22, 12); expect(p.u.y).toBe(0); expect(p.u.z).toBe(0);
+    expect(p.v).toEqual(v3(0, 0, 1));
+    expect(TINKER_SIGN.facade).toBe(true);
+    const b = TINKER_SIGN.backing.map(bounds);
+    expect(Math.min(...b.map((x) => x.min.x))).toBeGreaterThanOrEqual(4.5);
+    expect(Math.max(...b.map((x) => x.max.x))).toBeLessThanOrEqual(107);
+    expect(Math.min(...b.map((x) => x.min.y))).toBeGreaterThanOrEqual(53);
+    expect(Math.max(...b.map((x) => x.max.y))).toBeLessThanOrEqual(59.2);
+    expect(Math.min(...b.map((x) => x.min.z))).toBeCloseTo(25, 9);
+  });
+  it("#548: FACTORY_ROOFS and FACTORY_KEEP_OUT are pinned to the built world", () => {
+    const raised = scene.solids.filter((s) => s.kind !== "ground" && s.kind !== "strip");
+    // every roof ramp of the maltings and the boiler hall (x 5..91.5, y 43.4..74.6, z ≥ 14) under the plan the sign stands on: its high edge is the modelled ridge, its low edge the eave
+    const ramps = raised.flatMap((s) => (s.kind === "ramp" && s.mat === "steel" && s.at.z >= 14 && s.at.x >= 5 && s.at.x + s.w <= 91.5 + 1e-9 && s.at.y + s.d > 50 && s.at.y < 74.6 ? [s] : []));
+    expect(ramps.length).toBeGreaterThanOrEqual(6);
+    for (const r of ramps) {
+      const cx = r.at.x + r.w / 2, cy = r.at.y + r.d / 2, hi = r.at.z + r.h, lo = r.at.z;
+      const [px, py] = r.dir === "e" ? [r.at.x + 1e-6, cy] : r.dir === "w" ? [r.at.x + r.w - 1e-6, cy] : r.dir === "s" ? [cx, r.at.y + 1e-6] : [cx, r.at.y + r.d - 1e-6];
+      const [qx, qy] = r.dir === "e" ? [r.at.x + r.w - 1e-6, cy] : r.dir === "w" ? [r.at.x + 1e-6, cy] : r.dir === "s" ? [cx, r.at.y + r.d - 1e-6] : [cx, r.at.y + 1e-6];
+      if (py < 50 || qy < 50) continue; // north of the maltings' west pair: the kiln's corner, off the sign's rows
+      expect(roofZ(px, py, FACTORY_ROOFS), `ramp ${r.at.x},${r.at.y} high edge`).toBeCloseTo(hi, 4);
+      expect(roofZ(qx, qy, FACTORY_ROOFS), `ramp ${r.at.x},${r.at.y} low edge`).toBeCloseTo(lo, 4);
+    }
+    // the boiler hall's roof furniture (ridge caps, metal stacks and their guys, east gable steps, stair tower) lies inside FACTORY_KEEP_OUT in plan
+    const inKeepOut = (b: Bounds) => FACTORY_KEEP_OUT.some((k) => b.min.x >= k.x0 - 1e-6 && b.max.x <= k.x1 + 1e-6 && b.min.y >= k.y0 - 1e-6 && b.max.y <= k.y1 + 1e-6);
+    const furniture = raised.map(bounds).filter((b) => b.min.x >= 29 && b.max.x <= 98 && b.min.y >= 44 && b.max.y <= 74 && b.min.z >= 14 && b.max.z > 17 && !(b.min.x <= 29 && b.max.x >= 91));
+    expect(furniture.length).toBeGreaterThanOrEqual(12); // 4 caps, 4 stacks and their 16 guys, the gable steps, the stair tower
+    const own = new Set(sign(TINKER_SITE).out.map((s) => JSON.stringify(bounds(s))));
+    const outside = furniture.filter((b) => !own.has(JSON.stringify(b)) && !inKeepOut(b));
+    expect(outside, JSON.stringify(outside.slice(0, 3))).toEqual([]);
+    // the transfer street's road strip is TRANSFER_STREET
+    const road = scene.ground.find((s) => s.kind === "strip" && s.mat === "road" && s.width === 8 && s.path[0]!.x === 104);
+    expect(road).toBeDefined();
+    expect([104 - 4, 104 + 4]).toEqual([TRANSFER_STREET.x0, TRANSFER_STREET.x1]);
+  });
+  it("#548: roofZ over FACTORY_ROOFS follows the maltings' twin gable and the boiler hall's slate roof", () => {
+    expect(roofZ(11, 60, FACTORY_ROOFS)).toBeCloseTo(24, 9);
+    expect(roofZ(23, 60, FACTORY_ROOFS)).toBeCloseTo(24, 9);
+    expect(roofZ(17, 60, FACTORY_ROOFS)).toBeCloseTo(18, 9);
+    expect(roofZ(60, 59, FACTORY_ROOFS)).toBeCloseTo(17, 9);
+    expect(roofZ(60, 43.4, FACTORY_ROOFS)).toBeCloseTo(14, 9);
   });
   it("levels 1–2 against the world beyond the exhibit's crop, the factory chimneys (y 26..32) included", () => {
-    const near = scene.solids.filter((s) => { const b = bounds(s); return b.max.x >= 0 && b.min.x <= 130 && b.max.y >= -70 && b.min.y <= 60; });
+    const near = scene.solids.filter((s) => { const b = bounds(s); return b.max.x >= -10 && b.min.x <= 130 && b.max.y >= 20 && b.min.y <= 100; });
     expect(near).toEqual(expect.arrayContaining(sign(TINKER_SITE).out)); // the world holds the sign since #392: no extra copy
     for (const s of SCALES) expect(checkSign(TINKER_SIGN, s, near)).toEqual([]);
   }, 20_000);
-  it("no sign solid overlaps a world solid, posts on a hall roof excused", () => {
+  it("#548: no sign solid overlaps a world solid; the factory roofs excuse a solid only if its underside stays on or above the roof", () => {
     const own = sign(TINKER_SITE).out, ownKeys = new Set(own.map((s) => JSON.stringify(s)));
     const raised = scene.solids.filter((s) => s.kind !== "ground" && s.kind !== "strip");
     expect(raised.filter((s) => ownKeys.has(JSON.stringify(s)))).toHaveLength(own.length); // the world's copy of the sign (#392), and nothing else
     const world = raised.filter((s) => !ownKeys.has(JSON.stringify(s)));
-    const halls = world.flatMap((s) => { const h = SHIPYARD_HALLS.find((x) => s.kind === "prism" && s.roof === "gable" && s.at.x === x.x0 && s.at.y === x.y0); return h ? [{ solid: s, hall: h }] : []; });
+    // the roof ramps and the wall bodies of the three halls; stacks, guys, caps, gable steps and the kiln stay ordinary world solids
+    const inPlan = (b: Bounds) => b.min.x >= 5 - 1e-6 && b.max.x <= 91.5 + 1e-6 && b.min.y >= 43.4 - 1e-6 && b.max.y <= 74.6 + 1e-6;
+    const isRoof = (w: Solid) => (w.kind === "ramp" || (w.kind === "prism" && w.mat === "brick" && w.at.z <= 7)) && inPlan(bounds(w));
+    /** The solid's underside on a 5 × 5 grid: a prism's base, a poly's footprint at z, a beam's axis at z − h/2. */
+    const bottom = (s: Solid): Vec3[] => {
+      const grid = (b: Bounds, z: number) => Array.from({ length: 25 }, (_, k) => v3(b.min.x + ((b.max.x - b.min.x) * (k % 5)) / 4, b.min.y + ((b.max.y - b.min.y) * Math.floor(k / 5)) / 4, z));
+      if (s.kind === "prism") return grid(bounds(s), s.at.z);
+      if (s.kind === "poly") { const xs = s.footprint.map((p) => p.x), ys = s.footprint.map((p) => p.y); return grid({ min: v3(Math.min(...xs), Math.min(...ys), 0), max: v3(Math.max(...xs), Math.max(...ys), 0) }, s.z); }
+      if (s.kind === "beam") return Array.from({ length: 25 }, (_, k) => v3(s.from.x + ((s.to.x - s.from.x) * k) / 24, s.from.y + ((s.to.y - s.from.y) * k) / 24, s.from.z + ((s.to.z - s.from.z) * k) / 24 - s.h / 2));
+      throw new Error(`sign solid ${s.kind}`);
+    };
     const ownB = own.map(bounds), bad: string[] = [];
     for (const w of world) {
-      const wb = bounds(w), hall = halls.find((x) => x.solid === w);
+      const wb = bounds(w), roof = isRoof(w);
       own.forEach((s, i) => {
         if (!overlap(wb, ownB[i]!)) return;
-        if (hall && clashes([w, s], [hall]).length === 0) return;
+        if (roof && bottom(s).every((p) => p.z >= roofZ(p.x, p.y, FACTORY_ROOFS) - 1e-6)) return;
         bad.push(`${s.kind}/${s.mat} × world ${w.kind}/${w.mat}`);
       });
     }

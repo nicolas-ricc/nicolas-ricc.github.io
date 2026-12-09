@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildRenderList } from "../iso/render-list";
 import { bounds, isFlat, type Solid } from "../iso/solids";
-import { BLEED, HEADLAND, WORLD, distToHeadland, pointInPolygon, worldZoneAt } from "../map/geo";
+import { BLEED, HEADLAND, SHORE_W, WORLD, distToHeadland, pointInPolygon, worldZoneAt } from "../map/geo";
 import { allIsoColors } from "../map/palette-iso";
 import { STAIR_TOWER } from "./boiler-house";
 import { city } from "./city";
@@ -12,6 +12,11 @@ import { HOTEL_BLOCK, hotel } from "./sign-hotel";
 import { TINKER_SITE, tinkerSign } from "./sign-tinker";
 import { SUBSTATION } from "./substation";
 import { LANDMARKS, world, zoneRng } from "./world";
+
+const tinkerSignSolids = (): Solid[] => { const out: Solid[] = []; tinkerSign(out, [], TINKER_SITE); return out; };
+
+/** #550: the headland's south half lies on the bleed, so the sea's solids reach its max y + SHORE_W (they stood inside WORLD.y1 + 1 until then). */
+const HEADLAND_MAX_Y = Math.max(...HEADLAND.map(([, y]) => y));
 
 describe("world", () => {
   it("is deterministic and each zone has its own random stream", () => {
@@ -30,7 +35,7 @@ describe("world", () => {
       const b = bounds(s);
       // the city's west (#479) reaches the edge of the view, over the bleed; every other piece stays inside the world
       expect(b.min.x).toBeGreaterThanOrEqual(w.city!.solids.includes(s) ? WORLD.x0 - BLEED.x : WORLD.x0 - 2); expect(b.max.x).toBeLessThanOrEqual(WORLD.x1 + 1); // the district grows up to the west edge of the world
-      expect(b.min.y).toBeGreaterThanOrEqual(w.shipyard!.solids.includes(s) ? -121 : WORLD.y0 - 1); expect(b.max.y).toBeLessThanOrEqual(w.city!.solids.includes(s) ? WORLD.y1 + BLEED.y + 1 : WORLD.y1 + 1); // #540: the city builds the south of the cut, over the bleed (was COASTAL_CUT_Y + 1, #493)
+      expect(b.min.y).toBeGreaterThanOrEqual(w.shipyard!.solids.includes(s) ? -121 : WORLD.y0 - 1); expect(b.max.y).toBeLessThanOrEqual(w.city!.solids.includes(s) ? WORLD.y1 + BLEED.y + 1 : w.sea!.solids.includes(s) ? HEADLAND_MAX_Y + SHORE_W : WORLD.y1 + 1); // #540: the city builds the south of the cut, over the bleed (was COASTAL_CUT_Y + 1, #493)
     }
     for (const s of w.solids) { // the built margins live on the bleed
       const b = bounds(s);
@@ -112,7 +117,8 @@ describe("world", () => {
   it("no raised solid from another scene enters the plant footprint or the truck yard (#246)", () => {
     const w = world(7);
     const mine = new Set(w.factory!.solids);
-    const others = w.solids.filter((s) => !isFlat(s) && !mine.has(s));
+    const signKeys = new Set(tinkerSignSolids().map((s) => JSON.stringify(s))); // #548 D5: the sign stands on the plant on purpose
+    const others = w.solids.filter((s) => !isFlat(s) && !mine.has(s) && !signKeys.has(JSON.stringify(s)));
     const areas = [{ x0: PLANT.x, x1: STAIR_TOWER.x1, y0: PLANT.y - 0.6, y1: PLANT.y + PLANT.d + 1.5 }, { x0: PLANT.x, x1: STAIR_TOWER.x1, y0: PLANT.y + PLANT.d + 1.5, y1: PLANT.y + PLANT.d + 16 }]; // roof from the north eave to the plinth; yard to the south, 
     // the seam fence of #319 (steel wall at y 89.4, posts at y 89.3, lamp poles at y 88.2) runs along the south edge of the yard on purpose
     const isFence = (s: Solid) => s.kind === "prism" && s.mat === "steel" && ((s.at.y === 89.4 && s.w === 156) || (s.at.y === 89.3 && s.w === 0.3) || (s.at.y === 88.2 && s.w === 0.6 && s.h === 5));

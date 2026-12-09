@@ -10,9 +10,8 @@ import { RAFT } from "../scenes/raft";
 import { ISO_TONES } from "../map/palette-iso";
 import { CHAINSAW_BAR } from "../kit/marquee";
 import { writingSite } from "../world/signs";
-import { HEADLAND_SHIFT } from "../map/geo";
 import { COVER_FOCUS_U } from "../world/view";
-import { SHIPYARD_HALLS, TINKER_SITE } from "../scenes/sign-tinker";
+import { FACTORY_ROOFS, TINKER_SITE } from "../scenes/sign-tinker";
 import { EXHIBITS } from "./exhibits";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -549,7 +548,7 @@ describe("zone signs redesign documentation (#374)", () => {
   const rect = (x0: number, y0: number, x1: number, y1: number) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => ({ x: x!, y: y!, z: 0 }));
   const HOSTS = {
     RESUME: [{ x: 74.5441558772843, y: 279.2989898732233 }, { x: 119.79898987322333, y: 234.04415587728428 }, { x: 125.4558441227157, y: 239.70101012677665 }, { x: 80.20101012677667, y: 284.95584412271575 }].map((q) => ({ ...q, z: 0 })), // the hotel slab of #474 (64 × 8), a literal since #494
-    PORTFOLIO: rect(SHIPYARD_HALLS[1]!.x0, SHIPYARD_HALLS[1]!.y0, SHIPYARD_HALLS[1]!.x1, SHIPYARD_HALLS[1]!.y1),
+    PORTFOLIO: rect(FACTORY_ROOFS[2]!.x0, FACTORY_ROOFS[2]!.y0, FACTORY_ROOFS[2]!.x1, FACTORY_ROOFS[2]!.y1),
     WRITING: PLATFORM_DECK.map((q) => ({ x: q.x, y: q.y, z: 0 })),
   };
 
@@ -913,10 +912,10 @@ describe("#app decides Writing's site (#428)", () => {
   const glossary = readFileSync(`${ROOT}CONTEXT.md`, "utf8");
   /** The CONTEXT.md entry `### <title>` up to the next `### `. */
   const entry = (title: string) => { const at = glossary.indexOf(`### ${title}\n`); const rest = glossary.slice(at + title.length + 5); const next = rest.search(/^### /m); return at < 0 ? "" : next < 0 ? rest : rest.slice(0, next); };
-  it("CONTEXT.md Cover frame names COVER_FOCUS_U at 0.3925", () => {
+  it("CONTEXT.md Cover frame names COVER_FOCUS_U at 0.3354", () => {
     const e = entry("Cover frame");
     expect(e).toContain("`COVER_FOCUS_U`");
-    expect(e).toContain("0.3925");
+    expect(e).toContain("0.3354");
   });
   it("docs/context/blog.md Writing site tells writingSite, WRITING_SITE_MARGIN and #app, and the site is no longer pinned", () => {
     const e = entryIn(zoneGlossary("blog"), "Writing site");
@@ -1000,7 +999,8 @@ describe("#423 closing (#429)", () => {
     expect(at8).toBeGreaterThan(spec.search(/^## 7\. /m));
     const v = (p: { x: number; y: number }) => `(${p.x}, ${p.y})`;
     const needles = [
-      "HEADLAND_SHIFT", `(+${HEADLAND_SHIFT.x}, +${HEADLAND_SHIFT.y})`,
+      // literal: the spec records the shift of its time (#550 moved it to +229)
+      "HEADLAND_SHIFT", "(+14, +172)",
       "PLATFORM_SITES", v(PLATFORM_SITES.wide), v(PLATFORM_SITES.tall),
       "COVER_FOCUS_U", String(COVER_FOCUS_U).replace(".", ","),
       // literals since #511: the spec records the lanes of its time, and carries the note that says so
@@ -1020,9 +1020,9 @@ describe("#423 closing (#429)", () => {
       expect(txt.replace("`ACCENT_DIM` (0.35)", ""), name).not.toMatch(/0[.,]35/);
     }
   });
-  it("README's runtime paragraph gives the focus, 0.3925", () => {
+  it("README's runtime paragraph gives the focus, 0.3354", () => {
     const runtime = (readme.split(/\n\s*\n/).find((p) => p.includes("coverView(host)")) ?? "").replace(/\s+/g, " ");
-    expect(runtime).toContain("`COVER_FOCUS_U` (0.3925");
+    expect(runtime).toContain("`COVER_FOCUS_U` (0.3354");
   });
   it("README describes the headland on the island's east coast as Blog, and the lanes to the lower-right corner, north of the wide site (#511)", () => {
     const world = (readme.split(/\n\s*\n/).find((p) => p.includes("`LANE_OUT`")) ?? "").replace(/\s+/g, " ");

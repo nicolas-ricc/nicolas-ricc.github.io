@@ -1,3 +1,4 @@
+import { v3 } from "../iso/geometry";
 import type { Scene } from "./shipyard";
 
 /** What a tick moved: only the trolley (#403: the trolley lamp and welding sparks were dots, removed). */
@@ -31,7 +32,8 @@ export function createShipyardAnim(scene: Scene, opts: { reducedMotion: boolean 
       clock += dtMs;
       const y = y0 + (y1 - y0) * trolleyPhase(clock);
       if (y === scene.trolley.at.y) return { trolley: false };
-      scene.trolley.at.y = y;
+      // New object, not a mutation. Solids are immutable once tessellated (#555 cache keyed by identity).
+      scene.trolley = { ...scene.trolley, at: v3(scene.trolley.at.x, y, scene.trolley.at.z) };
       return { trolley: true };
     },
   };

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { bounds } from "../iso/solids";
 import { createRng } from "../map/seed";
 import { shipyard } from "./shipyard";
 import { TROLLEY_CYCLE_MS, TROLLEY_PAUSE_MS, createShipyardAnim } from "./shipyard-anim";
@@ -67,5 +68,18 @@ describe("shipyard-anim: chunking (#125)", () => {
     const y = scene.trolley.at.y;
     for (const dt of [0, -5, NaN, Infinity]) expect(anim.tick(dt)).toEqual({ trolley: false });
     expect(scene.trolley.at.y).toBe(y);
+  });
+});
+
+describe("shipyard-anim and the tessellation cache (#555)", () => {
+  it("tick replaces the trolley instead of mutating it", () => {
+    const { scene, anim } = setup();
+    const before = scene.trolley, y0 = before.at.y;
+    let moved = false;
+    for (let i = 0; i < 200 && !moved; i++) moved = anim.tick(TROLLEY_PAUSE_MS / 10).trolley;
+    expect(moved).toBe(true);
+    expect(scene.trolley).not.toBe(before);
+    expect(before.at.y).toBe(y0);
+    expect(bounds(scene.trolley).min.y).toBeCloseTo(scene.trolley.at.y, 9);
   });
 });

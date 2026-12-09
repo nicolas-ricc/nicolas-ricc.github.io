@@ -5,9 +5,11 @@ import type { Solid } from "../iso/solids";
 import { CHAINSAW_BAR, CHAINSAW_FACE, CHAINSAW_X } from "../kit/marquee";
 import { SIGN_FONT, staticContrast } from "../kit/legibility";
 import { groundDiagonal } from "../kit/lettering";
-import { pointInPolygon } from "../map/geo";
+import { pointInPolygon, worldZoneAt } from "../map/geo";
 import { raftAt } from "./raft";
 import { waterCellMat } from "./terrain";
+import { terrainAt, WATER_TERRAIN } from "./terrain-classify";
+import { bounds } from "../iso/solids";
 import * as platform from "./sign-platform";
 import { dot, type Vec3 } from "../iso/geometry";
 import { raftPlane } from "./raft";
@@ -20,8 +22,8 @@ const at = (site: WritingSite, p: RaftPose = REST_POSE) => { const out: Solid[] 
 const meshOf = (out: readonly Solid[]): Solid & { kind: "mesh" } => { const b = out[0]!; if (b.kind !== "mesh") throw new Error("raft"); return b; };
 
 describe("Writing raft sites (#442, #454)", () => {
-  it("PLATFORM_SITES stay wide (570, 105, 0) and tall (440, 400, 0)", () => {
-    expect(PLATFORM_SITES).toEqual({ wide: { x: 570, y: 105, z: 0 }, tall: { x: 440, y: 400, z: 0 } });
+  it("PLATFORM_SITES: wide (570, 105, 0), tall (424, 416, 0) since #548", () => {
+    expect(PLATFORM_SITES).toEqual({ wide: { x: 570, y: 105, z: 0 }, tall: { x: 424, y: 416, z: 0 } });
   });
 
   it("seaPlatform is the wide raft moved by −PLATFORM_SITES.wide, and it leaves the accents alone", () => {
@@ -101,6 +103,16 @@ describe.each(["wide", "tall"] as const)("Writing raft at the %s site: planks fl
       expect(waterCellMat(x, y), `${x},${y}`).not.toBeNull();
     }
     expect(n).toBeGreaterThan(1500);
+  });
+
+  it("#548: the raft's plan corners are water and Blog (%s)".replace("%s", site), () => {
+    const r = bounds(raftAt(site, REST_POSE));
+    for (const x of [r.min.x, r.max.x]) for (const y of [r.min.y, r.max.y]) {
+      expect(terrainAt(x, y), `${x},${y}`).not.toBe("slab");
+      expect(WATER_TERRAIN.has(terrainAt(x, y)), `${x},${y}`).toBe(true);
+      expect(waterCellMat(x, y), `${x},${y}`).not.toBeNull();
+      expect(worldZoneAt(x, y), `${x},${y}`).toBe("blog");
+    }
   });
 
   it("deterministic: two builds are equal", () => {

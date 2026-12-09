@@ -18,7 +18,7 @@ import { BLEED_WATER, WATER_TERRAIN, bleedTerrainAt, terrainAt, type BleedTerrai
  * it is split here only once. `water-animator.ts` claims those `Solid`s and
  * mutates their `toneOffset` in place at each step, just like the shipyard with its other
  * animated bodies; the terrain knows nothing about that. The bleed water is subdivided into cells of
- * `CELL_BLEED`, except in `TIP_BOX` (the south tip of the island), which uses cells of
+ * `CELL_BLEED`, except in `TIP_BOX` (the south tip of the island and, since #550, the south half of the headland), which uses cells of
  * `CELL`. A 9 u subdivision inside the cover was tried; the measurement-gated
  * decision discarded it, see spec §"Desvíos de la implementación".
  */
@@ -63,7 +63,7 @@ const JITTER: Record<Terrain, number> = { slab: 0.4, water: 0, east: 0.5, jungle
 // Only the terrains that reach `ground()`: the scene furnishes the dock pit and the water is
 // split by depth in `WATER_MATS`, so neither of the two has a material here.
 const MAT: Record<GroundTerrain, Material> = { slab: "slab", east: "sand", jungle: "leafDark", asphalt: "asphalt", headland: "rock", reef: "rock" };
-const BLEED_MAT: Record<Exclude<BleedTerrain, "sea" | "shore" | "abyss" | "river">, Material> = { jungle: "leafDark", industrial: "slab", urban: "asphalt", fair: "sand" };
+const BLEED_MAT: Record<Exclude<BleedTerrain, "sea" | "shore" | "abyss" | "river" | "headland" | "reef">, Material> = { jungle: "leafDark", industrial: "slab", urban: "asphalt", fair: "sand" };
 const BLEED_BUILT = new Set<BleedTerrain>(["industrial", "urban", "fair"]);
 
 /** A vertex of the waterfront fill (#512, spec §3, A5): any of the four cells around it has its center in the fill, so the sand there never slopes toward the water. */
@@ -151,9 +151,9 @@ function cellTris(out: Tri[], x0: number, y0: number, x1: number, y1: number, za
 }
 
 /**
- * CELL_BLEED grid around WORLD. It shares vertices with the CELL one at the seam (sides that are multiples of 18) and carries no jitter there. The bleed water uses the same cells, without subdividing except `TIP_BOX` (measurement-gated decision, see spec §"Desvíos de la implementación"). In `TIP_BOX` (the south tip of the island) the cells whose center falls inside are split into 3×3 of 6 u, land and water, classified by their center; their new vertices take their height from `tipVertexZ` (by position, no rng: the 18 u grid's stream does not change).
+ * CELL_BLEED grid around WORLD. It shares vertices with the CELL one at the seam (sides that are multiples of 18) and carries no jitter there. The bleed water uses the same cells, without subdividing except `TIP_BOX` (measurement-gated decision, see spec §"Desvíos de la implementación"). In `TIP_BOX` (the south tip of the island and, since #550, the headland, which lies on the bleed) the cells whose center falls inside are split into 3×3 of 6 u, land and water, classified by their center (headland and reef cells go to the content's `headland` and `reef` ground, drawn over the water); their new vertices take their height from `tipVertexZ` (by position, no rng: the 18 u grid's stream does not change).
  */
-function buildBleed(rng: Rng, w: WaterTris, foam: Tri[]): Solid[] {
+function buildBleed(rng: Rng, w: WaterTris, foam: Tri[], point: Record<"headland" | "reef", Tri[]>): Solid[] {
   const bx0 = WORLD.x0 - BLEED.x, by0 = WORLD.y0 - BLEED.y, bx1 = WORLD.x1 + BLEED.x, by1 = WORLD.y1 + BLEED.y;
   const cols = (bx1 - bx0) / CELL_BLEED, rows = (by1 - by0) / CELL_BLEED;
   const inside = (x: number, y: number) => x >= WORLD.x0 && x <= WORLD.x1 && y >= WORLD.y0 && y <= WORLD.y1;
@@ -182,7 +182,10 @@ function buildBleed(rng: Rng, w: WaterTris, foam: Tri[]): Solid[] {
   // height of a south-tip vertex: seam = content; water = WATER_Z; land = relief + noise by position
   const tipVertexZ = (x: number, y: number): number => {
     if (inside(x, y)) return contentBaseZ(x, y);
-    if (BLEED_WATER.has(bleedTerrainAt(x, y))) return WATER_Z;
+    const t = bleedTerrainAt(x, y);
+    if (BLEED_WATER.has(t)) return WATER_Z;
+    if (t === "headland") return headlandZ(x) + cellNoise(x, y) * JITTER.headland;
+    if (t === "reef") return BASE_Z.reef + cellNoise(x, y) * JITTER.reef;
     return bleedZ(x, y) + cellNoise(x, y) * JITTER.jungle;
   };
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
@@ -196,7 +199,7 @@ function buildBleed(rng: Rng, w: WaterTris, foam: Tri[]): Solid[] {
         const scx = sx0 + CELL / 2, scy = sy0 + CELL / 2;
         const st = bleedTerrainAt(scx, scy);
         if (BLEED_WATER.has(st)) { waterCell(w, foam, sx0, sy0, sx1, sy1, i * n + si, j * n + sj); continue; }
-        cellTris(tris[landMat(st, scx, scy)]!, sx0, sy0, sx1, sy1, tipVertexZ(sx0, sy0), tipVertexZ(sx1, sy0), tipVertexZ(sx1, sy1), tipVertexZ(sx0, sy1), null, i * n + si, j * n + sj);
+        cellTris(st === "headland" || st === "reef" ? point[st] : tris[landMat(st, scx, scy)]!, sx0, sy0, sx1, sy1, tipVertexZ(sx0, sy0), tipVertexZ(sx1, sy0), tipVertexZ(sx1, sy1), tipVertexZ(sx0, sy1), null, i * n + si, j * n + sj);
       }
       continue;
     }
@@ -238,10 +241,12 @@ export function buildTerrain(rng: Rng, zones?: readonly WorldZone[]): TerrainMes
     if (WATER_TERRAIN.has(t)) { waterCell(w, foam, x0, y0, x1, y1, i, j); continue; }
     cellTris(tris[t], x0, y0, x1, y1, z[j]![i]!, z[j]![i + 1]!, z[j + 1]![i + 1]!, z[j + 1]![i]!, null, i, j); // no terrain that reaches here is flat: the dock pit was skipped above
   }
+  // #550: the headland's south half lies on the bleed; its 6 u cells join the content's headland and reef, so they are drawn with the ground, over the water
+  const bleed = zones ? [] : buildBleed(rng, w, foam, tris);
   const ground = (t: GroundTerrain): Solid => ({ kind: "ground", mat: MAT[t], tris: tris[t] });
   return {
     ground: [ground("slab"), ground("east"), ground("jungle"), ground("asphalt"), ground("headland"), ground("reef")],
-    bleed: zones ? [] : buildBleed(rng, w, foam),
+    bleed,
     water: waterSolids(w),
     foam: { kind: "ground", mat: "foam", tris: foam },
   };

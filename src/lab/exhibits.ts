@@ -79,8 +79,8 @@ const union = (a: Box, b: Box): Box => ({ x0: Math.min(a.x0, b.x0), y0: Math.min
 
 const stacksX = STACKS.map((s) => s.x), stacksY = STACKS.map((s) => s.y), stackR = Math.max(...STACKS.map((s) => s.r));
 const tanksX = TANKS.map((t) => t.x), tanksY = TANKS.map((t) => t.y);
-/** Framing height of the crops that cut the tinker sign: its top beam reaches z ≈ 37.73 since #521 (×1.5); smallest integer that passes framing and neighbors. */
-const TINKER_CROP_H = 38;
+/** Framing height of the crops that cut the tinker sign (on the factory since #548): its top beam reaches z ≈ 46.75; smallest integer that passes framing and neighbors. */
+const TINKER_CROP_H = 47;
 const stackTop = Math.max(...STACKS.map((s) => s.h)) + STACK_BASE_H;
 const buoysX = BUOYS.map((b) => b.x), buoysY = BUOYS.map((b) => b.y);
 
@@ -99,16 +99,16 @@ const vessel = (kind: ShipKind) => (out: Solid[], accents: Accent[]): void => {
 };
 
 export const EXHIBITS: readonly Exhibit[] = [
-  // {2, 41, 98, 76}: x1 = east edge of the stair tower (STAIR_TOWER.x1); plinth and hopper inside; street lamps and trucks outside, the lamp at (5, 76) included: it touches the south edge (y1 76) and the strict crop leaves it out; chimneys (y ≤ 36.05) and tank (y ≤ 36.8, with the stairs) outside to the north; h 26: apex of the malting kiln
+  // {2, 41, 98, 76}: x1 = east edge of the stair tower (STAIR_TOWER.x1); plinth and hopper inside; street lamps and trucks outside, the lamp at (5, 76) included: it touches the south edge (y1 76) and the strict crop leaves it out; chimneys (y ≤ 36.05) and tank (y ≤ 36.8, with the stairs) outside to the north; h TINKER_CROP_H (47): the tinker sign's top beam (#548); before it was 26, the apex of the malting kiln
   { id: "planta", title: "Boiler house and malting", zone: "portfolio", group: "factory", kind: "region",
-    box: { x0: PLANT.x - M, y0: PLANT.y - M, x1: STAIR_TOWER.x1, y1: PLANT.y + PLANT.d + 2 }, h: 26 },
+    box: { x0: PLANT.x - M, y0: PLANT.y - M, x1: STAIR_TOWER.x1, y1: PLANT.y + PLANT.d + 2 }, h: TINKER_CROP_H },
   // the tank (WATER_TOWER, north of the malting) is outside the plant box: alone, you can see legs, bracing, stairs and walkway
   { id: "tanque-agua", title: "Water tank", zone: "portfolio", group: "factory", kind: "piece", pad: "slab", build: (out) => waterTower(out, { x: 0, y: 0 }) },
   // the smoke drifts NNE up to PUFF_RANGE: the box stretches north so as not to cut the column
   // the smoke drifts 0.45·PUFF_RANGE ≈ 12.6 east (hence the 13); the platform juts out r + 1.2 to the south; the substation and its lamp are inside, behind
   { id: "chimeneas", title: "Chimneys and cooling tower", zone: "portfolio", group: "factory", kind: "region",
     box: { x0: FACTORY_COOLING.x - FACTORY_COOLING.r - M, y0: Math.min(...stacksY) - stackR - PUFF_RANGE, x1: Math.max(...stacksX) + stackR + M + 13, y1: Math.max(...stacksY) + stackR + 1.2 + M },
-    h: Math.max(stackTop + PUFF_RANGE * PUFF_LIFT, TINKER_CROP_H) }, // #521: the box cuts the tinker sign's P end
+    h: stackTop + PUFF_RANGE * PUFF_LIFT },
   // SUBSTATION fence plus margin (3, and 1 to the south): {51, −5, 98, 12}; it does not touch the siding wagons (y ≤ −6.8) nor cross x 99 (`calle-faroles`). h 13: the masts reach z 12; the smoke passes above.
   { id: "subestacion", title: "Substation", zone: "portfolio", group: "factory", kind: "region", box: { x0: SUBSTATION.x0 - 3, y0: SUBSTATION.y0 - 3, x1: SUBSTATION.x1 + 3, y1: SUBSTATION.y1 + 1 }, h: 13 },
   // by hand {2, 76, 98, 92}: trucks and pallets of truckYard; the hopper (z 13.5) crosses the north edge; the tallest trestle inside reaches 8.3; the crane is gone
@@ -117,18 +117,21 @@ export const EXHIBITS: readonly Exhibit[] = [
     box: { x0: RAIL_YARD_X[0] - 4, y0: 28, x1: -4, y1: 90 }, h: 21 }, // by hand in y: the ore stockpiles (rng, x −25..−13, centres y 38..78, r ≤ 9, private in factory.ts) with tracks and wagons; h covers the excavator (≈20.3)
   // x1 capped at 4, west edge of the new region: the shadow falls ENE over the shipyard
   { id: "excavadora", title: "Bucket-wheel excavator", zone: "portfolio", group: "factory", kind: "region",
-    box: { x0: excavatorExtent.x0 - M, y0: excavatorExtent.y0 - M, x1: Math.min(excavatorExtent.x1 + M, 4), y1: excavatorExtent.y1 + M }, h: 21 }, // box + shadows; h covers the machine (≈20.3), which is an animated layer
+    box: { x0: excavatorExtent.x0 - M, y0: excavatorExtent.y0 - M, x1: Math.min(excavatorExtent.x1 + M, 4), y1: excavatorExtent.y1 + M }, h: 26 }, // box + shadows; the sign's west end (#548, post and ladder, up to z ≈ 25.0) enters the box at x ≤ 4; the machine (≈20.3) is an animated layer
+  // #548: the sign stands on the plant, above the boiler house (x ~5..106, y 53..59), top beam at z ≈ 46.75: h TINKER_CROP_H, smallest integer that passes framing and neighbors; the sign and its animator come from the world (shipyard() and assembleWorld, #392): no build, no animate
+  { id: "cartel-taller-escena", title: "Portfolio tinker sign in its scene", zone: "portfolio", group: "factory", kind: "context", box: { x0: -2, y0: 36, x1: 112, y1: 80 }, h: TINKER_CROP_H,
+    sign: TINKER_SIGN },
   // the constants of shipyard.ts are private: boxes by hand
   // slipways x 110..QUAY_X, y 36..72; the gantry (x 150) straddles them and stays inside
-  { id: "gradas", title: "Slipways", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 108, y0: 33, x1: QUAY_X + 2, y1: 75 }, h: 28 },
+  { id: "gradas", title: "Slipways", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 108, y0: 33, x1: QUAY_X + 2, y1: 75 }, h: 47 }, // h 47 set by the tinker sign (#548): its east end mast stands at x 108, just past the transfer street, top z 46.56
   // the water between the quay and the breakwater, from the river mouth; no ships since #87 (the lanes start at the river mouth); h 2 since #323 (inside and neighbor 1.5, no accents), the box ends at y 72 where the floating dock begins
   { id: "darsena", title: "Basin", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: QUAY_X - 2, y0: MOUTH_Y, x1: 275, y1: 72 }, h: 2 },
   { id: "grua-portico", title: "Gantry crane", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 146, y0: 30, x1: 156, y1: 78 }, h: 28 },
   // transfer street x 100..108 with the lamps at 108.5; west of the slipways (x ≥ 110)
-  { id: "calle-faroles", title: "Lamp street", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 99, y0: 8, x1: 111, y1: 128 }, h: 14 }, // #324: the counter-jib and counterweight of the y 31 tower crane (x 108..116, top z 13.8–14) reach into x ≤ 111
+  { id: "calle-faroles", title: "Lamp street", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 99, y0: 8, x1: 111, y1: 128 }, h: TINKER_CROP_H }, // h 47 (TINKER_CROP_H) comes from the sign's east end (#548: posts and ladder at x 93..107, inside 46.56); the #324 tower crane (top z 13.8–14) no longer sets it
   // the two assembly halls: x 10..100, rows y −52 and −32 of 16; y1 −14 leaves out the crane counterweight (y −13..−11, z 18.5..20) and x1 102 the fair's fence and plaza (x ≥ 104, #513)
-  // h 38: the tinker sign (#392, ×1.5 since #521) tops out at z ≈ 37.73 (its top beam, cut by the box); smallest integer that passes framing and neighbors
-  { id: "naves", title: "Assembly halls", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 7, y0: -55, x1: 102, y1: -14 }, h: TINKER_CROP_H },
+  // h 14: the halls (z 13.5) now stand alone, the tinker sign having moved to the factory (#548); smallest integer that passes framing and neighbors
+  { id: "naves", title: "Assembly halls", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 7, y0: -55, x1: 102, y1: -14 }, h: 14 },
   // the island's north coast facing the sheds: x 270..350, y 0..60; h is the smallest integer that passes framing and neighbors (measured with the `measure` of exhibits.test.ts): 18 since #323, set by the mast of the quay crane at y 34 (z 17.5; the one at y 62 is outside) and the stacks it now crops (inside 18, accents 0 since #402)
   { id: "punta-norte", title: "North point of the island", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 270, y0: 0, x1: 350, y1: 60 }, h: 18 },
   // the terminal station: x 108..198, y 98..143; h measured as in punta-norte: set by the top of the clock tower, z 29 (the station emits no smoke)
@@ -153,9 +156,6 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "cartel-taller", title: "Portfolio tinker sign", zone: "portfolio", group: "shipyard", kind: "piece", pad: "concrete",
     build: (out, accents) => { hallStandIn(out); tinkerSign(out, accents, PIECE_AT, [STAND_IN_HALL], []); },
     animate: (o) => tinkerAnimator({ ...o, at: PIECE_AT }) },
-  // h 38: the sign's top beam reaches z ≈ 37.73 (×1.5, #521), smallest integer that passes framing and neighbors; the sign and its animator come from the world (shipyard() and assembleWorld, #392): no build, no animate
-  { id: "cartel-taller-escena", title: "Portfolio tinker sign in its scene", zone: "portfolio", group: "shipyard", kind: "context", box: { x0: 20, y0: -60, x1: 100, y1: 8 }, h: TINKER_CROP_H,
-    sign: TINKER_SIGN },
   { id: "central-termica", title: "Power plant and cooling tower", zone: "portfolio", group: "hinterland", kind: "region",
     box: { x0: COOLING.x - COOLING.r - M, y0: POWER.y - M, x1: STACKS_N[0].x + 2 + M, y1: COOLING.y + COOLING.r + M }, h: 30 }, // 28-high chimneys
   // tank radius rng 7..9
@@ -228,8 +228,8 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "manzana-transicion", title: "Transition block", zone: "cv", group: "city", kind: "region", box: parcelBox(43, 291), h: 25 },
   // FIXED parcel (43, 261) ± 3: the construction site with its crane and fence. h 23 (#539, before: 22 (A9)): smallest integer that passes; measured inside 22.3 (crane, redrawn by the ring zoning), accents 15.02, cut neighbor 0.02
   { id: "obra", title: "Construction site", zone: "cv", group: "city", kind: "region", box: parcelBox(43, 261), h: 23 },
-  // the south point: x 270..380, y 300..400; it needs the world with no zone filter (the storybook builds it with `assembleWorld(undefined, …)`); h is the smallest integer that passes framing and neighbors (measured with the `measure` of exhibits.test.ts)
-  { id: "punta-sur", title: "South point of the island", zone: "cv", group: "city", kind: "region", box: { x0: 270, y0: 300, x1: 380, y1: 400 }, h: 10 },
+  // the south point: x 270..380, y 300..445 (the tip ends at y ≈ 437 since #550); it needs the world with no zone filter (the storybook builds it with `assembleWorld(undefined, …)`); h is the smallest integer that passes framing and neighbors (measured with the `measure` of exhibits.test.ts)
+  { id: "punta-sur", title: "South point of the island", zone: "cv", group: "city", kind: "region", box: { x0: 270, y0: 300, x1: 380, y1: 445 }, h: 10 },
   // the warehouse strip and the freight railyard: x -54..98, west of the station; h is the smallest integer that passes framing and neighbors (measured with the `measure` of exhibits.test.ts); galpones (#325, warehouses and freight lots): h 12; playa-carga (#325, freight yard): the lamps top out at 5, so h 5
   { id: "galpones", title: "Warehouse strip", zone: "cv", group: "city", kind: "region", box: { x0: -54, y0: 90, x1: 98, y1: 130 }, h: 12 },
   { id: "playa-carga", title: "Freight railyard", zone: "cv", group: "city", kind: "region", box: { x0: -54, y0: 126, x1: 98, y1: 160 }, h: 5 },
@@ -279,7 +279,7 @@ export const EXHIBITS: readonly Exhibit[] = [
   // the house is 8 × 6 (private in sea.ts)
   { id: "casa-farero", title: "Keeper's house", zone: "blog", group: "sea", kind: "region",
     box: { x0: KEEPER.x - M, y0: KEEPER.y - M, x1: KEEPER.x + 8 + M, y1: KEEPER.y + 6 + M }, h: 13 }, // on the point, z ≈ 7
-  // the two buoys of the open sea off the east coast, well north of the moved point (y ≈ 290), 50 u apart
+  // the two buoys of the open sea off the east coast, well north of the moved point (y ≈ 347), 50 u apart
   { id: "boyas", title: "Buoys", zone: "blog", group: "sea", kind: "region",
     box: { x0: Math.min(...buoysX) - 5, y0: Math.min(...buoysY) - 5, x1: Math.max(...buoysX) + 5, y1: Math.max(...buoysY) + 5 }, h: 1 }, // the tallest thing in the box is a buoy (top 0.5; accents reach no higher): h is the smallest integer above it. The Writing platform sign (top 23.21) left the box with #427: it is no longer in the world scene
   // the hull is 40 u long at 30°: it reaches (WRECK.x + 35, WRECK.y + 20); the wreck's buoy is inside
@@ -293,9 +293,10 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: "convoy", title: "Convoy with barge", zone: "blog", group: "sea", kind: "piece", build: vessel("barge"), pad: "water" },
   { id: "lancha", title: "Tigre river bus", zone: "blog", group: "sea", kind: "piece", build: vessel("ferry"), pad: "water" },
   { id: "plataforma", title: "Writing platform sign", zone: "blog", group: "sea", kind: "piece", build: seaPlatform, pad: "water" },
-  // h 1 (both): the crop holds only the raft, top −0.4: the least positive integer not below it. Boxes: the plan of `bounds(raftAt(site, REST_POSE))` ± 3 u, rounded outward to integers (wide x 523.056..616.944, y 58.056..151.944; tall x 393.056..486.944, y 353.056..446.944). The boxes grew (from 90 × 90 to 100 × 100) because the foam and contact-shadow rings (#455) extend 3 u past the envelope. The raft of `writingSite` is added by `contextScene`, and the world's platform animator is dropped (`contextAnimators`): no `build`.
+  // h 1 (both): the crop holds only the raft, top −0.4: the least positive integer not below it. Boxes: the plan of `bounds(raftAt(site, REST_POSE))` (wide x 533.0..607.0, y 68.0..142.0; tall x 387.0..461.0, y 379.0..453.0) plus at least 3 u, rounded outward to integers (100 × 100). The raft of `writingSite` is added by `contextScene`, and the world's platform animator is dropped (`contextAnimators`): no `build`.
   { id: "plataforma-escena", title: "Writing platform sign in its scene", zone: "blog", group: "sea", kind: "context", box: { x0: 520, y0: 55, x1: 620, y1: 155 }, h: 1, sign: BLOG_SIGNS.wide, writingSite: "wide" },
-  { id: "plataforma-escena-angosta", title: "Writing platform sign in its scene, tall site", zone: "blog", group: "sea", kind: "context", box: { x0: 390, y0: 350, x1: 490, y1: 450 }, h: 1, sign: BLOG_SIGNS.tall, writingSite: "tall" },
+  { id: "plataforma-escena-angosta", title: "Writing platform sign in its scene, tall site", zone: "blog", group: "sea", kind: "context", box: { x0: 374, y0: 366, x1: 474, y1: 466 }, h: 2, // #550: the box now cuts the headland rock (neighbor 1.5), so h 2
+    sign: BLOG_SIGNS.tall, writingSite: "tall" },
 ];
 
 /** The exhibit of the hash (`#id` or `id`); empty or unknown, the first. */
