@@ -1,6 +1,6 @@
 # Mediciones «después» de las avenidas visibles (Resume)
 
-Medido el 2026-12-09 sobre la cabeza de la rama `agent/558-resume-trio-closing`, commit fa8812d5b5264e22b8f38f351dfc5efe1d0e7573 (`src/` es el medido). La comparación contra `main` usa el commit f03acbb (el punto de ramificación; `origin/main` avanzó después, decisión D1 del plan): el mismo árbol sirve a las capturas «antes» y al lado `main` del FPS, así que la diferencia es solo la de esta historia.
+Medido el 2026-12-09 sobre la cabeza de la rama `agent/558-resume-trio-closing`, commit fa8812d5b5264e22b8f38f351dfc5efe1d0e7573 (cabeza al medir; el `src/` medido es igual al del commit que agrega este documento). La comparación contra `main` usa el commit f03acbb (el punto de ramificación; `origin/main` avanzó después, decisión D1 del plan): el mismo árbol sirve a las capturas «antes» y al lado `main` del FPS, así que la diferencia es solo la de esta historia.
 
 Herramientas: agent-browser 0.45.0 (`agent-browser --version`) sobre HeadlessChrome 158.0.0.0 (`navigator.userAgent`: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36`, leído con `agent-browser eval` al terminar las cargas), Vite 8.2.2 en `localhost:5173` (rama) y `localhost:5174` (worktree `/tmp/main-558` de f03acbb con `node_modules` enlazado y `content/blog.generated.json` copiado de la rama, porque ese archivo está ignorado por git y sin él el sitio no arranca), `npx tsx`.
 
@@ -78,13 +78,13 @@ Máquina compartida, sin control; el `uptime` se registra sin tope (como #541). 
 
 `npx vitest run src/city/avenue-visibility.test.ts`: 3 de 3 pruebas pasan. Cifras del comentario de cabecera del archivo (franja lejana de v·W = 3.6 u de cada eje, muestras de suelo; las excepciones del §4 de la especificación salen del denominador):
 
-| Eje | Antes del tope | Después (con zócalos como excepción) | Después (sin los sólidos de 0.3 u) | f03acbb en el laboratorio |
+| Eje | Antes del tope | Después (con zócalos como excepción) | Después (sin los sólidos de 0.3 u) | Antes, laboratorio del spec (§1) |
 | --- | --- | --- | --- | --- |
 | Avenida de la Plaza | 44.6 % | 100 % (1 725 muestras) | 100 % | 0 % |
 | Diagonal Norte | 93.0 % | 100 % (199) | 96.0 % (267 / 278) | 0 % |
 | Diagonal Sur | 43.1 % | 100 % (1 152) | 97.8 % (1 495 / 1 529) | 0 % |
 
-La columna «f03acbb en el laboratorio» es la lectura de las capturas «antes»: en ninguna se ve el asfalto de las tres avenidas más allá del hotel (0 % del laboratorio). La Diagonal Norte ya pasaba antes del tope (el hotel tapa casi toda su franja), así que solo las pruebas unitarias de `avenue-cap.test.ts` guardan ese eje.
+La columna «Antes, laboratorio del spec (§1)» es la cifra que el spec midió en `assets/2026-12-08-resume-avenidas/laboratorio.html` para el ancho viejo, sin el ensanche ni el tope (0 % en los tres ejes); la columna «Antes del tope» es la del test, ya con el trío a 18 u. Coincide con las capturas «antes»: en ninguna se ve el asfalto de las tres avenidas más allá del hotel. La Diagonal Norte ya pasaba antes del tope (el hotel tapa casi toda su franja), así que solo las pruebas unitarias de `avenue-cap.test.ts` guardan ese eje.
 
 ## Cobertura de las plazas de cruce
 
@@ -129,7 +129,7 @@ Lectura de cada imagen (vistas todas con el lector de imágenes):
 
 - `antes/zona-resume-1920x1080.png`: encuadre cercano a la Plaza Mayor, RESUME entero sobre el hotel, PORTFOLIO arriba a la derecha. Al oeste y noroeste del hotel hay una masa continua de torres de cristal y bloques que llega hasta el borde izquierdo. Del asfalto de la Avenida de la Plaza (al oeste del hotel) y de las dos diagonales casi no se ve nada más allá del hotel: solo retazos de calle entre torres al pie de las torres.
 - `despues/zona-resume-1920x1080.png`: mismo encuadre. Se ve asfalto de las tres avenidas más allá del hotel: una calle ancha que sale hacia el noroeste desde el lado norte del hotel (Diagonal Norte, con manzanas bajas y casas a ambos lados), la Avenida de la Plaza hacia el oeste a la altura de la plaza, y la Diagonal Sur hacia el suroeste con plazas octogonales de cruce en el borde izquierdo. Los edificios del frente son más bajos y las torres quedan retiradas detrás de las avenidas. RESUME sigue entero.
-- `antes/inicio-1920x1080.png`: mapa entero con la ciudad a la izquierda, cortada por el borde; RESUME entero; las torres forman una masa continua sin calles visibles.
+- `antes/inicio-1920x1080.png`: mapa entero con la ciudad a la izquierda, cortada por el borde; RESUME entero; las torres forman una masa continua sin asfalto de las avenidas visible más allá del hotel (solo retazos de calle junto a él).
 - `despues/inicio-1920x1080.png`: mismo encuadre. En el borde izquierdo (la ciudad está recortada) asoma asfalto: dos franjas de calle (una hacia el noroeste, otra a la altura de la plaza hacia el oeste) con edificios más bajos delante. Es visible pero pequeño por la escala; la diferencia es mucho menor que en la zona.
 - `antes/resume-1920x1080.png`: igual que `antes/inicio-1920x1080.png` (encuadre del mapa entero desde `/`).
 - `despues/resume-1920x1080.png`: igual que `despues/inicio-1920x1080.png`: mismas franjas de asfalto en el borde izquierdo, nada más.
