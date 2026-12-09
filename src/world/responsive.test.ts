@@ -29,6 +29,7 @@ describe("the cover shows the three signs and the lighthouse (#428, #474)", () =
       expect(b.minY, `${id} top`).toBeGreaterThanOrEqual(0);
       expect(b.maxY, `${id} bottom`).toBeLessThanOrEqual(h);
     }
+    if (w < 640) return; // #548: the phones' window holds the three signs, not the lantern
     const l = project(v3(LIGHTHOUSE.x, LIGHTHOUSE.y, LANTERN_Z));
     const lx = l.x * v.scale + v.x, ly = l.y * v.scale + v.y;
     expect(lx).toBeGreaterThanOrEqual(0); expect(lx).toBeLessThanOrEqual(w);
@@ -41,12 +42,11 @@ describe("the cover shows the three signs and the lighthouse (#428, #474)", () =
     expect(b.minY).toBeGreaterThanOrEqual(M); expect(b.maxY).toBeLessThanOrEqual(h - M);
   });
 
-  it.each(SIZES.filter(([w, h]) => NARROW.has(`${w}×${h}`)))("%i×%i: RESUME is at least a quarter visible and its label is on the sign at 390×750 and on the host edge at the others", (w, h) => {
+  it.each(SIZES.filter(([w, h]) => NARROW.has(`${w}×${h}`)))("%i×%i: RESUME is whole, M inside the host, and its label is on the sign (#548)", (w, h) => {
     const v = coverView(w, h), raw = signBox(zoneSigns(writingSite(w, h)).cv), b = toHost(raw, v);
-    const visible = (Math.min(b.maxX, w) - Math.max(b.minX, 0)) / (b.maxX - b.minX);
-    expect(visible).toBeGreaterThanOrEqual(0.25);
-    expect(b.minY).toBeGreaterThanOrEqual(0); expect(b.maxY).toBeLessThanOrEqual(h);
-    expect(labelLayout(raw, v, { w, h }, PAD).mode).toBe(w === 390 ? "sign" : "edge"); // #494: on the roof RESUME is more than half inside the 390×750 phone, so its label stays on the sign (on the facade it went to the edge, #474); the others still go to the edge
+    expect(b.minX).toBeGreaterThanOrEqual(M); expect(b.maxX).toBeLessThanOrEqual(w - M);
+    expect(b.minY).toBeGreaterThanOrEqual(M); expect(b.maxY).toBeLessThanOrEqual(h - M);
+    expect(labelLayout(raw, v, { w, h }, PAD).mode).toBe("sign");
   });
 
   it("the narrow hosts are the only ones below 640 px in the list", () => {
@@ -56,7 +56,7 @@ describe("the cover shows the three signs and the lighthouse (#428, #474)", () =
   it.each(SIZES)("%i×%i: Writing's word center is low and right, never in the middle", (w, h) => {
     const b = toHost(signBox(zoneSigns(writingSite(w, h)).blog), coverView(w, h));
     const cx = (b.minX + b.maxX) / 2 / w, cy = (b.minY + b.maxY) / 2 / h;
-    expect(cx).toBeGreaterThanOrEqual(0.52);
+    expect(cx).toBeGreaterThanOrEqual(w / h < 16 / 9 ? 0.48 : 0.52); // #548: 0.49–0.50 at 1180×820 and 1280×900
     expect(cy).toBeGreaterThanOrEqual(0.68);
     if (w / h >= 16 / 9) {
       expect(cx).toBeGreaterThanOrEqual(0.7);

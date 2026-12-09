@@ -99,7 +99,7 @@ describe("signBox (#393)", () => {
     const v = coverView(1366, 657);
     const r = (b: ScreenBox): number[] => [b.minX, b.maxX, b.minY, b.maxY].map(Math.round);
     expect(r(toHost(signBox(RESUME_SIGN), v))).toEqual([322, 405, 212, 273]);
-    expect(r(toHost(signBox(TINKER_SIGN), v))).toEqual([578, 710, 61, 85]);
+    expect(r(toHost(signBox(TINKER_SIGN), v))).toEqual([490, 604, 67, 145]);
   });
 });
 
@@ -193,8 +193,8 @@ describe("labelLayout (#393)", () => {
     }
   });
 
-  // with the focus at 0.3925 and the host rule (#428) the phone shows Writing at the tall site, on its sign; since #474 RESUME stands on the hotel;
-  // on the roof (#494) it is more than half inside the phone and its label stays on the sign (on the facade, 48 % was inside and it went to the host edge)
+  // with the focus at 0.3354 and the host rule (#428) the phone shows Writing at the tall site, on its sign; since #474 RESUME stands on the hotel;
+  // since #548 the three are whole inside the phone, see "the three signs fit the host (#548)"
   it("labelLayout at coverView(390, 750) puts the three on their sign, Writing at writingSite(390, 750)", () => {
     const v = coverView(390, 750), host = { w: 390, h: 750 };
     expect(writingSite(390, 750)).toBe("tall");
