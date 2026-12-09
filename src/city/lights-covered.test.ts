@@ -107,7 +107,7 @@ describe("covered() with the grid index (#555)", () => {
       expect(covered(c, own, g)).toBe(want);
       n++; if (want) hits++;
     }));
-    expect(n).toBeGreaterThan(20000);
+    expect(n).toBeGreaterThan(15000); // 17 822 since #551 lowered the trio's camera side (20 000+ before)
     expect(hits).toBeGreaterThan(0);
   });
 });

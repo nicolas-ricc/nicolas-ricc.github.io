@@ -34,5 +34,6 @@ describe("lights() on the world (#555)", () => {
   });
 });
 
-// main @ f03acbb, 2026-12-09
-const PINNED = { windows: 9625, on: 4559, warm: 5771, animable: 40, neons: 4, flicker: 0, windowsHash: "35b8ded5", neonsHash: "9d59af0d" };
+// Re-pinned for story #551 (visible avenues: the trio's camera side is lower, so fewer windows), 2026-12-09: the same fingerprint
+// on feature/551-avenidas-visibles c0c6aca without the grid index and after merging it from main. Was main @ f03acbb: windows 9625, on 4559, warm 5771, hashes 35b8ded5 / 9d59af0d.
+const PINNED = { windows: 8455, on: 4029, warm: 5188, animable: 40, neons: 4, flicker: 0, windowsHash: "91703fdd", neonsHash: "39c6e7fd" };
