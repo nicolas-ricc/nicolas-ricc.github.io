@@ -105,9 +105,9 @@ export type CityBarrio = RingKind;
 const isCityBarrio = (n: Neighborhood): n is CityBarrio => (RING_KINDS as readonly string[]).includes(n);
 /** Height range per barrio, the issue's table: totals above the lot (plinth excluded); the top is the cap (#495). */
 export const BARRIO_HEIGHTS: Record<CityBarrio, { lo: number; hi: number }> = { bajo: { lo: 6, hi: 8 }, clasico: { lo: 14, hi: 22 }, transicion: { lo: 24, hi: 34 }, moderno: { lo: 40, hi: 50 } };
-/** The cell of the water tower host (`patioResidential`, the tower on its courtyard) and of the library (A4: `(103, 201)` is a 21 x 5 wedge, so the nearest parcel that fronts the plaza or the axis). */
+/** The cell of the water tower host (`patioResidential`, the tower on its courtyard) and of the library (#556: the 18 u bands leave the (73, 201) wedge too small, so the library moves to (43, 201), the nearest parcel that fronts the plaza avenue from the north; lot 20 x 12). */
 export const WATER_TOWER_CELL = { col: 13, row: 291 } as const;
-export const LIBRARY_CELL = { col: 73, row: 201 } as const;
+export const LIBRARY_CELL = { col: 43, row: 201 } as const;
 /** The cell of the telecommunications tower: a parcel of the west (its neighborhood is its ring draw, #539); `city()` builds it (`fixed.ts`, `telecom`), it is no kit recipe. */
 export const TELECOM_CELL = { col: -107, row: 231 } as const;
 /** Parcels with `c.x` below this are "the west" (#479): they come after the east in `builtParcels`. */
@@ -121,11 +121,12 @@ export const FIXED_PARCELS: readonly { cell: { col: number; row: number }; recip
   { cell: WATER_TOWER_CELL, recipe: "patioResidential" },
   { cell: TELECOM_CELL, recipe: "telecom" },
 ];
-/** Plaza fronts: the cells whose recipe and neighborhood the world seed gave them before the rings, pinned (#539). Ordinary parcels otherwise. */
+/** Plaza fronts: the cells whose recipe and neighborhood the world seed gave them before the rings, pinned (#539). Ordinary parcels otherwise.
+ * #556: with the 18 u trio (103, 201) has no parcel at all (the Diagonal Norte band eats it) and (103, 321) is left as a small non-front wedge (rect 12 x 6). The mansard moves to (73, 171), which fronts the Diagonal Norte from the north (lot 21 x 7); the balconyBlock to (103, 351), the same column as the old cell (lot 21 x 17; the only other parcel on the Diagonal Sur there, (43, 321), has an 8 x 8 lot). */
 export const PLAZA_FRONTS: readonly { cell: { col: number; row: number }; recipe: string; neighborhood: Neighborhood }[] = [
   { cell: { col: 103, row: 171 }, recipe: "chamfer", neighborhood: "transicion" },
-  { cell: { col: 103, row: 201 }, recipe: "mansard", neighborhood: "clasico" },
-  { cell: { col: 103, row: 321 }, recipe: "balconyBlock", neighborhood: "transicion" },
+  { cell: { col: 73, row: 171 }, recipe: "mansard", neighborhood: "clasico" },
+  { cell: { col: 103, row: 351 }, recipe: "balconyBlock", neighborhood: "transicion" },
 ];
 const cellKey = (c: { col: number; row: number }): string => `${c.col},${c.row}`;
 let largestArea: Map<string, number> | undefined; // area of the largest built parcel per cell, computed once (`builtParcels()` never changes)

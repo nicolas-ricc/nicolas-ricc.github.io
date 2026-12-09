@@ -385,6 +385,14 @@ describe("barrios (#477)", () => {
         return [[Q, { x: Q.x + 2 * e1.x, y: Q.y + 2 * e1.y }, { x: Q.x + 2 * e2.x, y: Q.y + 2 * e2.y }] as [typeof Q, typeof Q, typeof Q]];
       });
       if (!tris.length) continue;
+      if (cellKey(p) === "43,351" && q.placed.recipe === "cornerCupola") {
+        // #556: the wider Diagonal Sur reshapes this clasico wedge (the cell holds a second, chamfer piece that is checked normally); `ochava` (chamferPoly needs both edges > 3k, second pass k 2..6) cannot cut its right corners: the inset SW corner (44.5, 371.5) has edges 6.94 and 3.5, the NE corner (65.5, 359.66) 0.18 and 1.08
+        const L = q.placed.lot.poly!, edge = (i: number) => Math.hypot(L[(i + 1) % L.length]!.x - L[i]!.x, L[(i + 1) % L.length]!.y - L[i]!.y);
+        const right = L.flatMap((v, i) => { const a = L[(i + L.length - 1) % L.length]!, b = L[(i + 1) % L.length]!; return Math.abs((a.x - v.x) * (b.x - v.x) + (a.y - v.y) * (b.y - v.y)) < 1e-6 ? [Math.min(edge(i), edge((i + L.length - 1) % L.length))] : []; });
+        expect(right.length).toBeGreaterThan(0);
+        for (const m of right) expect(m).toBeLessThanOrEqual(6);
+        continue;
+      }
       const plans = [...q.piece.ground, ...q.piece.solids.filter((s) => solidBounds(s).min.z <= lot.z + 1e-6)].flatMap((s) => {
         if (s.kind === "poly") return [s.footprint];
         if (s.kind === "ground") return s.tris.map((t) => t.pts.map((v) => ({ x: v.x, y: v.y })));
@@ -408,13 +416,27 @@ describe("barrios (#477)", () => {
     expect(ochava([{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 6.5 }, { x: 0, y: 6.5 }], 2.4)).toEqual(chamferPoly(chamferPoly([{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 6.5 }, { x: 0, y: 6.5 }], 2.4), 2));
 
     const wedges = builtParcels().filter((p) => p.poly.some((a, i) => { const b = p.poly[(i + 1) % p.poly.length]!; return Math.abs(a.x - b.x) > 1e-6 && Math.abs(a.y - b.y) > 1e-6; }));
-    const w = wedges.find((p) => p.cell.col === 73 && p.cell.row === 201)!; // #493: the wedge (73, 291) is now inside the hotel lot; (73, 201), clasico, is cut by the Diagonal Norte
+    // #556: (73, 201) no longer serves (its inset has no right corner with an edge in (6, 7.2]); the first built wedge that has one does.
+    // Today the only match is (-227, 441), cut corner (-204.5, 442.5). If a later re-pin leaves none, fall back to a hand-made Parcel with that geometry.
+    const shortRight = (p: Parcel) => {
+      const I = insetPoly(p.poly, SIDEWALK);
+      if (!I) return undefined;
+      return I.find((v, i) => {
+        const a = I[(i + I.length - 1) % I.length]!, b = I[(i + 1) % I.length]!;
+        if (Math.abs((a.x - v.x) * (b.x - v.x) + (a.y - v.y) * (b.y - v.y)) > 1e-6) return false;
+        const m = Math.min(Math.hypot(a.x - v.x, a.y - v.y), Math.hypot(b.x - v.x, b.y - v.y));
+        return m > 6 && m <= 7.2;
+      });
+    };
+    const w = wedges.find((p) => shortRight(p))!;
+    expect(w).toBeDefined();
+    expect([w.cell, shortRight(w)]).toEqual([{ col: -227, row: 441 }, { x: -204.5, y: 442.5 }]);
     const inset = insetPoly(w.poly, SIDEWALK)!, box = { x: Math.min(...inset.map((v) => v.x)), y: Math.min(...inset.map((v) => v.y)) };
     const c = parcelLot(w, "clasico", "classic", false, [], 8.5);
     expect(c.poly).toEqual(ochava(inset, 2.4));
     expect(c.x).toBeCloseTo(box.x, 9);
     expect(c.y).toBeCloseTo(box.y, 9);
-    const cut = inset.find((v) => Math.abs(v.x - 95.5) < 1e-6 && v.y < 207)!; // #493: the inset corner of the diagonal edge and x 95.5
+    const cut = shortRight(w)!;
     expect(c.poly!.some((v) => Math.hypot(v.x - cut.x, v.y - cut.y) < 1e-6)).toBe(false); // the short-edged right corner is cut by the second pass
     const shop = parcelLot(w, "bars", "shopRow", false, [], 18);
     expect(shop).toMatchObject({ x: w.rect.x + SIDEWALK, y: w.rect.y + SIDEWALK, w: w.rect.w - 2 * SIDEWALK, d: w.rect.d - 2 * SIDEWALK });
@@ -469,8 +491,9 @@ describe("barrios (#477)", () => {
     expect(PLAZA_MAYOR).toEqual({ x: 132, y: 206, w: 54, d: 114 }); // #493: 30 u longer
   });
 
-  it("the library falls back from (103, 201) to the nearest parcel that fronts the plaza or the axis", () => {
-    const wedge = builtParcels().find((p) => p.cell.col === 103 && p.cell.row === 201)!;
+  it("the library re-anchors from the (73, 201) wedge to (43, 201) (#556)", () => {
+    // #556: the 18 u Diagonal Norte and plaza avenue bands leave the (73, 201) wedge too small for the library lot; the nearest parcel that fronts is (43, 201), then (43, 231), (13, 201)
+    const wedge = builtParcels().find((p) => p.cell.col === 73 && p.cell.row === 201)!;
     expect(wedge).toBeDefined();
     expect(tooSmall({ x: wedge.rect.x + SIDEWALK, y: wedge.rect.y + SIDEWALK, w: wedge.rect.w - 2 * SIDEWALK, d: wedge.rect.d - 2 * SIDEWALK, z: 0, open: [], maxH: 24 })).toBe(true);
     const band = axisBand(axis("plaza"));
@@ -483,7 +506,7 @@ describe("barrios (#477)", () => {
     }));
     const nearest = fronting.sort((a, b) => Math.hypot(a.c.x - wedge.c.x, a.c.y - wedge.c.y) - Math.hypot(b.c.x - wedge.c.x, b.c.y - wedge.c.y))[0]!;
     expect(LIBRARY_CELL).toEqual(nearest.cell);
-    expect(LIBRARY_CELL).toEqual({ col: 73, row: 201 });
+    expect(LIBRARY_CELL).toEqual({ col: 43, row: 201 });
   });
 });
 

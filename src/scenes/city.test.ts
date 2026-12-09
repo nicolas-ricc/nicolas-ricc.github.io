@@ -356,7 +356,9 @@ describe("city", () => {
     // Was EAST ["c5cd909e", "40cf7482", "c966f4c4", "f14b6d96", "dc1046fd"], MAIN ["17ca514e", "9df11b9a", "f2190ce4", "9f2de936", "d1e81025"].
     // #540: all ten re-recorded once: the city builds the south parcels but the tech cells (their pieces join the fingerprint; the north's solids are pinned in south-to-city.test).
     // Was EAST ["64d14155", "c3005dc1", "a68eb413", "b370043d", "735d38a8"], MAIN ["1d666c8d", "1573fe01", "a0c42393", "9c531365", "fc225890"].
-    const EAST = ["52602999", "baf03fdd", "75ba8d4b", "166cfca1", "1a87a8ee"], MAIN = ["b5227b8e", "9a0e9a02", "d2f4af48", "3c93dc86", "28d1a0b7"];
+    // #556: all ten re-recorded once: the trio (plaza, Diagonal Norte, Diagonal Sur) is 18 u wide (was 12, 10 and 10), so the bands eat or reshape the parcels along them; the library and two plaza fronts re-anchor ((43, 201), (73, 171), (103, 351)), crater (40, 198) moves to (40, 200) and pieces with an inscribed-rect side under 6 are dropped.
+    // Was EAST ["52602999", "baf03fdd", "75ba8d4b", "166cfca1", "1a87a8ee"], MAIN ["b5227b8e", "9a0e9a02", "d2f4af48", "3c93dc86", "28d1a0b7"].
+    const EAST = ["1ebb6e62", "3e2ca876", "a03d3dc0", "f10f773a", "8e5ae26b"], MAIN = ["01e57f75", "5e7172a1", "fffdf6d7", "8653ed8d", "af298cca"];
     for (let s = 1; s <= 5; s++) {
       for (const [west, pinned] of [[-54, EAST], [-Infinity, MAIN]] as const) {
         const c = city(createRng(s), createRng(s + 1), createRng(s + 2), { west });
@@ -465,11 +467,13 @@ describe("city on the new layout (#472)", () => {
     }
   });
 
-  it("sliver parcels (lot side < 7, R5) keep their plinth and build nothing; there are 5 in the world seed", () => {
+  it("sliver parcels (lot side < 7, R5) keep their plinth and build nothing; there are 3 in the world seed", () => {
     // measured at #472: 8 (the inscribed-rect lots); at #477 the polygon lots (bounding box of the inset) leave cells (−17,171) ×2 and (43,291)
     const world = city(zoneRng(SEED, "cv"), zoneRng(SEED, "cv", 1), zoneRng(SEED, "cv", 3));
     const bare = world.placed.filter((pp) => pp.placed.parcel && tooSmall(pp.placed.lot));
-    expect(bare).toHaveLength(5); // #540: 5, the 3 new ones are south parcels, (−197, 441) ×2 and (−257, 471) (was 2). #493: 2 (was 3): the cell (43, 291) is no sliver on the new plaza length; (−17, 171) ×2 remain. #539: a thin oblique wedge whose drawn recipe leaves a sliver lot falls back to `WEDGE_RECIPE` ((43, 171) and (−17, 351) build), so still 2
+    // #556: 3 (was 5): the 18 u trio eats (−17, 171)'s second piece (Diagonal Norte band) and the wider Diagonal Sur band removes the two (−197, 441) pieces; (−17, 171) keeps one, (103, 321) (the old front, now a non-front wedge too small even for WEDGE_RECIPE) joins it, (−257, 471) stays.
+    expect(bare.map((pp) => [pp.placed.parcel!.cell.col, pp.placed.parcel!.cell.row])).toEqual([[-17, 171], [103, 321], [-257, 471]]);
+    expect(bare).toHaveLength(3); // was 5 before #556. #540: 5, the 3 new ones are south parcels, (−197, 441) ×2 and (−257, 471) (was 2). #493: 2 (was 3): the cell (43, 291) is no sliver on the new plaza length; (−17, 171) ×2 remain. #539: a thin oblique wedge whose drawn recipe leaves a sliver lot falls back to `WEDGE_RECIPE` ((43, 171) and (−17, 351) build), so still 2
     for (const pp of bare) {
       expect(pp.piece.solids).toEqual([]);
       expect(world.solids.filter((x) => x.kind === "poly" && x.mat === "paving" && x.h === PLINTH_H && samePoly(x.footprint, pp.placed.parcel!.poly))).toHaveLength(1);
