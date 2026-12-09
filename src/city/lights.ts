@@ -96,7 +96,7 @@ export interface BoxGrid { boxes: Bounds[]; cell: number; i0: number; j0: number
 /** Index of `boxes` for `covered`, built once. Cell ranges include the EPS contact margin, so no box that could cover a point is missed. If the cells would pass `MAX_CELLS`, the cell doubles until they fit (coarser, still exact). */
 export function boxGrid(boxes: Bounds[], cell = COVER_CELL): BoxGrid {
   for (;; cell *= 2) {
-    const wide: number[] = [], spans: { i: number; r: number[] }[] = [];
+    const wide: number[] = [], spans: { i: number; r: [number, number, number, number] }[] = [];
     let i0 = Infinity, j0 = Infinity, i1 = -Infinity, j1 = -Infinity;
     boxes.forEach((b, i) => {
       const r = [b.min.x - EPS, b.max.x + EPS, b.min.y - EPS, b.max.y + EPS].map((v) => Math.floor(v / cell)) as [number, number, number, number];
@@ -108,7 +108,7 @@ export function boxGrid(boxes: Bounds[], cell = COVER_CELL): BoxGrid {
     const cols = i1 - i0 + 1, rows = j1 - j0 + 1;
     if (cols * rows > MAX_CELLS) continue;
     const cells: number[][] = Array.from({ length: cols * rows }, () => []);
-    for (const { i, r } of spans) for (let y = r[2]!; y <= r[3]!; y++) for (let x = r[0]!; x <= r[1]!; x++) cells[(y - j0) * cols + (x - i0)]!.push(i);
+    for (const { i, r } of spans) for (let y = r[2]; y <= r[3]; y++) for (let x = r[0]; x <= r[1]; x++) cells[(y - j0) * cols + (x - i0)]!.push(i);
     return { boxes, cell, i0, j0, cols, rows, cells, wide };
   }
 }

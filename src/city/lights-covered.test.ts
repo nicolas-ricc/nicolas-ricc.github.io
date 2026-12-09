@@ -51,9 +51,9 @@ describe("covered() with the grid index (#555)", () => {
 
   it("handles degenerate and huge boxes", () => {
     const empty = { min: v3(Infinity, Infinity, Infinity), max: v3(-Infinity, -Infinity, -Infinity) };
-    const t = performance.now();
     const g = boxGrid([empty, box(-1e4, -1e4, 0, 1e4, 1e4, 10), box(0, 0, 0, 1, 1, 1)], 8);
-    expect(performance.now() - t).toBeLessThan(100);
+    expect(g.wide).toEqual([0, 1]);
+    expect(g.cols * g.rows).toBeLessThanOrEqual(4);
     expect(covered(v3(5000, -5000, 5), -1, g)).toBe(true);
     expect(covered(v3(5000, -5000, 5), 1, g)).toBe(false);
     expect(covered(v3(0, 0, 0.5), 1, g)).toBe(true);

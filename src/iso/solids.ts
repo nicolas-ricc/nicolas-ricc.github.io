@@ -459,7 +459,7 @@ function facesOf(s: Solid): Face[] {
 let facesCache = new WeakMap<Solid, Face[]>();
 const boundsCache = new WeakMap<Solid, Bounds>();
 
-/** Drops every cached face list. Call once the first draw is built; later calls tessellate again (as before #555). `bounds` stays cached (small). */
+/** Drops every cached face list. `buildStage` calls it once the first draw is built; solids tessellated later are cached again on their next use. `bounds` stays cached (small). */
 export function releaseFaces(): void {
   facesCache = new WeakMap<Solid, Face[]>();
 }
@@ -499,7 +499,8 @@ export interface Bounds { min: Vec3; max: Vec3 }
 export function bounds(s: Solid): Bounds {
   const hit = boundsCache.get(s);
   if (hit) return hit;
-  const faces = "plates" in s && s.plates ? facesOf({ ...s, plates: undefined } as Solid) : tessellateAll(s);
+  // Not through `tessellateAll`: a box needs no cached faces (assembling the world would pin them all); `tone` moves no point.
+  const faces = "plates" in s && s.plates ? facesOf({ ...s, plates: undefined } as Solid) : (facesCache.get(s) ?? facesOf(s));
   const min = v3(Infinity, Infinity, Infinity), max = v3(-Infinity, -Infinity, -Infinity);
   for (const f of faces) for (const p of f.pts) {
     min.x = Math.min(min.x, p.x); min.y = Math.min(min.y, p.y); min.z = Math.min(min.z, p.z);

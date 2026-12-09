@@ -1,6 +1,7 @@
 import { AlphaFilter, BlurFilter, type BlurFilterOptions, Container, Graphics } from "pixi.js";
 import type { Accent } from "../iso/accent";
 import { SHADOW_BAND_ALPHA, buildRenderList } from "../iso/render-list";
+import { releaseFaces } from "../iso/solids";
 import type { WorldZone } from "../map/geo";
 import { ISO_COLORS } from "../map/palette-iso";
 import type { AnimLayer } from "../scenes/animator";
@@ -138,6 +139,7 @@ export function buildStage(scene: WorldScene, animators: ZonedAnimator[], opts: 
     }
     redraw.get(id)!();
   }
+  releaseFaces(); // the first draw is built: stop pinning every solid's faces in memory (#555)
 
   // alpha lerp: per-zone targets (focusAlphas) and current values
   let target = focusAlphas(null);
