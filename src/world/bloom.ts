@@ -30,8 +30,8 @@ export interface RenderRunner {
   remove(listener: { postrender(): void }): unknown;
 }
 
-/** Runs `fn` in the task after Pixi's first real render: a one-shot `postrender` listener, then `setTimeout(fn, 0)`. */
-export function afterFirstRender(postrender: RenderRunner, fn: () => void): void {
+/** Runs `fn` synchronously inside Pixi's first real render (a one-shot `postrender` listener), so a DOM change it makes lands in the frame that shows it. */
+export function onFirstRender(postrender: RenderRunner, fn: () => void): void {
   let done = false;
   const once = {
     postrender() {
@@ -39,9 +39,14 @@ export function afterFirstRender(postrender: RenderRunner, fn: () => void): void
       done = true;
       // removing inside `emit` skips the next listener and breaks the runner's loop: defer it
       queueMicrotask(() => postrender.remove(once));
-      // the just-rendered frame is presented without the effect; `fn` runs in the next task
-      setTimeout(fn, 0);
+      fn();
     },
   };
   postrender.add(once);
+}
+
+/** Runs `fn` in the task after Pixi's first real render: `onFirstRender`, then `setTimeout(fn, 0)`. */
+export function afterFirstRender(postrender: RenderRunner, fn: () => void): void {
+  // the just-rendered frame is presented without the effect; `fn` runs in the next task
+  onFirstRender(postrender, () => { setTimeout(fn, 0); });
 }
