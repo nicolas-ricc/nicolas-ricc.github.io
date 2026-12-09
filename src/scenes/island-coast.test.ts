@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bounds, type Solid, type Tri } from "../iso/solids";
-import { WORLD } from "../map/geo";
+import { SEAWALL_END_Y, WORLD } from "../map/geo";
 import { createRng } from "../map/seed";
 import { city } from "./city";
 import { DARSENA, PROMENADE } from "./city-grid";
@@ -49,7 +49,7 @@ describe("island coast", () => {
       let start = 0, side = 0;
       for (let j = 0; j <= NY; j++) {
         const a = inI(i - 1, j), b = inI(i, j), x = X0 + i * C, y = Y0 + j * C;
-        const promenade = x === 342 && y >= 156 && y < 330;
+        const promenade = x === 342 && y >= 156 && y < SEAWALL_END_Y;
         let s = j < NY && a !== b ? (a ? 1 : 2) : 0;
         if (s && (promenade || exemptCell(a ? i - 1 : i, j))) s = 0;
         if (s !== side) { if (side && (j - start) * C > 30) runs.push(`x=${x} y ${Y0 + start * C}..${y}`); start = j; side = s; }
@@ -127,9 +127,9 @@ describe("island coast", () => {
     expect(tris(m.foam).filter(inTip).filter((t) => side(t) === 18)).toEqual([]);
   });
 
-  it("the terrain grows no more than 3 % in polygons (22102 triangles on main, foam included)", () => {
+  it("the terrain grows no more than 3 % in polygons (23148 triangles since #550, foam included)", () => {
     const m = buildTerrain(createRng(7));
     const n = [...m.ground, ...m.bleed, ...m.water, m.foam].reduce((acc, s) => acc + tris(s).length, 0);
-    expect(n).toBeLessThanOrEqual(Math.floor(22102 * 1.03));
+    expect(n).toBeLessThanOrEqual(Math.floor(23148 * 1.03));
   });
 });

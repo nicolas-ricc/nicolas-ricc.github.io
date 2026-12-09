@@ -144,9 +144,10 @@ describe("classification", () => {
     expect(bleedTerrainAt(100, 700)).toBe("urban");         // #496: urban up to the pan reach, whatever reachAt("s") says
     expect(bleedTerrainAt(250, 400)).toBe("river");         // the estuary continues
     expect(bleedTerrainAt(330, 340)).toBe("jungle");        // the base of the south point, between the estuary and the sea
-    expect(bleedTerrainAt(325, 370)).toBe("jungle");        // near the end of the south point (at y 370 the land runs from x 317 to 338; it ends at y 380)
-    expect(bleedTerrainAt(330, 385)).toBe("river");         // south of the end of the point: all water
-    expect(bleedTerrainAt(338, 400)).toBe("river");         // further south the point no longer exists; the estuary is all water up to the sea
+    expect(bleedTerrainAt(325, 370)).toBe("jungle");        // on the longer seawall (#550: it runs to y 393, the tip ends at y 437)
+    expect(bleedTerrainAt(330, 385)).toBe("jungle");        // #550: still the point; it was water when the tip ended at y 380
+    expect(bleedTerrainAt(338, 400)).toBe("jungle");        // #550: the tip, 7 u past the seawall end
+    expect(bleedTerrainAt(338, 450)).toBe("river");         // south of the end of the tip (y 437): the estuary is all water up to the sea
     expect(bleedTerrainAt(346, 400)).toBe("shore");         // shore in front of the Resume coast
     expect(bleedTerrainAt(400, 400)).toBe("sea");
     expect(bleedTerrainAt(560, 500)).toBe("abyss");

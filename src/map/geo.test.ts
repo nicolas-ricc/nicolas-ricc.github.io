@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import * as geo from "./geo";
-import { ESTUARY_Y0, HEADLAND, HEADLAND_SHIFT, MOUTH_Y, RIVER_HALF, SHORE_W, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y, abyssX, distToHeadland, estuaryEast, estuaryInset, eastBank, inHeadland, inMouth, inStationLand, islandEastX, islandWestX, northCoastY, pointInPolygon, riverCenter, SEAM_CY, shoreWidth, worldZoneAt } from "./geo";
+import { ESTUARY_Y0, HEADLAND, HEADLAND_SHIFT, MOUTH_Y, RIVER_HALF, SHORE_W, WORLD, ZONE_SPLIT_X, ZONE_SPLIT_Y, abyssX, distToHeadland, estuaryEast, estuaryInset, eastBank, inHeadland, inMouth, inStationLand, islandEastX, islandWestX, northCoastY, pointInPolygon, riverCenter, SEAM_CY, SEAWALL_END_Y, shoreWidth, worldZoneAt } from "./geo";
 
 describe("world", () => {
   it("the content has a negative origin and sides that are multiples of 18", () => {
@@ -88,11 +87,10 @@ describe("world", () => {
 
 describe("island coast", () => {
   it("#550: the seawall runs straight to SEAWALL_END_Y (393), then the 44 u tip closes", () => {
-    const end = (geo as { SEAWALL_END_Y?: number }).SEAWALL_END_Y;
-    expect(end).toBe(393);
-    for (let y = 158; y <= 393; y++) expect(islandEastX(y), `y ${y}`).toBe(ZONE_SPLIT_X);
-    expect(islandEastX(393 + 22)).toBeGreaterThan(islandWestX(393 + 22)); // the tip is land
-    expect(islandEastX(393 + 44)).toBe(-Infinity);
+    expect(SEAWALL_END_Y).toBe(393);
+    for (let y = 158; y <= SEAWALL_END_Y; y++) expect(islandEastX(y), `y ${y}`).toBe(ZONE_SPLIT_X);
+    expect(islandEastX(SEAWALL_END_Y + 22)).toBeGreaterThan(islandWestX(SEAWALL_END_Y + 22)); // the tip is land
+    expect(islandEastX(SEAWALL_END_Y + 44)).toBe(-Infinity);
   });
 
   it("islandEastX stays between the split and the edge of the shore; the seawall is straight; the south tip closes", () => {
@@ -100,8 +98,6 @@ describe("island coast", () => {
       expect(islandEastX(y)).toBeGreaterThan(330);
       expect(islandEastX(y)).toBeLessThanOrEqual(ZONE_SPLIT_X + shoreWidth(y) - 1.5 + 1e-9);
     }
-    for (let y = 158; y <= 336; y += 2) expect(islandEastX(y)).toBe(ZONE_SPLIT_X);
-    expect(islandEastX(400)).toBe(-Infinity);
   });
 
   it("islandEastX changes scale in the north: it varies by at least two cells", () => {
