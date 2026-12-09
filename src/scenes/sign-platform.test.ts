@@ -5,7 +5,7 @@ import type { Solid } from "../iso/solids";
 import { CHAINSAW_BAR, CHAINSAW_FACE, CHAINSAW_X } from "../kit/marquee";
 import { SIGN_FONT, staticContrast } from "../kit/legibility";
 import { groundDiagonal } from "../kit/lettering";
-import { pointInPolygon } from "../map/geo";
+import { pointInPolygon, worldZoneAt } from "../map/geo";
 import { raftAt } from "./raft";
 import { waterCellMat } from "./terrain";
 import * as platform from "./sign-platform";
@@ -101,6 +101,14 @@ describe.each(["wide", "tall"] as const)("Writing raft at the %s site: planks fl
       expect(waterCellMat(x, y), `${x},${y}`).not.toBeNull();
     }
     expect(n).toBeGreaterThan(1500);
+  });
+
+  it("#548: the raft's plan corners are water, in the Blog zone", () => {
+    for (const q of PLATFORM_DECK) {
+      const x = q.x + SITE.x, y = q.y + SITE.y;
+      expect(waterCellMat(x, y), `${x},${y}`).not.toBeNull();
+      expect(worldZoneAt(x, y), `${x},${y}`).toBe("blog");
+    }
   });
 
   it("deterministic: two builds are equal", () => {
