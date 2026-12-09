@@ -33,12 +33,12 @@ describe("the south of the cut goes to the city (#540)", () => {
   });
 
   it("the north does not move: city solids north of the cut and the placed north parcels are those of the base branch", () => {
-    // recorded on feature/507-anillos-plaza 6b4d5af (before #540): 2 313 solids north of the cut, 128 placed parcels with c.y < 378
+    // recorded on feature/507-anillos-plaza 6b4d5af (before #540): 2 313 solids north of the cut, 128 placed parcels with c.y < 378; since #556: 2 234 and 123
     const north = s.solids.filter((x) => bounds(x).max.y < COASTAL_CUT_Y);
     const placed = s.placed.filter((q) => q.placed.parcel && q.placed.parcel.c.y < COASTAL_CUT_Y).map((q) => [q.placed.parcel!.cell.col, q.placed.parcel!.cell.row, q.placed.recipe, q.placed.neighborhood, q.placed.lot]);
-    // #556: re-recorded on agent/556-trio-18u: the trio runs north of the cut. Was [2313, "04606d6e"]; the placed pin moved too.
+    // #556: both pins re-recorded on agent/556-trio-18u: the 18 u trio runs north of the cut. Was [2313, "04606d6e"] and [128, "3c7eec6a"].
     expect([north.length, fingerprint(north)]).toEqual([2234, "1bc475cf"]);
-    expect([placed.length, fingerprint(placed as unknown as Solid[])]).toEqual([123, "dc0f95eb"]); // #556: re-recorded on agent/556-trio-18u: the trio runs north of the cut. Was [128, "3c7eec6a"]
+    expect([placed.length, fingerprint(placed as unknown as Solid[])]).toEqual([123, "dc0f95eb"]);
   });
 
   it("the lab cut: the north of city(…, { west: -60 }) does not move either", () => {

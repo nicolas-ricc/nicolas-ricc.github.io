@@ -356,7 +356,7 @@ describe("city", () => {
     // Was EAST ["c5cd909e", "40cf7482", "c966f4c4", "f14b6d96", "dc1046fd"], MAIN ["17ca514e", "9df11b9a", "f2190ce4", "9f2de936", "d1e81025"].
     // #540: all ten re-recorded once: the city builds the south parcels but the tech cells (their pieces join the fingerprint; the north's solids are pinned in south-to-city.test).
     // Was EAST ["64d14155", "c3005dc1", "a68eb413", "b370043d", "735d38a8"], MAIN ["1d666c8d", "1573fe01", "a0c42393", "9c531365", "fc225890"].
-    // #556: all ten re-recorded once: the trio (plaza, Diagonal Norte, Diagonal Sur) is 18 u wide (was 12), so the bands eat or reshape the parcels along them.
+    // #556: all ten re-recorded once: the trio (plaza, Diagonal Norte, Diagonal Sur) is 18 u wide (was 12), so the bands eat or reshape the parcels along them; the library and two plaza fronts re-anchor ((43, 201), (73, 171), (103, 351)), crater (40, 198) moves to (40, 200) and pieces with an inscribed-rect side under 6 are dropped.
     // Was EAST ["52602999", "baf03fdd", "75ba8d4b", "166cfca1", "1a87a8ee"], MAIN ["b5227b8e", "9a0e9a02", "d2f4af48", "3c93dc86", "28d1a0b7"].
     const EAST = ["1ebb6e62", "3e2ca876", "a03d3dc0", "f10f773a", "8e5ae26b"], MAIN = ["01e57f75", "5e7172a1", "fffdf6d7", "8653ed8d", "af298cca"];
     for (let s = 1; s <= 5; s++) {
