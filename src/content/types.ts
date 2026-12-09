@@ -2,8 +2,9 @@ import type { ZoneId } from "../map/zones";
 
 export interface LinkItem { label: string; url: string }
 export interface ContentItem { titulo: string; descripcion?: string; links: LinkItem[] }
-/** Portfolio project: no url if there is no public version, no repo if it is private. */
-export interface Project { nombre: string; url?: string; repo?: string }
+/** Portfolio project: no url if there is no public version, no repo if it is private.
+ *  `descripcion` is one line; `stack`, the main technologies only. */
+export interface Project { nombre: string; url?: string; repo?: string; descripcion?: string; stack?: string[] }
 /** Blog article: the title is the link; below it, the summary the blog shows. */
 export interface Article { titulo: string; url: string; descripcion?: string }
 export interface ContentSection { subtitulo: string; items: ContentItem[] }
