@@ -323,7 +323,7 @@ describe("glossary split by zone (#504)", () => {
   const headings = (text: string): string[] => [...text.matchAll(/^### (.+)$/gm)].map((m) => m[1]!);
   const ZONES = [
     { zone: "portfolio", name: "Portfolio", file: ZONE_FILES.portfolio, terms: ["Tinker sign", "Fair", "Waterfront", "Fair entrance", "Launch", "Booths"], names: ["ZONE_SPLIT_X", "ZONE_SPLIT_Y", "STATION_LAND"] },
-    { zone: "resume", name: "Resume", file: ZONE_FILES.resume, terms: ["Rail lands", "Hotel sign", "Ring"], names: ["ZONE_SPLIT_X", "ZONE_SPLIT_Y", "STATION_LAND"] },
+    { zone: "resume", name: "Resume", file: ZONE_FILES.resume, terms: ["Rail lands", "Hotel sign", "Ring", "Avenue cap"], names: ["ZONE_SPLIT_X", "ZONE_SPLIT_Y", "STATION_LAND"] },
     { zone: "blog", name: "Blog", file: ZONE_FILES.blog, terms: ["Boom", "Stay", "Lanes", "Raft", "Decal", "Writing platform", "Writing site"], names: ["ZONE_SPLIT_X"] },
   ] as const;
   const COMMON = ["Veil", "Zone", "Accent", "Animator", "Hull", "Deck piece", "Side piece", "Hull rule", "Frame", "Exhibit", "Landmark", "Bleed", "Cover frame", "Pan",
@@ -435,4 +435,15 @@ describe("height rings vocabulary (#541)", () => {
       refsHoldIn(section(read("CONTEXT.md"), term));
     });
   }
+});
+
+describe("avenue cap vocabulary (#558)", () => {
+  it("docs/context/resume.md defines Avenue cap with a Code: line naming the camera plane and the zoning that takes it", () => {
+    const cap = section(zoneDoc("resume"), "Avenue cap");
+    expect(cap.trimStart().startsWith("(Plano de cámara.)")).toBe(true);
+    const refs = Object.fromEntries(codeRefs(cap).map((r) => [r.file, r.idents]));
+    expect(refs["src/city/avenue-cap.ts"]).toEqual(expect.arrayContaining(["AVENUE_CAP", "cameraFrame", "avenueCap"]));
+    expect(refs["src/city/zoning.ts"]).toEqual(expect.arrayContaining(["maxHFor", "assign"]));
+    refsHoldIn(cap);
+  });
 });

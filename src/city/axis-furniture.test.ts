@@ -42,7 +42,7 @@ describe("axis lanes (#473)", () => {
       expect(lane.length, `${a.id} at ${o}`).toBeGreaterThanOrEqual(4);
     }
     expect(laneOffsets(axis("bulevar"))).toEqual([-6, 6]);
-    expect(laneOffsets(axis("plaza"))).toEqual([-3, 3]);
+    expect(laneOffsets(axis("plaza"))).toEqual([-4.5, 4.5]); // #556: ±w/4 at w 18 (was ±3 at w 12)
   });
 
   it("no axis keeps a continuous center line", () => {
@@ -157,7 +157,7 @@ describe("traffic lights and lamps (#473)", () => {
       if (k < 2) short.push([c.a.id, c.otherId].sort().join("–"));
     }
     for (let i = 0; i < posts.length; i++) for (let j = i + 1; j < posts.length; j++) expect(Math.hypot(posts[i]!.x - posts[j]!.x, posts[i]!.y - posts[j]!.y), `posts ${i}, ${j}`).toBeGreaterThanOrEqual(LAMP_MIN_GAP);
-    expect(short.sort()).toEqual(["diagonalNorte–vias", "diagonalNorte–y198", "plaza–x130"]); // measured (#473): DN–vias: north corners off land, east-south one in the crossing plaza; DN × y198: its corners are the x 100 crossing's posts (T5, as its crosswalk); plaza × x130: the Plaza Mayor east and the hotel lot south take three corners
+    expect(short.sort()).toEqual(["diagonalNorte–vias", "diagonalNorte–x130", "plaza–x130"]); // #556: diagonalNorte–y198 leaves (at 18 u its posts, offset w/2 + 0.8 = 9.8, move past the x 100 street: two corners); diagonalNorte–x130 enters (north-west corner runs along the y 198 street, both south corners fall in the plaza band and the Plaza Mayor: only the north-east one is free); plaza–x130 now has 0 corners (Plaza Mayor east, hotel lot south-west, DN band north-west at y 215.2). Before: measured (#473): DN–vias: north corners off land, east-south one in the crossing plaza; DN × y198: its corners are the x 100 crossing's posts (T5, as its crosswalk); plaza × x130: the Plaza Mayor east and the hotel lot south take three corners
     for (const p of posts) expect(trafficPrisms.some((s) => Math.abs(center(s).x - p.x) < 1e-6 && Math.abs(center(s).y - p.y) < 1e-6), `${p.x},${p.y}`).toBe(true);
   });
 
@@ -251,15 +251,16 @@ describe("crossing plazas (#473)", () => {
     }
   });
 
-  it("the plaza lamp at (10, 175.7) stays dark. The 11-floor hotel block (#506) no longer hides its bulb, a block in front does", () => {
+  it("the plaza lamp at (10, 175.7) is lit (#556). The 11-floor hotel block (#506) does not hide its bulb and nothing in front does", () => {
+    // #556: on main the parcel (13, 171) hid the bulb (a transicion courtyardO, rect 20..35 × 188..195, 34 u); the 18 u DN band eats that parcel and nothing else hides it.
     const c = polyCentroid(inside[0]!), lamp = lampPrisms.find((s) => Math.hypot(center(s).x - c.x, center(s).y - c.y) < 1e-6)!; // inside[0] is the one at (10, 175.7)
     expect(lamp).toBeDefined();
     const c0 = city(createRng(7), createRng(8), createRng(9)), bulb = { x: lamp.at.x + 0.3, y: lamp.at.y + 0.3 }, at = { ...bulb, z: lamp.at.z + lamp.h };
     expect(occluded(at, { x: HOTEL_BLOCK.x0, y: HOTEL_BLOCK.y0, z: 0 }, { x: HOTEL_BLOCK.x1, y: HOTEL_BLOCK.y1, z: HOTEL_ROOF })).toBe(false);
     const hidden = c0.solids.some((s) => { const b = bounds(s); return occluded(at, b.min, b.max); });
     const lit = c0.accents.some((a) => a.kind === "dot" && a.color === "amber" && Math.hypot(a.at.x - bulb.x, a.at.y - bulb.y) < 1e-6);
-    expect(hidden).toBe(true);
-    expect(lit).toBe(false);
+    expect(hidden).toBe(false);
+    expect(lit).toBe(true);
   });
 });
 

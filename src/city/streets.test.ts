@@ -38,8 +38,8 @@ const axisLane = (s: Strip): boolean => AXES.some((a) => {
 describe("streets", () => {
   it("leaves a measured number of strips, all paving flush with the ground", () => {
     const strips = scene();
-    expect(strips.length).toBe(650); // #496: 650, + 136 on the streets of the strip (measured). #493: 514 (was 505): the city's streets now run to the avenue at y 348 (ordinary street y 318, longer axes and costanera, new crosswalks). Was: measured on agent/479 with the west streets: the 340 of #473 (88 lines and east lanes, 111 crosswalk strips, the costanera's promenade, the rest axis dashes, which stop at the zebras) + 165 west of x −54
-    expect(strips.filter((s) => bounds(s).min.x >= -54)).toHaveLength(351); // #493: 351 (was 337): the 30 u of new east street, east of x −54. Was: the east is as it was: of the 340, the three ordinary E-W lines (y 198, 258, 288) now run on west past x −54 as one strip each
+    expect(strips.length).toBe(623); // #556: 650 → 623 (ordinary-street pieces eaten by the 18 u bands, lane dashes re-spaced, measured). #496: 650, + 136 on the streets of the strip (measured). #493: 514 (was 505): the city's streets now run to the avenue at y 348 (ordinary street y 318, longer axes and costanera, new crosswalks). Was: measured on agent/479 with the west streets: the 340 of #473 (88 lines and east lanes, 111 crosswalk strips, the costanera's promenade, the rest axis dashes, which stop at the zebras) + 165 west of x −54
+    expect(strips.filter((s) => bounds(s).min.x >= -54)).toHaveLength(324); // #556: 351 → 324, the whole loss (650 → 623) is east of x −54, where the trio runs (west strips unchanged at 299). #493: 351 (was 337): the 30 u of new east street, east of x −54. Was: the east is as it was: of the 340, the three ordinary E-W lines (y 198, 258, 288) now run on west past x −54 as one strip each
     for (const s of strips) {
       expect(s.mat).toBe("paving");
       expect(s.z).toBeGreaterThan(0);
@@ -295,7 +295,7 @@ describe("the streets reach the edge of the view (#479)", () => {
   const full = { ground: [] as Solid[], solids: [] as Solid[], lights: [] as Parameters<typeof streets>[2] };
   streets(full.ground, full.solids, full.lights);
   const strips = full.ground.filter((g): g is Solid & { kind: "strip" } => g.kind === "strip");
-  const plazaY = 228;
+  const plazaY = 225; // #556: the plaza axis moved from y 228 to y 225 (band 216..234); its lanes at ±4.5 stay within the < 6 filter
 
   it("the plaza avenue keeps its lanes and lamps west of x −54", () => {
     const lanes = strips.filter((s) => s.width === 0.4 && s.path.every((p) => Math.abs(p.y - plazaY) < 6));

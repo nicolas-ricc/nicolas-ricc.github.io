@@ -174,9 +174,9 @@ export interface Axis { id: string; name: string; from: Vec2; to: Vec2; w: numbe
 /** The street axes that cut the grid, in drawing order. */
 export const AXES: readonly Axis[] = [
   { id: "costanera", name: "Costanera", from: { x: 188, y: 160 }, to: { x: 188, y: WORLD.y1 + BLEED.y }, w: 8, kind: "costanera" },
-  { id: "plaza", name: "Avenida de la Plaza", from: { x: 132, y: 228 }, to: { x: -440, y: 228 }, w: 12, kind: "avenue" },
-  { id: "diagonalNorte", name: "Diagonal Norte", from: { x: 132, y: 210 }, to: { x: -14, y: 169 }, w: 10, kind: "diagonal" },
-  { id: "diagonalSur", name: "Diagonal Sur", from: { x: 132, y: 320 }, to: { x: -420, y: 551 }, w: 10, kind: "diagonal" },
+  { id: "plaza", name: "Avenida de la Plaza", from: { x: 132, y: 225 }, to: { x: -440, y: 225 }, w: 18, kind: "avenue" },
+  { id: "diagonalNorte", name: "Diagonal Norte", from: { x: 132, y: 210 }, to: { x: -14, y: 169 }, w: 18, kind: "diagonal" },
+  { id: "diagonalSur", name: "Diagonal Sur", from: { x: 132, y: 320 }, to: { x: -420, y: 551 }, w: 18, kind: "diagonal" },
   { id: "bulevar", name: "Bulevar Central", from: { x: 10, y: 160 }, to: { x: 10, y: WORLD.y1 + BLEED.y }, w: 20, kind: "boulevard" },
   { id: "vias", name: "Avenida de las Vías", from: { x: 184, y: 169 }, to: { x: -440, y: 169 }, w: 10, kind: "avenue" },
   { id: "sur", name: "Avenida del Sur", from: { x: 184, y: 348 }, to: { x: -440, y: 348 }, w: 10, kind: "avenue" },
@@ -241,6 +241,8 @@ const passes = (p: readonly Vec2[], area: number): boolean => {
   const b = bbox(p);
   return Math.min(b.x1 - b.x0, b.y1 - b.y0) >= 9;
 };
+// #556: `parcels()` drops a non-hotel piece whose inscribed rect has a side under 6. It would leave a lot under 3 after the sidewalks: a plinth-only sliver. The 18 u Diagonal Sur reshapes (-17, 351), (-47, 381) and (-137, 411) into such pieces.
+const MIN_RECT_SIDE = 6;
 /** Grid blocks (center in `bounds`) minus axes, Plaza Mayor, crossing plazas; the pieces that pass the filter. Memoized per bounds. */
 export function parcels(bounds: Bounds2): Parcel[] {
   const key = `${bounds.x0},${bounds.y0},${bounds.x1},${bounds.y1}`;
@@ -272,7 +274,9 @@ export function parcels(bounds: Bounds2): Parcel[] {
         }
         continue;
       }
-      out.push({ poly, c, area, cell: { col, row }, rect: inscribedRect(poly) });
+      const rect = inscribedRect(poly);
+      if (Math.min(rect.w, rect.d) < MIN_RECT_SIDE) continue;
+      out.push({ poly, c, area, cell: { col, row }, rect });
     }
   }
   out.sort((a, b) => a.cell.row - b.cell.row || a.cell.col - b.cell.col);

@@ -26,7 +26,7 @@ excavator with an animated wheel, `factory.wheel`), `city.ts`
 (the Resume orchestrator: the Plaza Mayor and, on its west side, the hotel with the RESUME sign on its facade) and `sea.ts` (point, lighthouse and ships of Blog). The pieces of
 Resume live in `src/city/` (`zoning.ts` neighborhoods, `fixed.ts` fixed pieces,
 `streets.ts` streets (lanes, crosswalks, median, lamps, traffic lights, crossing plazas, costanera), `lights.ts` windows, neon signs, washed facades and the box occlusion of the fixed pieces' lights; its 40 animatable windows, `MAX_ANIMABLE`, are split among the four barrios by `animableQuota`) and in the
-kit `src/kit/` (explored in `lab/kit.html`); the west bank's plan (axes, Plaza Mayor, parcels and the height rings around it) is
+kit `src/kit/` (explored in `lab/kit.html`); the west bank's plan (axes, Plaza Mayor, parcels and the height rings around it; the Plaza Mayor trio of avenues is 18 u wide and its camera side is held down by the avenue cap) is
 `src/scenes/city-plan.ts`, which zoning and streets read. At the end
 of the west track, where the shipyard's boiler shop used to be, stands the
 terminal station (`station.ts`, modeled on Tigre Station of the Mitre
@@ -148,6 +148,7 @@ Specs in `docs/superpowers/specs/`
 `2026-11-20-writing-balsa-tablones-design.md`,
 `2026-11-22-resume-centro-costero-design.md`,
 `2026-12-03-resume-anillos-design.md`,
+`2026-12-08-resume-avenidas-visibles-design.md`,
 `2026-12-04-portfolio-feria-design.md`).
 
 `/lab/storybook.html` is the structures storybook: it shows one building or

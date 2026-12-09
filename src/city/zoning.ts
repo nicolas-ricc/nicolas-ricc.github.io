@@ -9,6 +9,7 @@ import type { Lot, Side, StyleId } from "../kit/types";
 import { inCore } from "../map/geo";
 import { RING_KINDS, RING_SALT, plazaDistance, ringKind, type RingKind } from "./rings";
 import { createRng, type Rng } from "../map/seed";
+import { avenueCap } from "./avenue-cap";
 import { PLINTH_H } from "../scenes/city-pieces";
 import { AVENUE, BLOCK_W, EAST_COLS, FREIGHT_ROW, ROWS, SIDEWALK, STREET, WEST_QUAY, blocks, estuaryEast, type Block, type Rect } from "../scenes/city-grid";
 import { isSouthCore, southParcels } from "../scenes/sprawl-grid";
@@ -105,9 +106,9 @@ export type CityBarrio = RingKind;
 const isCityBarrio = (n: Neighborhood): n is CityBarrio => (RING_KINDS as readonly string[]).includes(n);
 /** Height range per barrio, the issue's table: totals above the lot (plinth excluded); the top is the cap (#495). */
 export const BARRIO_HEIGHTS: Record<CityBarrio, { lo: number; hi: number }> = { bajo: { lo: 6, hi: 8 }, clasico: { lo: 14, hi: 22 }, transicion: { lo: 24, hi: 34 }, moderno: { lo: 40, hi: 50 } };
-/** The cell of the water tower host (`patioResidential`, the tower on its courtyard) and of the library (A4: `(103, 201)` is a 21 x 5 wedge, so the nearest parcel that fronts the plaza or the axis). */
+/** The cell of the water tower host (`patioResidential`, the tower on its courtyard) and of the library (#556: the 18 u bands leave the (73, 201) wedge too small, so the library moves to (43, 201), the nearest parcel that fronts the plaza avenue from the north; lot 20 x 12). */
 export const WATER_TOWER_CELL = { col: 13, row: 291 } as const;
-export const LIBRARY_CELL = { col: 73, row: 201 } as const;
+export const LIBRARY_CELL = { col: 43, row: 201 } as const;
 /** The cell of the telecommunications tower: a parcel of the west (its neighborhood is its ring draw, #539); `city()` builds it (`fixed.ts`, `telecom`), it is no kit recipe. */
 export const TELECOM_CELL = { col: -107, row: 231 } as const;
 /** Parcels with `c.x` below this are "the west" (#479): they come after the east in `builtParcels`. */
@@ -121,11 +122,12 @@ export const FIXED_PARCELS: readonly { cell: { col: number; row: number }; recip
   { cell: WATER_TOWER_CELL, recipe: "patioResidential" },
   { cell: TELECOM_CELL, recipe: "telecom" },
 ];
-/** Plaza fronts: the cells whose recipe and neighborhood the world seed gave them before the rings, pinned (#539). Ordinary parcels otherwise. */
+/** Plaza fronts: the cells whose recipe and neighborhood the world seed gave them before the rings, pinned (#539). Ordinary parcels otherwise.
+ * #556: with the 18 u trio (103, 201) has no parcel at all (the Diagonal Norte band eats it) and (103, 321) is left as a small non-front wedge (rect 12 x 6). The mansard moves to (73, 171), which fronts the Diagonal Norte from the north (lot 21 x 7); the balconyBlock to (103, 351), the same column as the old cell (lot 21 x 17; the only other parcel on the Diagonal Sur there, (43, 321), has an 8 x 8 lot). */
 export const PLAZA_FRONTS: readonly { cell: { col: number; row: number }; recipe: string; neighborhood: Neighborhood }[] = [
   { cell: { col: 103, row: 171 }, recipe: "chamfer", neighborhood: "transicion" },
-  { cell: { col: 103, row: 201 }, recipe: "mansard", neighborhood: "clasico" },
-  { cell: { col: 103, row: 321 }, recipe: "balconyBlock", neighborhood: "transicion" },
+  { cell: { col: 73, row: 171 }, recipe: "mansard", neighborhood: "clasico" },
+  { cell: { col: 103, row: 351 }, recipe: "balconyBlock", neighborhood: "transicion" },
 ];
 const cellKey = (c: { col: number; row: number }): string => `${c.col},${c.row}`;
 let largestArea: Map<string, number> | undefined; // area of the largest built parcel per cell, computed once (`builtParcels()` never changes)
@@ -143,9 +145,9 @@ export const plazaFront = (p: Parcel): (typeof PLAZA_FRONTS)[number] | undefined
 /** The two parcels north of the plaza are bars. */
 export const isBarsParcel = (p: Parcel): boolean => p.c.y < 206 && p.rect.x + p.rect.w >= 157;
 
-/** Cap of a neighborhood's buildings on a parcel (the sign rule `maxHeightFor` still applies on top). Fixed pieces: `LANDMARK_MAX_H`. */
+/** Cap of a neighborhood's buildings on a parcel (the sign rule `maxHeightFor` still applies on top). Fixed pieces: `LANDMARK_MAX_H`. Third minimum: the camera-plane avenue cap (`avenue-cap.ts`, spec 2026-12-08-resume-avenidas-visibles-design.md §2); fixed parcels are exempt (spec §4), `PLAZA_FRONTS` take it (#557). */
 export function maxHFor(n: Neighborhood, p: Parcel): number {
-  return Math.min(neighborhoodCap(n, p), trainCap(p));
+  return Math.min(neighborhoodCap(n, p), trainCap(p), fixedParcel(p) ? Infinity : avenueCap(p));
 }
 /** Train rule (station.ts): south of the track a solid needs `y_min - 1.4 z_max >= 134.5`, so a parcel there is capped at `(y - 134.5) / 1.4` minus the plinth and 1 u for the roof props that rise above the lot cap. */
 const trainCap = (p: Parcel): number => p.rect.y > TRAIN_CLEAR.y1 ? (p.rect.y - 134.5) / 1.4 - PLINTH_H - 1 : Infinity;
@@ -250,7 +252,7 @@ export interface Placed { parcel?: Parcel; block: Block; neighborhood: Neighborh
  * of an already assigned adjacent block. Then every parcel of the uncut `builtParcels()` in its order (#539): neighborhood by `neighborhoodOfParcel`,
  * a `FIXED_PARCELS` or `PLAZA_FRONTS` recipe or one drawn from the catalogue, all from the parcel's own `parcelRng(p, 0)` (`rng` and `districtRng` are not consumed);
  * clasico and transicion retry up to 5 times while an already placed adjacent block or parcel has the same recipe; cap `maxHFor`, lot `parcelLot`, tone last.
- * A parcel that is not fixed and is clasico, transicion or moderno gets `lot.band = { min(lo, maxH), maxH }` (#495): the kind's recipes build within it; `band.hi` is the final cap.
+ * A parcel that is not fixed and is clasico, transicion or moderno gets `lot.band` (#495): `{ lo * maxH / hi, maxH }` when the avenue cap is below the kind's `hi` (bands scaled, #557), else `{ min(lo, maxH), maxH }`; the kind's recipes build within it; `band.hi` is the final cap.
  * `west` cuts after zoning (the lab's): only the parcels with `c.x > west` are returned, and the cut-off ones still count for retries.
  * The lot is at street level (`z: 0`):
  * `city()` seats it (`seat`), lifting it onto the plinth unless the piece brings `ground`.
@@ -288,7 +290,10 @@ export function assign(rng: Rng, districtRng: Rng, west = -Infinity): Placed[] {
       recipe = WEDGE_RECIPE; // a wedge too thin for the drawn recipe's rect lot: the poly-aware recipe fits its polygon (no draw, so the tone stays)
       lot = parcelLot(p, neighborhood, recipe, false, parcelOpenSides(p), maxH);
     }
-    if (!fixed && neighborhood !== "bajo" && isCityBarrio(neighborhood)) lot.band = { lo: Math.min(BARRIO_HEIGHTS[neighborhood].lo, maxH), hi: maxH };
+    if (!fixed && neighborhood !== "bajo" && isCityBarrio(neighborhood)) {
+      const { lo, hi } = BARRIO_HEIGHTS[neighborhood];
+      lot.band = avenueCap(p) < hi ? { lo: lo * maxH / hi, hi: maxH } : { lo: Math.min(lo, maxH), hi: maxH };
+    }
     out.push({ parcel: p, block: { ...p.rect, bank: "west", row: -2, kind: "parcel" }, neighborhood, recipe, lot, tone: own.int(-1, 1) });
   }
   return out.filter((q) => !q.parcel || q.parcel.c.x > west);

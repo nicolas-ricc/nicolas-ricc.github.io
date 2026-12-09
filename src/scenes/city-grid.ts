@@ -45,8 +45,8 @@ export const PROMENADE = { x0: 334, x1: 344, y0: 158, y1: 326, z: 0.6 } as const
 export const COLLAPSED: Rect = { x: 280, y: 242, w: 24, d: 18 }; // the estuary already reaches x ≈ 281 at y 260
 /** The fourth block of the collapse, fallen into the street in front of the promenade: `collapsed()` draws it and the cars dodge it. */
 export const FALLEN_BLOCK: Rect = { x: PROMENADE.x0 - 8, y: 237.5, w: 6, d: 3 };
-/** Two craters on ordinary street crossings of the new west grid (off the axes and the parcels) and the east one. */
-export const CRATERS: readonly { x: number; y: number; r: number }[] = [{ x: 40, y: 198, r: 5 }, { x: -20, y: 258, r: 6 }, { x: 307, y: 224, r: 5 }];
+/** Two craters on ordinary street crossings of the new west grid (off the axes and the parcels) and the east one. #556: (40, 200) was (40, 198), which the 18 u Diagonal Norte band reaches; 200 is 1.2 u clear of it and still on the y 198 street (195..201). */
+export const CRATERS: readonly { x: number; y: number; r: number }[] = [{ x: 40, y: 200, r: 5 }, { x: -20, y: 258, r: 6 }, { x: 307, y: 224, r: 5 }];
 
 /** Inverse of estuaryEast south of ESTUARY_Y0: at which y the east bank reaches x (less than ESTUARY_Y0 if it never reaches it to the north). */
 export const estuaryReaches = (x: number): number => ESTUARY_Y0 + (x - eastBank(SEAM_CY)) / ESTUARY_FLARE;
