@@ -123,7 +123,7 @@ export const EXHIBITS: readonly Exhibit[] = [
     sign: TINKER_SIGN },
   // the constants of shipyard.ts are private: boxes by hand
   // slipways x 110..QUAY_X, y 36..72; the gantry (x 150) straddles them and stays inside
-  { id: "gradas", title: "Slipways", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 108, y0: 33, x1: QUAY_X + 2, y1: 75 }, h: 35 }, // h 35 set by a sign accent (#548): a bulb near x 108.3 pokes past x0 108, reach 34.21
+  { id: "gradas", title: "Slipways", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 108, y0: 33, x1: QUAY_X + 2, y1: 75 }, h: 47 }, // h 47 set by the tinker sign (#548): its east end mast stands at x 108, just past the transfer street, top z 46.56
   // the water between the quay and the breakwater, from the river mouth; no ships since #87 (the lanes start at the river mouth); h 2 since #323 (inside and neighbor 1.5, no accents), the box ends at y 72 where the floating dock begins
   { id: "darsena", title: "Basin", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: QUAY_X - 2, y0: MOUTH_Y, x1: 275, y1: 72 }, h: 2 },
   { id: "grua-portico", title: "Gantry crane", zone: "portfolio", group: "shipyard", kind: "region", box: { x0: 146, y0: 30, x1: 156, y1: 78 }, h: 28 },

@@ -601,7 +601,7 @@ Ancho de la palabra y del anfitrión en pantalla a 1.17 (extensión en x de la
 proyección por 1.17). Dato para la integración: el cartel de Resume es más del
 doble de ancho que su torre (`CROWN_SITE`); el de Writing cabe en su
 cubierta, que desde la segunda vuelta se estira a lo largo del cartel
-(`PLATFORM_SITE`); el de Portfolio cabe en el techo de la caldera (`TINKER_SITE`) en u; en pantalla lo supera desde #521.
+(`PLATFORM_SITE`); el de Portfolio mide 79.10 u de texto, 96.5 u en el mundo con el estirado ×1.22 (`TINKER_STRETCH`, #548): sobresale del techo de la caldera (62.5 u) y se apoya también en la maltería (`TINKER_SITE`, `FACTORY_ROOFS`).
 
 | Cartel | Palabra (u) | Palabra (px a 1.17) | Anfitrión | Anfitrión (px a 1.17) |
 | --- | --- | --- | --- | --- |
@@ -611,7 +611,7 @@ cubierta, que desde la segunda vuelta se estira a lo largo del cartel
 
 Desde #474 la fila de RESUME mide la palabra en la fachada del hotel (caja alta 12, `HOTEL_CAP`) contra la losa de oficinas (`slabFootprint`, 64 × 8, a lo largo de (1, −1)); antes medía 43.89 u, 72.62 px y la `TOWER` de 16 × 14, 35.10 px. Las columnas de nivel 2 de `cartel-torre-escena` de §8.1 son las del hotel; el contraste estático sigue en 4.70 (el panel `glass` y `greenMid` no cambian) y las de nivel 3 (contraste en px, halo, OCR) son las del hotel desde #475.
 
-(#548: el cartel girado sobre la sala de calderas mide 79.10 u y 113.53 px y su anfitrión pasa a ser el techo de la caldera; antes 131.60 u y 124.02 px sobre el galpón de montaje de 90 u.) (#521: PORTFOLIO ×1.5, caja alta 13.8; antes medía 52.74 u y 87.73 px en §8.3, y en §8.1 15.07 / 2.40 / 2.29 px, contraste estático 8.06 y 6.99:1 a 1.17. En u la palabra cabe en el galpón de 90 u; en pantalla su extensión proyectada, 131.60 px, supera los 124.02 px del galpón.)
+(#548: el cartel girado sobre la sala de calderas mide 113.53 px en pantalla y su anfitrión pasa a ser el techo de la caldera, 109.63 px; antes, sobre el galpón de montaje de 90 u, la palabra medía 131.60 px y el galpón 124.02 px. Las 79.10 u de texto no cambian.) (#521: PORTFOLIO ×1.5, caja alta 13.8; antes medía 52.74 u y 87.73 px en §8.3, y en §8.1 15.07 / 2.40 / 2.29 px, contraste estático 8.06 y 6.99:1 a 1.17. En u la palabra cabe en el galpón de 90 u; en pantalla su extensión proyectada, 131.60 px, supera los 124.02 px del galpón.)
 
 Desde #451 la fila de WRITING mide la palabra sobre la balsa de tablones (`raftEnvelope`, el sobre de los tablones con vigas y bordes irregulares, que `PLATFORM_DECK` recorre); desde #460, caja alta 17.25 (con caja alta 20 medía 84.13 u, 139.20 px y una balsa de 87.9 × 32.9, 145.49 px). Antes medía la tabla flotante en Chainsaw Carnage (caja alta 10.8 en #442 y 11.5 en #445).
 

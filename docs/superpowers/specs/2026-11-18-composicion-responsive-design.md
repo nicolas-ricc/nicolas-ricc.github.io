@@ -93,6 +93,13 @@ derecha de la ventana del celular. Con 0,39 entra en 360, 390 y 430 px (en
 0,93 en el peor caso). Si el cabo final queda más al este, se puede subir el
 foco a 0,40 mientras RESUME siga entrando entero.
 
+*Desvío (2026-12-09, #548):* con PORTFOLIO girado sobre la sala de calderas,
+Writing angosto en (424, 416) y `COVER_FOCUS_U` 0,3354 (los números del
+dueño, variante E) los tres carteles entran enteros en el celular, pero la
+linterna del faro queda 52–62 px a la derecha del borde en 360–430 px: con
+RESUME a 12–14 px del borde izquierdo ningún foco deja entrar a las dos. La
+linterna sigue exigida para hosts de 640 px o más.
+
 ### 3.2 Writing: dos sitios
 
 - **Sitio ancho** `PLATFORM_SITE_WIDE` ≈ (550, 125): en el agua oscura, al este
@@ -226,6 +233,10 @@ Vitest, sobre funciones puras con `coverView` y `signBox`:
    1024×768, 1000×1000, 900×1000, 820×1180, 768×1024, 430×932, 390×750 y
    360×740, las cajas de las tres palabras (con el sitio que elige
    `writingSite`) y la linterna del faro caen enteras dentro del host.
+
+   *Desvío (2026-12-09, #548):* la linterna solo se exige desde 640 px de
+   ancho (ver §3.1); en los celulares las tres palabras caen enteras con
+   `WRITING_SITE_MARGIN` de margen (`src/world/signs.test.ts`).
 
    *Desvío (2026-11-23, #474):* desde #471 RESUME vive en la fachada del hotel
    (`SIGN_SITE`), más ancho que la corona de la torre. Con `COVER_FOCUS_U` en 0.39

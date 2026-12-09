@@ -168,9 +168,12 @@ export const FACTORY_ROOFS: readonly Hall[] = [
   { x0: 17, y0: 44, x1: 29, y1: 74, eave: 18, rise: 6, ridge: "y" },
   { x0: 29, y0: 43.4, x1: 91.5, y1: 74.6, eave: 14, rise: 3 },
 ];
-/** What no post foot may touch on the boiler hall and beside it: the stair tower, the gable steps, the ridge caps, the stacks with their guys. */
+/** The shipyard's transfer street (`STREET_X` 100, `STREET_W` 8 in `shipyard.ts`), whose road strip runs every y past the plant's east end. */
+export const TRANSFER_STREET: Hall = { x0: 100, y0: -Infinity, x1: 108, y1: Infinity };
+/** What no post foot may touch on the boiler hall and beside it: the stair tower, the gable steps, the ridge caps, the stacks with their guys, and the transfer street's roadway. */
 export const FACTORY_KEEP_OUT: readonly Hall[] = [
   { x0: 93, y0: 56, x1: 98, y1: 64 },
+  TRANSFER_STREET,
   { x0: 91.5, y0: 44, x1: 93, y1: 74 },
   ...[43, 57, 71, 85].map((c): Hall => ({ x0: c - 0.7, y0: 58.3, x1: c + 0.7, y1: 59.7 })),
   ...[36, 50, 64, 78].map((c): Hall => ({ x0: c - 2.2, y0: 54.8, x1: c + 2.2, y1: 59 })),

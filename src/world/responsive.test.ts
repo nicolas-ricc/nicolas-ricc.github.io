@@ -13,16 +13,15 @@ const SIZES: [number, number][] = [
 const toHost = (b: ScreenBox, v: View): ScreenBox =>
   ({ minX: b.minX * v.scale + v.x, minY: b.minY * v.scale + v.y, maxX: b.maxX * v.scale + v.x, maxY: b.maxY * v.scale + v.y });
 
-/** The three phones where RESUME, on the hotel facade since #474, does not fit beside PORTFOLIO (D10 of #471): the label goes to the host edge. */
+/** The three phones of the list, below 640 px: until #548 RESUME did not fit beside PORTFOLIO there (D10 of #471); since #548 it is whole and on its sign, and the lantern is no longer required. */
 const NARROW = new Set(["430×932", "390×750", "360×740"]);
 const PAD = { hw: 50, hh: 20 };
 const M = 8; // px of margin to the host edge
 
 describe("the cover shows the three signs and the lighthouse (#428, #474)", () => {
-  it.each(SIZES)("%i×%i: PORTFOLIO, Writing at writingSite and the lantern fall inside the host", (w, h) => {
+  it.each(SIZES)("%i×%i: the three signs, Writing at writingSite, and the lantern (w ≥ 640) fall inside the host", (w, h) => {
     const v = coverView(w, h), signs = zoneSigns(writingSite(w, h));
-    for (const [id, s] of Object.entries(signs)) {
-      if (id === "cv") continue;
+    for (const [id, s] of Object.entries(signs)) { // since #548 RESUME too, on every host of the list
       const b = toHost(signBox(s), v);
       expect(b.minX, `${id} left`).toBeGreaterThanOrEqual(0);
       expect(b.maxX, `${id} right`).toBeLessThanOrEqual(w);

@@ -32,7 +32,7 @@ export function viewCorners(v: View, w: number, h: number): { x: number; y: numb
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
 const COVER_ASPECT = 16 / 9;
-/** Fraction of the 16:9 cover's width, from its left edge, where narrow screens center the view. Centered on the column of signs: with 0.35 PORTFOLIO was cut and the lighthouse did not fit at 390 px (#428). 0.3925 since #521: the ×1.5 PORTFOLIO ended 3 px past the right edge at 430×932; until #548 only 0.392–0.393 held PORTFOLIO whole and kept RESUME a quarter visible on the narrow phones. #548: with the turned PORTFOLIO and Writing tall at (424, 416), the three are whole on 360–430 px phones with RESUME 12–14 px from the left edge. */
+/** Fraction of the 16:9 cover's width, from its left edge, where narrow screens center the view. Centered on the column of signs: with 0.35 PORTFOLIO was cut and the lighthouse did not fit at 390 px (#428). 0.3925 since #521: the ×1.5 PORTFOLIO ended 3 px past the right edge at 430×932; until #548 only 0.392–0.393 held PORTFOLIO whole and kept RESUME a quarter visible on the narrow phones. #548: with the turned PORTFOLIO and Writing tall at (424, 416), the three are whole on 360–430 px phones with RESUME 12–14 px from the left edge. The lighthouse lantern no longer fits on those phones (52–62 px past the right edge): no focus holds it and RESUME together. */
 export const COVER_FOCUS_U = 0.3354;
 
 /**

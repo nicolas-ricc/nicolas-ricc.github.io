@@ -13,7 +13,7 @@ import { EXHIBITS } from "../lab/exhibits";
 import { assembleWorld } from "../world/assemble";
 import {
   hallStandIn, PIECE_AT, roofUnder, roofZ, STAND_IN_HALL, TINKER_CAP, TINKER_LETTERS, TINKER_SCALE, TINKER_SIGN, TINKER_SITE, tinkerAnimator, tinkerLights, tinkerModules,
-  tinkerSign, tinkerSpec, tinkerWordPlane, type Hall, FACTORY_KEEP_OUT, FACTORY_ROOFS, TINKER_STRETCH,
+  tinkerSign, tinkerSpec, tinkerWordPlane, type Hall, FACTORY_KEEP_OUT, FACTORY_ROOFS, TINKER_STRETCH, TRANSFER_STREET,
 } from "./sign-tinker";
 
 const U = v3(1, 0, 0), N = v3(0, 1, 0);
@@ -421,6 +421,31 @@ describe("tinker sign in its scene (#379)", () => {
     expect(Math.min(...b.map((x) => x.min.y))).toBeGreaterThanOrEqual(53);
     expect(Math.max(...b.map((x) => x.max.y))).toBeLessThanOrEqual(59.2);
     expect(Math.min(...b.map((x) => x.min.z))).toBeCloseTo(25, 9);
+  });
+  it("#548: FACTORY_ROOFS and FACTORY_KEEP_OUT are pinned to the built world", () => {
+    const raised = scene.solids.filter((s) => s.kind !== "ground" && s.kind !== "strip");
+    // every roof ramp of the maltings and the boiler hall (x 5..91.5, y 43.4..74.6, z ≥ 14) under the plan the sign stands on: its high edge is the modelled ridge, its low edge the eave
+    const ramps = raised.flatMap((s) => (s.kind === "ramp" && s.mat === "steel" && s.at.z >= 14 && s.at.x >= 5 && s.at.x + s.w <= 91.5 + 1e-9 && s.at.y + s.d > 50 && s.at.y < 74.6 ? [s] : []));
+    expect(ramps.length).toBeGreaterThanOrEqual(6);
+    for (const r of ramps) {
+      const cx = r.at.x + r.w / 2, cy = r.at.y + r.d / 2, hi = r.at.z + r.h, lo = r.at.z;
+      const [px, py] = r.dir === "e" ? [r.at.x + 1e-6, cy] : r.dir === "w" ? [r.at.x + r.w - 1e-6, cy] : r.dir === "s" ? [cx, r.at.y + 1e-6] : [cx, r.at.y + r.d - 1e-6];
+      const [qx, qy] = r.dir === "e" ? [r.at.x + r.w - 1e-6, cy] : r.dir === "w" ? [r.at.x + 1e-6, cy] : r.dir === "s" ? [cx, r.at.y + r.d - 1e-6] : [cx, r.at.y + 1e-6];
+      if (py < 50 || qy < 50) continue; // north of the maltings' west pair: the kiln's corner, off the sign's rows
+      expect(roofZ(px, py, FACTORY_ROOFS), `ramp ${r.at.x},${r.at.y} high edge`).toBeCloseTo(hi, 4);
+      expect(roofZ(qx, qy, FACTORY_ROOFS), `ramp ${r.at.x},${r.at.y} low edge`).toBeCloseTo(lo, 4);
+    }
+    // the boiler hall's roof furniture (ridge caps, metal stacks and their guys, east gable steps, stair tower) lies inside FACTORY_KEEP_OUT in plan
+    const inKeepOut = (b: Bounds) => FACTORY_KEEP_OUT.some((k) => b.min.x >= k.x0 - 1e-6 && b.max.x <= k.x1 + 1e-6 && b.min.y >= k.y0 - 1e-6 && b.max.y <= k.y1 + 1e-6);
+    const furniture = raised.map(bounds).filter((b) => b.min.x >= 29 && b.max.x <= 98 && b.min.y >= 44 && b.max.y <= 74 && b.min.z >= 14 && b.max.z > 17 && !(b.min.x <= 29 && b.max.x >= 91));
+    expect(furniture.length).toBeGreaterThanOrEqual(12); // 4 caps, 4 stacks and their 16 guys, the gable steps, the stair tower
+    const own = new Set(sign(TINKER_SITE).out.map((s) => JSON.stringify(bounds(s))));
+    const outside = furniture.filter((b) => !own.has(JSON.stringify(b)) && !inKeepOut(b));
+    expect(outside, JSON.stringify(outside.slice(0, 3))).toEqual([]);
+    // the transfer street's road strip is TRANSFER_STREET
+    const road = scene.ground.find((s) => s.kind === "strip" && s.mat === "road" && s.width === 8 && s.path[0]!.x === 104);
+    expect(road).toBeDefined();
+    expect([104 - 4, 104 + 4]).toEqual([TRANSFER_STREET.x0, TRANSFER_STREET.x1]);
   });
   it("#548: roofZ over FACTORY_ROOFS follows the maltings' twin gable and the boiler hall's slate roof", () => {
     expect(roofZ(11, 60, FACTORY_ROOFS)).toBeCloseTo(24, 9);

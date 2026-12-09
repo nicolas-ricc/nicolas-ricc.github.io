@@ -172,7 +172,8 @@ describe("the larger PORTFOLIO sign as the zone link (#521)", () => {
   });
 
   // #548: the word turned into depth, so its screen box is taller than wide and no longer compares with the diagonal 9.2-cap box [600, 688, 70, 86];
-  // the #521 growth is held along the word's own baseline (first ink to last, in host px), which for the diagonal word was the box width, 88; the height keeps its floor
+  // the #521 growth is held along the word's own baseline (first ink to last, in host px), which for the diagonal word was the box width, 88; the height keeps its floor.
+  // The turned word measures 127.62 px against the 127.60 floor: 0.02 px of headroom, so a smaller stretch or a lower cover scale trips it (stated in the PR, D7)
   it("on the laptop cover the word is at least 1.45 times the 9.2-cap word along its baseline (88 px) and in height (16 px)", () => {
     const v = coverView(1366, 657), g0 = TINKER_SIGN.glyphs[0]!, gN = TINKER_SIGN.glyphs.at(-1)!;
     const a = project(toWorld(g0.plane, g0.layout.box.x0, g0.layout.box.y0)), c = project(toWorld(gN.plane, gN.layout.box.x1, gN.layout.box.y0));

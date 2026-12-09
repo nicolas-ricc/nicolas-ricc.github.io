@@ -29,7 +29,7 @@ exports[`seed isolation (#479) > Portfolio and Writing solids snapshot unchanged
   "shipyard": {
     "accents": 243,
     "ground": 19,
-    "sha256": "50c4f2c97984f732baf4b0fba8acdbd42dbcfcfca4967e61884b1d0b18ca9de9",
+    "sha256": "5de2c94a982ce82be396f74b46bc4023321b27e84a0460ef28ff3fb829b3c118",
     "solids": 715,
   },
 }
