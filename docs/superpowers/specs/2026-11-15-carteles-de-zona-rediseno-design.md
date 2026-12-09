@@ -254,7 +254,7 @@ tal como lo escribe `REPORT.md`) de cada exhibit en contexto, a 1.17 y a
 aspecto: RESUME 0°, 0°, 0.010; PORTFOLIO 0.23°, 3.03°, 0.077; WRITING 0°, 0°,
 0.010. Las filas de `plataforma-escena` se remidieron en #445 (2026-11-20,
 WRITING en Chainsaw Carnage sobre la tabla flotante, caja alta 11.5), con el
-OCR leyendo `WRITING`: desde #445 el nivel 3 no excusa ninguna fila. Desde #474 las filas de `cartel-torre-escena` llevan los valores de nivel 2 del hotel, y sus celdas de nivel 3 (contraste en px, halo, OCR) son las del hotel desde #475. Las
+OCR leyendo `WRITING`: desde #445 el nivel 3 no excusa ninguna fila. Desde #474 las filas de `cartel-torre-escena` llevan los valores de nivel 2 del hotel, y sus celdas de nivel 3 (contraste en px, halo, OCR) son las del hotel desde #475. Desde #548 (2026-12-09) las columnas de nivel 2 de `cartel-taller-escena` son las del cartel girado sobre la sala de calderas (antes 22.60, 3.59, 3.43 y contraste estático 9.76 a 1.17; 16.04, 2.55 y 2.44 a 0.83), y su base, vertical y error de aspecto pasan a 26.73° (cartel `facade`, como RESUME), 2.10° y 0.071; sus celdas de nivel 3 (contraste en px, halo, OCR) siguen siendo las de `REPORT.md` de #521, medidas en el sitio viejo, hasta la próxima corrida de `npm run legibility`. Las
 demás conservan las medidas del 2026-11-17. Desde #460, caja alta 17.25: las
 columnas de nivel 2 de `plataforma-escena` (alto de x, trazo, aire y contraste
 estático) son las de la balsa de tablones con WRITING en `navy` sobre `timber`
@@ -611,7 +611,7 @@ cubierta, que desde la segunda vuelta se estira a lo largo del cartel
 
 Desde #474 la fila de RESUME mide la palabra en la fachada del hotel (caja alta 12, `HOTEL_CAP`) contra la losa de oficinas (`slabFootprint`, 64 × 8, a lo largo de (1, −1)); antes medía 43.89 u, 72.62 px y la `TOWER` de 16 × 14, 35.10 px. Las columnas de nivel 2 de `cartel-torre-escena` de §8.1 son las del hotel; el contraste estático sigue en 4.70 (el panel `glass` y `greenMid` no cambian) y las de nivel 3 (contraste en px, halo, OCR) son las del hotel desde #475.
 
-(#521: PORTFOLIO ×1.5, caja alta 13.8; antes medía 52.74 u y 87.73 px en §8.3, y en §8.1 15.07 / 2.40 / 2.29 px, contraste estático 8.06 y 6.99:1 a 1.17. En u la palabra cabe en el galpón de 90 u; en pantalla su extensión proyectada, 131.60 px, supera los 124.02 px del galpón.)
+(#548: el cartel girado sobre la sala de calderas mide 79.10 u y 113.53 px y su anfitrión pasa a ser el techo de la caldera; antes 131.60 u y 124.02 px sobre el galpón de montaje de 90 u.) (#521: PORTFOLIO ×1.5, caja alta 13.8; antes medía 52.74 u y 87.73 px en §8.3, y en §8.1 15.07 / 2.40 / 2.29 px, contraste estático 8.06 y 6.99:1 a 1.17. En u la palabra cabe en el galpón de 90 u; en pantalla su extensión proyectada, 131.60 px, supera los 124.02 px del galpón.)
 
 Desde #451 la fila de WRITING mide la palabra sobre la balsa de tablones (`raftEnvelope`, el sobre de los tablones con vigas y bordes irregulares, que `PLATFORM_DECK` recorre); desde #460, caja alta 17.25 (con caja alta 20 medía 84.13 u, 139.20 px y una balsa de 87.9 × 32.9, 145.49 px). Antes medía la tabla flotante en Chainsaw Carnage (caja alta 10.8 en #442 y 11.5 en #445).
 

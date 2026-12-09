@@ -63,7 +63,7 @@ describe("coverView", () => {
   it("COVER_FOCUS_U is 0.3354: the phone window holds the three signs whole (#548)", () => {
     expect(COVER_FOCUS_U).toBe(0.3354);
   });
-  // since #428 the focus (0.3925 since #521) centers the phone window on the column of signs: PORTFOLIO, RESUME and Writing fit
+  // since #428 the focus (0.3925 since #521, 0.3354 since #548) centers the phone window on the column of signs: PORTFOLIO, RESUME and Writing fit
   it("390×750 centers on COVER_FOCUS_U of the 16:9 cover", () => {
     const v = coverView(390, 750);
     expect((QX0 + COVER_FOCUS_U * (QX1 - QX0)) * v.scale + v.x).toBeCloseTo(195, 6);
