@@ -57,7 +57,7 @@ describe("the Plaza Mayor trio is 18 u wide (#551)", () => {
     expect(box(axisBand(axis("plaza")))).toEqual({ x0: -440, y0: 216, x1: 132, y1: 234 });
   });
 
-  it("the Diagonal Sur band clips the hotel lot's SE corner by 8..9 u²; no other band touches the lot", () => {
+  it("the Diagonal Sur band clips the hotel lot's south-east corner by 8..9 u²; no other band touches the lot", () => {
     const lot = rectPoly(HOTEL_LOT);
     expect(intersectionArea(lot, axisBand(axis("diagonalSur")))).toBeGreaterThan(8);
     expect(intersectionArea(lot, axisBand(axis("diagonalSur")))).toBeLessThan(9);

@@ -13,7 +13,7 @@ const pair = (a: string, b: string) => [a, b].sort().join("–");
 describe("axis spans (#473)", () => {
   const SPANS: Record<string, [Vec2, Vec2]> = {
     costanera: [{ x: 188, y: 164 }, { x: 188, y: 348 }], // #493: the city's street domain ends at y 348 (CITY_BOUNDS.y1)
-    plaza: [{ x: 132, y: 225 }, { x: -402, y: 225 }], // #556: y 228 → 225, the Avenida de la Plaza is 18 u wide and its band stays 216..234 (south edge fixed on the hotel lot); the bleed's west edge (#496: spans are clipped where the terrain ends); the region bounds the domain (#479)
+    plaza: [{ x: 132, y: 225 }, { x: -402, y: 225 }], // #556: y 228 → 225, the plaza avenue is 18 u wide and its band stays 216..234 (south edge fixed on the hotel lot); the bleed's west edge (#496: spans are clipped where the terrain ends); the region bounds the domain (#479)
     diagonalNorte: [{ x: 132, y: 210 }, { x: -14, y: 169 }],
     diagonalSur: [{ x: 132, y: 320 }, { x: 132 - (28 * 552) / 231, y: 348 }], // #493: from (132, 320) to the cut at y 348
     bulevar: [{ x: 10, y: 164 }, { x: 10, y: 348 }],
@@ -63,7 +63,7 @@ describe("crossings (#473)", () => {
     const want = [
       "costanera:y198",
       ...["x-380", "x-350", "x-320", "x-290", "x-260", "x-230", "x-200", "x-170", "x-140", "x-110", "x-80", "x-50", "x-20", "x40", "x70", "x100", "x130"].map((s) => `plaza:${s}`), // x 130: the tower island left with #474; x −80 and west: #479 (measured on agent/479 with the west streets)
-      ...["x70", "x100", "x130", "y198"].map((s) => `diagonalNorte:${s}`), // #556: x40 gone: at the 18 u DN band the x 40 street's reach (9 / sin + 1.5) lands in the vías band to the north and in crater (40, 200) to the south
+      ...["x70", "x100", "x130", "y198"].map((s) => `diagonalNorte:${s}`), // #556: x40 gone: at the 18 u DN band the x 40 street's reach (9 / sine + 1.5) lands in the vias band to the north and in crater (40, 200) to the south
       ...["x100", "x130"].map((s) => `diagonalSur:${s}`),
       ...["y198", "y258", "y288", "y318"].map((s) => `bulevar:${s}`),
       ...["x-380", "x-350", "x-320", "x-290", "x-260", "x-230", "x-200", "x-170", "x-140", "x-110", "x-80", "x-50", "x-20", "x70", "x100", "x130", "x160"].map((s) => `vias:${s}`), // #556: vias:x40 gone: its reach south lands in the 18 u DN band, north it is off land (y < LAND.y0); #496: x −380..−320 in the strip

@@ -492,7 +492,7 @@ describe("barrios (#477)", () => {
   });
 
   it("the library re-anchors from the (73, 201) wedge to (43, 201) (#556)", () => {
-    // #556: the 18 u Diagonal Norte and Avenida de la Plaza bands leave the (73, 201) wedge too small for the library lot; the nearest parcel that fronts is (43, 201), then (43, 231), (13, 201)
+    // #556: the 18 u Diagonal Norte and plaza avenue bands leave the (73, 201) wedge too small for the library lot; the nearest parcel that fronts is (43, 201), then (43, 231), (13, 201)
     const wedge = builtParcels().find((p) => p.cell.col === 73 && p.cell.row === 201)!;
     expect(wedge).toBeDefined();
     expect(tooSmall({ x: wedge.rect.x + SIDEWALK, y: wedge.rect.y + SIDEWALK, w: wedge.rect.w - 2 * SIDEWALK, d: wedge.rect.d - 2 * SIDEWALK, z: 0, open: [], maxH: 24 })).toBe(true);

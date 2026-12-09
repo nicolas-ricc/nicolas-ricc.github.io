@@ -105,7 +105,7 @@ export type CityBarrio = RingKind;
 const isCityBarrio = (n: Neighborhood): n is CityBarrio => (RING_KINDS as readonly string[]).includes(n);
 /** Height range per barrio, the issue's table: totals above the lot (plinth excluded); the top is the cap (#495). */
 export const BARRIO_HEIGHTS: Record<CityBarrio, { lo: number; hi: number }> = { bajo: { lo: 6, hi: 8 }, clasico: { lo: 14, hi: 22 }, transicion: { lo: 24, hi: 34 }, moderno: { lo: 40, hi: 50 } };
-/** The cell of the water tower host (`patioResidential`, the tower on its courtyard) and of the library (#556: the 18 u bands leave the (73, 201) wedge too small, so the library moves to (43, 201), the nearest parcel that fronts the Avenida de la Plaza from the north; lot 20 x 12). */
+/** The cell of the water tower host (`patioResidential`, the tower on its courtyard) and of the library (#556: the 18 u bands leave the (73, 201) wedge too small, so the library moves to (43, 201), the nearest parcel that fronts the plaza avenue from the north; lot 20 x 12). */
 export const WATER_TOWER_CELL = { col: 13, row: 291 } as const;
 export const LIBRARY_CELL = { col: 43, row: 201 } as const;
 /** The cell of the telecommunications tower: a parcel of the west (its neighborhood is its ring draw, #539); `city()` builds it (`fixed.ts`, `telecom`), it is no kit recipe. */
