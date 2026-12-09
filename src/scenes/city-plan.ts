@@ -241,7 +241,7 @@ const passes = (p: readonly Vec2[], area: number): boolean => {
   const b = bbox(p);
   return Math.min(b.x1 - b.x0, b.y1 - b.y0) >= 9;
 };
-// Besides `passes`, `parcels()` drops a non-hotel piece whose inscribed rect has a side under 6: such a rect leaves a lot under 3 after the sidewalks (#556: the (-17, 351) piece the 18 u Diagonal Sur reshapes into 5 x 6).
+// Besides `passes`, `parcels()` drops a non-hotel piece whose inscribed rect has a side under 6: such a rect leaves a lot under 3 after the sidewalks (#556: three pieces the 18 u Diagonal Sur reshapes, (-17, 351) into 5 x 6 north of the cut and the south blocks (-47, 381) into 15 x 4 and (-137, 411) into 16 x 5; without the rule they would be plinth-only slivers).
 const MIN_RECT_SIDE = 6;
 /** Grid blocks (center in `bounds`) minus axes, Plaza Mayor, crossing plazas; the pieces that pass the filter. Memoized per bounds. */
 export function parcels(bounds: Bounds2): Parcel[] {

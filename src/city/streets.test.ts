@@ -295,7 +295,7 @@ describe("the streets reach the edge of the view (#479)", () => {
   const full = { ground: [] as Solid[], solids: [] as Solid[], lights: [] as Parameters<typeof streets>[2] };
   streets(full.ground, full.solids, full.lights);
   const strips = full.ground.filter((g): g is Solid & { kind: "strip" } => g.kind === "strip");
-  const plazaY = 228;
+  const plazaY = 225; // #556: the plaza axis moved from y 228 to y 225 (band 216..234); its lanes at ±4.5 stay within the < 6 filter
 
   it("the plaza avenue keeps its lanes and lamps west of x −54", () => {
     const lanes = strips.filter((s) => s.width === 0.4 && s.path.every((p) => Math.abs(p.y - plazaY) < 6));

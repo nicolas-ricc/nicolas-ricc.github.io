@@ -5,8 +5,9 @@ import { fingerprint } from "../iso/fingerprint";
 import type { Solid } from "../iso/solids";
 import { SEED } from "../map/seed";
 import { CRATERS } from "../scenes/city-grid";
-import { AXES, HOTEL_LOT, axis, axisBand, clipHalf, crossingPlazas, intersectionArea, pointInPoly, polyArea, polyCentroid, segX, type Axis } from "../scenes/city-plan";
+import { AXES, HOTEL_LOT, PLAN_BOUNDS, parcels, axis, axisBand, clipHalf, crossingPlazas, intersectionArea, pointInPoly, polyArea, polyCentroid, segX, type Axis } from "../scenes/city-plan";
 import { city, type CityScene } from "../scenes/city";
+import { southParcels } from "../scenes/sprawl-grid";
 import { zoneRng } from "../scenes/world";
 import { crosswalks } from "./crossings";
 import { axisLampPosts, laneOffsets, streets, trafficLightPosts } from "./streets";
@@ -73,7 +74,7 @@ describe("the Plaza Mayor trio is 18 u wide (#551)", () => {
     }
     const ground: Solid[] = [], solids: Solid[] = [];
     streets(ground, solids, []);
-    for (const s of solids) if (s.kind === "prism" && s.mat === "steel") {
+    for (const s of solids) if (s.kind === "prism" && s.mat === "steel") { // every steel post of the streets: a superset of the lamps and lights
       const c = { x: s.at.x + s.w / 2, y: s.at.y + s.d / 2 };
       expect(strictlyInHotel(c), `post ${c.x},${c.y}`).toBe(false);
     }
@@ -122,6 +123,15 @@ describe("the Plaza Mayor trio is 18 u wide (#551)", () => {
     expect(coverage).toEqual(["diagonalNorte × bulevar 0.855", "diagonalSur × bulevar 0.820", "diagonalSur × sur 0.433"]);
   });
 
+  it("the sub-6 rule drops the three pieces the 18 u Diagonal Sur reshapes (decision 5)", () => {
+    // Without the rule: (−17, 351) 5 x 6 north of the cut; (−47, 381) 15 x 4 and (−137, 411) 16 x 5 south of it (16 x 8 and 17 x 9 on f03acbb). PLAN_BOUNDS 125 → 124 (city-plan.test.ts);
+    // southParcels 144 on f03acbb → 140: the DS band eats two pieces and the rule drops these two.
+    const all = [...parcels(PLAN_BOUNDS), ...southParcels()];
+    for (const p of all) expect(Math.min(p.rect.w, p.rect.d), `${p.cell.col},${p.cell.row}`).toBeGreaterThanOrEqual(6);
+    expect(southParcels()).toHaveLength(140);
+    for (const [col, row] of [[-47, 381], [-137, 411]]) expect(southParcels().some((p) => p.cell.col === col && p.cell.row === row), `${col},${row}`).toBe(false);
+  });
+
   it("the parcels far from the trio do not change (story criterion 4)", () => {
     // The three centre segments as literals (the #556 values), so f03acbb and this branch select by the same rule.
     const SEGMENTS: [Vec2, Vec2][] = [
@@ -129,6 +139,7 @@ describe("the Plaza Mayor trio is 18 u wide (#551)", () => {
       [{ x: 132, y: 210 }, { x: -14, y: 169 }],
       [{ x: 132, y: 320 }, { x: -420, y: 551 }],
     ];
+    // "far" counts every placed parcel, plinth-only slivers included (their empty pieces add nothing to the fingerprint)
     const far = world.placed.filter((q) => q.placed.parcel && !isHotelLot(q.placed.parcel)
       && q.placed.parcel.poly.every((v) => SEGMENTS.every(([a, b]) => segDist(v, a, b) > 90)));
     const lines = far.map((q) => `${q.placed.parcel!.cell.col},${q.placed.parcel!.cell.row}:${q.placed.neighborhood}:${q.placed.recipe}`).sort();
