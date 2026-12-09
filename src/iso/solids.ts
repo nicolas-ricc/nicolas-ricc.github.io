@@ -456,10 +456,26 @@ function facesOf(s: Solid): Face[] {
   }
 }
 
-/** Faces of the solid; `tone` shifts the toneOffset of all of them. */
+let facesCache = new WeakMap<Solid, Face[]>();
+const boundsCache = new WeakMap<Solid, Bounds>();
+
+/** Drops every cached face list. `buildStage` calls it once the first draw is built; solids tessellated later are cached again on their next use. `bounds` stays cached (small). */
+export function releaseFaces(): void {
+  facesCache = new WeakMap<Solid, Face[]>();
+}
+
+/**
+ * Faces of the solid; `tone` shifts the toneOffset of all of them.
+ * Cached per solid (identity), except `ground`: the result is shared, treat it as read-only.
+ * A solid must not be mutated after its first tessellation (`ground` excepted).
+ */
 export function tessellateAll(s: Solid): Face[] {
+  const hit = facesCache.get(s);
+  if (hit) return hit;
   const faces = facesOf(s), t = s.tone ?? 0;
-  return t === 0 ? faces : faces.map((f) => ({ ...f, toneOffset: f.toneOffset + t }));
+  const out = t === 0 ? faces : faces.map((f) => ({ ...f, toneOffset: f.toneOffset + t }));
+  if (s.kind !== "ground") facesCache.set(s, out);
+  return out;
 }
 
 /** Only what faces the camera. Ground and strips are emitted whole. */
@@ -475,13 +491,22 @@ export function visibleWalls(s: Solid): Face[] {
 
 export interface Bounds { min: Vec3; max: Vec3 }
 
-/** Axis-aligned box containing all the solid's vertices. Plates do not count. */
+/**
+ * Axis-aligned box containing all the solid's vertices. Plates do not count.
+ * Cached per solid (identity), except `ground`: the result is shared, treat it as read-only.
+ * A solid must not be mutated after its first tessellation (`ground` excepted).
+ */
 export function bounds(s: Solid): Bounds {
-  if ("plates" in s && s.plates) s = { ...s, plates: undefined };
+  const hit = boundsCache.get(s);
+  if (hit) return hit;
+  // Not through `tessellateAll`: a box needs no cached faces (assembling the world would pin them all); `tone` moves no point.
+  const faces = "plates" in s && s.plates ? facesOf({ ...s, plates: undefined } as Solid) : (facesCache.get(s) ?? facesOf(s));
   const min = v3(Infinity, Infinity, Infinity), max = v3(-Infinity, -Infinity, -Infinity);
-  for (const f of tessellateAll(s)) for (const p of f.pts) {
+  for (const f of faces) for (const p of f.pts) {
     min.x = Math.min(min.x, p.x); min.y = Math.min(min.y, p.y); min.z = Math.min(min.z, p.z);
     max.x = Math.max(max.x, p.x); max.y = Math.max(max.y, p.y); max.z = Math.max(max.z, p.z);
   }
-  return { min, max };
+  const out = { min, max };
+  if (s.kind !== "ground") boundsCache.set(s, out);
+  return out;
 }
