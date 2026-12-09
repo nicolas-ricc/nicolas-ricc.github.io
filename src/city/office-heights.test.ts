@@ -6,6 +6,7 @@ import { PLINTH_H } from "../scenes/city-pieces";
 import { city, type CityScene } from "../scenes/city";
 import { TRAIN_CLEAR } from "../scenes/station";
 import { zoneRng } from "../scenes/world";
+import { avenueCap } from "./avenue-cap";
 import { BARRIO_HEIGHTS, MAX_BUILDING_H, maxHFor } from "./zoning";
 
 // #495, spec 2026-11-26 §7: office city. Ranges are totals above the lot; the top is the cap.
@@ -20,7 +21,8 @@ describe("caps", () => {
   });
 
   it("maxHFor caps each ring kind at the top of its range, wherever the parcel stands", () => {
-    for (const p of [parcel({ x: -100, y: 250 }), parcel({ x: -100, y: 330 }, 320)]) {
+    // #557: off the trio's reach (was y 250 / 230 and y 330 / 320, inside the plaza avenue's camera plane): here the plaza avenue's D is 56 (cap 50.3 > 50) and the Diagonal Sur is on the far side
+    for (const p of [parcel({ x: -100, y: 302 }, 290), parcel({ x: -100, y: 332 }, 320)]) {
       expect(maxHFor("clasico", p)).toBe(22);
       expect(maxHFor("transicion", p)).toBe(34);
       expect(maxHFor("moderno", p)).toBe(50);
@@ -38,17 +40,26 @@ describe("built city", () => {
   const BARRIOS = ["clasico", "transicion", "moderno", "bajo"] as const;
   const isBarrio = (n: string): n is (typeof BARRIOS)[number] => (BARRIOS as readonly string[]).includes(n);
 
-  it("every non-fixed clasico, transicion and moderno parcel carries the band { min(lo, maxH), maxH }; bajo and the rest carry none", () => {
-    let banded = 0;
+  it("every non-fixed clasico, transicion and moderno parcel carries a band: scaled { lo·maxH/hi, maxH } where the avenue cap bites (#557), else { min(lo, maxH), maxH }; bajo and the rest carry none", () => {
+    let banded = 0, scaled = 0, lowered = 0;
     for (const q of onParcels()) {
-      const n = q.placed.neighborhood, lot = q.placed.lot;
-      const fixed = ["civicPalace", "theatre", "library", "constructionSite", "telecom"].includes(q.placed.recipe) || (q.placed.parcel!.cell.col === 13 && q.placed.parcel!.cell.row === 291);
+      const n = q.placed.neighborhood, lot = q.placed.lot, p = q.placed.parcel!;
+      const fixed = ["civicPalace", "theatre", "library", "constructionSite", "telecom"].includes(q.placed.recipe) || (p.cell.col === 13 && p.cell.row === 291);
       if (n !== "bajo" && isBarrio(n) && !fixed) {
-        expect(lot.band, `${q.placed.parcel!.cell.col},${q.placed.parcel!.cell.row}`).toEqual({ lo: Math.min(BARRIO_HEIGHTS[n].lo, lot.maxH), hi: lot.maxH });
+        const { lo, hi } = BARRIO_HEIGHTS[n];
+        if (avenueCap(p) < hi) {
+          expect(lot.band, `${p.cell.col},${p.cell.row} scaled`).toEqual({ lo: (lo * lot.maxH) / hi, hi: lot.maxH });
+          scaled++;
+        } else {
+          expect(lot.band, `${p.cell.col},${p.cell.row}`).toEqual({ lo: Math.min(lo, lot.maxH), hi: lot.maxH });
+          if (lot.maxH < hi) lowered++; // train- or sign-capped away from the trio: the band keeps its lo
+        }
         banded++;
-      } else expect(lot.band, `${q.placed.parcel!.cell.col},${q.placed.parcel!.cell.row} ${n}`).toBeUndefined();
+      } else expect(lot.band, `${p.cell.col},${p.cell.row} ${n}`).toBeUndefined();
     }
     expect(banded).toBeGreaterThan(50);
+    expect(scaled).toBeGreaterThan(20); // measured 46 at #557
+    expect(lowered).toBeGreaterThan(0); // measured 8 at #557, all train-capped
   }, 60000);
 
   it("built heights land in the band: every piece under band.hi, and 90 % of the non-empty ones at band.lo or above", () => {

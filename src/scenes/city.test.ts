@@ -358,7 +358,9 @@ describe("city", () => {
     // Was EAST ["64d14155", "c3005dc1", "a68eb413", "b370043d", "735d38a8"], MAIN ["1d666c8d", "1573fe01", "a0c42393", "9c531365", "fc225890"].
     // #556: all ten re-recorded once: the trio (plaza, Diagonal Norte, Diagonal Sur) is 18 u wide (was 12, 10 and 10), so the bands eat or reshape the parcels along them; the library and two plaza fronts re-anchor ((43, 201), (73, 171), (103, 351)), crater (40, 198) moves to (40, 200) and pieces with an inscribed-rect side under 6 are dropped.
     // Was EAST ["52602999", "baf03fdd", "75ba8d4b", "166cfca1", "1a87a8ee"], MAIN ["b5227b8e", "9a0e9a02", "d2f4af48", "3c93dc86", "28d1a0b7"].
-    const EAST = ["1ebb6e62", "3e2ca876", "a03d3dc0", "f10f773a", "8e5ae26b"], MAIN = ["01e57f75", "5e7172a1", "fffdf6d7", "8653ed8d", "af298cca"];
+    // #557: all ten re-recorded once: the trio's camera side takes the avenue cap (bands scaled).
+    // Was EAST ["1ebb6e62", "3e2ca876", "a03d3dc0", "f10f773a", "8e5ae26b"], MAIN ["01e57f75", "5e7172a1", "fffdf6d7", "8653ed8d", "af298cca"].
+    const EAST = ["3bd85c47", "b5c393f3", "3d8767d9", "fb5a026f", "8cdb637c"], MAIN = ["961bb26f", "0070eee3", "89f97121", "64938ab7", "5cd1c9b6"];
     for (let s = 1; s <= 5; s++) {
       for (const [west, pinned] of [[-54, EAST], [-Infinity, MAIN]] as const) {
         const c = city(createRng(s), createRng(s + 1), createRng(s + 2), { west });
