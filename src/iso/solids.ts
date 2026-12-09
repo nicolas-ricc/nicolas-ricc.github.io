@@ -456,8 +456,13 @@ function facesOf(s: Solid): Face[] {
   }
 }
 
-const facesCache = new WeakMap<Solid, Face[]>();
+let facesCache = new WeakMap<Solid, Face[]>();
 const boundsCache = new WeakMap<Solid, Bounds>();
+
+/** Drops every cached face list. Call once the first draw is built; later calls tessellate again (as before #555). `bounds` stays cached (small). */
+export function releaseFaces(): void {
+  facesCache = new WeakMap<Solid, Face[]>();
+}
 
 /**
  * Faces of the solid; `tone` shifts the toneOffset of all of them.

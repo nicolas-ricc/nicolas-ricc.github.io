@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { v3, type Vec3 } from "./geometry";
 import type { Plate } from "./plate";
-import { bounds, tessellate, tessellateAll, type Bounds, type Solid } from "./solids";
+import { bounds, releaseFaces, tessellate, tessellateAll, type Bounds, type Solid } from "./solids";
 
 const plate: Plate = { wall: 0, shape: "rect", u0: 0.25, u1: 0.75, z0: 0.2, z1: 2, mat: "glass", toneOffset: 1 };
 const prismOf = (extra: Partial<Solid & { kind: "prism" }> = {}): Solid => ({ kind: "prism", at: v3(1, 2, 0), w: 4, d: 3, h: 5, mat: "brick", ...extra });
@@ -51,5 +51,14 @@ describe("per-solid tessellation cache (#555)", () => {
     expect(tessellateAll(a)).not.toBe(tessellateAll(b));
     expect(tessellateAll(a)).toEqual(tessellateAll(b));
     expect(bounds(a)).not.toBe(bounds(b));
+  });
+
+  it("releaseFaces drops the cached faces, bounds stay", () => {
+    const s = prismOf({ tone: 1 });
+    const a = tessellateAll(s), b = bounds(s);
+    releaseFaces();
+    expect(tessellateAll(s)).not.toBe(a);
+    expect(tessellateAll(s)).toEqual(a);
+    expect(bounds(s)).toBe(b);
   });
 });

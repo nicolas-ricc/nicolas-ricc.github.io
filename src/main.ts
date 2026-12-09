@@ -9,6 +9,7 @@ import { renderContent } from "./content/render";
 import type { ZoneContent } from "./content/types";
 import { dismissLoader } from "./loader";
 import { markCurrent, placeLabel } from "./labels";
+import { releaseFaces } from "./iso/solids";
 import { ISO_COLORS } from "./map/palette-iso";
 import { zoneById, ZONE_IDS, type ZoneId } from "./map/zones";
 import { pathForZone, zoneFromPath } from "./router";
@@ -45,6 +46,7 @@ async function boot(): Promise<void> {
   let site: WritingSite = writingSite(appEl.clientWidth, appEl.clientHeight);
   platform?.setSite(site);
   const stage = buildStage(scene, animators);
+  releaseFaces(); // the first draw is built: stop pinning every solid's faces in memory
   app.stage.addChild(stage.container);
   if (log) console.info(`[mapa] first draw: ${(performance.now() - t0).toFixed(1)} ms, ${stage.staticCount} static polygons`);
 
