@@ -328,6 +328,15 @@ describe("tinker sign scaffold (#379)", () => {
     expect(out.filter((s) => s.interlocks).every((s) => s.mat === "steel")).toBe(true);
   });
 
+  it.each([["piece", () => piece().out], ["site", () => sign(TINKER_SITE).out]] as const)("every number of every solid is finite (%s)", (_n, build) => {
+    const bad: string[] = [];
+    build().forEach((s, i) => JSON.stringify(s, (k, v) => { if (typeof v === "number" && !Number.isFinite(v)) bad.push(`${i} ${s.kind}.${k}`); return v; }));
+    // JSON turns NaN into null: walk the values too
+    const walk = (v: unknown, path: string): void => { if (typeof v === "number") { if (!Number.isFinite(v)) bad.push(path); } else if (v && typeof v === "object") for (const [k, c] of Object.entries(v)) walk(c, `${path}.${k}`); };
+    build().forEach((s, i) => walk(s, `${i} ${s.kind}`));
+    expect(bad).toEqual([]);
+  });
+
   it("deterministic", () => {
     expect(piece()).toEqual(piece());
   });
