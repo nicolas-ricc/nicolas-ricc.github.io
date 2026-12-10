@@ -50,33 +50,30 @@ body.zone #content { opacity: 1; }
   #app { grid-template-columns: 1fr; grid-template-rows: 1fr 0fr; transition-property: grid-template-rows; }
   body.zone #app { grid-template-columns: 1fr; grid-template-rows: 40vh 1fr; }
 }
-/* Lighthouse loader (issue 554) over the map while boot blocks the main thread: only
-   transform/opacity animate, so the compositor keeps the beam turning. #cargando
-   itself only transitions opacity (loader.ts waits for that transitionend). */
+/* Loader (issue 554) over the map while boot blocks the main thread: a row of iso
+   blocks sliding left to right, alternating whitewash and rust like the
+   lighthouse drums (sea.ts). Each pseudo-element draws one colour: the same
+   block mask (diagonal + corner gap, one block every 1/6 of the strip) plus a
+   third layer (--uno) that keeps every other block, so the faces take palette tones
+   instead of blending. Only transform/opacity animate, so the compositor keeps
+   it moving; #cargando itself only transitions opacity (loader.ts waits for
+   that transitionend). */
 #cargando { position: absolute; inset: 0; z-index: 0; background: var(--bg); pointer-events: none; animation: cargando-entra 200ms ease-out backwards; }
 #cargando.fuera { opacity: 0; transition: opacity 400ms ease; }
 .no-canvas #cargando { display: none; }
 html:not(.js) #cargando { display: none; }
-#cargando .escena { position: absolute; left: 50%; top: 46%; width: 0; height: 0; }
-/* lantern at the scene origin: the beam and the halo are centred on it */
-#cargando svg { position: absolute; left: -20px; top: -17px; overflow: visible; }
-#cargando .haz { --r: min(45vmin, 22rem); position: absolute; left: calc(var(--r) * -1); top: calc(var(--r) * -1); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; background: conic-gradient(from -7deg, transparent 0deg, #5a3d14 3deg, #ffc457 7deg, #5a3d14 11deg, transparent 14deg, transparent 360deg); mask-image: radial-gradient(closest-side, black, transparent); animation: cargando-gira 3s linear infinite; }
-#cargando .halo { position: absolute; left: -2rem; top: -2rem; width: 4rem; height: 4rem; border-radius: 50%; background: radial-gradient(closest-side, #ffc457, transparent); animation: cargando-respira 1.5s ease-in-out infinite alternate; }
-#cargando .torre { fill: #969186; }
-#cargando .sombra { fill: #3c3d51; }
-#cargando .franja { fill: #2a2c40; }
-#cargando .galeria, #cargando .base { fill: #5c5452; }
-#cargando .cuarto { fill: #817f7e; }
-#cargando .farol { fill: #ffc457; }
-#cargando .cupula { fill: #3c3d51; }
+#cargando .bloques { --s: 25px; --g: 5px; position: absolute; left: 50%; top: 46%; translate: -50% -50%; width: calc(3 * (1.353 * var(--s) + var(--g))); aspect-ratio: 3; display: grid; justify-items: end; overflow: hidden; mask: linear-gradient(90deg, transparent, black 15px calc(100% - 15px), transparent); }
+#cargando .bloques::before, #cargando .bloques::after { content: ""; grid-area: 1 / 1; width: 200%; background-size: calc(100% / 6) 100%; mask: linear-gradient(to bottom right, transparent calc(0.25 * var(--s)), black 0 calc(100% - 0.25 * var(--s) - 1.414 * var(--g)), transparent 0), conic-gradient(from -90deg at right var(--g) bottom var(--g), black 90deg, transparent 0), linear-gradient(90deg, var(--uno)); mask-size: calc(100% / 6) 100%, calc(100% / 6) 100%, calc(100% / 3) 100%; mask-composite: intersect; animation: cargando-avanza 1s linear infinite; }
+/* faces: top (lit), side (in shadow), front */
+#cargando .bloques::before { --uno: black 50%, transparent 0; background-image: conic-gradient(from -90deg at var(--s) calc(0.353 * var(--s)), #84421b 135deg, #3d1f14 0 270deg, #62341b 0); }
+#cargando .bloques::after { --uno: transparent 50%, black 0; background-image: conic-gradient(from -90deg at var(--s) calc(0.353 * var(--s)), #b3b08b 135deg, #5c5452 0 270deg, #969186 0); }
 @keyframes cargando-entra { from { opacity: 0; } to { opacity: 1; } }
-@keyframes cargando-gira { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@keyframes cargando-respira { from { opacity: 0.45; } to { opacity: 1; } }
+@keyframes cargando-avanza { to { transform: translateX(calc(100% / 3)); } }
 /* first frame of boot: no transitions (see main.ts) */
 .no-anim #app, .no-anim #content { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   #app, #content { transition: none; }
-  #cargando .haz { animation: none; }
+  #cargando .bloques::before, #cargando .bloques::after { animation: none; }
 }
 /* Zone controls: the nav is always in the DOM (crawlable links, navigable without
    JS) and is the layer of accessible controls over the 3D signs: main.ts places

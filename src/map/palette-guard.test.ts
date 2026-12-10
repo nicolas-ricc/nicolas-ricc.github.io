@@ -69,7 +69,7 @@ describe("palette guard on lab/*.html", () => {
 const INDEX_HTML = fileURLToPath(new URL("../../index.html", import.meta.url));
 
 describe("palette guard on index.html", () => {
-  it("index.html only uses palette colours (#554: the loader's SVG takes its colours from style.css)", () => {
+  it("index.html only uses palette colours (#554: the loader takes its colours from style.css)", () => {
     expect(offPalette(readFileSync(INDEX_HTML, "utf8"))).toEqual([]);
   });
 });
