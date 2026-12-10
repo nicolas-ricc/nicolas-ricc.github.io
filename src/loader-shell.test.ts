@@ -39,7 +39,7 @@ function loaderMarkup(html: string): string {
   throw new Error("unclosed #cargando");
 }
 
-describe("loader shell: the lighthouse while the world is built (#554)", () => {
+describe("loader shell: the sliding blocks while the world is built (#554)", () => {
   it('index.html has #cargando with role="status" inside #canvas-host, before #hud', () => {
     const at = HTML.indexOf('<div id="cargando" role="status"');
     expect(at).toBeGreaterThan(HTML.indexOf('<div id="canvas-host"'));
@@ -49,9 +49,7 @@ describe("loader shell: the lighthouse while the world is built (#554)", () => {
   it("#cargando carries the screen-reader text and hides its drawing", () => {
     const el = loaderMarkup(HTML);
     expect(el).toContain("Cargando el mapa…");
-    const svgs = [...el.matchAll(/<svg\b[^>]*>/g)].map((m) => m[0]);
-    expect(svgs.length).toBeGreaterThan(0);
-    for (const s of svgs) expect(s).toContain('aria-hidden="true"');
+    expect(el).toMatch(/<div class="bloques" aria-hidden="true"><\/div>/);
   });
 
   it("#cargando covers the host under the controls", () => {
@@ -75,7 +73,7 @@ describe("loader shell: the lighthouse while the world is built (#554)", () => {
 
   it("every @keyframes animates only transform and/or opacity", () => {
     const frames = atBlocks(CSS, /@keyframes\s+([\w-]+)/);
-    expect(frames.length).toBeGreaterThanOrEqual(3);
+    expect(frames.length).toBeGreaterThanOrEqual(2);
     for (const { name, body } of frames) {
       const props = [...body.matchAll(/([\w-]+)\s*:/g)].map((m) => m[1]);
       expect(props.length, name).toBeGreaterThan(0);
@@ -83,22 +81,24 @@ describe("loader shell: the lighthouse while the world is built (#554)", () => {
     }
   });
 
-  it("the beam turns with rotate in ~3 s and stops with reduced motion; the halo keeps breathing", () => {
-    const b = block(CSS, "#cargando .haz");
+  it("the blocks slide one whitewash+rust pair per second, linearly, and stop with reduced motion", () => {
+    const b = block(CSS, "#cargando .bloques::before, #cargando .bloques::after");
     const anim = b.match(/animation:([^;]*)/)![1]!;
     expect(anim).toMatch(/\blinear\b/);
     expect(anim).toMatch(/\binfinite\b/);
-    const secs = [...anim.matchAll(/(\d*\.?\d+)(m?s)\b/g)].map((m) => Number(m[1]) / (m[2] === "ms" ? 1000 : 1));
-    expect(secs.some((s) => s >= 2.5 && s <= 3.5)).toBe(true);
     const frames = atBlocks(CSS, /@keyframes\s+([\w-]+)/);
-    const turn = frames.find((f) => new RegExp(`\\b${f.name}\\b`).test(anim));
-    expect(turn, "keyframes of .haz").toBeDefined();
-    expect(turn!.body).toContain("rotate(");
-    const breath = block(CSS, "#cargando .halo").match(/animation:([^;]*)/);
-    expect(breath, ".halo breathes").not.toBeNull();
+    const slide = frames.find((f) => new RegExp(`\\b${f.name}\\b`).test(anim));
+    expect(slide, "keyframes of the blocks").toBeDefined();
+    // the strip is 6 blocks wide (200% of the box) and a pair is 1/3 of it: translating 1/3 loops seamlessly
+    expect(slide!.body).toContain("translateX(calc(100% / 3))");
+    expect(b).toContain("width: 200%");
     const reduced = atBlocks(CSS, /@media\s*\(prefers-reduced-motion:\s*reduce\)()/).map((m) => m.body).join("\n");
-    expect(reduced).toMatch(/#cargando \.haz\s*\{[^}]*animation: none/);
-    expect(reduced).not.toContain(".halo");
+    expect(reduced).toMatch(/#cargando \.bloques::before, #cargando \.bloques::after\s*\{[^}]*animation: none/);
+  });
+
+  it("the two block colours are the lighthouse drums: whitewash and rust", () => {
+    expect(block(CSS, "#cargando .bloques::before")).toMatch(/#84421b.*#3d1f14.*#62341b/); // rust glow / dim / top
+    expect(block(CSS, "#cargando .bloques::after")).toMatch(/#b3b08b.*#5c5452.*#969186/); // whitewash glow / dim / top
   });
 
   it("prerendered zone pages carry the loader over the map, not the content", () => {
