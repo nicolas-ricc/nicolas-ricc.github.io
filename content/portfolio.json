@@ -4,7 +4,7 @@
   "proyectos": [
     {
       "nombre": "Damodaran",
-      "url": "https://myxomatosis.xyz/damodaran/",
+      "url": "https://damodaran.myxomatosis.xyz/",
       "descripcion": "Company valuation pipeline following Aswath Damodaran's framework",
       "stack": ["Go", "htmx"]
     },
