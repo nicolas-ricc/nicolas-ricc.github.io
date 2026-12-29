@@ -9,6 +9,8 @@ const read = (rel: string): string => (existsSync(`${ROOT}${rel}`) ? readFileSyn
 const ASSETS = "docs/superpowers/specs/assets/2026-12-29-portfolio-asfalto";
 const BEFORE_DIR = `${ASSETS}/antes`;
 const AFTER_DIR = `${ASSETS}/despues`;
+/** The side cell of the captures table and the prefix of each reading line: the folder names. */
+const [BEFORE, AFTER] = [BEFORE_DIR, AFTER_DIR].map((d) => d.slice(ASSETS.length + 1)) as [string, string];
 const MEASURED = `${AFTER_DIR}/mediciones.md`;
 /** The four captures of each side and their PNG size (viewport × 2). */
 const CAPTURES = {
@@ -87,8 +89,16 @@ describe("Portfolio asphalt story closing (#569)", () => {
       expect(sec, sub).toContain("Delta (rama − main)");
     }
     expect(doc).toContain("0ec967bcb1f7303aaf78fae11a01d10f8d5a0b5e");
+    const shots = block(doc, "##", "Capturas");
+    const shotSides = tableRows(shots).map((r) => r.split("|")[2]?.trim()).filter((c) => c === BEFORE || c === AFTER);
+    expect(shotSides.filter((x) => x === BEFORE)).toHaveLength(4);
+    expect(shotSides.filter((x) => x === AFTER)).toHaveLength(4);
+    for (const name of Object.keys(CAPTURES)) {
+      expect(shots, name).toContain(`\`${name}\``);
+      for (const side of [BEFORE, AFTER]) expect(shots, `reading line of ${side}/${name}`).toMatch(new RegExp(`^- \`${side}/${escapeRe(name)}\`: \\S`, "m"));
+    }
     expect(doc).toContain("uptime");
-    for (const name of Object.keys(CAPTURES)) expect(doc, name).toContain(`\`${name}\``);
+    expect(block(doc, "##", "Carga").match(/load average/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
     for (const r of tableRows(doc)) expect(r, r).not.toMatch(/\|\s*—?\s*\|/);
   });
 
