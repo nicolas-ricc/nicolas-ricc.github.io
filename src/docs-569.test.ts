@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
@@ -9,10 +10,11 @@ const read = (rel: string): string => (existsSync(`${ROOT}${rel}`) ? readFileSyn
 const ASSETS = "docs/superpowers/specs/assets/2026-12-29-portfolio-asfalto";
 const BEFORE_DIR = `${ASSETS}/antes`;
 const AFTER_DIR = `${ASSETS}/despues`;
-/** The side cell of the captures table and the prefix of each reading line: the folder names. */
-const [BEFORE, AFTER] = [BEFORE_DIR, AFTER_DIR].map((d) => d.slice(ASSETS.length + 1)) as [string, string];
+/** The folder names, used in the side cell of the captures table and as the prefix of each reading line. */
+const BEFORE = basename(BEFORE_DIR);
+const AFTER = basename(AFTER_DIR);
 const MEASURED = `${AFTER_DIR}/mediciones.md`;
-/** The four captures of each side and their PNG size (viewport × 2). */
+/** The four captures of each side and their PNG size, viewport × 2. */
 const CAPTURES = {
   "inicio-1920x1080.png": [3840, 2160],
   "portfolio-1920x1080.png": [3840, 2160],
@@ -50,7 +52,7 @@ function codeRefs(sec: string): Record<string, string[]> {
   return Object.fromEntries([...line.matchAll(/`(src\/[^`]+)`(?:\s*\(([^)]*)\))?/g)].map((m) => [m[1]!, [...(m[2] ?? "").matchAll(/`([^`]+)`/g)].map((i) => i[1]!)]));
 }
 const tableRows = (text: string): string[] => text.split("\n").filter((l) => l.startsWith("|") && !/^\|\s*-/.test(l));
-const sides = (text: string): string[] => tableRows(text).map((r) => r.split("|")[2]?.trim() ?? "").filter((c) => c === "main" || c === "rama");
+const sides = (text: string): string[] => tableRows(text).map((r) => r.split("|")[2]?.trim() ?? "");
 
 describe("Portfolio asphalt story closing (#569)", () => {
   it("the eight captures exist at viewport × 2, ≥ 50 KB, and each after differs from its before", () => {
@@ -61,7 +63,7 @@ describe("Portfolio asphalt story closing (#569)", () => {
         const buf = readFileSync(`${ROOT}${rel}`);
         expect(buf.subarray(0, 8).toString("hex"), rel).toBe("89504e470d0a1a0a");
         expect([buf.readUInt32BE(16), buf.readUInt32BE(20)], rel).toEqual([w, h]);
-        expect(statSync(`${ROOT}${rel}`).size, rel).toBeGreaterThanOrEqual(50_000);
+        expect(buf.length, rel).toBeGreaterThanOrEqual(50_000);
       }
       expect(sha(`${AFTER_DIR}/${name}`), name).not.toBe(sha(`${BEFORE_DIR}/${name}`));
     }
@@ -87,7 +89,7 @@ describe("Portfolio asphalt story closing (#569)", () => {
     }
     expect(doc).toContain("0ec967bcb1f7303aaf78fae11a01d10f8d5a0b5e");
     const shots = block(doc, "##", "Capturas");
-    const shotSides = tableRows(shots).map((r) => r.split("|")[2]?.trim()).filter((c) => c === BEFORE || c === AFTER);
+    const shotSides = sides(shots);
     expect(shotSides.filter((x) => x === BEFORE)).toHaveLength(4);
     expect(shotSides.filter((x) => x === AFTER)).toHaveLength(4);
     for (const name of Object.keys(CAPTURES)) {
