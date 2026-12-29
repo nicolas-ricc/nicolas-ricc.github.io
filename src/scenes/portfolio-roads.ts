@@ -16,10 +16,11 @@ export const PORTFOLIO_ROADS: readonly { name: string; w: number; pts: readonly 
   { name: "Calle del Playón", w: 8, pts: [{ x: 72, y: -285 }, { x: 210, y: -285 }] },
 ];
 
-/** Each street: a `paving` sidewalk strip 2 u wider on each side, then the `road` strip over it. Strips pushed later paint over these. */
+/**
+ * Every `paving` sidewalk (2 u wider on each side) first, then every `road` over them: ground paints in insertion order,
+ * so a sidewalk never crosses another street's carriageway at a junction. Strips pushed later paint over all of these.
+ */
 export function portfolioRoads(out: Solid[]): void {
-  for (const { w, pts } of PORTFOLIO_ROADS) {
-    out.push({ kind: "strip", path: [...pts], width: w + 4, z: 0.05, mat: "paving" });
-    out.push({ kind: "strip", path: [...pts], width: w, z: 0.1, mat: "road" });
-  }
+  for (const { w, pts } of PORTFOLIO_ROADS) out.push({ kind: "strip", path: [...pts], width: w + 4, z: 0.05, mat: "paving" });
+  for (const { w, pts } of PORTFOLIO_ROADS) out.push({ kind: "strip", path: [...pts], width: w, z: 0.1, mat: "road" });
 }

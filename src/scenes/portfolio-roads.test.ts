@@ -22,7 +22,7 @@ const TABLE = [
 ];
 
 describe("Portfolio streets (#571)", () => {
-  const ground = hinterland(createRng(7)).ground;
+  const h = hinterland(createRng(7)), ground = h.ground;
   const find = (mat: "road" | "paving", width: number, pts: readonly { x: number; y: number }[]) =>
     ground.findIndex((s) => isStrip(s) && s.mat === mat && s.width === width && samePath(s, pts));
 
@@ -39,6 +39,11 @@ describe("Portfolio streets (#571)", () => {
       expect((ground[paving] as Strip).z, r.name).toBe(0.05);
       expect(paving, r.name).toBeLessThan(road);
     }
+  });
+
+  it("every sidewalk is painted before every street, so no sidewalk crosses another street's carriageway", () => {
+    const pavings = TABLE.map((r) => find("paving", r.w + 4, r.pts)), roads = TABLE.map((r) => find("road", r.w, r.pts));
+    expect(Math.max(...pavings)).toBeLessThan(Math.min(...roads));
   });
 
   it("level crossing: the west track rails paint over Calle de las Vías", () => {
@@ -70,7 +75,6 @@ describe("Portfolio streets (#571)", () => {
 
   it("the marshalling yard ends at x 86 with a buffer stop per track and no wagon past it", () => {
     expect(YARD_X.x1).toBe(86);
-    const h = hinterland(createRng(7));
     const rails = h.ground.filter((s): s is Strip => isStrip(s) && s.mat === "rail" && s.path.every((p) => p.y <= -70 && p.y >= -90));
     expect(rails).toHaveLength(2 * YARD_TRACKS_Y.length);
     for (const r of rails) expect(Math.max(...r.path.map((p) => p.x))).toBe(86);

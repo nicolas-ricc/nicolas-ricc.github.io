@@ -12,7 +12,7 @@ import { COVER_MARGIN, builtAt } from "./sprawl-grid";
 
 /**
  * Industrial hinterland of Portfolio, on the bleed north and west
- * of the factory: marshalling yard with wagons, sheds, tank farm,
+ * of the factory: the street network (`PORTFOLIO_ROADS`), marshalling yard with wagons, sheds, tank farm,
  * silo battery, high-voltage line, stockpiles, container yard with
  * gantries, water tank and trucks. South of the yard comes the green
  * belt that separates industry from the city. It only exists with the whole world.
