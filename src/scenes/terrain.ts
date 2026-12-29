@@ -67,10 +67,10 @@ const MAT: Record<GroundTerrain, Material> = { slab: "asphalt", east: "asphalt",
 const BLEED_MAT: Record<Exclude<BleedTerrain, "sea" | "shore" | "abyss" | "river" | "headland" | "reef">, Material> = { jungle: "leafDark", industrial: "asphalt", urban: "asphalt", fair: "plaza" };
 const BLEED_BUILT = new Set<BleedTerrain>(["industrial", "urban", "fair"]);
 
-/** Material of a bleed land cell centred at (x, y); headland and reef go to the content's ground, so they never ask. */
+/** Material of a bleed land cell centred at (x, y); except headland and reef, which use `MAT`. */
 const bleedLandMat = (t: BleedTerrain, x: number, y: number): Material => t === "jungle" ? (bleedZ(x, y) > ROCK_FROM_Z ? "rock" : "leafDark") : BLEED_MAT[t as "industrial" | "urban" | "fair"];
 
-/** Test seam: the material the terrain paints at a land point (content or bleed, the half-open box of `waterBand`); null on water and the dock pit. */
+/** For tests: the material the terrain paints at a land point (content or bleed, the half-open box of `waterBand`); null on water and the dock pit. */
 export function groundMatAt(x: number, y: number): Material | null {
   if (x >= WORLD.x0 && x < WORLD.x1 && y >= WORLD.y0 && y < WORLD.y1) {
     const t = terrainAt(x, y);
@@ -78,7 +78,7 @@ export function groundMatAt(x: number, y: number): Material | null {
   }
   const t = bleedTerrainAt(x, y);
   if (BLEED_WATER.has(t)) return null;
-  return t === "headland" || t === "reef" ? "rock" : bleedLandMat(t, x, y);
+  return t === "headland" || t === "reef" ? MAT[t] : bleedLandMat(t, x, y);
 }
 
 /** A vertex of the waterfront fill (#512, spec §3, A5): any of the four cells around it has its center in the fill, so the fair's ground there never slopes toward the water. */

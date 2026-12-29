@@ -31,7 +31,7 @@ describe("Portfolio ground materials (#570)", () => {
       const mat = groundMatAt(x, y);
       const t = inContent(x, y) ? terrainAt(x, y) : bleedTerrainAt(x, y);
       const fair = fairAt(x, y) || inFairFill(x, y);
-      const at = `${x},${y} ${t} → ${mat}`;
+      const at = `${x},${y} ${t} ${mat}`;
       if (mat === "slab" || mat === "sand") bad.push(`orange ${at}`);
       if ((mat === "plaza") !== fair) bad.push(`plaza≠fair ${at}`);
       if (fair) continue;
