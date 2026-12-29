@@ -25,6 +25,7 @@ describe("Portfolio ground materials (#570)", () => {
     expect(samples.length).toBeGreaterThan(2000);
   });
 
+  // The sliver x 196..198 of `FAIR_FILL` west of `QUAY_X` stays class `slab` (under the quay); no 6 u sample nor cell centre lands on it.
   it("no slab or sand; plaza exactly on the fair; asphalt on the rest of the built land; jungle leafDark or rock; water and dock null", () => {
     const bad: string[] = [];
     for (const [x, y] of samples) {
@@ -60,6 +61,11 @@ describe("Portfolio ground materials (#570)", () => {
 
   it("ground and bleed materials, and the geometry unchanged (sorted triangles' sha256 measured on 0ec967b)", () => {
     const m = buildTerrain(createRng(7));
+    const plaza = [...m.ground, ...m.bleed].filter((s) => s.kind === "ground" && s.mat === "plaza").flatMap(tris);
+    expect(plaza.length).toBeGreaterThan(200);
+    // a cell is classified by its centre, which is the centre of either triangle's bounding box
+    const cellCentre = (t: Tri): [number, number] => { const xs = t.pts.map((p) => p.x), ys = t.pts.map((p) => p.y); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; };
+    for (const t of plaza) expect(fairAt(...cellCentre(t)) || inFairFill(...cellCentre(t)), `${cellCentre(t)}`).toBe(true);
     expect(m.ground.map((s) => s.kind === "ground" && s.mat)).toEqual(["asphalt", "asphalt", "leafDark", "asphalt", "rock", "rock", "plaza"]);
     for (const s of m.bleed) expect(["leafDark", "rock", "asphalt", "plaza"]).toContain(s.kind === "ground" && s.mat);
     const pts = [...m.ground, ...m.bleed].flatMap(tris).map((t) => JSON.stringify(t.pts)).sort();

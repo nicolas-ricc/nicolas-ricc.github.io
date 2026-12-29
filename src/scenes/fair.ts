@@ -71,7 +71,7 @@ export function logSolids(dist: number): Solid[] {
 
 // ---------------------------------------------------------------- static scene
 
-/** West edge of the plank stretch that starts at `y`: the shore shifts up to 25 u over 18 of length, so the whole stretch stays on sand. */
+/** West edge of the plank stretch that starts at `y`: the shore shifts up to 25 u over 18 of length, so the whole stretch stays on the fair's ground. */
 const boardwalkX = (y: number): number => Math.min(fairShoreX(y), fairShoreX(y + 9), fairShoreX(y + 18)) - 16;
 
 /** Pieces of the plank stretch at (`x`, `y`): deck, railing posts on the water side, street lamp with its bulb, bench. */
@@ -82,7 +82,7 @@ function plankStretch(out: Solid[], accents: Accent[], x: number, y: number): vo
   out.push(prism(x + 2, y + 4, 0.6, 2, 0.6, 0.5, "deck"));
 }
 
-/** Plank stretches of the boardwalk from y −174 in steps of 18 while they end by the fair's south edge: on the fair's sand, off `WHEEL_FRONT`, and none of its raised pieces in front of the wheel on screen (#513; a plank without its lamp would read as a hole, so the whole stretch goes). The booth row and the flume read the same list. */
+/** Plank stretches of the boardwalk from y −174 in steps of 18 while they end by the fair's south edge: on the fair's ground, off `WHEEL_FRONT`, and none of its raised pieces in front of the wheel on screen (#513; a plank without its lamp would read as a hole, so the whole stretch goes). The booth row and the flume read the same list. */
 function stretches(): { x: number; y: number; out: Solid[]; accents: Accent[] }[] {
   const list: { x: number; y: number; out: Solid[]; accents: Accent[] }[] = [];
   for (let y = -174; y + 18 <= FAIR.y1; y += 18) {
@@ -239,7 +239,7 @@ export function boothSlots(): Vec2[] {
 
 /**
  * Stranded boat near `y0`: walks the shore (dy 0, +1, −1 … ±14) and, at each y, from 9 to 6 u from the water, until the
- * hull sits entirely on the fair's sand (`onSand`) and its footprint touches nothing in `taken`. At 9 u from the water it falls inside
+ * hull sits entirely on the fair's ground (`onSand`) and its footprint touches nothing in `taken`. At 9 u from the water it falls inside
  * the boardwalk (16 to 8 u from the shore) except where the shore shifts, so it moves closer to the water before
  * moving away in y. Only if that pass finds nothing does a second one try 5 and 4 u from the water (a spot taken by a
  * big attraction), so boats of scenes that already had room do not move. `null` if there is no room.
