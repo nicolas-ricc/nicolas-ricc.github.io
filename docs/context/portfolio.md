@@ -29,8 +29,8 @@ Code: `src/scenes/fair.ts` (`BOOTH_ROW`, `boothSlots`), `src/scenes/fair-booths.
 
 ### Portfolio streets
 (Calles de Portfolio.) The street network of Portfolio's industrial bleed, added by #571 (story #569) from the approved plan. Like the rest of the hinterland it lies on the bleed, so it exists only with the whole world. Each street is a `road` strip of width `w` at z 0.1 over a `paving` sidewalk strip of width `w + 4` (2 u each side) at z 0.05, along a straight axis. All eight sidewalks are pushed before all eight roads, so a sidewalk never crosses another street's carriageway at a junction. `hinterland()` pushes the streets first, so every later strip (the yard and west track rails, `ROAD_Y`, the tank-farm wall) paints over them.
-- **Avenida de la Feria** (8), x 94 from y −186 to −65.5. It runs along the fair's west fence (x 100..100.3), which is the edge of its east sidewalk; `ROAD_Y` (y −176) meets it in a T junction.
-- **Calle de las Vías** (6), y −65.5 from x −112 to 94. It lies between the marshalling yard (southmost rail at y −71) and the factory sidings (from y −60), hence the narrower width. It is the only street that crosses tracks, at the level crossing of the two `WEST_TRACKS_X` tracks. Paint order draws the crossing, so the rails go over the street.
+- **Avenida de la Feria** (8), x 94 from y −186 to −65.5. It runs along the fair's west fence (x 100..100.3), which is the edge of its east sidewalk; `ROAD_Y` (y −176) runs across it and ends at the fence line (x 100), a T junction.
+- **Calle de las Vías** (6), y −65.5 from x −112 to 94. It lies between the marshalling yard (southmost rail at y −71) and the factory rail yard's N-S tracks (`RAIL_YARD_X`, from y −60), hence the narrower width. It is the only street that crosses tracks, at the level crossing of the two `WEST_TRACKS_X` tracks. Paint order draws the crossing, so the rails go over the street.
 - **Calle de los Silos** (8), y −141 from x −62 to 94, north of the sheds.
 - **Calle del Ferrocarril** (8), x −90 from y −62 to 51, west of the west tracks.
 - **Calle de la Feria Norte** (8), y −186 from x 94 to 198, along the fair's north edge.
