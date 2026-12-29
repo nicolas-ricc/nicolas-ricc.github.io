@@ -63,6 +63,9 @@ const ALLOW: Record<string, RegExp[]> = {
   // #472: the axis names and barrio ids are the place names of the layout (spec 2026-11-22), data like the exhibit ids
   "src/scenes/city-plan.ts": [/Avenida (?:de la Plaza|de las Vías|del Sur|del Barrio)/g, /\bcostanera\b/gi, /\b[Bb]arrios?(?:At)?\b/g, /\bresidencial\b/g],
   "src/scenes/city-plan.test.ts": [/Avenida (?:de la Plaza|de las Vías|del Sur|del Barrio)/g, /\bcostanera\b/gi, /\b[Bb]arrios?(?:At)?\b/g, /\bresidencial\b/g],
+  // #571: the Portfolio street names are layout data of the approved plan, like the city-plan axis names
+  "src/scenes/portfolio-roads.ts": [/(?:Avenida|Calle) (?:de la Feria(?: Norte)?|de las Vías|de los Silos|del Ferrocarril|del Puerto Norte|Norte|del Playón)/g],
+  "src/scenes/portfolio-roads.test.ts": [/(?:Avenida|Calle) (?:de la Feria(?: Norte)?|de las Vías|de los Silos|del Ferrocarril|del Puerto Norte|Norte|del Playón)/g],
   // #493: proper nouns of the layout (avenues, Bulevar Central, Costanera) and the barrio ids
   "src/scenes/layout-493.test.ts": [/Avenida del (?:Sur|Barrio)/g, /Bulevar Central/g, /\bcostanera\b/gi, /Costanera/g, /\b[Bb]arrios?(?:At)?\b/g, /\bbulevar\b/g, /\bresidencial\b/g, /clásico/g],
   "src/city/streets.test.ts": [/Avenida de las Vías/g, /\bcostanera\b/gi, /\bCOSTANERA_LAMP_Y\b/g], // axis name of the plan (#472), as city-plan.test.ts; axis kind and lamp stations of the costanera (#473)
