@@ -7,6 +7,7 @@ import { BLEED, WORLD, inCoverQuad } from "../map/geo";
 import { industrialLamp, place } from "../kit/props";
 import { towerCrane } from "./pieces";
 import { RAIL_Y } from "./shipyard";
+import { portfolioRoads } from "./portfolio-roads";
 import { COVER_MARGIN, builtAt } from "./sprawl-grid";
 
 /**
@@ -20,7 +21,7 @@ import { COVER_MARGIN, builtAt } from "./sprawl-grid";
 export interface HinterlandScene { ground: Solid[]; solids: Solid[]; accents: Accent[]; stacks: Vec3[] }
 
 export const YARD_TRACKS_Y = [-72, -76, -80, -84, -88] as const;
-export const YARD_X = { x0: -200, x1: 96 } as const;
+export const YARD_X = { x0: -200, x1: 86 } as const; // #571: ends short of the avenue along the fair (`PORTFOLIO_ROADS`)
 export const WEST_TRACKS_X = [-70, -78] as const;
 export const TANKS: readonly Vec2[] = [{ x: 118, y: -264 }, { x: 144, y: -264 }, { x: 170, y: -264 }, { x: 118, y: -236 }, { x: 144, y: -236 }, { x: 170, y: -236 }];
 export const SILOS = { x0: 36, y0: -176, cols: 3, rows: 2, step: 7, r: 3, h: 16 } as const;
@@ -34,9 +35,10 @@ const strip = (path: Vec2[], width: number, z: number, mat: Material): Solid => 
 const onIndustrial = (x: number, y: number, w: number, d: number): boolean =>
   [[x, y], [x + w, y], [x + w, y + d], [x, y + d]].every(([px, py]) => (px! >= WORLD.x0 && px! <= WORLD.x1 && py! >= WORLD.y0 && py! <= WORLD.y1) || builtAt(px!, py!) === "industrial");
 
-/** Marshalling yard: five E-W tracks north of the factory, with wagons in 10 u slots chosen by rng. */
+/** Marshalling yard: five E-W tracks north of the factory, each ending in a buffer stop, with wagons in 10 u slots chosen by rng. */
 function marshallingYard(out: Solid[], rng: Rng): void {
   for (const y of YARD_TRACKS_Y) for (const dy of [-0.8, 0.8]) out.push(strip([{ x: YARD_X.x0, y: y + dy }, { x: YARD_X.x1, y: y + dy }], 0.4, 0.1, "rail"));
+  for (const y of YARD_TRACKS_Y) out.push(prism(YARD_X.x1, y - 1, 0, 1, 2, 1, "rust"));
   const slots = Math.floor((YARD_X.x1 - YARD_X.x0) / 10);
   for (const y of YARD_TRACKS_Y) {
     const n = rng.int(3, 6), used = new Set<number>();
@@ -197,6 +199,7 @@ function fairRoad(out: Solid[], accents: Accent[], rng: Rng): void {
 
 export function hinterland(rng: Rng): HinterlandScene {
   const solids: Solid[] = [], accents: Accent[] = [], stacks: Vec3[] = [];
+  portfolioRoads(solids); // first: every later strip (rails, the fair road, the tank-farm wall) paints over the streets
   marshallingYard(solids, rng);
   halls(solids);
   tankFarm(solids, rng);

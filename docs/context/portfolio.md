@@ -26,3 +26,17 @@ Code: `src/scenes/sea-anim.ts` (`FERRY_ROUTE`, `FERRY_SPEED`, `FERRY_PAUSE_MS`, 
 ### Booths
 (Puestos.) The row of game and food stalls with striped awnings and counters along the east side of the fair, at `BOOTH_ROW` y −168..−84, one slot every 6 u. `boothSlots` places each slot at `fairShoreX − 22 .. − 18`, so the row follows the waterfront; it skips the flume channel, the boardwalk and the wheel's front. `boothRow` gives each slot a type by weighted draw, and `MUST_HAVE` guarantees the shooting gallery and the popcorn cart for any seed. Two more food trucks stand in the `FOOD_COURT` by the entrance. Built by #519 (story #509); the exhibit is `puestos`.
 Code: `src/scenes/fair.ts` (`BOOTH_ROW`, `boothSlots`), `src/scenes/fair-booths.ts` (`boothRow`, `MUST_HAVE`, `FOOD_COURT`), `src/scenes/sprawl-grid.ts` (`fairShoreX`).
+
+### Portfolio streets
+(Calles de Portfolio.) The street network of Portfolio's industrial bleed, added by #571 (story #569) from the approved plan. Like the rest of the hinterland it lies on the bleed, so it exists only with the whole world. Each street is a `road` strip of width `w` at z 0.1 over a `paving` sidewalk strip of width `w + 4` (2 u each side) at z 0.05, along a straight axis. `hinterland()` pushes the streets first, so every later strip (the yard and west track rails, `ROAD_Y`, the tank-farm wall) paints over them.
+- **Avenida de la Feria** (8), x 94 from y −186 to −65.5: runs along the fair's west fence (x 100..100.3), which is the edge of its east sidewalk; `ROAD_Y` (y −176) meets it in a T junction.
+- **Calle de las Vías** (6), y −65.5 from x −112 to 94: between the marshalling yard (southmost rail at y −71) and the factory sidings (from y −60), hence the narrower width. It is the only street that crosses tracks: the level crossing of the two `WEST_TRACKS_X` tracks, drawn by paint order (the rails go over the street).
+- **Calle de los Silos** (8), y −141 from x −62 to 94, north of the sheds.
+- **Calle del Ferrocarril** (8), x −90 from y −62 to 51, west of the west tracks.
+- **Calle de la Feria Norte** (8), y −186 from x 94 to 198, along the fair's north edge.
+- **Avenida del Puerto Norte** (10), x 198 from y −330 to −186, north from the end of Calle de la Feria Norte, west of the bulk pier.
+- **Calle Norte** (8), y −217 from x 6 to 240, between the high-voltage line and the tank farm.
+- **Calle del Playón** (8), y −285 from x 72 to 210, north of the power plant and the tank farm.
+
+The marshalling yard was shortened to `YARD_X.x1` 86 so its rails stop short of the Avenida, each track ending in a small rust buffer stop; the wagons' 10 u slots follow `YARD_X`.
+Code: `src/scenes/portfolio-roads.ts` (`PORTFOLIO_ROADS`, `portfolioRoads`), `src/scenes/hinterland.ts` (`YARD_X`, `WEST_TRACKS_X`, `ROAD_Y`).
