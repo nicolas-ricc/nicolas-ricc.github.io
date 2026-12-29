@@ -31,7 +31,6 @@ const STREETS = [
 ];
 const sha = (rel: string): string => createHash("sha256").update(readFileSync(`${ROOT}${rel}`)).digest("hex");
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-/** The text from the heading `<level> <prefix>…` to the next heading of the same or a higher level, or the end. */
 function block(text: string, level: "##" | "###", prefix: string): string {
   const m = new RegExp(`^${level} ${escapeRe(prefix)}.*$`, "m").exec(text);
   if (!m) return "";
@@ -39,7 +38,6 @@ function block(text: string, level: "##" | "###", prefix: string): string {
   const next = rest.search(level === "##" ? /^## /m : /^#{2,3} /m);
   return next < 0 ? rest : rest.slice(0, next);
 }
-/** The entry `### <title>` (exact heading) up to the next `### ` heading or the end of the file. */
 function entry(text: string, title: string): string {
   const m = new RegExp(`^### ${escapeRe(title)}$`, "m").exec(text);
   if (!m) return "";
@@ -52,7 +50,6 @@ function codeRefs(sec: string): Record<string, string[]> {
   return Object.fromEntries([...line.matchAll(/`(src\/[^`]+)`(?:\s*\(([^)]*)\))?/g)].map((m) => [m[1]!, [...(m[2] ?? "").matchAll(/`([^`]+)`/g)].map((i) => i[1]!)]));
 }
 const tableRows = (text: string): string[] => text.split("\n").filter((l) => l.startsWith("|") && !/^\|\s*-/.test(l));
-/** The side cell (second column) of each reading row: `main` or `rama`. */
 const sides = (text: string): string[] => tableRows(text).map((r) => r.split("|")[2]?.trim() ?? "").filter((c) => c === "main" || c === "rama");
 
 describe("Portfolio asphalt story closing (#569)", () => {
