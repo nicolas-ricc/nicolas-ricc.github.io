@@ -155,6 +155,8 @@ const ALLOW: Record<string, RegExp[]> = {
     /\bdespues\b|\| Escena \| Sólidos elevados \| Acentos estáticos \||Polígonos estáticos \(city-budget\)|\| Carga \| first draw \(ms\) \| polígonos \||"Mundo"|no hecho:|cubierto por/g,
   ],
   "src/scenes/world-baseline.test.ts": [/"?[a-z-]+"?: "[0-9a-f]{8}\/[0-9a-f]{8}"/g],
+  // #570: the terrain geometry's sha256 digest measured on the base branch
+  "src/scenes/portfolio-ground.test.ts": [/\b[0-9a-f]{64}\b/g],
 };
 
 /** Tokens that collide with WORDS but are not prose: `Math.sin`, file paths. */

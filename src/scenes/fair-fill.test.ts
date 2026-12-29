@@ -19,9 +19,9 @@ describe("fair fill (#512)", () => {
     for (const [x, y] of [[280, -84], [275, -110], [230, -30]] as const) expect(isWaterAt(x, y), `${x},${y}`).toBe(true);
   });
 
-  it("is fair sand: the bleed classifies it fair, the content east sand", () => {
+  it("is fair ground: the bleed and the content classify it fair (#570)", () => {
     expect(bleedTerrainAt(250, -80)).toBe("fair");
-    expect(shipyardTerrainAt(200, -50)).toBe("east");
+    expect(shipyardTerrainAt(200, -50)).toBe("fair");
     expect(builtAt(230, -50)).toBe("fair");
     expect(fairAt(250, -80)).toBe(true);
     expect(fairAt(230, -50)).toBe(true);
