@@ -6,7 +6,6 @@ import { createRng } from "../map/seed";
 import { fairAt } from "./sprawl-grid";
 import { bleedTerrainAt, buildTerrain, groundMatAt, shipyardTerrainAt, terrainAt } from "./terrain";
 
-/** #569 / #570: Portfolio's ground is asphalt, the fair plaza; no slab or sand is left inside the 16:9 cover. */
 const tris = (s: Solid): Tri[] => (s.kind === "ground" ? s.tris : []);
 const inPortfolioCover = (x: number, y: number): boolean => worldZoneAt(x, y) === "portfolio" && inCoverQuad(x, y, 16 / 9);
 const inContent = (x: number, y: number): boolean => x >= WORLD.x0 && x < WORLD.x1 && y >= WORLD.y0 && y < WORLD.y1;
