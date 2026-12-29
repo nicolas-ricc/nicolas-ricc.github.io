@@ -63,6 +63,9 @@ const ALLOW: Record<string, RegExp[]> = {
   // #472: the axis names and barrio ids are the place names of the layout (spec 2026-11-22), data like the exhibit ids
   "src/scenes/city-plan.ts": [/Avenida (?:de la Plaza|de las Vías|del Sur|del Barrio)/g, /\bcostanera\b/gi, /\b[Bb]arrios?(?:At)?\b/g, /\bresidencial\b/g],
   "src/scenes/city-plan.test.ts": [/Avenida (?:de la Plaza|de las Vías|del Sur|del Barrio)/g, /\bcostanera\b/gi, /\b[Bb]arrios?(?:At)?\b/g, /\bresidencial\b/g],
+  // #571: the Portfolio street names are layout data of the approved plan, like the city-plan axis names
+  "src/scenes/portfolio-roads.ts": [/(?:Avenida|Calle) (?:de la Feria(?: Norte)?|de las Vías|de los Silos|del Ferrocarril|del Puerto Norte|Norte|del Playón)/g],
+  "src/scenes/portfolio-roads.test.ts": [/(?:Avenida|Calle) (?:de la Feria(?: Norte)?|de las Vías|de los Silos|del Ferrocarril|del Puerto Norte|Norte|del Playón)/g],
   // #493: proper nouns of the layout (avenues, Bulevar Central, Costanera) and the barrio ids
   "src/scenes/layout-493.test.ts": [/Avenida del (?:Sur|Barrio)/g, /Bulevar Central/g, /\bcostanera\b/gi, /Costanera/g, /\b[Bb]arrios?(?:At)?\b/g, /\bbulevar\b/g, /\bresidencial\b/g, /clásico/g],
   "src/city/streets.test.ts": [/Avenida de las Vías/g, /\bcostanera\b/gi, /\bCOSTANERA_LAMP_Y\b/g], // axis name of the plan (#472), as city-plan.test.ts; axis kind and lamp stations of the costanera (#473)
@@ -84,6 +87,7 @@ const ALLOW: Record<string, RegExp[]> = {
   "src/scenes/city-anim.test.ts": [/\b[Bb]arrios?\b/g, /\bANIMABLE_BARRIOS\b/g], // barrio ids are layout data (#480)
   "src/docs-glossary.test.ts": [/\b[Bb]arrios?\b/g, /Resume: ciudad/g, /\(Plano de cámara\.\)/g], // barrio ids and the Resume: ciudad row of the storybook index (#477); the Spanish name of the Avenue cap entry (#558)
   "src/docs-551.test.ts": [/\/(antes|despues)`/g, /\(Plano de cámara\.\)/g], // #558: the asset folders and the Spanish name of the Avenue cap the closing checks pin
+  "src/docs-569.test.ts": [/[/`](?:antes|despues)[/`]/g, /(?:Avenida|Calle) (?:de la Feria(?: Norte)?|de las Vías|de los Silos|del Ferrocarril|del Puerto Norte|Norte|del Playón)/g], // #572: the asset folders and the street names the closing checks pin
   "src/docs-507.test.ts": [/\bbarrioAt\b|\bBARRIO_STEP\b/g, /parcels and barrios/g], // #541: the deleted zoning function and the old README phrase the closing checks ban
   "src/kit/kit.test.ts": [/\b[Bb]arrios?\b/g], // barrio ids of the plan (#477)
   "src/city/office-heights.test.ts": [/\b[Bb]arrios?\b/g, /\bBARRIOS\b/g, /\bisBarrio\b/g, /\bBARRIO_HEIGHTS\b/g], // barrio ids (the ring kinds) are layout data (#495, #539)
@@ -155,6 +159,8 @@ const ALLOW: Record<string, RegExp[]> = {
     /\bdespues\b|\| Escena \| Sólidos elevados \| Acentos estáticos \||Polígonos estáticos \(city-budget\)|\| Carga \| first draw \(ms\) \| polígonos \||"Mundo"|no hecho:|cubierto por/g,
   ],
   "src/scenes/world-baseline.test.ts": [/"?[a-z-]+"?: "[0-9a-f]{8}\/[0-9a-f]{8}"/g],
+  // #570: the terrain geometry's sha256 digest measured on the base branch
+  "src/scenes/portfolio-ground.test.ts": [/\b[0-9a-f]{64}\b/g],
 };
 
 /** Tokens that collide with WORDS but are not prose: `Math.sin`, file paths. */

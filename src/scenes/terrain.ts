@@ -58,15 +58,30 @@ export const headlandZ = (x: number): number => {
   return HEADLAND_BASE_Z + (HEADLAND_TOP_Z - HEADLAND_BASE_Z) * t;
 };
 
-const BASE_Z: Record<Terrain, number> = { slab: 0, water: WATER_Z, east: 0, jungle: 0.6, dock: -DOCK.depth, asphalt: 0, sea: WATER_Z, shore: WATER_Z, headland: HEADLAND_TOP_Z, reef: 0.5, abyss: WATER_Z };
-const JITTER: Record<Terrain, number> = { slab: 0.4, water: 0, east: 0.5, jungle: 0.8, dock: 0, asphalt: 0.1, sea: 0, shore: 0, headland: 1.5, reef: 0.3, abyss: 0 };
+const BASE_Z: Record<Terrain, number> = { slab: 0, water: WATER_Z, east: 0, fair: 0, jungle: 0.6, dock: -DOCK.depth, asphalt: 0, sea: WATER_Z, shore: WATER_Z, headland: HEADLAND_TOP_Z, reef: 0.5, abyss: WATER_Z };
+const JITTER: Record<Terrain, number> = { slab: 0.4, water: 0, east: 0.5, fair: 0.5, jungle: 0.8, dock: 0, asphalt: 0.1, sea: 0, shore: 0, headland: 1.5, reef: 0.3, abyss: 0 };
 // Only the terrains that reach `ground()`: the scene furnishes the dock pit and the water is
 // split by depth in `WATER_MATS`, so neither of the two has a material here.
-const MAT: Record<GroundTerrain, Material> = { slab: "slab", east: "sand", jungle: "leafDark", asphalt: "asphalt", headland: "rock", reef: "rock" };
-const BLEED_MAT: Record<Exclude<BleedTerrain, "sea" | "shore" | "abyss" | "river" | "headland" | "reef">, Material> = { jungle: "leafDark", industrial: "slab", urban: "asphalt", fair: "sand" };
+// #570: Portfolio's built land is asphalt and the fair plaza; the classes keep their heights and jitter.
+const MAT: Record<GroundTerrain, Material> = { slab: "asphalt", east: "asphalt", fair: "plaza", jungle: "leafDark", asphalt: "asphalt", headland: "rock", reef: "rock" };
+const BLEED_MAT: Record<Exclude<BleedTerrain, "sea" | "shore" | "abyss" | "river" | "headland" | "reef">, Material> = { jungle: "leafDark", industrial: "asphalt", urban: "asphalt", fair: "plaza" };
 const BLEED_BUILT = new Set<BleedTerrain>(["industrial", "urban", "fair"]);
 
-/** A vertex of the waterfront fill (#512, spec §3, A5): any of the four cells around it has its center in the fill, so the sand there never slopes toward the water. */
+/** Material of a bleed land cell centred at (x, y); except headland and reef, which use `MAT`. */
+const bleedLandMat = (t: BleedTerrain, x: number, y: number): Material => t === "jungle" ? (bleedZ(x, y) > ROCK_FROM_Z ? "rock" : "leafDark") : BLEED_MAT[t as "industrial" | "urban" | "fair"];
+
+/** For tests: the material the terrain paints at a land point (content or bleed, the half-open box of `waterBand`); null on water and the dock pit. */
+export function groundMatAt(x: number, y: number): Material | null {
+  if (x >= WORLD.x0 && x < WORLD.x1 && y >= WORLD.y0 && y < WORLD.y1) {
+    const t = terrainAt(x, y);
+    return t === "dock" || WATER_TERRAIN.has(t) ? null : MAT[t as GroundTerrain];
+  }
+  const t = bleedTerrainAt(x, y);
+  if (BLEED_WATER.has(t)) return null;
+  return t === "headland" || t === "reef" ? MAT[t] : bleedLandMat(t, x, y);
+}
+
+/** A vertex of the waterfront fill (#512, spec §3, A5): any of the four cells around it has its center in the fill, so the fair's ground there never slopes toward the water. */
 const fillVertex = (x: number, y: number, cell: number): boolean =>
   inFairFill(x - cell / 2, y - cell / 2) || inFairFill(x + cell / 2, y - cell / 2) || inFairFill(x - cell / 2, y + cell / 2) || inFairFill(x + cell / 2, y + cell / 2);
 const onSeam = (x: number, y: number): boolean => x === WORLD.x0 || x === WORLD.x1 || y === WORLD.y0 || y === WORLD.y1;
@@ -166,9 +181,9 @@ function buildBleed(rng: Rng, w: WaterTris, foam: Tri[], point: Record<"headland
       if (inside(x, y)) { z[j]!.push(onSeam(x, y) ? contentBaseZ(x, y) : 0); continue; } // interior: unused; seam: content z
       // the bay shore is a curve finer than the grid: inside the fair's
       // rectangle we always treat it as flat land, even if that particular vertex is already bay,
-      // so the sand does not slope toward the water (the neighboring water cell does not read this array).
-      // The row of vertices on the fair's south edge too: the sand cell above reads them, and
-      // on the bay side they would be water at −1 (the sand would sink toward the south).
+      // so the fair does not slope toward the water (the neighboring water cell does not read this array).
+      // The row of vertices on the fair's south edge too: the fair cell above reads them, and
+      // on the bay side they would be water at −1 (the fair would sink toward the south).
       if (inFairBox(x, y) || inFairBox(x, y - CELL_BLEED) || fillVertex(x, y, CELL_BLEED)) { z[j]!.push(r * JITTER.asphalt); continue; }
       const t = bleedTerrainAt(x, y);
       if (BLEED_WATER.has(t)) { z[j]!.push(WATER_Z); continue; }
@@ -177,8 +192,7 @@ function buildBleed(rng: Rng, w: WaterTris, foam: Tri[], point: Record<"headland
       z[j]!.push(base + r * (base > 0.6 ? HILL_JITTER : JITTER.jungle));
     }
   }
-  const tris: Partial<Record<Material, Tri[]>> = { leafDark: [], rock: [], slab: [], asphalt: [], sand: [] };
-  const landMat = (t: BleedTerrain, cx: number, cy: number): Material => t === "jungle" ? (bleedZ(cx, cy) > ROCK_FROM_Z ? "rock" : "leafDark") : BLEED_MAT[t as "industrial" | "urban" | "fair"];
+  const tris: Partial<Record<Material, Tri[]>> = { leafDark: [], rock: [], asphalt: [], plaza: [] };
   // height of a south-tip vertex: seam = content; water = WATER_Z; land = relief + noise by position
   const tipVertexZ = (x: number, y: number): number => {
     if (inside(x, y)) return contentBaseZ(x, y);
@@ -199,13 +213,13 @@ function buildBleed(rng: Rng, w: WaterTris, foam: Tri[], point: Record<"headland
         const scx = sx0 + CELL / 2, scy = sy0 + CELL / 2;
         const st = bleedTerrainAt(scx, scy);
         if (BLEED_WATER.has(st)) { waterCell(w, foam, sx0, sy0, sx1, sy1, i * n + si, j * n + sj); continue; }
-        cellTris(st === "headland" || st === "reef" ? point[st] : tris[landMat(st, scx, scy)]!, sx0, sy0, sx1, sy1, tipVertexZ(sx0, sy0), tipVertexZ(sx1, sy0), tipVertexZ(sx1, sy1), tipVertexZ(sx0, sy1), null, i * n + si, j * n + sj);
+        cellTris(st === "headland" || st === "reef" ? point[st] : tris[bleedLandMat(st, scx, scy)]!, sx0, sy0, sx1, sy1, tipVertexZ(sx0, sy0), tipVertexZ(sx1, sy0), tipVertexZ(sx1, sy1), tipVertexZ(sx0, sy1), null, i * n + si, j * n + sj);
       }
       continue;
     }
     const t = bleedTerrainAt(cx, cy);
     if (BLEED_WATER.has(t)) { waterCell(w, foam, x0, y0, x1, y1, i, j); continue; }
-    cellTris(tris[landMat(t, cx, cy)]!, x0, y0, x1, y1, z[j]![i]!, z[j]![i + 1]!, z[j + 1]![i + 1]!, z[j + 1]![i]!, null, i, j);
+    cellTris(tris[bleedLandMat(t, cx, cy)]!, x0, y0, x1, y1, z[j]![i]!, z[j]![i + 1]!, z[j + 1]![i + 1]!, z[j + 1]![i]!, null, i, j);
   }
   return (Object.keys(tris) as Material[]).filter((m) => tris[m]!.length > 0).map((m): Solid => ({ kind: "ground", mat: m, tris: tris[m]! }));
 }
@@ -225,7 +239,7 @@ export function buildTerrain(rng: Rng, zones?: readonly WorldZone[]): TerrainMes
       const t = terrainAt(Math.min(x, WORLD.x1 - 1), Math.min(y, WORLD.y1 - 1));
       const jitter = onSeam(x, y) ? 0 : JITTER[t]; // the seam with the bleed carries no jitter: the two grids coincide there
       const r = rng.next() * 2 - 1; // one draw per vertex, so the rng stream does not change
-      if (!onSeam(x, y) && (fillVertex(x, y, CELL) || inFairStrip(x, y))) { z[j]!.push(r * JITTER.asphalt); continue; } // flat fill sand (#512) and fair strip (#513)
+      if (!onSeam(x, y) && (fillVertex(x, y, CELL) || inFairStrip(x, y))) { z[j]!.push(r * JITTER.asphalt); continue; } // flat fill (#512) and fair strip (#513)
       z[j]!.push(contentBaseZ(x, y) + r * jitter);
     }
   }
@@ -245,7 +259,7 @@ export function buildTerrain(rng: Rng, zones?: readonly WorldZone[]): TerrainMes
   const bleed = zones ? [] : buildBleed(rng, w, foam, tris);
   const ground = (t: GroundTerrain): Solid => ({ kind: "ground", mat: MAT[t], tris: tris[t] });
   return {
-    ground: [ground("slab"), ground("east"), ground("jungle"), ground("asphalt"), ground("headland"), ground("reef")],
+    ground: [ground("slab"), ground("east"), ground("jungle"), ground("asphalt"), ground("headland"), ground("reef"), ground("fair")],
     bleed,
     water: waterSolids(w),
     foam: { kind: "ground", mat: "foam", tris: foam },

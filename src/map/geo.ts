@@ -154,7 +154,7 @@ export function pointInPolygon(x: number, y: number, polygon: number[]): boolean
   return inside;
 }
 
-/** The waterfront fill (#512, spec 2026-12-04 §3): land won from the river and the bay, flat fair sand for the south half of the fair. */
+/** The waterfront fill (#512, spec 2026-12-04 §3): land won from the river and the bay, flat fair ground for the south half of the fair. */
 export const FAIR_FILL: readonly Readonly<{ x: number; y: number }>[] = [
   { x: 196, y: -120 }, { x: 250, y: -120 }, { x: 262, y: -110 }, { x: 272, y: -98 }, { x: 274, y: -84 }, { x: 272, y: -66 }, { x: 262, y: -54 }, { x: 240, y: -44 }, { x: 196, y: -40 },
 ];

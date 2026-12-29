@@ -10,7 +10,7 @@ import { bayWater, builtAt, estuaryWater, inFairStrip } from "./sprawl-grid";
  * needs the depth map, so the classification cannot import
  * either of them. `terrain.ts` re-exports it for whoever already asked for it there.
  */
-export type Terrain = "slab" | "water" | "east" | "jungle" | "dock" | "asphalt" | "sea" | "shore" | "headland" | "reef" | "abyss";
+export type Terrain = "slab" | "water" | "east" | "fair" | "jungle" | "dock" | "asphalt" | "sea" | "shore" | "headland" | "reef" | "abyss";
 /** Bleed: jungle and hills, water (sea, shore, trench, estuary) and built land (industrial for Portfolio, urban for Resume). */
 export type BleedTerrain = "jungle" | "sea" | "shore" | "abyss" | "river" | "industrial" | "urban" | "fair" | "headland" | "reef";
 
@@ -24,9 +24,9 @@ export function shipyardTerrainAt(x: number, y: number): Terrain {
   if (inStationLand(x, y) && x < 100) return "asphalt"; // the strip west of the station track, level with the city street
   if (x < 0) return y < 110 ? "slab" : "jungle"; // west column: rail yard and piles, jungle to the south
   if (x >= DOCK.x && x < DOCK.x + DOCK.w && y >= DOCK.y && y < DOCK.y + DOCK.d) return "dock";
-  if (inFairStrip(x, y)) return "east"; // the fair's content strip, sand (#513)
+  if (inFairStrip(x, y)) return "fair"; // the fair's content strip (#513), plaza since #570
   if (x < QUAY_X) return x < 42 && y > 100 ? "jungle" : y >= BOTTOM ? "jungle" : "slab"; // the north band (y < 0) is factory slab
-  if (inFairFill(x, y)) return "east"; // the waterfront fill is sand over the channel (#512, spec §3); its strip west of QUAY_X stays slab, under the quay
+  if (inFairFill(x, y)) return "fair"; // the waterfront fill over the channel (#512, spec §3); its strip west of QUAY_X stays slab, under the quay
   if (x <= eastBank(y) || inMouth(x, y)) return "water";
   return x > 330 || y > 124 ? "jungle" : "east";
 }
@@ -63,7 +63,7 @@ export function terrainAt(x: number, y: number): Terrain {
  * Bleed: sea and trench to the east; to the south, the estuary and the sea continue until
  * they meet (`seaTerrainAt` classifies shore, sea and trench east of 344); to the
  * north, the bay continues east of the river. The remaining land is built
- * (industrial, urban or the sand fair, `builtAt`) up to `REACH` and jungle with hills beyond.
+ * (industrial, urban or the fair, `builtAt`) up to `REACH` and jungle with hills beyond.
  */
 export function bleedTerrainAt(x: number, y: number): BleedTerrain {
   if (x > WORLD.x1) return x >= abyssX(y) ? "abyss" : "sea";

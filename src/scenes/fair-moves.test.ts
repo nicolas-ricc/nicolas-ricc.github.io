@@ -126,9 +126,9 @@ describe("fair moves (#513): the neighbours make room", () => {
     }
   });
 
-  it("hinterland: tanks to the north, hall 4 u north, two trucks, bulk pier on the bay, tracks to x 96, road to x 100, 8 pylons", () => {
+  it("hinterland: tanks to the north, hall 4 u north, two trucks, bulk pier on the bay, tracks to x 86, road to x 100, 8 pylons", () => {
     expect(TANKS.map((t) => t.y)).toEqual([-264, -264, -264, -236, -236, -236]);
-    expect(YARD_X).toEqual({ x0: -200, x1: 96 });
+    expect(YARD_X).toEqual({ x0: -200, x1: 86 }); // #571: the yard stops short of the new avenue along the fair
     const h = hinterland(createRng(7)), ps = prisms(h.solids);
     expect(h.solids.filter((x) => x.kind === "cylinder" && x.r >= 7 && x.sides === 12)).toHaveLength(TANKS.length);
     for (const x of [-50, 24]) { // both halls 4 u north: the x 24 one by the spec, the x −50 one because the translated sheets (x 0..10.4) reach under it (#513 A17)
@@ -140,7 +140,7 @@ describe("fair moves (#513): the neighbours make room", () => {
     expect(ps.filter((p) => p.h === PYLON_H && p.w === 1)).toHaveLength(PYLON_N);
     const rails = strips(h.ground).filter((s) => s.mat === "rail" && s.path.every((p) => p.y <= -70 && p.y >= -90));
     expect(rails.length).toBeGreaterThan(0);
-    for (const r of rails) expect(Math.max(...r.path.map((p) => p.x))).toBe(96);
+    for (const r of rails) expect(Math.max(...r.path.map((p) => p.x))).toBe(86);
     const road = strips(h.ground).find((s) => s.mat === "road" && s.path.every((p) => p.y === ROAD_Y))!;
     expect(road.path.map((p) => p.x)).toEqual([0, 100]);
     const wall = strips(h.ground).find((s) => s.mat === "concrete" && s.path.length === 5)!;

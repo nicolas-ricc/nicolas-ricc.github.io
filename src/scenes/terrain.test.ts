@@ -126,7 +126,7 @@ describe("classification", () => {
     expect(terrainAt(ZONE_SPLIT_X - 3, WORLD.y1 - 3)).not.toBe("water");
   });
   it("no land point clicks through to Blog, except the moved headland and its reef (#426); the whole trench clicks through to Blog", () => {
-    const land = new Set(["slab", "east", "jungle", "dock", "asphalt"]);
+    const land = new Set(["slab", "east", "fair", "jungle", "dock", "asphalt"]);
     for (let y = WORLD.y0 + 3; y < WORLD.y1; y += CELL) for (let x = WORLD.x0 + 3; x < WORLD.x1; x += CELL) {
       const t = terrainAt(x, y), z = worldZoneAt(x, y);
       if (z === "blog") expect(land.has(t)).toBe(false);
@@ -295,7 +295,7 @@ describe("buildTerrain", () => {
     const bt = m.bleed.flatMap(tris);
     expect(bt.length).toBeGreaterThan(3000);
     const mats = new Set(m.bleed.map((s) => s.kind === "ground" && s.mat));
-    for (const mt of mats) expect(["leafDark", "rock", "slab", "asphalt", "sand"]).toContain(mt);
+    for (const mt of mats) expect(["leafDark", "rock", "asphalt", "plaza"]).toContain(mt);
     for (const t of bt) for (const p of t.pts) {
       expect(p.x).toBeGreaterThanOrEqual(WORLD.x0 - BLEED.x); expect(p.x).toBeLessThanOrEqual(WORLD.x1 + BLEED.x);
       expect(p.y).toBeGreaterThanOrEqual(WORLD.y0 - BLEED.y); expect(p.y).toBeLessThanOrEqual(WORLD.y1 + BLEED.y);
@@ -316,28 +316,28 @@ describe("buildTerrain", () => {
     expect(buildTerrain(createRng(7), ["cv"]).bleed).toEqual([]);
   });
 
-  it("the fair is flat sand in the north bleed", () => {
+  it("the fair is flat plaza in the north bleed (#570)", () => {
     expect(bleedTerrainAt(150, -138)).toBe("fair");
     const m = buildTerrain(createRng(7));
-    const sand = m.bleed.find((s) => s.kind === "ground" && s.mat === "sand");
-    expect(sand && sand.kind === "ground" && sand.tris.length).toBeGreaterThan(50);
-    for (const t of tris(sand!)) for (const p of t.pts) expect(Math.abs(p.z)).toBeLessThanOrEqual(0.1);
+    const plaza = m.bleed.find((s) => s.kind === "ground" && s.mat === "plaza");
+    expect(plaza && plaza.kind === "ground" && plaza.tris.length).toBeGreaterThan(50);
+    for (const t of tris(plaza!)) for (const p of t.pts) expect(Math.abs(p.z)).toBeLessThanOrEqual(0.1);
   });
 
-  it("the fair's content strip is flat sand (#513)", () => {
-    expect(terrainAt(150, -50)).toBe("east");
-    expect(terrainAt(235, -50)).toBe("east");
+  it("the fair's content strip is flat plaza (#513, #570)", () => {
+    expect(terrainAt(150, -50)).toBe("fair");
+    expect(terrainAt(235, -50)).toBe("fair");
     const m = buildTerrain(createRng(7));
-    const strip = m.ground.filter((s) => s.kind === "ground" && s.mat === "sand").flatMap(tris).filter((t) => t.pts.every((p) => p.x >= 102 && p.x <= 192 && p.y > -60 && p.y <= -42));
+    const strip = m.ground.filter((s) => s.kind === "ground" && s.mat === "plaza").flatMap(tris).filter((t) => t.pts.every((p) => p.x >= 102 && p.x <= 192 && p.y > -60 && p.y <= -42));
     expect(strip.length).toBeGreaterThan(20);
     for (const t of strip) for (const p of t.pts) expect(Math.abs(p.z), `${p.x},${p.y}`).toBeLessThanOrEqual(0.1);
   });
 
-  it("the fill is flat sand in the content and the bleed (#512)", () => {
+  it("the fill is flat plaza in the content and the bleed (#512, #570)", () => {
     const m = buildTerrain(createRng(7));
     const onFill = (t: Tri) => inFairFill(t.pts.reduce((a, p) => a + p.x, 0) / 3, t.pts.reduce((a, p) => a + p.y, 0) / 3);
     for (const [solids, min] of [[m.ground, 20], [m.bleed, 5]] as const) {
-      const fill = solids.filter((s) => s.kind === "ground" && s.mat === "sand").flatMap(tris).filter(onFill);
+      const fill = solids.filter((s) => s.kind === "ground" && s.mat === "plaza").flatMap(tris).filter(onFill);
       expect(fill.length).toBeGreaterThanOrEqual(min);
       // the seam row keeps the content's base z, which both grids share
       for (const t of fill) for (const p of t.pts) if (p.y !== WORLD.y0) expect(Math.abs(p.z), `${p.x},${p.y}`).toBeLessThanOrEqual(0.1);
