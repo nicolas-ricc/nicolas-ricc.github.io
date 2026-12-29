@@ -199,7 +199,7 @@ function fairRoad(out: Solid[], accents: Accent[], rng: Rng): void {
 
 export function hinterland(rng: Rng): HinterlandScene {
   const solids: Solid[] = [], accents: Accent[] = [], stacks: Vec3[] = [];
-  portfolioRoads(solids); // first: every later strip (rails, the fair road, the tank-farm wall) paints over the streets
+  portfolioRoads(solids); // first, so every later strip (rails, the fair road, the tank-farm wall) paints over the streets
   marshallingYard(solids, rng);
   halls(solids);
   tankFarm(solids, rng);

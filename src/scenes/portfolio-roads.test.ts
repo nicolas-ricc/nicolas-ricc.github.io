@@ -7,10 +7,12 @@ import { world } from "./world";
 
 type Strip = Solid & { kind: "strip" };
 const isStrip = (s: Solid): s is Strip => s.kind === "strip";
+type Prism = Solid & { kind: "prism" };
+const isPrism = (s: Solid): s is Prism => s.kind === "prism";
 const samePath = (s: Strip, pts: readonly { x: number; y: number }[]) => JSON.stringify(s.path) === JSON.stringify(pts);
 
 /** The approved export of #569 (the issue's JSON `roads`), verbatim. */
-const TABLE = [
+const TABLE: typeof PORTFOLIO_ROADS = [
   { name: "Avenida de la Feria", w: 8, pts: [{ x: 94, y: -186 }, { x: 94, y: -65.5 }] },
   { name: "Calle de las Vías", w: 6, pts: [{ x: -112, y: -65.5 }, { x: 94, y: -65.5 }] },
   { name: "Calle de los Silos", w: 8, pts: [{ x: -62, y: -141 }, { x: 94, y: -141 }] },
@@ -22,9 +24,9 @@ const TABLE = [
 ];
 
 describe("Portfolio streets (#571)", () => {
-  const h = hinterland(createRng(7)), ground = h.ground;
+  const h = hinterland(createRng(7)), strips = h.ground.filter(isStrip);
   const find = (mat: "road" | "paving", width: number, pts: readonly { x: number; y: number }[]) =>
-    ground.findIndex((s) => isStrip(s) && s.mat === mat && s.width === width && samePath(s, pts));
+    strips.findIndex((s) => s.mat === mat && s.width === width && samePath(s, pts));
 
   it("PORTFOLIO_ROADS is the approved table", () => {
     expect(PORTFOLIO_ROADS).toEqual(TABLE);
@@ -35,8 +37,8 @@ describe("Portfolio streets (#571)", () => {
       const road = find("road", r.w, r.pts), paving = find("paving", r.w + 4, r.pts);
       expect(road, r.name).toBeGreaterThanOrEqual(0);
       expect(paving, r.name).toBeGreaterThanOrEqual(0);
-      expect((ground[road] as Strip).z, r.name).toBe(0.1);
-      expect((ground[paving] as Strip).z, r.name).toBe(0.05);
+      expect(strips[road]!.z, r.name).toBe(0.1);
+      expect(strips[paving]!.z, r.name).toBe(0.05);
       expect(paving, r.name).toBeLessThan(road);
     }
   });
@@ -50,7 +52,7 @@ describe("Portfolio streets (#571)", () => {
     const vias = TABLE[1]!;
     const last = Math.max(find("road", vias.w, vias.pts), find("paving", vias.w + 4, vias.pts));
     expect(last).toBeGreaterThanOrEqual(0);
-    const rails = ground.map((s, i) => [s, i] as const).filter(([s]) => isStrip(s) && s.mat === "rail" && s.path.every((p) => WEST_TRACKS_X.some((x) => Math.abs(p.x - x) <= 0.8)));
+    const rails = strips.map((s, i) => [s, i] as const).filter(([s]) => s.mat === "rail" && s.path.every((p) => WEST_TRACKS_X.some((x) => Math.abs(p.x - x) <= 0.8)));
     expect(rails.length).toBe(2 * WEST_TRACKS_X.length);
     for (const [, i] of rails) expect(i).toBeGreaterThan(last);
   });
@@ -60,7 +62,7 @@ describe("Portfolio streets (#571)", () => {
     const raised = world(SEED).solids.filter((s) => !isFlat(s) && bounds(s).max.z > 0.35 && !(s.kind === "strip" && s.mat === "road")).map(bounds);
     const hits: string[] = [];
     for (const r of TABLE) {
-      const [a, b] = r.pts as [{ x: number; y: number }, { x: number; y: number }];
+      const [a, b] = r.pts;
       const len = Math.hypot(b.x - a.x, b.y - a.y), n = Math.ceil(len / 0.5), clear = r.w / 2 + 2;
       for (const bb of raised) {
         for (let i = 0; i <= n; i++) {
@@ -75,12 +77,13 @@ describe("Portfolio streets (#571)", () => {
 
   it("the marshalling yard ends at x 86 with a buffer stop per track and no wagon past it", () => {
     expect(YARD_X.x1).toBe(86);
-    const rails = h.ground.filter((s): s is Strip => isStrip(s) && s.mat === "rail" && s.path.every((p) => p.y <= -70 && p.y >= -90));
+    const rails = strips.filter((s) => s.mat === "rail" && s.path.every((p) => p.y <= -70 && p.y >= -90));
     expect(rails).toHaveLength(2 * YARD_TRACKS_Y.length);
     for (const r of rails) expect(Math.max(...r.path.map((p) => p.x))).toBe(86);
-    const stops = h.solids.filter((s) => s.kind === "prism" && s.mat === "rust" && s.at.x === 86 && s.w === 1 && s.d === 2 && s.h === 1);
-    expect(stops.map((s) => s.kind === "prism" && s.at.y).sort((a, b) => Number(a) - Number(b))).toEqual(YARD_TRACKS_Y.map((y) => y - 1).sort((a, b) => a - b));
-    const wagons = h.solids.filter((s) => s.kind === "prism" && s.w === 8 && s.d === 2.4 && s.h === 3);
+    const prisms = h.solids.filter(isPrism);
+    const stops = prisms.filter((s) => s.mat === "rust" && s.at.x === 86 && s.w === 1 && s.d === 2 && s.h === 1);
+    expect(stops.map((s) => s.at.y).sort((a, b) => a - b)).toEqual(YARD_TRACKS_Y.map((y) => y - 1).sort((a, b) => a - b));
+    const wagons = prisms.filter((s) => s.w === 8 && s.d === 2.4 && s.h === 3);
     expect(wagons.length).toBeGreaterThanOrEqual(12);
     for (const wg of wagons) expect(bounds(wg).max.x).toBeLessThanOrEqual(86);
   });

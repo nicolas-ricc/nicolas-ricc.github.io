@@ -2,7 +2,7 @@ import type { Vec2 } from "../iso/geometry";
 import type { Solid } from "../iso/solids";
 
 /**
- * The streets of Portfolio's industrial bleed (#569, approved plan): axes in world units and road width `w`.
+ * The streets of Portfolio's industrial bleed (#569, approved plan). Each has its axis in world units and its road width `w`.
  * They lie on the bleed, so they exist only with the whole world, as the hinterland does.
  */
 export const PORTFOLIO_ROADS: readonly { name: string; w: number; pts: readonly [Vec2, Vec2] }[] = [
@@ -17,7 +17,7 @@ export const PORTFOLIO_ROADS: readonly { name: string; w: number; pts: readonly 
 ];
 
 /**
- * Every `paving` sidewalk (2 u wider on each side) first, then every `road` over them: ground paints in insertion order,
+ * Every `paving` sidewalk (2 u wider on each side) first, then every `road` over them. Ground paints in insertion order,
  * so a sidewalk never crosses another street's carriageway at a junction. Strips pushed later paint over all of these.
  */
 export function portfolioRoads(out: Solid[]): void {
